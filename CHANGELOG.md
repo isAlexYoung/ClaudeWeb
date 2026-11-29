@@ -5,6 +5,13 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.3.14 - 2026-11-29 (stable)
+
+- Built-in browser: a "Paste text" button at the bottom right of the browser panel opens a box to paste into (Ctrl+V, right-click or a long press, with no clipboard permission needed, phones included); "Send to browser" pastes it where the remote browser is typing, such as the address bar. Text or an image that reached the browser is confirmed for a moment, and a Ctrl+V whose paste never arrived now says so instead of showing the copy-permission message.
+- Settings → Account no longer has its own Claude login button and dialog, which repeated the terminal at the top right of the workspace; while signed out the connection status says to sign in from the terminal.
+- Claude now knows where it runs: an installed server adds a short note to Claude's user memory (~/.claude/CLAUDE.md), saying that it runs on a Linux server through ClaudeWeb and can reach the user's computer through CMCP once connected. The note sits after anything already in the file, is kept current, and is not added back if you delete it; CLAUDEWEB_CLAUDE_MEMORY=off turns it off.
+- Clawd above the message box no longer covers the quota ring's popover or anything else the message box opens.
+
 ## 2.3.13 - 2026-11-28 (stable)
 
 - Clawd: the Claude Code mascot as pixel animations, from the 400 animations of "Clawd 400" by 风花叶 (CC BY 4.0, https://github.com/khiqwq/clawd-400; unofficial fan art, the character belongs to Anthropic). On a new Chat or Code conversation Clawd stands beside the heading and says hello for the time of day, marks Chinese and Western holidays (lunar festivals included), or offers something to do together; clicking its bubble puts that in the message box without sending it. Above a conversation's message box Clawd acts out what Claude is doing (thinking, writing, editing files, running commands, searching, waiting for a permission, compacting) and how the turn ended (celebrating, stopped, upset, or asleep at a usage limit). Double-click Clawd for another animation of the same state. Clawd cannot be selected or dragged, pauses when it is not visible, and is still when the system asks for reduced motion. Settings → Appearance → Clawd turns each part on or off: new conversations, above the message box, double-click switching, holiday greetings, and a still picture.
