@@ -23,7 +23,7 @@ describe('Account settings', () => {
     expect(screen.queryByRole('switch')).toBeNull();
     // Signing in happens in the workspace terminal; Settings has no login button any more.
     expect(screen.queryByRole('button', { name: /login/i })).toBeNull();
-    expect(screen.getByText(/open the terminal at the top right/i)).toBeTruthy();
+    expect(screen.getByText('Not signed in. Sign in from the terminal.')).toBeTruthy();
   });
 
   it('keeps notification controls functional without decorative icons or checkboxes', async () => {

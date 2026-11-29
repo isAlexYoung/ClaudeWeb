@@ -50,14 +50,14 @@ function SubscriptionOverrideNotice({ override }: SubscriptionOverrideNoticeProp
  * status. Signing in happens in the terminal (top right of the workspace) with `claude` and
  * `/login`, so there is no login button here.
  */
-export default function AccountContent({ agent, authStatus }: AccountContentProps) {
+export default function AccountContent({ authStatus }: AccountContentProps) {
   const { t } = useTranslation('settings');
   const status = authStatus.loading ? t('agents.authStatus.checking')
     : authStatus.authenticated ? t('agents.authStatus.connected') : t('agents.authStatus.disconnected');
   const description = authStatus.loading ? t('agents.authStatus.checkingAuth')
     : authStatus.authenticated ? t('agents.authStatus.loggedInAs', { email: authStatus.email || t('agents.authStatus.authenticatedUser') })
       : authStatus.method === 'api_key' ? t('agents.authStatus.notConnected')
-        : t('agents.authStatus.loginInTerminal', { agent: agent === 'claude' ? 'Claude' : agent });
+        : t('agents.authStatus.loginInTerminal');
   // Being signed out is already explained by the status row, not a raw CLI diagnostic.
   const showError = authStatus.error && !/not authenticated|not logged in|claude.*\/login|configure ANTHROPIC_API_KEY/i.test(authStatus.error);
   return (

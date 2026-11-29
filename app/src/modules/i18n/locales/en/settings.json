@@ -429,7 +429,7 @@
       "checkingAuth": "Checking authentication status...",
       "loggedInAs": "Logged in as {{email}}",
       "authenticatedUser": "authenticated user",
-      "loginInTerminal": "Not signed in. Open the terminal at the top right of the workspace, run claude, then type /login to sign in to your {{agent}} account."
+      "loginInTerminal": "Not signed in. Sign in from the terminal."
     },
     "account": {
       "claude": {
