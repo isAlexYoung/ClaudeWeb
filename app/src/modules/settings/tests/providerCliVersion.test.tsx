@@ -406,7 +406,6 @@ describe('AccountContent CLI version row', () => {
           loading: false,
           installedVersion: '2.1.295',
         }}
-        onLogin={() => {}}
       />,
     );
 

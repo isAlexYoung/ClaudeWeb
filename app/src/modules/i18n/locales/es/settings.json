@@ -406,14 +406,6 @@
         "settings_file": "Para usar la suscripción, quita {{variable}} del bloque \"env\" de ~/.claude/settings.json."
       }
     },
-    "login": {
-      "title": "Iniciar sesión",
-      "reAuthenticate": "Volver a autenticar",
-      "description": "Inicia sesión en tu cuenta de {{agent}} para activar las funciones de IA",
-      "reAuthDescription": "Inicia sesión con otra cuenta o actualiza las credenciales",
-      "button": "Iniciar sesión",
-      "reLoginButton": "Volver a iniciar sesión"
-    },
     "error": "Error: {{error}}"
   },
   "permissions": {

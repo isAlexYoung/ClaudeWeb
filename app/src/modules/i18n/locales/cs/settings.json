@@ -365,14 +365,6 @@
         "unconfirmed": "Ze serveru nepřišla žádná odpověď ({{error}}). Aktualizace mohla přesto proběhnout; verze výše je poslední, kterou server nahlásil."
       }
     },
-    "login": {
-      "title": "Přihlášení",
-      "reAuthenticate": "Znovu ověřit",
-      "description": "Přihlaste se ke svému účtu {{agent}} a zapněte funkce AI",
-      "reAuthDescription": "Přihlaste se jiným účtem nebo obnovte přihlašovací údaje",
-      "button": "Přihlásit se",
-      "reLoginButton": "Přihlásit znovu"
-    },
     "error": "Chyba: {{error}}"
   },
   "permissions": {

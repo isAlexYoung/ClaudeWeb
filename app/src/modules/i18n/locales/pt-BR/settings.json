@@ -405,14 +405,6 @@
         "settings_file": "Para usar a assinatura, remova {{variable}} do bloco \"env\" de ~/.claude/settings.json."
       }
     },
-    "login": {
-      "title": "Entrar",
-      "reAuthenticate": "Reautenticar",
-      "description": "Entre na sua conta {{agent}} para habilitar recursos de IA",
-      "reAuthDescription": "Entre com uma conta diferente ou atualize as credenciais",
-      "button": "Entrar",
-      "reLoginButton": "Entrar novamente"
-    },
     "error": "Erro: {{error}}"
   },
   "permissions": {

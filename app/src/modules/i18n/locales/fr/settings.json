@@ -367,14 +367,6 @@
         "unconfirmed": "Aucune réponse du serveur ({{error}}). La mise à jour a peut-être quand même eu lieu ; la version ci-dessus est la dernière signalée par le serveur."
       }
     },
-    "login": {
-      "title": "Connexion",
-      "reAuthenticate": "Se ré-authentifier",
-      "description": "Connectez-vous à votre compte {{agent}} pour activer les fonctionnalités IA",
-      "reAuthDescription": "Connectez-vous avec un autre compte ou actualisez les identifiants",
-      "button": "Se connecter",
-      "reLoginButton": "Se reconnecter"
-    },
     "error": "Erreur : {{error}}"
   },
   "permissions": {

@@ -365,14 +365,6 @@
         "unconfirmed": "Sunucudan yanıt gelmedi ({{error}}). Güncelleme yine de çalışmış olabilir; yukarıdaki sürüm, sunucunun en son bildirdiği sürümdür."
       }
     },
-    "login": {
-      "title": "Giriş Yap",
-      "reAuthenticate": "Yeniden Kimlik Doğrula",
-      "description": "AI özelliklerini etkinleştirmek için {{agent}} hesabına giriş yap",
-      "reAuthDescription": "Farklı bir hesapla giriş yap veya kimlik bilgilerini yenile",
-      "button": "Giriş Yap",
-      "reLoginButton": "Tekrar Giriş Yap"
-    },
     "error": "Hata: {{error}}"
   },
   "permissions": {

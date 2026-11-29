@@ -392,14 +392,6 @@
         "unconfirmed": "Tidak ada jawaban dari server ({{error}}). Pembaruan mungkin tetap berjalan; versi di atas adalah yang terakhir dilaporkan server."
       }
     },
-    "login": {
-      "title": "Masuk",
-      "reAuthenticate": "Autentikasi ulang",
-      "description": "Masuk ke akun {{agent}} untuk mengaktifkan fitur AI",
-      "reAuthDescription": "Masuk dengan akun lain atau perbarui kredensial",
-      "button": "Masuk",
-      "reLoginButton": "Masuk kembali"
-    },
     "error": "Kesalahan: {{error}}"
   },
   "permissions": {

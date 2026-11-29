@@ -12,7 +12,7 @@ import {
   writeUserPreferences,
 } from '@/shared/userSettings';
 import { useProviderAuthStatus } from '@/modules/provider-auth';
-import type { AgentProvider, ClaudePermissionsState, CodeEditorSettingsState, NotificationPreferencesState, ProjectSortOrder, SettingsMainTab } from '@/shared/types';
+import type { ClaudePermissionsState, CodeEditorSettingsState, NotificationPreferencesState, ProjectSortOrder, SettingsMainTab } from '@/shared/types';
 
 type ThemeContextValue = {
   isDarkMode: boolean;
@@ -35,8 +35,6 @@ type NotificationPreferencesResponse = {
   success?: boolean;
   preferences?: NotificationPreferencesState;
 };
-
-type ActiveLoginProvider = AgentProvider | '';
 
 const KNOWN_MAIN_TABS: SettingsMainTab[] = ['agents', 'appearance', 'usage', 'claude', 'tasks', 'notifications', 'plugins', 'backup', 'about'];
 
@@ -109,11 +107,8 @@ export function useSettingsController({ isOpen, initialTab }: UseSettingsControl
     createDefaultNotificationPreferences()
   ));
 
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [loginProvider, setLoginProvider] = useState<ActiveLoginProvider>('');
   const {
     providerAuthStatus,
-    checkProviderAuthStatus,
     refreshProviderAuthStatuses,
   } = useProviderAuthStatus();
 
@@ -150,27 +145,6 @@ export function useSettingsController({ isOpen, initialTab }: UseSettingsControl
       setProjectSortOrder('name');
     }
   }, []);
-
-  const openLoginForProvider = useCallback((provider: AgentProvider) => {
-    setLoginProvider(provider);
-    setShowLoginModal(true);
-  }, []);
-
-  const handleLoginComplete = useCallback((exitCode: number) => {
-    if (!loginProvider) {
-      return;
-    }
-
-    void (async () => {
-      const authStatus = await checkProviderAuthStatus(loginProvider);
-
-      if (exitCode !== 0) {
-        console.warn(`Login process exited with code ${exitCode}; refreshing auth status before setting save status.`);
-      }
-
-      setSaveStatus(authStatus.authenticated ? 'success' : 'error');
-    })();
-  }, [checkProviderAuthStatus, loginProvider]);
 
   const saveSettings = useCallback(async () => {
     setSaveStatus(null);
@@ -309,10 +283,5 @@ export function useSettingsController({ isOpen, initialTab }: UseSettingsControl
     notificationPreferences,
     setNotificationPreferences,
     providerAuthStatus,
-    openLoginForProvider,
-    showLoginModal,
-    setShowLoginModal,
-    loginProvider,
-    handleLoginComplete,
   };
 }

@@ -36,7 +36,6 @@ export default function AgentCategoryContentSection({
         <AccountContent
           agent={selectedAgent}
           authStatus={agentContextById[selectedAgent].authStatus}
-          onLogin={agentContextById[selectedAgent].onLogin}
         />
       )}
 

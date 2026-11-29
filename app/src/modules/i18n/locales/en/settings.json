@@ -428,7 +428,8 @@
       "disconnected": "Disconnected",
       "checkingAuth": "Checking authentication status...",
       "loggedInAs": "Logged in as {{email}}",
-      "authenticatedUser": "authenticated user"
+      "authenticatedUser": "authenticated user",
+      "loginInTerminal": "Not signed in. Open the terminal at the top right of the workspace, run claude, then type /login to sign in to your {{agent}} account."
     },
     "account": {
       "claude": {
@@ -488,14 +489,6 @@
         "process_env": "To use the subscription, unset {{variable}} where the server is started (.env, shell profile, service unit) and restart the server.",
         "settings_file": "To use the subscription, remove {{variable}} from the \"env\" block of ~/.claude/settings.json."
       }
-    },
-    "login": {
-      "title": "Login",
-      "reAuthenticate": "Re-authenticate",
-      "description": "Sign in to your {{agent}} account to enable AI features",
-      "reAuthDescription": "Sign in with a different account or refresh credentials",
-      "button": "Login",
-      "reLoginButton": "Re-login"
     },
     "error": "Error: {{error}}"
   },

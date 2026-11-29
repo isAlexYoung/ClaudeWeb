@@ -396,14 +396,6 @@
         "unconfirmed": "伺服器沒有回應（{{error}}）。更新可能已經執行；上方是伺服器最後回報的版本。"
       }
     },
-    "login": {
-      "title": "登入",
-      "reAuthenticate": "重新驗證",
-      "description": "登入您的 {{agent}} 帳戶以啟用 AI 功能",
-      "reAuthDescription": "使用其他帳戶登入或重新整理憑證",
-      "button": "登入",
-      "reLoginButton": "重新登入"
-    },
     "error": "錯誤：{{error}}"
   },
   "permissions": {

@@ -364,14 +364,6 @@
         "unconfirmed": "Vom Server kam keine Antwort ({{error}}). Das Update kann trotzdem gelaufen sein; die Version oben ist die zuletzt vom Server gemeldete."
       }
     },
-    "login": {
-      "title": "Anmelden",
-      "reAuthenticate": "Erneut authentifizieren",
-      "description": "Meld dich bei deinem {{agent}}-Konto an, um KI-Funktionen zu aktivieren",
-      "reAuthDescription": "Mit einem anderen Konto anmelden oder Anmeldedaten aktualisieren",
-      "button": "Anmelden",
-      "reLoginButton": "Erneut anmelden"
-    },
     "error": "Fehler: {{error}}"
   },
   "permissions": {

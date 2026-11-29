@@ -406,14 +406,6 @@
         "settings_file": "כדי להשתמש במנוי, יש להסיר את {{variable}} מבלוק \"env\" בקובץ ~/.claude/settings.json."
       }
     },
-    "login": {
-      "title": "התחברות",
-      "reAuthenticate": "אימות מחדש",
-      "description": "התחברות לחשבון {{agent}} כדי להפעיל יכולות AI",
-      "reAuthDescription": "התחברות עם חשבון אחר או רענון פרטי ההתחברות",
-      "button": "התחברות",
-      "reLoginButton": "התחברות מחדש"
-    },
     "error": "שגיאה: {{error}}"
   },
   "permissions": {

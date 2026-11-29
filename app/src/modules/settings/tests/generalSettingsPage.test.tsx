@@ -11,11 +11,9 @@ vi.mock('@/modules/settings/tabs/LoginDevicesSection', () => ({ default: () => <
 vi.mock('@/modules/settings/tabs/agents-settings/ClaudeNameField', () => ({ default: () => <input aria-label="What should Claude call you?" /> }));
 
 describe('Account settings', () => {
-  it('keeps profile, Claude name and sign-in together without unrelated extension or permission settings', () => {
-    const login = vi.fn();
+  it('keeps profile, Claude name and sign-in status together, and points to the terminal to sign in', () => {
     render(<AgentsSettingsTab
       providerAuthStatus={{ claude: { authenticated: false, loading: false, email: null, method: null, error: 'Claude CLI is not authenticated. Run claude /login', installedVersion: '2.1.325' } }}
-      onProviderLogin={login}
     />);
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByText('2.1.325', { exact: false })).toBeNull();
@@ -23,8 +21,9 @@ describe('Account settings', () => {
     expect(screen.getByLabelText('What should Claude call you?')).toBeTruthy();
     expect(screen.getByText('Signed-in devices')).toBeTruthy();
     expect(screen.queryByRole('switch')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^Login$/ }));
-    expect(login).toHaveBeenCalledWith('claude');
+    // Signing in happens in the workspace terminal; Settings has no login button any more.
+    expect(screen.queryByRole('button', { name: /login/i })).toBeNull();
+    expect(screen.getByText(/open the terminal at the top right/i)).toBeTruthy();
   });
 
   it('keeps notification controls functional without decorative icons or checkboxes', async () => {

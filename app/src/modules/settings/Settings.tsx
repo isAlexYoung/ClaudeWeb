@@ -3,7 +3,6 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
-import { ProviderLoginModal } from '@/modules/provider-auth';
 import { useOptionalPlugins } from '@/modules/plugins';
 import { Button } from '@/shared/ui';
 import { api } from '@/shared/api';
@@ -67,11 +66,6 @@ function Settings({ isOpen, onClose, projects = [], initialTab = 'agents', onArc
     notificationPreferences,
     setNotificationPreferences,
     providerAuthStatus,
-    openLoginForProvider,
-    showLoginModal,
-    setShowLoginModal,
-    loginProvider,
-    handleLoginComplete,
   } = useSettingsController({
     isOpen,
     initialTab
@@ -191,8 +185,6 @@ function Settings({ isOpen, onClose, projects = [], initialTab = 'agents', onArc
     return null;
   }
 
-  const isAuthenticated = Boolean(loginProvider && providerAuthStatus[loginProvider].authenticated);
-
   return (
     <div
       className={`motion-modal modal-backdrop fixed inset-0 z-[9999] flex items-center justify-center bg-background/80 backdrop-blur-sm md:p-4 ${
@@ -250,10 +242,7 @@ function Settings({ isOpen, onClose, projects = [], initialTab = 'agents', onArc
 
 
               {activeTab === 'agents' && (
-                <AgentsSettingsTab
-                  providerAuthStatus={providerAuthStatus}
-                  onProviderLogin={openLoginForProvider}
-                />
+                <AgentsSettingsTab providerAuthStatus={providerAuthStatus} />
               )}
 
               {activeTab === 'tasks' && <TasksSettingsTab onArchiveChanged={onArchiveChanged} claudePermissions={claudePermissions} onClaudePermissionsChange={setClaudePermissions} />}
@@ -285,15 +274,6 @@ function Settings({ isOpen, onClose, projects = [], initialTab = 'agents', onArc
           </main>
         </div>
       </div>
-
-      <ProviderLoginModal
-        key={loginProvider || 'claude'}
-        isOpen={showLoginModal}
-        onClose={() => setShowLoginModal(false)}
-        provider={loginProvider || 'claude'}
-        onComplete={handleLoginComplete}
-        isAuthenticated={isAuthenticated}
-      />
 
     </div>
   );

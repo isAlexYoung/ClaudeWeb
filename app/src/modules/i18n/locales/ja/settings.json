@@ -364,14 +364,6 @@
         "unconfirmed": "サーバーから応答がありませんでした ({{error}})。アップデートは実行された可能性があります。上のバージョンはサーバーが最後に報告したものです。"
       }
     },
-    "login": {
-      "title": "ログイン",
-      "reAuthenticate": "再認証",
-      "description": "{{agent}}アカウントにサインインしてAI機能を有効にします",
-      "reAuthDescription": "別のアカウントでサインインするか、認証情報を更新します",
-      "button": "ログイン",
-      "reLoginButton": "再ログイン"
-    },
     "error": "エラー: {{error}}"
   },
   "permissions": {

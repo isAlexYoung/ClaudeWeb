@@ -364,14 +364,6 @@
         "unconfirmed": "Nessuna risposta dal server ({{error}}). L'aggiornamento potrebbe essere stato eseguito comunque; la versione qui sopra è l'ultima comunicata dal server."
       }
     },
-    "login": {
-      "title": "Accedi",
-      "reAuthenticate": "Ri-autenticati",
-      "description": "Accedi al tuo account {{agent}} per abilitare le funzionalità AI",
-      "reAuthDescription": "Accedi con un account diverso o aggiorna le credenziali",
-      "button": "Accedi",
-      "reLoginButton": "Ri-accedi"
-    },
     "error": "Errore: {{error}}"
   },
   "permissions": {
