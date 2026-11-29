@@ -70,6 +70,7 @@ import { worktreesRoutes } from './modules/worktrees/index.js';
 import { providerMcpService } from './modules/providers/index.js';
 import { initializeDatabase, sessionsDb } from './modules/database/index.js';
 import { configureWebPush } from './modules/notifications/index.js';
+import { seedClaudeEnvironmentMemory } from './modules/claude-memory/index.js';
 
 const __dirname = getModuleDirectory(import.meta.url);
 // The server source runs from /server, while the compiled output runs from /dist-server/server.
@@ -426,6 +427,17 @@ async function startServer() {
             console.log(`${terminalTextStyles.info('[INFO]')} Installed at: ${terminalTextStyles.dim(appInstallPath)}`);
             console.log(`${terminalTextStyles.tip('[TIP]')}  Run "claudeweb status" for full configuration details`);
             console.log('');
+
+            // An installed server (not a development checkout) tells Claude, once, through its
+            // user memory that it runs on this Linux server and can reach the user's computer
+            // through CMCP. CLAUDEWEB_CLAUDE_MEMORY=off skips it.
+            if (isProduction && process.platform === 'linux' && process.env.CLAUDEWEB_CLAUDE_MEMORY !== 'off') {
+                seedClaudeEnvironmentMemory().then((result) => {
+                    if (result === 'added' || result === 'updated') console.log(`${terminalTextStyles.info('[INFO]')} Claude memory: environment note ${result}`);
+                }).catch((error) => {
+                    console.warn('[WARN] Could not write the environment note to Claude memory:', getErrorMessage(error));
+                });
+            }
 
             // Start watching the projects folder for changes
             await initializeSessionsWatcher();

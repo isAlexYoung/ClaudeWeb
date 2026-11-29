@@ -100,6 +100,9 @@
 .clawd-composer-lane { display: flex; justify-content: flex-end; max-width: 54.25rem; margin: 0 auto; padding: 0 20px; }
 .clawd-composer { pointer-events: auto; margin-bottom: -2px; }
 .workspace-chat-has-clawd .chat-messages-pane { padding-bottom: 80px; }
+/* The composer and everything it opens (the quota ring's popover, command lists) stay above Clawd:
+   the composer is its own stacking context, so a popover's z-index only counts inside it. */
+.workspace-chat-has-clawd .chat-composer-shell { z-index: 16; }
 
 @media (max-width: 640px) {
   .clawd-composer .clawd-sprite { width: 52px !important; height: 52px !important; }
