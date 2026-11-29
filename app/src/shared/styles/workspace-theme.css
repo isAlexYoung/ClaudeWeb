@@ -276,6 +276,22 @@
 .workspace-folder-menu small { display: block; font-size: 10px; color: hsl(var(--muted-foreground)); margin-top: 3px; }
 .workspace-folder-projects { min-height: 0; overflow-y: auto; border-top: 1px solid var(--workspace-line); }
 .workspace-folder-menu .workspace-folder-create { border-top: 1px solid var(--workspace-line); border-radius: 0 0 7px 7px; margin-top: 3px; }
+/* Code landing card, collapsed: the folder the next task starts in. */
+.workspace-home-folders-list { list-style: none; margin: 0; padding: 0; }
+.workspace-home-folders-list[data-expanded] { max-height: min(360px, 45dvh); overflow-y: auto; overscroll-behavior: contain; }
+.workspace-home-folders-list li + li { border-top: 1px solid var(--workspace-line); }
+.workspace-home-folders-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border-radius: 8px; text-align: left; font-size: 14px; color: hsl(var(--foreground)); }
+.workspace-home-folders-list button:hover { background: var(--workspace-hover); }
+.workspace-home-folders-list button > svg { flex-shrink: 0; color: hsl(var(--muted-foreground)); }
+.workspace-home-folders-list button > svg:last-child:not(:first-child) { color: hsl(var(--foreground)); }
+.workspace-home-folders-list button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-home-folders-none { padding: 10px; color: hsl(var(--muted-foreground)); font-size: 12px; }
+.workspace-home-folders-more { display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 10px; border-top: 1px solid var(--workspace-line); color: hsl(var(--muted-foreground)); font-size: 12px; }
+.workspace-home-folders-more:hover { color: hsl(var(--foreground)); }
+.workspace-home-folders-filter { display: flex; align-items: center; gap: 8px; margin: 0 4px 6px; padding: 6px 10px; border: 1px solid var(--workspace-line); border-radius: 8px; color: hsl(var(--muted-foreground)); }
+.workspace-home-folders-filter input { flex: 1; min-width: 0; background: transparent; outline: none; border: 0; font-size: 13px; color: hsl(var(--foreground)); }
+.workspace-home-folders-filter:focus-within { border-color: hsl(var(--ring)); }
+.workspace-home-folders button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; border-radius: 8px; }
 @media (max-width: 480px) {
   .workspace-code-home-content { padding: 20px 14px; }
   .workspace-folder-trigger { gap: 4px; max-width: 120px; font-size: 11px; }

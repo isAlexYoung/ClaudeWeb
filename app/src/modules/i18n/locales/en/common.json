@@ -32,7 +32,15 @@
     "loading": "Loading usage history",
     "loadingQuota": "Loading account limits…",
     "error": "Usage history is temporarily unavailable. You can still choose a project and start working.",
-    "empty": "No Code usage recorded in this period. Start a project conversation to see activity here."
+    "empty": "No Code usage recorded in this period. Start a project conversation to see activity here.",
+    "folders": "Project folders",
+    "hideUsage": "Collapse to project folders",
+    "showUsage": "Show usage",
+    "showMoreFolders_one": "Show {{count}} more folder",
+    "showMoreFolders_other": "Show {{count}} more folders",
+    "showFewerFolders": "Show fewer",
+    "filterFolders": "Filter folders",
+    "noFolders": "No matching folders"
   },
   "buttons": {
     "save": "Save",

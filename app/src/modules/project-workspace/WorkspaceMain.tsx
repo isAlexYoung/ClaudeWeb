@@ -19,6 +19,7 @@ import IntegratedWorkspaceHeader from '@/modules/project-workspace/IntegratedWor
 import WorkspaceContextInspector from '@/modules/project-workspace/WorkspaceContextInspector';
 import WorkspaceInspectorDock from '@/modules/project-workspace/WorkspaceInspectorDock';
 import WorkspaceProjectPicker from '@/modules/project-workspace/WorkspaceProjectPicker';
+import WorkspaceFolderList from '@/modules/project-workspace/WorkspaceFolderList';
 import { UsageDashboard } from '@/modules/usage-dashboard';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import WorkspaceStateView from '@/modules/project-workspace/WorkspaceStateView';
@@ -595,7 +596,7 @@ function WorkspaceMain({
                 <div className={`h-full ${activeTab === 'chat' ? 'block' : 'hidden'}`}>
                   <WorkspaceErrorBoundary showDetails>
                     <ChatInterface
-                      homeContent={isCodeHome ? <UsageDashboard /> : undefined}
+                      homeContent={isCodeHome ? <UsageDashboard folders={<WorkspaceFolderList />} /> : undefined}
                       composerLeading={isCodeHome ? <WorkspaceProjectPicker /> : undefined}
                       hideComposer={splitOpen}
                       compactLayout={splitOpen}

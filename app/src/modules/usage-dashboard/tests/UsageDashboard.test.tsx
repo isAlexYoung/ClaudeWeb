@@ -19,7 +19,7 @@ const data = (range: UsageDashboardRange = 'all', messages = 10): UsageDashboard
 });
 const response = (value = data()) => ({ ok: true, json: async () => value }) as Response;
 
-beforeEach(async () => { await i18n.changeLanguage('en'); });
+beforeEach(async () => { localStorage.clear(); await i18n.changeLanguage('en'); });
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('Code home usage dashboard', () => {
@@ -102,6 +102,36 @@ describe('Code home usage dashboard', () => {
     expect(screen.getByRole('img', { name: 'Tokens by date and model' })).toBeTruthy();
     expect(screen.getByText('100.0%')).toBeTruthy();
     expect(screen.getByText('Cache: 100 read · 100 written')).toBeTruthy();
+  });
+
+  it('collapses to the folder list, remembers it, and loads history only when shown', async () => {
+    const request = vi.spyOn(api, 'usageDashboard').mockResolvedValue(response());
+    const view = render(<UsageDashboard folders={<p>folder list</p>} />);
+    await screen.findByText('Model messages');
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse to project folders' }));
+    expect(screen.getByText('folder list')).toBeTruthy();
+    expect(screen.queryByRole('tablist')).toBeNull();
+    const show = screen.getByRole('button', { name: 'Show usage' });
+    expect(show.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(show);
+    view.unmount();
+    request.mockClear();
+    render(<UsageDashboard folders={<p>folder list</p>} />);
+    expect(screen.getByText('folder list')).toBeTruthy();
+    await act(async () => {});
+    expect(request).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Show usage' }));
+    await screen.findByText('Model messages');
+    expect(screen.queryByText('folder list')).toBeNull();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no collapse without a folder list', async () => {
+    localStorage.setItem('claudeweb-usage-collapsed', '1');
+    vi.spyOn(api, 'usageDashboard').mockResolvedValue(response());
+    render(<UsageDashboard />);
+    await screen.findByText('Model messages');
+    expect(screen.queryByRole('button', { name: 'Collapse to project folders' })).toBeNull();
   });
 
   it('uses Chinese labels and profile name in Chinese mode', async () => {

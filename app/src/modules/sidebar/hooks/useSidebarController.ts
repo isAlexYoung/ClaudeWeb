@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { TFunction } from 'i18next';
 
 import { api } from '@/shared/api';
-import { CHAT_WORKSPACE_PATH } from '@/shared/constants';
+import { CHAT_WORKSPACE_PATH, CODE_WORKSPACE_PATH } from '@/shared/constants';
 import { subscribeToUserPreferences } from '@/shared/userSettings';
 import { usePaletteOps } from '@/modules/command-palette';
 import type { ArchivedProjectListItem, ArchivedSessionListItem, ConversationProjectResult, ConversationSearchResults, LLMProvider, Project, ProjectSession, ProjectSortOrder, RecentConversationListItem, RecentConversationsQuery, SearchProgress, ActiveSidebarRename, PendingSidebarDeletion, SessionTitleSearchResult, SessionWithProvider, SidebarSearchMode, SidebarSessionSelection } from '@/shared/types';
@@ -188,7 +188,8 @@ export function useSidebarController({
     setInitialSessionsLoaded(new Set());
   }, [projects]);
 
-  const selectedIsChatWorkspace = (selectedProject?.fullPath || selectedProject?.path || '').replace(/\/+$/, '') === CHAT_WORKSPACE_PATH;
+  const selectedPath = (selectedProject?.fullPath || selectedProject?.path || '').replace(/\/+$/, '');
+  const selectedIsWorkspaceHome = selectedPath === CHAT_WORKSPACE_PATH || selectedPath === CODE_WORKSPACE_PATH;
 
   useEffect(() => {
     // Auto-expand only when the selected project identity changes.
@@ -200,10 +201,10 @@ export function useSidebarController({
     selectionExpansion.current.projectId = selectedProjectId;
     if (!selectedProjectId) return;
     selectionExpansion.current.seenSelection = true;
-    // New chat selects the chat working directory. Older ClaudeWeb installs kept
-    // projects there too, so it can show as a project; opening it on every New
-    // chat would look as if that project had been picked.
-    if (selectedIsChatWorkspace) return;
+    // New chat selects the Chat or Code working directory. Both can show as a
+    // project (Code always does; older installs kept projects in the Chat one),
+    // and opening it on every New chat would look as if that project had been picked.
+    if (selectedIsWorkspaceHome) return;
     // A saved set is authoritative on reload, including an intentionally empty set.
     if (isInitialSelection && restoredExpandedProjects.current !== null) return;
 
@@ -215,7 +216,7 @@ export function useSidebarController({
       next.add(selectedProjectId);
       return next;
     });
-  }, [selectedProject?.projectId, selectedIsChatWorkspace]);
+  }, [selectedProject?.projectId, selectedIsWorkspaceHome]);
 
   useEffect(() => {
     if (projects.length > 0 && !isLoading) {

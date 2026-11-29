@@ -32,7 +32,15 @@
     "loading": "正在读取用量历史",
     "loadingQuota": "正在查询账号额度…",
     "error": "暂时无法读取用量历史，你仍可选择项目并开始工作。",
-    "empty": "这个时间范围内还没有 Code 用量，开始项目对话后即可在这里查看。"
+    "empty": "这个时间范围内还没有 Code 用量，开始项目对话后即可在这里查看。",
+    "folders": "项目文件夹",
+    "hideUsage": "收起，只显示项目文件夹",
+    "showUsage": "展开用量",
+    "showMoreFolders_one": "展开其余 {{count}} 个文件夹",
+    "showMoreFolders_other": "展开其余 {{count}} 个文件夹",
+    "showFewerFolders": "收起",
+    "filterFolders": "筛选文件夹",
+    "noFolders": "没有匹配的文件夹"
   },
   "buttons": {
     "save": "保存",

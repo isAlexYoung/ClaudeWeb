@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
+import { ChevronsDownUp, ChevronsUpDown, Sparkles } from 'lucide-react';
 
 import { api } from '@/shared/api';
 import { CHAT_WORKSPACE_PATH } from '@/shared/constants';
@@ -15,9 +15,19 @@ import '@/modules/usage-dashboard/usage-dashboard.css';
 type Tab = 'overview' | 'models' | 'quota';
 const TABS: Tab[] = ['overview', 'models', 'quota'];
 const RANGES: UsageDashboardRange[] = ['all', '30', '7'];
+const COLLAPSED_KEY = 'claudeweb-usage-collapsed';
+
+function readCollapsed(): boolean {
+  try { return localStorage.getItem(COLLAPSED_KEY) === '1'; } catch { return false; }
+}
+
+type UsageDashboardProps = {
+  /** Shown instead of the usage card when it is collapsed; without it the card cannot collapse. */
+  folders?: ReactNode;
+};
 
 /** Used by project-workspace's Code-mode landing page; local history and subscription quota fail independently. */
-export function UsageDashboard() {
+export function UsageDashboard({ folders }: UsageDashboardProps = {}) {
   const { t, i18n } = useTranslation('common');
   const profile = useWorkspaceProfile();
   const quota = useSubscriptionQuota();
@@ -31,12 +41,31 @@ export function UsageDashboard() {
   const [history, setHistory] = useState<{ key: string; data?: UsageDashboardData; error?: boolean } | null>(null);
   // Incrementing restarts only the local-history request.
   const [retry, setRetry] = useState(0);
+  // Collapsed shows only the folder list; remembered in this browser.
+  const [collapsedPreference, setCollapsedPreference] = useState(readCollapsed);
+  const collapsed = Boolean(folders) && collapsedPreference;
+  // The toggle moves between the two layouts; keep keyboard focus on it.
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const refocusToggle = useRef(false);
+  useEffect(() => {
+    if (!refocusToggle.current) return;
+    refocusToggle.current = false;
+    toggleRef.current?.focus();
+  }, [collapsed]);
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    refocusToggle.current = true;
+    setCollapsedPreference(next);
+    try { localStorage.setItem(COLLAPSED_KEY, next ? '1' : '0'); } catch { /* The choice still applies until reload. */ }
+  };
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const requestKey = `${range}:${timeZone}:${retry}`;
   const loading = history?.key !== requestKey;
   const error = history?.key === requestKey && history.error;
   const data = history?.key === requestKey ? history.data : null;
   useEffect(() => {
+    // A collapsed card shows no history, so it asks for none until it opens.
+    if (collapsed) return;
     let active = true;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const load = async (attempt = 0) => {
@@ -64,7 +93,7 @@ export function UsageDashboard() {
     };
     void load();
     return () => { active = false; clearTimeout(retryTimer); };
-  }, [range, timeZone, requestKey]);
+  }, [range, timeZone, requestKey, collapsed]);
   const number = new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 });
   const integer = new Intl.NumberFormat(i18n.language);
   const summary = data?.summary;
@@ -76,9 +105,23 @@ export function UsageDashboard() {
     [t('usageDashboard.peakHour'), summary.peakHour === null ? '—' : new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, 0, 1, summary.peakHour)))],
     [t('usageDashboard.topModel'), summary.topModel?.replace(/^claude-/, '') ?? '—'],
   ] : [];
+  const toggle = folders ? <button type="button" ref={toggleRef} className="usage-collapse" aria-expanded={!collapsed} aria-label={t(collapsed ? 'usageDashboard.showUsage' : 'usageDashboard.hideUsage')}
+    title={t(collapsed ? 'usageDashboard.showUsage' : 'usageDashboard.hideUsage')} onClick={toggleCollapsed}>
+    {collapsed ? <ChevronsUpDown size={15} aria-hidden="true" /> : <ChevronsDownUp size={15} aria-hidden="true" />}
+  </button> : null;
+  const greeting = <ClawdHeading mode="code"><h1 className="usage-greeting"><Sparkles aria-hidden="true" />{t(profile.displayName.trim() ? 'usageDashboard.greetingNamed' : 'usageDashboard.greeting', { name: profile.displayName.trim() })}</h1></ClawdHeading>;
+  if (collapsed) return (
+    <div className="usage-home">
+      {greeting}
+      <section className="usage-dashboard usage-dashboard-collapsed" aria-label={t('usageDashboard.folders')}>
+        <div className="usage-folders-head"><span>{t('usageDashboard.folders')}</span>{toggle}</div>
+        {folders}
+      </section>
+    </div>
+  );
   return (
     <div className="usage-home">
-      <ClawdHeading mode="code"><h1 className="usage-greeting"><Sparkles aria-hidden="true" />{t(profile.displayName.trim() ? 'usageDashboard.greetingNamed' : 'usageDashboard.greeting', { name: profile.displayName.trim() })}</h1></ClawdHeading>
+      {greeting}
       <section className="usage-dashboard" aria-label={t('usageDashboard.title')}>
         <div className="usage-toolbar">
           <div role="tablist" aria-label={t('usageDashboard.title')} ref={tabsRef} onKeyDown={(event) => {
@@ -91,9 +134,12 @@ export function UsageDashboard() {
           }}>
             {TABS.map((value) => <button key={value} id={`${id}-${value}`} type="button" role="tab" aria-selected={tab === value} aria-controls={`${id}-panel`} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)}>{t(`usageDashboard.${value}`)}</button>)}
           </div>
-          {tab !== 'quota' && <div className="usage-ranges" role="group" aria-label={t('usageDashboard.period')}>
-            {RANGES.map((value) => <button key={value} type="button" aria-pressed={range === value} onClick={() => setRange(value)}>{t(`usageDashboard.range${value}`)}</button>)}
-          </div>}
+          <div className="usage-toolbar-end">
+            {tab !== 'quota' && <div className="usage-ranges" role="group" aria-label={t('usageDashboard.period')}>
+              {RANGES.map((value) => <button key={value} type="button" aria-pressed={range === value} onClick={() => setRange(value)}>{t(`usageDashboard.range${value}`)}</button>)}
+            </div>}
+            {toggle}
+          </div>
         </div>
         <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>
           {tab === 'quota' ? <>

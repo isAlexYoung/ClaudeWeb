@@ -338,6 +338,16 @@ test('New chat selecting the chat directory does not open it as a project, a rea
   assert.equal(view.result.current.isProjectExpanded(PROJECTS[0].projectId), true);
 });
 
+test('New chat in Code selecting the Code directory does not open the Code project', () => {
+  const codeDirectory = { projectId: 'code-dir', displayName: 'Code', fullPath: '/home/claudeweb/Code', path: '/home/claudeweb/Code' } as unknown as Project;
+  const view = renderController(vi.fn(), { ...IDLE, selectedProject: codeDirectory });
+  assert.equal(view.result.current.isProjectExpanded('code-dir'), false);
+  view.rerender({ ...IDLE, selectedProject: { ...PROJECTS[0] } });
+  view.rerender({ ...IDLE, selectedProject: codeDirectory });
+  assert.equal(view.result.current.isProjectExpanded('code-dir'), false);
+  assert.equal(view.result.current.isProjectExpanded(PROJECTS[0].projectId), true);
+});
+
 test('several projects can be open at once, each opened and closed on its own', () => {
   const { result } = renderController();
   act(() => result.current.toggleProject('project-1'));
