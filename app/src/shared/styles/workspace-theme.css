@@ -638,6 +638,16 @@
 .browser-panel-clip > button { float: right; margin: 0 0 8px 12px; padding: 2px 10px; }
 .browser-panel-clip textarea { margin-top: 8px; width: 100%; height: 96px; padding: 8px; background: #020617; color: inherit; }
 .browser-panel-clip img { margin-top: 8px; max-height: 192px; max-width: 100%; }
+/* Paste text: a small button over the page's bottom-right corner (clear of the browser's own toolbar),
+   a box to paste into, and a short confirmation once text reached the remote browser. */
+.browser-panel-paste-button { position: absolute; z-index: 2; right: 12px; bottom: 12px; padding: 5px 12px; border: 1px solid #475569; border-radius: 999px; background: #0f172acc; color: #e2e8f0; font-size: 12px; opacity: .8; box-shadow: 0 4px 14px #0005; }
+.browser-panel-paste-button:hover, .browser-panel-paste-button:focus-visible { opacity: 1; }
+.browser-panel-paste p { margin: 0; line-height: 1.5; }
+.browser-panel-paste-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.browser-panel-paste-actions button { border-radius: 6px; padding: 4px 12px; border: 1px solid #475569; color: inherit; }
+.browser-panel-paste-actions button:last-child { border-color: transparent; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.browser-panel-paste-actions button:disabled { opacity: .5; }
+.browser-panel-toast { position: absolute; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: #0f172ae6; color: #e2e8f0; font-size: 12px; white-space: nowrap; box-shadow: 0 4px 14px #0005; }
 /* TaskMaster board: back to the conversation, and the empty state in the theme's own colours. */
 .workspace-taskmaster-bar { display: flex; align-items: center; padding: 10px 16px 0; }
 .workspace-taskmaster-back { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; color: hsl(var(--muted-foreground)); font-size: 14px; }

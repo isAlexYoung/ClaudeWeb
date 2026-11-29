@@ -66,7 +66,7 @@ export function bindBrowserClipboard({ host, proxy, rfb, copy, paste, error }: B
       waiting = true; proxy.value = ''; proxy.focus({ preventScroll: true });
       timer = setTimeout(() => {
         if (!waiting || disposed) return;
-        waiting = false; releaseModifiers(); rfb.focus(); error(new Error('LOCAL_DENIED'));
+        waiting = false; releaseModifiers(); rfb.focus(); error(new Error('PASTE_TIMEOUT'));
       }, 1500);
     } else {
       event.preventDefault();

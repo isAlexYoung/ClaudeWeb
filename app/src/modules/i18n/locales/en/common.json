@@ -609,8 +609,16 @@
         "IMAGE_EMPTY": "The clipboard is empty.",
         "IMAGE_TOO_LARGE": "The image is over the limit (PNG up to 1000 KiB, at most 4096 pixels per side and 3840×2160 in total) and was refused.",
         "IMAGE_RATE_LIMITED": "Too many image actions. Try again shortly (at most 6 per minute).",
-        "FILES_UNSUPPORTED": "Files cannot be pasted here. Only text and a single PNG image are supported; use the desktop file manager for files."
-      }
+        "FILES_UNSUPPORTED": "Files cannot be pasted here. Only text and a single PNG image are supported; use the desktop file manager for files.",
+        "PASTE_TIMEOUT": "Nothing was pasted. Click the browser view first, then press Ctrl+V, or use Paste text at the bottom right."
+      },
+      "pasteButton": "Paste text",
+      "pasteTitle": "Paste text below, then send it to the built-in browser. It goes where the browser is typing, such as the address bar.",
+      "pastePlaceholder": "Press Ctrl+V here, or right-click or long-press to paste",
+      "pasteSend": "Send to browser",
+      "pasteCancel": "Cancel",
+      "pasted": "Pasted into the built-in browser ({{count}} characters)",
+      "pastedImage": "Pasted the image into the built-in browser"
     },
     "desktop": {
       "stages": {
@@ -687,13 +695,21 @@
         "IMAGE_EMPTY": "The clipboard is empty.",
         "IMAGE_TOO_LARGE": "The image is over the limit (PNG up to 1000 KiB, at most 4096 pixels per side and 3840×2160 in total) and was refused.",
         "IMAGE_RATE_LIMITED": "Too many image actions. Try again shortly (at most 6 per minute).",
-        "FILES_UNSUPPORTED": "Files cannot be pasted here. Only text and a single PNG image are supported; use the desktop file manager for files."
+        "FILES_UNSUPPORTED": "Files cannot be pasted here. Only text and a single PNG image are supported; use the desktop file manager for files.",
+        "PASTE_TIMEOUT": "Nothing was pasted. Click the browser view first, then press Ctrl+V, or use Paste text at the bottom right."
       },
       "title": "ClaudeDesktop",
       "maximize": "Full screen",
       "restore": "Exit full screen",
       "minimize": "Minimize",
-      "close": "Close ClaudeDesktop"
+      "close": "Close ClaudeDesktop",
+      "pasteButton": "Paste text",
+      "pasteTitle": "Paste text below, then send it to the built-in browser. It goes where the browser is typing, such as the address bar.",
+      "pastePlaceholder": "Press Ctrl+V here, or right-click or long-press to paste",
+      "pasteSend": "Send to browser",
+      "pasteCancel": "Cancel",
+      "pasted": "Pasted into the built-in browser ({{count}} characters)",
+      "pastedImage": "Pasted the image into the built-in browser"
     }
   },
   "projectMemory": {

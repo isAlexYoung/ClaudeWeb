@@ -495,8 +495,16 @@
         "IMAGE_EMPTY": "剪贴板为空。",
         "IMAGE_TOO_LARGE": "图片超过上限（PNG 不超过 1000 KiB，单边不超过 4096 像素，总像素不超过 3840×2160），已拒绝。",
         "IMAGE_RATE_LIMITED": "图片操作过于频繁，请稍后重试（每分钟最多 6 次）。",
-        "FILES_UNSUPPORTED": "这里不能粘贴文件，只支持文字和单张 PNG 图片；文件请用桌面的文件管理器。"
-      }
+        "FILES_UNSUPPORTED": "这里不能粘贴文件，只支持文字和单张 PNG 图片；文件请用桌面的文件管理器。",
+        "PASTE_TIMEOUT": "没有收到粘贴内容。请先点一下浏览器画面再按 Ctrl+V，或点右下角的「粘贴文字」。"
+      },
+      "pasteButton": "粘贴文字",
+      "pasteTitle": "把文字粘贴到下面，再发送到内置浏览器；会粘贴到浏览器里当前的输入位置，比如地址栏。",
+      "pastePlaceholder": "在这里按 Ctrl+V，或右键、长按粘贴",
+      "pasteSend": "发送到浏览器",
+      "pasteCancel": "取消",
+      "pasted": "已粘贴到内置浏览器（{{count}} 个字符）",
+      "pastedImage": "已把图片粘贴到内置浏览器"
     },
     "desktop": {
       "stages": {
@@ -573,13 +581,21 @@
         "IMAGE_EMPTY": "剪贴板为空。",
         "IMAGE_TOO_LARGE": "图片超过上限（PNG 不超过 1000 KiB，单边不超过 4096 像素，总像素不超过 3840×2160），已拒绝。",
         "IMAGE_RATE_LIMITED": "图片操作过于频繁，请稍后重试（每分钟最多 6 次）。",
-        "FILES_UNSUPPORTED": "这里不能粘贴文件，只支持文字和单张 PNG 图片；文件请用桌面的文件管理器。"
+        "FILES_UNSUPPORTED": "这里不能粘贴文件，只支持文字和单张 PNG 图片；文件请用桌面的文件管理器。",
+        "PASTE_TIMEOUT": "没有收到粘贴内容。请先点一下浏览器画面再按 Ctrl+V，或点右下角的「粘贴文字」。"
       },
       "title": "ClaudeDesktop",
       "maximize": "全屏",
       "restore": "退出全屏",
       "minimize": "最小化",
-      "close": "关闭ClaudeDesktop"
+      "close": "关闭ClaudeDesktop",
+      "pasteButton": "粘贴文字",
+      "pasteTitle": "把文字粘贴到下面，再发送到内置浏览器；会粘贴到浏览器里当前的输入位置，比如地址栏。",
+      "pastePlaceholder": "在这里按 Ctrl+V，或右键、长按粘贴",
+      "pasteSend": "发送到浏览器",
+      "pasteCancel": "取消",
+      "pasted": "已粘贴到内置浏览器（{{count}} 个字符）",
+      "pastedImage": "已把图片粘贴到内置浏览器"
     }
   },
   "commandPalette": {

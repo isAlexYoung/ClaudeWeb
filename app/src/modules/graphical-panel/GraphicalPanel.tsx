@@ -44,6 +44,7 @@ const CLIP_CODES = [
   'EMPTY', 'NON_TEXT', 'TOO_LARGE', 'INVALID_UTF8', 'CONTROL_CHARACTERS', 'BUSY', 'RATE_LIMITED', 'GUI_INACTIVE',
   'UNAUTHORIZED', 'TIMEOUT', 'UNAVAILABLE', 'INVALID_REQUEST', 'LOCAL_DENIED', 'LOCAL_IMAGE_DENIED', 'NON_IMAGE',
   'UNSUPPORTED_FORMAT', 'INVALID_IMAGE', 'IMAGE_EMPTY', 'IMAGE_TOO_LARGE', 'IMAGE_RATE_LIMITED', 'FILES_UNSUPPORTED',
+  'PASTE_TIMEOUT',
 ];
 // The image endpoint shares some codes with the text one but means its own limits.
 const imageError = (code: string) => new Error(['EMPTY', 'TOO_LARGE', 'RATE_LIMITED'].includes(code) ? `IMAGE_${code}` : code);
@@ -98,6 +99,15 @@ export function GraphicalPanel({ visible, application = 'browser' }: { visible: 
   const [clipManual, setClipManual] = useState<string | null>(null);
   // Retains graphical connection/progress and user-requested clipboard state while minimized.
   const [imageManual, setImageManual] = useState<string | null>(null);
+  // The "Paste text" box: a plain local text field, so pasting into it needs no clipboard
+  // permission and works with right-click or a long press, for when Ctrl+V does not get through.
+  const [pasteBox, setPasteBox] = useState(false);
+  const [pasteDraft, setPasteDraft] = useState('');
+  const [pasteSending, setPasteSending] = useState(false);
+  // A short confirmation after text or an image reached the remote browser.
+  const [pasteDone, setPasteDone] = useState<string | null>(null);
+  // Sends text to the remote clipboard and presses Ctrl+V there; set while the session is open.
+  const sendTextRef = useRef<((text: string) => Promise<void>) | null>(null);
 
   const reasonText = (reason: string) => (REFUSALS.includes(reason)
     ? translate(`workspace.browser.refusals.${reason}`)
@@ -269,6 +279,18 @@ export function GraphicalPanel({ visible, application = 'browser' }: { visible: 
       if (!response.ok || (reply.code && reply.code !== 'OK')) throw new Error(reply.code ?? 'UNAVAILABLE');
       return reply.value as { text: string };
     };
+    const pressPaste = () => {
+      rfb.focus();
+      rfb.sendKey(0xffe3, 'ControlLeft', true);
+      try { rfb.sendKey(0x76, 'KeyV'); } finally { rfb.sendKey(0xffe3, 'ControlLeft', false); }
+    };
+    sendTextRef.current = async (value: string) => {
+      const problem = localTextProblem(value);
+      if (problem) throw new Error(problem);
+      await text('write', value);
+      ensure();
+      pressPaste();
+    };
     const unbind = bindBrowserClipboard({ host: target, proxy: input, rfb,
       async copy(cut, valid) {
         setClipNotice(null); setClipManual(null); setImageManual(null);
@@ -301,21 +323,45 @@ export function GraphicalPanel({ visible, application = 'browser' }: { visible: 
           const response = await transport.writeImage(sid, png, abort.signal);
           const reply = await replyCode(response); ensure();
           if (!response.ok || reply.code !== 'OK') throw imageError(reply.code ?? 'UNAVAILABLE');
+          ensure();
+          setPasteDone(translate('workspace.browser.pastedImage'));
         } else {
           const problem = localTextProblem(value.text);
           if (problem) throw new Error(problem);
           await text('write', value.text);
+          ensure();
+          setPasteDone(translate('workspace.browser.pasted', { count: [...value.text].length }));
         }
-        ensure();
       },
       error(error) {
         if (!current()) return;
         const code = error instanceof Error && CLIP_CODES.includes(error.message) ? error.message : 'UNAVAILABLE';
+        setPasteDone(null);
         setClipNotice(translate(`workspace.browser.clip.${code}`));
       },
     });
-    return () => { unbind(); abort.abort(); };
+    return () => { unbind(); abort.abort(); sendTextRef.current = null; };
   }, [state, attempt, t, transport]);
+
+  useEffect(() => {
+    if (!pasteDone) return undefined;
+    const timer = setTimeout(() => setPasteDone(null), 2500);
+    return () => clearTimeout(timer);
+  }, [pasteDone]);
+
+  const clipCode = (error: unknown) => (error instanceof Error && CLIP_CODES.includes(error.message) ? error.message : 'UNAVAILABLE');
+  const sendPaste = async () => {
+    const send = sendTextRef.current;
+    if (!send || !pasteDraft || pasteSending) return;
+    setPasteSending(true); setClipNotice(null);
+    try {
+      await send(pasteDraft);
+      setPasteDone(translate('workspace.browser.pasted', { count: [...pasteDraft].length }));
+      setPasteBox(false); setPasteDraft('');
+    } catch (error) {
+      setClipNotice(translate(`workspace.browser.clip.${clipCode(error)}`));
+    } finally { setPasteSending(false); }
+  };
 
   const stageText = stage.startsWith('refusal:')
     ? translate(`workspace.browser.refusals.${stage.slice('refusal:'.length)}`)
@@ -339,6 +385,35 @@ export function GraphicalPanel({ visible, application = 'browser' }: { visible: 
           {imageManual && <img src={imageManual} alt={translate('workspace.browser.copyImage')} />}
         </div>
       )}
+      {state === 'open' && pasteBox && (
+        <div role="dialog" aria-label={translate('workspace.browser.pasteTitle')} className="browser-panel-clip browser-panel-paste" data-testid="browser-paste-box">
+          <p>{translate('workspace.browser.pasteTitle')}</p>
+          <textarea
+            aria-label={translate('workspace.browser.pasteTitle')}
+            placeholder={translate('workspace.browser.pastePlaceholder')}
+            autoFocus
+            value={pasteDraft}
+            onChange={(event) => setPasteDraft(event.target.value)}
+            onKeyDown={(event) => {
+              // Keys typed here belong to this box, not to the remote browser behind it.
+              event.stopPropagation();
+              if (event.key === 'Escape') { setPasteBox(false); rfbRef.current?.focus(); }
+              if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void sendPaste(); }
+            }}
+          />
+          <div className="browser-panel-paste-actions">
+            <button type="button" onClick={() => { setPasteBox(false); rfbRef.current?.focus(); }}>{translate('workspace.browser.pasteCancel')}</button>
+            <button type="button" disabled={!pasteDraft || pasteSending} onClick={() => void sendPaste()}>{translate('workspace.browser.pasteSend')}</button>
+          </div>
+        </div>
+      )}
+      {state === 'open' && !pasteBox && (
+        <button type="button" className="browser-panel-paste-button" data-testid="browser-paste-button"
+          onClick={() => { setPasteBox(true); setPasteDraft(''); setClipNotice(null); }}>
+          {translate('workspace.browser.pasteButton')}
+        </button>
+      )}
+      {state === 'open' && pasteDone && <p role="status" className="browser-panel-toast">{pasteDone}</p>}
       <div ref={host} className="browser-panel-screen" />
       {state !== 'open' && (
         <div className="browser-panel-overlay">
