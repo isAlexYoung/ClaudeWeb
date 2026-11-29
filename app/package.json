@@ -1,6 +1,6 @@
 {
   "name": "claudeweb",
-  "version": "2.3.14",
+  "version": "2.3.15",
   "productName": "ClaudeWeb",
   "description": "Self-hosted web interface for Claude Code, installed on your own Linux server",
   "type": "module",

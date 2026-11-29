@@ -5,6 +5,11 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.3.15 - 2026-11-29 (stable)
+
+- Code home: the usage card has a collapse button at its top right. Collapsed, it shows only the project folders: the default Code folder and the first two projects, with "Show N more" for the rest; a long list scrolls and gets a filter field. Clicking a folder makes it the folder the next task starts in, the same choice as the folder picker under the message box. The choice is remembered in this browser, and a collapsed card does not load usage history.
+- New chat in Code no longer opens the Code project in the sidebar, the same as Chat already did for its own folder. A project you opened yourself stays open.
+
 ## 2.3.14 - 2026-11-29 (stable)
 
 - Built-in browser: a "Paste text" button at the bottom right of the browser panel opens a box to paste into (Ctrl+V, right-click or a long press, with no clipboard permission needed, phones included); "Send to browser" pastes it where the remote browser is typing, such as the address bar. Text or an image that reached the browser is confirmed for a moment, and a Ctrl+V whose paste never arrived now says so instead of showing the copy-permission message.
