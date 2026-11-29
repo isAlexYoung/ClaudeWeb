@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.3.14",
+   "channel": "stable",
+   "published_at": "2026-11-29T05:00:12Z",
+   "notes": "\u5185\u7f6e\u6d4f\u89c8\u5668\u65b0\u589e\u300c\u7c98\u8d34\u6587\u5b57\u300d\uff1b\u8bbe\u7f6e\u4e2d\u53bb\u6389\u767b\u5f55\uff08\u6539\u5728\u7ec8\u7aef\u767b\u5f55\uff09\uff1bClaude \u5168\u5c40\u8bb0\u5fc6\u9ed8\u8ba4\u5199\u5165\u8fd0\u884c\u73af\u5883\u548c CMCP \u8bf4\u660e\uff1bClawd \u4e0d\u518d\u906e\u6321\u989d\u5ea6\u73af\u5f39\u7a97\u3002",
+   "package": {
+    "name": "claudeweb-2.3.14-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.3.14/claudeweb-2.3.14-linux-x64.tar.xz",
+    "bytes": 115220244,
+    "sha256": "4bf498bb0468098059e7a486728987e32dc4d8fb32eb56eb3c3957c6014b0e7c"
+   }
+  },
+  {
    "version": "2.3.13",
    "channel": "stable",
    "published_at": "2026-11-28T13:14:10Z",
@@ -350,5 +362,5 @@
    }
   }
  ],
- "generated_at": "2026-11-28T13:14:11Z"
+ "generated_at": "2026-11-29T05:00:13Z"
 }
