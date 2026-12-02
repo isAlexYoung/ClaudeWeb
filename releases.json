@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.3.18",
+   "channel": "stable",
+   "published_at": "2026-12-02T11:46:50Z",
+   "notes": "- \u65ad\u8fde\u767b\u5f55\u4f1a\u8bdd\u81ea\u52a8\u6e05\u7406\u65f6\u95f4\u7f29\u77ed\u81f3 3 \u5206\u949f\uff08\u540c\u65f6\u8986\u76d6\u7f51\u9875\u4e0e CMCP \u4f1a\u8bdd\uff09\uff1a\u5173\u95ed\u7f51\u9875\u6216\u672a\u70b9\u65ad\u8fde\u9000\u51fa/\u4f11\u7720 CMCP \u540e 3 \u5206\u949f\u81ea\u52a8\u91ca\u653e\u8bbe\u5907\u540d\u989d\uff0c\u907f\u514d CMCP \u91cd\u8fde\u65f6\u89e6\u53d1 3 \u53f0\u8bbe\u5907\u4e0a\u9650\u5bfc\u81f4\u300c\u7f51\u5740 MCP\uff1a\u8fde\u63a5\u5f02\u5e38\u300d\uff1b\u4fdd\u6301\u6253\u5f00\u7684\u7f51\u9875\u4e0e\u5728\u7ebf\u7684 CMCP \u901a\u9053\u4e0d\u4f1a\u88ab\u8bef\u8e22\u3002\n- \u4f18\u5316\u672c\u5730 Claude Code\uff08`.claude`\uff09\u538b\u7f29\u5305\u5bfc\u5165\uff1a`scratch-YYYY-MM-DD-*`\u3001\u7cfb\u7edf\u4e34\u65f6\u76ee\u5f55\u53ca Claude \u5185\u90e8\u76ee\u5f55\u9ed8\u8ba4\u5f52\u5165\u300cChat\uff08\u804a\u5929\uff09\u300d\uff0c\u4e0d\u518d\u751f\u6210\u5927\u91cf `scratch-*` \u9879\u76ee\u6587\u4ef6\u5939\uff1b\u7edf\u4e00\u6309 `.jsonl` \u5185\u90e8 `sessionId` \u53bb\u91cd\uff0c\u5e76\u8df3\u8fc7\u65e7\u7248\u6839\u76ee\u5f55 `agent-*.jsonl` \u5b50\u4ee3\u7406\u6587\u4ef6\uff0c\u907f\u514d\u5bfc\u5165\u540e\u51fa\u73b0\u91cd\u590d\u4f1a\u8bdd\u3002",
+   "package": {
+    "name": "claudeweb-2.3.18-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.3.18/claudeweb-2.3.18-linux-x64.tar.xz",
+    "bytes": 115278020,
+    "sha256": "80a8244b982735413b5e379031d8691a575bb34c7faa9daf12694901e17ff8d1"
+   }
+  },
+  {
    "version": "2.3.17",
    "channel": "stable",
    "published_at": "2026-12-02T08:18:11Z",
@@ -398,5 +410,5 @@
    }
   }
  ],
- "generated_at": "2026-12-02T08:18:12Z"
+ "generated_at": "2026-12-02T11:46:50Z"
 }
