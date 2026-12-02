@@ -5,6 +5,11 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.3.18 - 2026-12-02 (stable)
+
+- Disconnected browser and CMCP login sessions now expire after 3 minutes once all WebSocket connections close, freeing device slots promptly so CMCP reconnects do not hit the 3-device limit while active browser tabs and connected CMCP channels stay signed in.
+- Local Claude Code `.claude` imports now route ephemeral `scratch-YYYY-MM-DD-*`, temp, and Claude app-internal workspaces to Chat instead of creating separate `~/imported/` projects, deduplicate transcripts by their internal `sessionId`, and skip legacy top-level `agent-*.jsonl` subagent files during import, sync, and watching.
+
 ## 2.3.17 - 2026-12-02 (stable)
 
 - Tasks & sessions has an opt-in setting to skip ClaudeWeb's extra privacy confirmation in interactive sessions.

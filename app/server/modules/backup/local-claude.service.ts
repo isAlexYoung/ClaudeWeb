@@ -21,6 +21,10 @@ const LOCAL_ROOT_MARKERS = new Set([
 const MAX_SEGMENT_BYTES = 255;
 const MAX_ENTRY_PATH_LENGTH = 4096;
 const IMPORTED_ROOT_FOLDER = 'imported';
+// Ephemeral per-conversation scratch workspaces created by Claude clients when
+// chatting without a real code repository (e.g. `scratch-2026-10-04-2c1242`).
+const SCRATCH_SEGMENT_PATTERN = /^scratch-\d{4}-\d{2}-\d{2}-[a-z0-9]+$/i;
+const TOP_LEVEL_SUBAGENT_PATTERN = /^agent-.+\.jsonl$/i;
 
 export type LocalClaudeClassification =
   | { kind: 'file'; area: BackupArea; segments: string[] }
@@ -177,25 +181,54 @@ export function classifyLocalClaudeEntry(rawPath: string, rootPrefix: string): L
   return { kind: 'ignored' };
 }
 
+/**
+ * True for legacy Claude Code subagent transcripts saved next to the parent
+ * transcript (`<project>/agent-<id>.jsonl`) rather than under `subagents/`.
+ */
+export function isTopLevelSubagentTranscript(fileName: string): boolean {
+  return TOP_LEVEL_SUBAGENT_PATTERN.test(fileName);
+}
+
 /** Recognizes both Windows (`C:\...`, `C:/...`) and POSIX (`/...`) absolute working directories. */
 export function isAnyAbsolutePath(value: string): boolean {
   return value.startsWith('/') || /^[A-Za-z]:[\\/]/.test(value);
 }
 
-/** Reads the first absolute `cwd` (Windows or POSIX) from the head of a Claude JSONL transcript. */
-export function extractLocalWorkingDirectory(head: Buffer): string | null {
+export type LocalTranscriptMetadata = {
+  cwd: string | null;
+  sessionId: string | null;
+};
+
+/**
+ * Reads the working directory and internal `sessionId` from the head of a Claude
+ * JSONL transcript using the same precedence as `ClaudeSessionSynchronizer`
+ * (preferring the first line that carries both `sessionId` and a valid `cwd`).
+ */
+export function extractLocalTranscriptMetadata(head: Buffer): LocalTranscriptMetadata {
+  let fallbackCwd: string | null = null;
+  let fallbackSessionId: string | null = null;
+
   for (const line of head.toString('utf8').split(/\r?\n/)) {
     if (!line.trim()) continue;
     try {
       const data = JSON.parse(line) as Record<string, unknown>;
-      if (typeof data.cwd === 'string' && isAnyAbsolutePath(data.cwd)) {
-        return data.cwd;
+      const cwd = typeof data.cwd === 'string' && isAnyAbsolutePath(data.cwd) ? data.cwd : null;
+      const sessionId = typeof data.sessionId === 'string' && data.sessionId.trim() ? data.sessionId.trim() : null;
+      if (cwd && sessionId) {
+        return { cwd, sessionId };
       }
+      if (!fallbackCwd && cwd) fallbackCwd = cwd;
+      if (!fallbackSessionId && sessionId) fallbackSessionId = sessionId;
     } catch {
       // The final line in a truncated head buffer is often partial; ignore it.
     }
   }
-  return null;
+  return { cwd: fallbackCwd, sessionId: fallbackSessionId };
+}
+
+/** Reads the first absolute `cwd` (Windows or POSIX) from the head of a Claude JSONL transcript. */
+export function extractLocalWorkingDirectory(head: Buffer): string | null {
+  return extractLocalTranscriptMetadata(head).cwd;
 }
 
 /** Parses a Windows or POSIX working directory for display and Chat-vs-Code default classification. */
@@ -209,8 +242,12 @@ export function parseAnyWorkingDirectory(cwd: string): ParsedWorkingDirectory {
     const basename = parts.length > 1 ? parts[parts.length - 1] : null;
     const isHome = /^[A-Za-z]:\\Users\\[^\\]+$/i.test(normalized);
     const isCasual = /^[A-Za-z]:\\Users\\[^\\]+\\(Desktop|Documents|Downloads|Temp)$/i.test(normalized)
-      || /^[A-Za-z]:\\Temp$/i.test(normalized);
-    return { displayPath, basename, isCasualOrHome: driveOnly || isHome || isCasual };
+      || /^[A-Za-z]:\\(Temp|Windows\\Temp)(\\|$)/i.test(normalized)
+      || /^[A-Za-z]:\\Users\\[^\\]+\\AppData\\Local\\Temp(\\|$)/i.test(normalized)
+      || /^[A-Za-z]:\\Users\\[^\\]+\\AppData\\(Local|Roaming)\\Claude(\\|$)/i.test(normalized)
+      || /^[A-Za-z]:\\Users\\[^\\]+\\\.claude(web)?(\\|$)/i.test(normalized);
+    const isScratch = parts.some((segment) => SCRATCH_SEGMENT_PATTERN.test(segment));
+    return { displayPath, basename, isCasualOrHome: driveOnly || isHome || isCasual || isScratch };
   }
 
   const normalized = path.posix.normalize(cwd).replace(/\/+$/, '') || '/';
@@ -218,8 +255,11 @@ export function parseAnyWorkingDirectory(cwd: string): ParsedWorkingDirectory {
   const basename = parts.length > 0 ? parts[parts.length - 1] : null;
   const isHome = /^\/(Users|home)\/[^/]+$/.test(normalized) || normalized === '/root' || normalized === '/';
   const isCasual = /^\/(Users|home)\/[^/]+\/(Desktop|Documents|Downloads|tmp)$/i.test(normalized)
-    || normalized === '/tmp';
-  return { displayPath: normalized, basename, isCasualOrHome: isHome || isCasual };
+    || /^\/(private\/)?(tmp|var\/tmp|var\/folders)(\/|$)/i.test(normalized)
+    || /^\/Users\/[^/]+\/Library\/(Application Support\/Claude|Caches)(\/|$)/i.test(normalized)
+    || /^\/((Users|home)\/[^/]+|root)\/\.claude(web)?(\/|$)/i.test(normalized);
+  const isScratch = parts.some((segment) => SCRATCH_SEGMENT_PATTERN.test(segment));
+  return { displayPath: normalized, basename, isCasualOrHome: isHome || isCasual || isScratch };
 }
 
 /** Turns an arbitrary folder name into a safe single directory segment under `~/imported/`. */

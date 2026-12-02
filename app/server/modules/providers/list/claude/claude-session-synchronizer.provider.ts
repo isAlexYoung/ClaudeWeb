@@ -40,17 +40,19 @@ export class ClaudeSessionSynchronizer implements IProviderSessionSynchronizer {
    * Returns true when a JSONL file is a subagent transcript or tool result
    * rather than a top-level session.
    *
-   * Claude stores subagent transcripts under a `subagents/` directory and
-   * tool results under a `tool-results/` directory, e.g.
-   * `~/.claude/projects/<encoded-cwd>/<session-id>/subagents/agent-<id>.jsonl`.
-   * Those files repeat the parent session's `sessionId`, so indexing them as
-   * standalone sessions overwrites the parent row's `jsonl_path` and corrupts
-   * the main session record. The recursive scan in `synchronize()` reaches
-   * them, so both entry points must skip them.
+   * Claude stores subagent transcripts under a `subagents/` directory (or, in
+   * older versions, as top-level `agent-<id>.jsonl` files beside the parent
+   * transcript) and tool results under `tool-results/`. Those files repeat the
+   * parent session's `sessionId`, so indexing them as standalone sessions
+   * overwrites the parent row's `jsonl_path` or creates duplicate rows.
    */
   private isSubagentTranscript(filePath: string): boolean {
     const pathParts = path.normalize(filePath).split(path.sep);
-    return pathParts.includes('subagents') || pathParts.includes('tool-results');
+    if (pathParts.includes('subagents') || pathParts.includes('tool-results')) {
+      return true;
+    }
+    const baseName = pathParts[pathParts.length - 1] ?? '';
+    return /^agent-.+\.jsonl$/i.test(baseName);
   }
 
   /**

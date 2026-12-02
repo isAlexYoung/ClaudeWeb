@@ -26,6 +26,7 @@ import {
     authRoutes,
     isMainLoginDevice,
     loginSessionAlive,
+    trackLoginSessionConnection,
     validateApiKey,
 } from './modules/auth/index.js';
 import { ensureTaskmasterOnPath, taskmasterRoutes } from './modules/taskmaster/index.js';
@@ -131,6 +132,7 @@ createWebSocketServer(server, {
     browser: browserService,
     desktop: desktopService,
     sessionAlive: loginSessionAlive,
+    trackSessionConnection: trackLoginSessionConnection,
 });
 
 app.use(cors({ exposedHeaders: ['X-Refreshed-Token', 'X-Auth-Error'] }));

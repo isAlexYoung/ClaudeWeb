@@ -1891,6 +1891,29 @@ test('buildLookupMap skips rows with non-string key or value', async () => {
 // extractSessionTitle — tested via synchronizeFile
 // ---------------------------------------------------------------------------
 
+test('synchronizeFile ignores legacy top-level agent-*.jsonl subagent transcripts', { concurrency: false }, async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), 'claude-sync-top-agent-'));
+  const workspacePath = path.join(tmp, 'workspace');
+  await mkdir(workspacePath, { recursive: true });
+  const restoreHomeDir = patchHomeDir(tmp);
+
+  try {
+    await writeSessionJsonl(workspacePath, 'agent-legacy123.jsonl', [
+      JSON.stringify({ isSidechain: true, sessionId: 'parent-session', cwd: workspacePath, type: 'user', message: { role: 'user', content: 'subagent' } }),
+    ]);
+
+    await withIsolatedDatabase(async () => {
+      const synchronizer = new ClaudeSessionSynchronizer();
+      const result = await synchronizer.synchronizeFile(path.join(workspacePath, 'agent-legacy123.jsonl'));
+      assert.equal(result, null);
+      assert.equal(sessionsDb.getSessionByProviderSessionId('parent-session'), null);
+    });
+  } finally {
+    restoreHomeDir();
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
 test('synchronizeFile uses ai-title from JSONL when no DB custom_name exists', { concurrency: false }, async () => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'claude-sync-aititle-'));
   const workspacePath = path.join(tmp, 'workspace');

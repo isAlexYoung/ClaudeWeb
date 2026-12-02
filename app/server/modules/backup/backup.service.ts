@@ -38,7 +38,8 @@ import {
   TargetPathTranscriptRewrite,
   classifyLocalClaudeEntry,
   detectLocalClaudePrefix,
-  extractLocalWorkingDirectory,
+  extractLocalTranscriptMetadata,
+  isTopLevelSubagentTranscript,
   mergeMarkdownMemoryFile,
   mergeProjectMemoryTopicFile,
   parseAnyWorkingDirectory,
@@ -181,9 +182,13 @@ type ImportPlan = {
   sourceKind: BackupSourceKind;
   localRootPrefix: string | null;
   snapshot: BackupDatabaseSnapshot;
-  /** Provider session id -> its transcript folder inside the archive. */
+  /** Transcript file stem -> its transcript folder inside the archive. */
   sessionFolders: Map<string, string>;
-  /** Sessions this account already has; their files are never written. */
+  /** Transcript file stem -> canonical provider session id read from inside the JSONL (when different). */
+  sessionProviderIds: Map<string, string>;
+  /** `<folder>/<fileName>` duplicate top-level transcripts superseded by a fuller file with the same sessionId. */
+  skippedDuplicateFiles: Set<string>;
+  /** Sessions this account already has (keyed by file stem); their files are never written. */
   existingSessions: Set<string>;
   /** Transcript folder -> absolute project path on this server, when known. */
   folderPaths: Map<string, string | null>;
@@ -1311,7 +1316,13 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       async onFile(entry, target) {
         files.push({ area: target.area, segments: target.segments, size: entry.size ?? 0 });
         const [folder, name] = target.segments;
-        if (target.area === 'projects' && target.segments.length === 2 && name.endsWith('.jsonl') && name.length > '.jsonl'.length) {
+        if (
+          target.area === 'projects'
+          && target.segments.length === 2
+          && name.endsWith('.jsonl')
+          && name.length > '.jsonl'.length
+          && !isTopLevelSubagentTranscript(name)
+        ) {
           const sessionId = name.slice(0, -'.jsonl'.length);
           if (!sessionFolders.has(sessionId)) {
             sessionFolders.set(sessionId, folder);
@@ -1482,6 +1493,8 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       localRootPrefix: null,
       snapshot: relocatedSnapshot,
       sessionFolders,
+      sessionProviderIds: new Map(),
+      skippedDuplicateFiles: new Set(),
       existingSessions,
       folderPaths,
       defaultProjectTargets: new Map(),
@@ -1654,10 +1667,36 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
   async function scanLocalClaudeArchive(job: ImportJob, format: 'zip' | 'plain', predetectedPrefix: string | null): Promise<void> {
     const files: ScannedFile[] = [];
     const sessionFolders = new Map<string, string>();
+    const sessionProviderIds = new Map<string, string>();
     const sessionPaths = new Map<string, string | null>();
+    const providerPrimary = new Map<string, { fileId: string; folder: string; fileName: string; size: number }>();
+    const skippedDuplicateFiles = new Set<string>();
     let historyTitles = new Map<string, string>();
     let ignoredFileCount = 0;
     let rootPrefix = predetectedPrefix;
+
+    const registerLocalTranscript = (folder: string, fileName: string, size: number, head: Buffer) => {
+      const fileId = fileName.slice(0, -'.jsonl'.length);
+      if (sessionFolders.has(fileId)) return;
+      const metadata = extractLocalTranscriptMetadata(head);
+      const providerSessionId = metadata.sessionId ?? fileId;
+      const previous = providerPrimary.get(providerSessionId);
+      if (previous) {
+        if (size > previous.size) {
+          skippedDuplicateFiles.add(`${previous.folder}/${previous.fileName}`);
+          sessionFolders.delete(previous.fileId);
+          sessionProviderIds.delete(previous.fileId);
+          sessionPaths.delete(previous.fileId);
+        } else {
+          skippedDuplicateFiles.add(`${folder}/${fileName}`);
+          return;
+        }
+      }
+      providerPrimary.set(providerSessionId, { fileId, folder, fileName, size });
+      sessionFolders.set(fileId, folder);
+      sessionProviderIds.set(fileId, providerSessionId);
+      sessionPaths.set(fileId, metadata.cwd);
+    };
 
     if (format === 'zip') {
       const zipEntries = await listZipEntries(job.filePath, { maxEntries: MAX_ARCHIVE_ENTRIES });
@@ -1707,13 +1746,15 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
           }
           files.push({ area: classified.area, segments: classified.segments, size: entry.size });
           const [folder, name] = classified.segments;
-          if (classified.area === 'projects' && classified.segments.length === 2 && name.endsWith('.jsonl') && name.length > '.jsonl'.length) {
-            const sessionId = name.slice(0, -'.jsonl'.length);
-            if (!sessionFolders.has(sessionId)) {
-              sessionFolders.set(sessionId, folder);
-              const head = await collectEntryHead(entry.openStream(), TRANSCRIPT_HEAD_BYTES);
-              sessionPaths.set(sessionId, extractLocalWorkingDirectory(head));
-            }
+          if (
+            classified.area === 'projects'
+            && classified.segments.length === 2
+            && name.endsWith('.jsonl')
+            && name.length > '.jsonl'.length
+            && !isTopLevelSubagentTranscript(name)
+          ) {
+            const head = await collectEntryHead(entry.openStream(), TRANSCRIPT_HEAD_BYTES);
+            registerLocalTranscript(folder, name, entry.size, head);
           }
         }
       } finally {
@@ -1739,13 +1780,16 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
         async onFile(entry, target) {
           files.push({ area: target.area, segments: target.segments, size: entry.size ?? 0 });
           const [folder, name] = target.segments;
-          if (target.area === 'projects' && target.segments.length === 2 && name.endsWith('.jsonl') && name.length > '.jsonl'.length) {
-            const sessionId = name.slice(0, -'.jsonl'.length);
-            if (!sessionFolders.has(sessionId)) {
-              sessionFolders.set(sessionId, folder);
-              sessionPaths.set(sessionId, extractLocalWorkingDirectory(await collectEntryHead(entry, TRANSCRIPT_HEAD_BYTES)));
-              return;
-            }
+          if (
+            target.area === 'projects'
+            && target.segments.length === 2
+            && name.endsWith('.jsonl')
+            && name.length > '.jsonl'.length
+            && !isTopLevelSubagentTranscript(name)
+          ) {
+            const head = await collectEntryHead(entry, TRANSCRIPT_HEAD_BYTES);
+            registerLocalTranscript(folder, name, entry.size ?? 0, head);
+            return;
           }
           entry.resume();
         },
@@ -1811,18 +1855,28 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
     // Ensure every folder with sessions or memory is created and assigned a target before duplicate checking.
     for (const folder of new Set([
       ...sessionFolders.values(),
-      ...files.filter((file) => file.area === 'projects').map((file) => file.segments[0]),
+      ...files
+        .filter((file) => file.area === 'projects' && file.segments[1] === 'memory' && file.segments.length >= 3)
+        .map((file) => file.segments[0]),
     ])) {
       projectOf(folder);
     }
 
-    const known = dependencies.database.findKnownProviderSessionIds([...sessionFolders.keys()]);
+    const known = dependencies.database.findKnownProviderSessionIds([
+      ...new Set([...sessionFolders.keys(), ...sessionProviderIds.values()]),
+    ]);
     const existingSessions = new Set<string>();
-    for (const [sessionId, folder] of sessionFolders) {
+    for (const [fileSessionId, folder] of sessionFolders) {
+      const providerSessionId = sessionProviderIds.get(fileSessionId) ?? fileSessionId;
       const targetPath = defaultProjectTargets.get(folder) ?? dependencies.homeDirectory;
       const targetFolder = claudeProjectFolderName(targetPath);
-      if (known.has(sessionId) || await exists(path.join(areaRoots.projects, targetFolder, `${sessionId}.jsonl`))) {
-        existingSessions.add(sessionId);
+      if (
+        known.has(fileSessionId)
+        || known.has(providerSessionId)
+        || await exists(path.join(areaRoots.projects, targetFolder, `${fileSessionId}.jsonl`))
+        || (providerSessionId !== fileSessionId && await exists(path.join(areaRoots.projects, targetFolder, `${providerSessionId}.jsonl`)))
+      ) {
+        existingSessions.add(fileSessionId);
       }
     }
 
@@ -1853,6 +1907,10 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
         continue;
       }
 
+      if (file.area === 'projects' && file.segments.length === 2 && skippedDuplicateFiles.has(`${file.segments[0]}/${file.segments[1]}`)) {
+        continue;
+      }
+
       const sessionId = sessionOf(target, sessionFolders);
       if (sessionId && existingSessions.has(sessionId)) continue;
       const folder = sessionId ? sessionFolders.get(sessionId) as string : file.area === 'projects' ? file.segments[0] : null;
@@ -1862,18 +1920,22 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
         project.newBytes += file.size;
         continue;
       }
-      if (folder) projectOf(folder).newBytes += file.size;
-      else sharedNewBytes += file.size;
+      if (folder && projects.has(folder)) projectOf(folder).newBytes += file.size;
+      else if (!folder) sharedNewBytes += file.size;
     }
 
     const syntheticSnapshot = parseSnapshot({});
-    for (const [sessionId, folder] of sessionFolders) {
-      const title = historyTitles.get(sessionId) ?? null;
+    const seenSyntheticIds = new Set<string>();
+    for (const [fileSessionId, folder] of sessionFolders) {
+      const providerSessionId = sessionProviderIds.get(fileSessionId) ?? fileSessionId;
+      if (seenSyntheticIds.has(providerSessionId)) continue;
+      seenSyntheticIds.add(providerSessionId);
+      const title = historyTitles.get(providerSessionId) ?? historyTitles.get(fileSessionId) ?? null;
       const targetPath = defaultProjectTargets.get(folder) ?? path.resolve(dependencies.homeDirectory);
       if (title) {
         syntheticSnapshot.sessions.push({
-          sessionId,
-          providerSessionId: sessionId,
+          sessionId: providerSessionId,
+          providerSessionId,
           projectPath: targetPath,
           customName: title,
           model: null,
@@ -1891,6 +1953,8 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       localRootPrefix: rootPrefix,
       snapshot: syntheticSnapshot,
       sessionFolders,
+      sessionProviderIds,
+      skippedDuplicateFiles,
       existingSessions,
       folderPaths,
       defaultProjectTargets,
@@ -2096,6 +2160,10 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       }
 
       if (target.area === 'projects') {
+        if (target.segments.length === 2 && plan.skippedDuplicateFiles.has(`${target.segments[0]}/${target.segments[1]}`)) {
+          stream.resume();
+          return;
+        }
         const targetPath = (folder ? resolvedLocalTargets.get(folder) ?? plan.defaultProjectTargets.get(folder) : null)
           ?? path.resolve(dependencies.homeDirectory);
         const targetFolder = claudeProjectFolderName(targetPath);
@@ -2127,8 +2195,9 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
         if (await writeNewFile(stream, destination, 0o600, transform, mtime)) {
           restoredFiles += 1;
           if (sessionId && target.segments.length === 2) {
-            restored.set(sessionId, destination);
-            sessionTargetPaths.set(sessionId, targetPath);
+            const providerSessionId = plan.sessionProviderIds.get(sessionId) ?? sessionId;
+            restored.set(providerSessionId, destination);
+            sessionTargetPaths.set(providerSessionId, targetPath);
           }
         } else {
           skippedExistingFiles += 1;

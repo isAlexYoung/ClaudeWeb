@@ -60,7 +60,11 @@ export function createWatcherIgnoredMatcher(rootPath: string): (filePath: string
 
     const segments = relativePath.split(path.sep);
     const baseName = segments[segments.length - 1];
-    if (IGNORED_FILE_NAMES.has(baseName) || IGNORED_FILE_SUFFIXES.some((suffix) => baseName.endsWith(suffix))) {
+    if (
+      IGNORED_FILE_NAMES.has(baseName)
+      || IGNORED_FILE_SUFFIXES.some((suffix) => baseName.endsWith(suffix))
+      || /^agent-.+\.jsonl$/i.test(baseName)
+    ) {
       return true;
     }
 

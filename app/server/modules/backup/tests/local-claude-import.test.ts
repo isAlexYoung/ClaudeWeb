@@ -413,3 +413,101 @@ test('ZIP security checks refuse Zip Slip traversal, non-Claude zips, and unsafe
     { code: 'BACKUP_SELECTION_INVALID' },
   );
 });
+
+test('scratch workspaces and temp folders default to Chat without creating ~/imported folders', async (t) => {
+  const harness = await createHarness(t);
+
+  const zip = new JSZip();
+  zip.file('.claude/projects/C--Users-lenovo-scratch-2026-10-04-2c1242/s-scratch-win.jsonl',
+    JSON.stringify({ type: 'user', sessionId: 's-scratch-win', cwd: 'C:\\Users\\lenovo\\scratch-2026-10-04-2c1242', message: { role: 'user', content: 'PCA' } }) + '\n');
+  zip.file('.claude/projects/C--Users-lenovo-AppData-Local-Temp-run1/s-win-temp.jsonl',
+    JSON.stringify({ type: 'user', sessionId: 's-win-temp', cwd: 'C:\\Users\\lenovo\\AppData\\Local\\Temp\\run1', message: { role: 'user', content: 'temp' } }) + '\n');
+  zip.file('.claude/projects/C--Users-lenovo-AppData-Roaming-Claude-local/s-claude-appdata.jsonl',
+    JSON.stringify({ type: 'user', sessionId: 's-claude-appdata', cwd: 'C:\\Users\\lenovo\\AppData\\Roaming\\Claude\\local-agent-mode-sessions\\abc', message: { role: 'user', content: 'cowork' } }) + '\n');
+  zip.file('.claude/projects/-var-folders-ab-cd-T-scratch-2026-10-12-83e344/s-mac-tmp.jsonl',
+    JSON.stringify({ type: 'user', sessionId: 's-mac-tmp', cwd: '/var/folders/ab/cd/T/scratch-2026-10-12-83e344', message: { role: 'user', content: 'mac scratch' } }) + '\n');
+  zip.file('.claude/projects/C--Users-lenovo-Documents-real-repo/s-real-repo.jsonl',
+    JSON.stringify({ type: 'user', sessionId: 's-real-repo', cwd: 'C:\\Users\\lenovo\\Documents\\real-repo', message: { role: 'user', content: 'real code' } }) + '\n');
+
+  const archiveBuffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+  const created = await uploadBuffer(harness.service, archiveBuffer, 'v1-scratch-chat-123456');
+  harness.service.startPreview(1, created.importId, undefined);
+  const preview = await waitUntilSettled(harness.service, created.importId);
+  assert.equal(preview.state, 'ready');
+
+  const byId = new Map(preview.preview!.projects.map((project) => [project.id, project]));
+  assert.equal(byId.get('C--Users-lenovo-scratch-2026-10-04-2c1242')?.targetKind, 'chat');
+  assert.equal(byId.get('C--Users-lenovo-AppData-Local-Temp-run1')?.targetKind, 'chat');
+  assert.equal(byId.get('C--Users-lenovo-AppData-Roaming-Claude-local')?.targetKind, 'chat');
+  assert.equal(byId.get('-var-folders-ab-cd-T-scratch-2026-10-12-83e344')?.targetKind, 'chat');
+  // A real repo under Documents stays an imported code project.
+  assert.equal(byId.get('C--Users-lenovo-Documents-real-repo')?.targetKind, 'imported');
+  assert.equal(
+    byId.get('C--Users-lenovo-Documents-real-repo')?.defaultTargetPath,
+    path.join(path.resolve(harness.home), 'imported', 'real-repo'),
+  );
+
+  await harness.service.startApply(1, created.importId, [...byId.keys()]);
+  const done = await waitUntilSettled(harness.service, created.importId);
+  assert.equal(done.state, 'done');
+  assert.equal(done.result?.restoredSessions, 5);
+
+  // Only `real-repo` was created under `~/imported`; none of the scratch/temp folders became projects.
+  const importedEntries = await readdir(path.join(harness.home, 'imported'));
+  assert.deepEqual(importedEntries, ['real-repo']);
+});
+
+test('local import deduplicates mismatched internal sessionId, keeps fuller duplicate transcript, and skips top-level agent-*.jsonl', async (t) => {
+  const harness = await createHarness(t);
+
+  const zip = new JSZip();
+  // Smaller earlier transcript + larger resumed transcript sharing internal `sessionId: "orig-pca-id"`.
+  zip.file('.claude/projects/C--Users-lenovo-scratch-2026-10-04-2c1242/orig-pca-id.jsonl',
+    JSON.stringify({ type: 'user', sessionId: 'orig-pca-id', cwd: 'C:\\Users\\lenovo\\scratch-2026-10-04-2c1242', message: { role: 'user', content: 'short' } }) + '\n');
+  zip.file('.claude/projects/C--Users-lenovo-scratch-2026-10-04-2c1242/resumed-pca-id.jsonl', [
+    JSON.stringify({ type: 'user', sessionId: 'orig-pca-id', cwd: 'C:\\Users\\lenovo\\scratch-2026-10-04-2c1242', message: { role: 'user', content: 'full conversation turn 1' } }),
+    JSON.stringify({ type: 'assistant', sessionId: 'orig-pca-id', cwd: 'C:\\Users\\lenovo\\scratch-2026-10-04-2c1242', message: { role: 'assistant', content: 'detailed PCA answer' } }),
+  ].join('\n') + '\n');
+  // Legacy top-level subagent file must not be counted or indexed as a standalone session.
+  zip.file('.claude/projects/C--Users-lenovo-scratch-2026-10-04-2c1242/agent-sub999.jsonl',
+    JSON.stringify({ isSidechain: true, sessionId: 'orig-pca-id', cwd: 'C:\\Users\\lenovo\\scratch-2026-10-04-2c1242', message: { role: 'assistant', content: 'subagent trace' } }) + '\n');
+  zip.file('.claude/history.jsonl',
+    JSON.stringify({ sessionId: 'resumed-pca-id', display: 'PCA 和线性分类学习' }) + '\n');
+
+  const archiveBuffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+  const created = await uploadBuffer(harness.service, archiveBuffer, 'v1-dedupe-pca-1234567');
+  harness.service.startPreview(1, created.importId, undefined);
+  const preview = await waitUntilSettled(harness.service, created.importId);
+  assert.equal(preview.state, 'ready');
+
+  const folderPreview = preview.preview!.projects.find((project) => project.id === 'C--Users-lenovo-scratch-2026-10-04-2c1242');
+  assert.equal(folderPreview?.sessionCount, 1, 'duplicate sessionId and agent-*.jsonl must not inflate session count');
+  assert.equal(folderPreview?.targetKind, 'chat');
+
+  await harness.service.startApply(1, created.importId, ['C--Users-lenovo-scratch-2026-10-04-2c1242']);
+  const done = await waitUntilSettled(harness.service, created.importId);
+  assert.equal(done.state, 'done');
+  assert.equal(done.result?.restoredSessions, 1);
+
+  // Only the canonical internal sessionId is passed to mergeSnapshot and reindexed once.
+  assert.equal(harness.reindexed.length, 1);
+  assert.match(harness.reindexed[0], /resumed-pca-id\.jsonl$/);
+  assert.deepEqual(harness.announced, ['orig-pca-id']);
+  assert.deepEqual(
+    harness.mergedSelections[0].snapshot.sessions.map((row) => ({
+      sessionId: row.sessionId,
+      providerSessionId: row.providerSessionId,
+      customName: row.customName,
+    })),
+    [{ sessionId: 'orig-pca-id', providerSessionId: 'orig-pca-id', customName: 'PCA 和线性分类学习' }],
+  );
+
+  // Re-importing the exact same archive skips the already-known canonical session cleanly.
+  const second = await uploadBuffer(harness.service, archiveBuffer, 'v1-dedupe-pca-1234567');
+  harness.service.startPreview(1, second.importId, undefined);
+  const secondPreview = await waitUntilSettled(harness.service, second.importId);
+  assert.equal(secondPreview.state, 'ready');
+  const secondFolder = secondPreview.preview!.projects.find((project) => project.id === 'C--Users-lenovo-scratch-2026-10-04-2c1242');
+  assert.equal(secondFolder?.sessionCount, 1);
+  assert.equal(secondFolder?.existingSessionCount, 1);
+});

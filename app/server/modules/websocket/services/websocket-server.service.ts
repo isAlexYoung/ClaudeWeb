@@ -21,6 +21,8 @@ type WebSocketServerDependencies = {
   desktop?: { relay: (ws: WebSocket, url: URL) => void };
   /** Whether a login session still counts as signed in; its connections close when not. */
   sessionAlive?: (sessionId: string) => boolean;
+  /** Tracks open authenticated sockets so disconnected sessions expire quickly. */
+  trackSessionConnection?: (sessionId: string) => () => void;
 };
 
 // How often open connections check that their device is still signed in.
@@ -102,25 +104,53 @@ export function createWebSocketServer(
   });
 
   wss.on('connection', (ws, request) => {
-    attachWebSocketHeartbeat(ws);
-
     const incomingRequest = request as AuthenticatedWebSocketRequest;
-    // A device signed out elsewhere (or by a new password) loses its open
-    // connections within a few seconds instead of at its next reconnect.
-    const sessionId = incomingRequest.user?.sessionId;
-    const sessionAlive = dependencies.sessionAlive;
-    if (typeof sessionId === 'string' && sessionAlive) {
-      const timer = setInterval(() => {
-        if (!sessionAlive(sessionId)) {
-          clearInterval(timer);
-          ws.close(4401, 'Signed out');
-        }
-      }, SESSION_CHECK_MS);
-      timer.unref?.();
-      ws.on('close', () => clearInterval(timer));
-    }
     const url = incomingRequest.url ?? '/';
     const pathname = new URL(url, 'http://localhost').pathname;
+
+    const isKnownPath =
+      pathname === '/cmcp-ws'
+      || pathname === '/shell'
+      || pathname === '/ws'
+      || pathname === '/desktop-notifications'
+      || (pathname === '/browser-ws' && Boolean(dependencies.browser))
+      || (pathname === '/claude-desktop-ws' && Boolean(dependencies.desktop))
+      || pathname.startsWith('/plugin-ws/');
+
+    if (!isKnownPath) {
+      console.log('[WARN] Unknown WebSocket path:', pathname);
+      ws.close();
+      return;
+    }
+
+    attachWebSocketHeartbeat(ws);
+
+    // A device signed out elsewhere (or by a new password) loses its open
+    // connections within a few seconds instead of at its next reconnect.
+    // Tracking live sockets also lets disconnected sessions expire after 3 minutes.
+    const sessionId = incomingRequest.user?.sessionId;
+    if (typeof sessionId === 'string') {
+      const releaseConnection = dependencies.trackSessionConnection?.(sessionId);
+      if (releaseConnection) {
+        if (ws.readyState === WebSocket.CLOSED) {
+          releaseConnection();
+        } else {
+          ws.once('close', releaseConnection);
+        }
+      }
+
+      const sessionAlive = dependencies.sessionAlive;
+      if (sessionAlive) {
+        const timer = setInterval(() => {
+          if (!sessionAlive(sessionId)) {
+            clearInterval(timer);
+            ws.close(4401, 'Signed out');
+          }
+        }, SESSION_CHECK_MS);
+        timer.unref?.();
+        ws.once('close', () => clearInterval(timer));
+      }
+    }
 
     if (pathname === '/cmcp-ws') {
       handleCmcpConnection(ws);
@@ -156,9 +186,6 @@ export function createWebSocketServer(
       handlePluginWsProxy(ws, pathname, dependencies.getPluginPort);
       return;
     }
-
-    console.log('[WARN] Unknown WebSocket path:', pathname);
-    ws.close();
   });
 
   return wss;

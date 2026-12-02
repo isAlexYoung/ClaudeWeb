@@ -13,6 +13,7 @@ test('the ignored matcher skips build output, VCS data, subagents and tool resul
   const isIgnored = createWatcherIgnoredMatcher(root);
 
   assert.equal(isIgnored(path.join(root, '-home-me-app', 'abc.jsonl')), false);
+  assert.equal(isIgnored(path.join(root, '-home-me-app', 'agent-1.jsonl')), true);
   assert.equal(isIgnored(path.join(root, '-home-me-app', 'abc', 'subagents', 'agent-1.jsonl')), true);
   assert.equal(isIgnored(path.join(root, '-home-me-app', 'abc', 'tool-results', 'out.txt')), true);
   assert.equal(isIgnored(path.join(root, 'pkg', 'node_modules', 'dep', 'index.js')), true);

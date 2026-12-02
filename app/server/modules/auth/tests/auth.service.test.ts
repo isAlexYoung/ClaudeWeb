@@ -241,17 +241,39 @@ test('the device list marks the main (oldest) and current device and never shows
   assert.equal(harness.service.isMainDevice('session-2'), true, 'the oldest remaining device becomes main');
 });
 
-test('a browser login ends after an hour without real use; requests alone do not keep it', async () => {
+test('an open browser login ends after an hour without real use; requests alone do not keep it', async () => {
   const harness = createHarness();
   await login(harness, 'right-password');
+  const disconnect = harness.service.trackSessionConnection('session-1');
   harness.advance(50 * 60_000);
-  assert.ok(harness.service.authenticateSession({ userId: 1, sid: 'session-1' }), 'polling at 50 minutes still works');
+  assert.ok(harness.service.authenticateSession({ userId: 1, sid: 'session-1' }), 'open tab at 50 minutes still works');
   harness.service.recordActivity('session-1');
   harness.advance(50 * 60_000);
   assert.ok(harness.service.authenticateSession({ userId: 1, sid: 'session-1' }), 'real use renewed it');
   harness.advance(11 * 60_000);
   assert.equal(harness.service.authenticateSession({ userId: 1, sid: 'session-1' }), null);
   assert.throws(() => harness.service.recordActivity('session-1'), rejectsWith('AUTH_TOKEN_EXPIRED'));
+  disconnect();
+});
+
+test('closing a browser expires its session after 3 minutes instead of waiting an hour', async () => {
+  const harness = createHarness();
+  await login(harness, 'right-password');
+  const disconnect = harness.service.trackSessionConnection('session-1');
+
+  // While the browser stays open, reading for 10 minutes does not expire it.
+  harness.advance(10 * 60_000);
+  assert.equal(harness.service.sessionAlive('session-1'), true);
+
+  // Closing the browser starts a 3-minute grace window from the disconnect time.
+  disconnect();
+  harness.advance(2 * 60_000 + 59_000);
+  assert.equal(harness.service.sessionAlive('session-1'), true, 'brief drops / refreshes within 3 minutes survive');
+
+  harness.advance(2_000);
+  assert.equal(harness.service.sessionAlive('session-1'), false);
+  assert.equal(harness.service.authenticateSession({ userId: 1, sid: 'session-1' }), null);
+  assert.equal(harness.sessions.has('session-1'), false);
 });
 
 const redeem = (harness: ReturnType<typeof createHarness>, code: string, extra: { mode?: string; replace?: string } = {}) =>
@@ -267,10 +289,54 @@ test('CMCP trades the password for a one-time code; the page signs in with it as
   assert.equal(harness.sessions.get('session-1')?.via, 'cmcp');
   assert.throws(() => redeem(harness, code), rejectsWith('AUTH_CMCP_CODE_INVALID'), 'a code works once');
 
-  // CMCP logins are not ended by the idle hour.
+  // Connected CMCP logins are not ended by the web idle hour and keep last_seen_at fresh.
+  const disconnectCmcp = harness.service.trackSessionConnection('session-1');
   harness.advance(3 * 60 * 60_000);
+  assert.equal(harness.service.sessionAlive('session-1'), true);
   assert.ok(harness.service.authenticateSession({ userId: 1, sid: 'session-1' }));
   assert.equal(harness.service.listDevices('session-1').logins[0].via, 'cmcp');
+
+  // Closing one of two sockets (e.g. closing browser while /cmcp-ws stays open) keeps it alive.
+  const disconnectBrowser = harness.service.trackSessionConnection('session-1');
+  disconnectBrowser();
+  harness.advance(10 * 60_000);
+  assert.equal(harness.service.sessionAlive('session-1'), true);
+
+  // Once the last connection closes, CMCP expires after 3 minutes too.
+  disconnectCmcp();
+  harness.advance(2 * 60_000);
+  assert.equal(harness.service.sessionAlive('session-1'), true, 'CMCP can reconnect within 3 minutes');
+  harness.advance(61_000);
+  assert.equal(harness.service.sessionAlive('session-1'), false);
+});
+
+test('disconnected web and CMCP sessions clear after 3 minutes so CMCP reconnect does not hit AUTH_DEVICE_LIMIT', async () => {
+  const harness = createHarness();
+  // Fill all 3 device slots with two CMCP sessions and one web session, then disconnect them all.
+  const firstCode = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
+  redeem(harness, firstCode.code, { mode: 'join' });
+  const close1 = harness.service.trackSessionConnection('session-1');
+  close1();
+
+  const secondCode = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
+  redeem(harness, secondCode.code, { mode: 'join' });
+  const close2 = harness.service.trackSessionConnection('session-2');
+  close2();
+
+  await login(harness, 'right-password', '203.0.113.5', { mode: 'join' });
+  const close3 = harness.service.trackSessionConnection('session-3');
+  close3();
+
+  // Within 3 minutes, all 3 slots are still occupied so a 4th join is refused.
+  const blockedCode = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
+  assert.throws(() => redeem(harness, blockedCode.code, { mode: 'join' }), rejectsWith('AUTH_DEVICE_LIMIT'));
+
+  // Past 3 minutes with no live connections, the stale slots are purged and CMCP joins cleanly.
+  harness.advance(3 * 60_000 + 1_000);
+  const freshCode = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
+  const joined = redeem(harness, freshCode.code, { mode: 'join' });
+  assert.equal(joined.token, 'token:session-4');
+  assert.deepEqual([...harness.sessions.keys()], ['session-4']);
 });
 
 test('a CMCP code needs the right password, counts against the lockout, and expires', async () => {

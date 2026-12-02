@@ -63,6 +63,11 @@ export function loginSessionAlive(sessionId: string): boolean {
   return authService.sessionAlive(sessionId);
 }
 
+/** Used by the WebSocket gateway to track live sockets so disconnected sessions expire quickly. */
+export function trackLoginSessionConnection(sessionId: string): () => void {
+  return authService.trackSessionConnection(sessionId);
+}
+
 /** Used by the update routes: only the main (oldest) signed-in device may start an update. */
 export function isMainLoginDevice(sessionId: string): boolean {
   return authService.isMainDevice(sessionId);

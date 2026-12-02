@@ -55,8 +55,12 @@ const SESSION_TOUCH_INTERVAL_MS = 60_000;
 const ACTIVITY_INTERVAL_MS = 30_000;
 // Tokens live 7 days; a session unseen for longer can no longer be used.
 const SESSION_UNUSED_LIMIT_MS = 8 * 24 * 60 * 60_000;
+// A device with no live WebSocket connection (closed browser, or CMCP closed /
+// dropped without logging out) expires after 3 minutes so its slot is freed
+// instead of blocking reconnects with AUTH_DEVICE_LIMIT.
+const DISCONNECTED_SESSION_LIMIT_MS = 3 * 60_000;
 // A device signed in by hand in a browser ends after an hour without real use
-// (input, or a chat that is working). Background polling does not count.
+// (input, or a chat that is working), even while the tab stays open.
 const WEB_IDLE_LIMIT_MS = 60 * 60_000;
 // CMCP trades the password for a code and opens the page with it; the page
 // signs in with the code. A code is used once and lives two minutes.
@@ -101,8 +105,18 @@ function lockedError(seconds: number): AppError {
  * one device, a new password ends them all, and at most three are signed in.
  */
 export function createAuthService<User extends AuthUser>(dependencies: AuthDependencies<User>) {
-  const idle = (session: LoginSessionRecord, now: number) =>
-    session.via === 'web' && now - session.last_active_at > WEB_IDLE_LIMIT_MS;
+  // Counts live authenticated WebSocket connections (browser /ws, CMCP /cmcp-ws,
+  // etc.) per session so connected devices stay alive while disconnected ones
+  // expire after DISCONNECTED_SESSION_LIMIT_MS.
+  const activeConnections = new Map<string, number>();
+  const isConnected = (sessionId: string) => (activeConnections.get(sessionId) ?? 0) > 0;
+  const expired = (session: LoginSessionRecord, now: number) =>
+    (!isConnected(session.id) && now - session.last_seen_at > DISCONNECTED_SESSION_LIMIT_MS)
+    || (session.via === 'web' && now - session.last_active_at > WEB_IDLE_LIMIT_MS);
+  const removeSession = (sessionId: string) => {
+    dependencies.sessions.delete(sessionId);
+    activeConnections.delete(sessionId);
+  };
   const cmcpCodes = new Map<string, { generation: string; expiresAt: number; sessionId?: string }>();
 
   /** Checks the password against the per-IP lockout; returns its generation. */
@@ -152,7 +166,7 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
         });
       }
       if (mode === 'takeover') {
-        for (const session of others) dependencies.sessions.delete(session.id);
+        for (const session of others) removeSession(session.id);
       } else if (others.length >= MAX_DEVICES) {
         const replaced = others.find((session) => sessionRef(session.id) === input.replace);
         if (!replaced) {
@@ -160,7 +174,7 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
             code: 'AUTH_DEVICE_LIMIT', statusCode: 409, details: describe(others, null),
           });
         }
-        dependencies.sessions.delete(replaced.id);
+        removeSession(replaced.id);
       }
     }
 
@@ -193,9 +207,9 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
     const now = dependencies.now();
     const live: LoginSessionRecord[] = [];
     for (const session of dependencies.sessions.list()) {
-      if (session.password_generation !== generation || idle(session, now)
+      if (session.password_generation !== generation || expired(session, now)
         || now - session.last_seen_at > SESSION_UNUSED_LIMIT_MS) {
-        dependencies.sessions.delete(session.id);
+        removeSession(session.id);
       } else {
         live.push(session);
       }
@@ -225,8 +239,8 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
     const session = dependencies.sessions.get(sessionId);
     if (!session) return null;
     if (!generation || session.password_generation !== generation
-      || (userId !== undefined && session.user_id !== userId) || idle(session, dependencies.now())) {
-      dependencies.sessions.delete(session.id);
+      || (userId !== undefined && session.user_id !== userId) || expired(session, dependencies.now())) {
+      removeSession(session.id);
       return null;
     }
     return session;
@@ -277,7 +291,8 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
     /**
      * Second half: the page signs in with the code. The device choice works as
      * for a password; the code stays usable while the user chooses. CMCP logins
-     * do not end after an idle hour.
+     * stay alive while connected (not ended by the web idle hour), and expire
+     * after DISCONNECTED_SESSION_LIMIT_MS once all connections close.
      */
     redeemCmcpCode(input: { code: unknown; ip: string; userAgent: string | null; mode?: unknown; replace?: unknown }) {
       const now = dependencies.now();
@@ -320,7 +335,41 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
 
     /** Whether a session still counts as signed in; used to close its open connections. */
     sessionAlive(sessionId: string): boolean {
-      return checkSession(sessionId) !== null;
+      const session = checkSession(sessionId);
+      if (!session) return false;
+      if (isConnected(session.id)) {
+        const now = dependencies.now();
+        if (now - session.last_seen_at >= SESSION_TOUCH_INTERVAL_MS) {
+          dependencies.sessions.touch(session.id, now);
+        }
+      }
+      return true;
+    },
+
+    /**
+     * Registers an open WebSocket belonging to `sessionId` and returns an
+     * idempotent release callback for when that socket closes. When the last
+     * socket closes, `last_seen_at` is updated so the disconnected timeout
+     * counts from the exact disconnect moment.
+     */
+    trackSessionConnection(sessionId: string): () => void {
+      if (!dependencies.sessions.get(sessionId)) return () => undefined;
+      activeConnections.set(sessionId, (activeConnections.get(sessionId) ?? 0) + 1);
+      dependencies.sessions.touch(sessionId, dependencies.now());
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        const current = activeConnections.get(sessionId) ?? 0;
+        if (current > 1) {
+          activeConnections.set(sessionId, current - 1);
+        } else {
+          activeConnections.delete(sessionId);
+          if (dependencies.sessions.get(sessionId)) {
+            dependencies.sessions.touch(sessionId, dependencies.now());
+          }
+        }
+      };
     },
 
     /** Real use of the page (input, or a working chat): keeps a browser login from going idle. */
@@ -347,7 +396,7 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
       if (!target || target.id === sessionId) {
         throw new AppError('That device is not signed in.', { code: 'AUTH_DEVICE_NOT_FOUND', statusCode: 404 });
       }
-      dependencies.sessions.delete(target.id);
+      removeSession(target.id);
       return { success: true };
     },
 
@@ -364,7 +413,7 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
 
     /** Signs this device out; other devices stay signed in. */
     logout(sessionId: string) {
-      dependencies.sessions.delete(sessionId);
+      removeSession(sessionId);
       return { success: true };
     },
   };
