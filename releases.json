@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.3.17",
+   "channel": "stable",
+   "published_at": "2026-12-02T08:18:11Z",
+   "notes": "- ClaudeDesktop \u6539\u4e3a\u53ef\u9009\u5b89\u88c5\u3002\u4e00\u952e\u5b89\u88c5\u9ed8\u8ba4\u8df3\u8fc7\uff0c\u6dfb\u52a0 `--desktop` \u5373\u53ef\u968f\u88c5\uff0c\u4e5f\u53ef\u4ee5\u5728\u670d\u52a1\u5668\u4ee5 root \u8fd0\u884c `claudeweb download-claudedesktop`\u3002\u5347\u7ea7\u540e\u5165\u53e3\u9ed8\u8ba4\u9690\u85cf\uff0c\u5b89\u88c5\u540e\u53ef\u4ee5\u5728\u300c\u8bbe\u7f6e \u2192 \u5916\u89c2\u300d\u5f00\u542f\uff0c\u672a\u5b89\u88c5\u65f6\u5f00\u5173\u7f6e\u7070\u3002\n- \u4fee\u590d\u81ea\u5b9a\u4e49\u63d2\u4ef6\u5378\u8f7d\u540e\u5361\u7247\u6b8b\u7559\u6216\u56e0\u5237\u65b0\u8bf7\u6c42\u987a\u5e8f\u800c\u91cd\u65b0\u51fa\u73b0\u7684\u95ee\u9898\u3002\n- \u300c\u4efb\u52a1\u4e0e\u4f1a\u8bdd\u300d\u65b0\u589e\u300c\u8df3\u8fc7\u9690\u79c1\u4fe1\u606f\u786e\u8ba4\u300d\uff0c\u9ed8\u8ba4\u5173\u95ed\uff0c\u53ef\u5355\u72ec\u8c03\u6574 ClaudeWeb \u7684\u9690\u79c1\u786e\u8ba4\u63d0\u793a\u3002",
+   "package": {
+    "name": "claudeweb-2.3.17-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.3.17/claudeweb-2.3.17-linux-x64.tar.xz",
+    "bytes": 115242552,
+    "sha256": "c70bc08c3ae3604990a22b0fd73fa2e65e655a4896645c341d36ea24579a7521"
+   }
+  },
+  {
    "version": "2.3.16",
    "channel": "stable",
    "published_at": "2026-12-02T03:04:47Z",
@@ -386,5 +398,5 @@
    }
   }
  ],
- "generated_at": "2026-12-02T03:04:48Z"
+ "generated_at": "2026-12-02T08:18:12Z"
 }
