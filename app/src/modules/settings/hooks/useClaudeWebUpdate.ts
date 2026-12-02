@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import { ApiRequestError, api, readApiJson } from '@/shared/api';
+import { ClaudeWebUpdateAvailabilityContext } from '@/modules/settings/context/claudeWebUpdateAvailabilityContext';
 import type { ClaudeWebUpdateCheck, ClaudeWebUpdateState, ClaudeWebUpdateStatus } from '@/shared/types';
 
 const POLL_MS = 2000;
@@ -31,9 +32,14 @@ function reloadPage() {
  * on polling while the service restarts underneath it.
  */
 export function useClaudeWebUpdate(reload: () => void = reloadPage) {
+  const availability = useContext(ClaudeWebUpdateAvailabilityContext);
+  const clearSharedOffer = availability?.clearOffer;
+  const checkSharedOffer = availability?.checkOffer;
   const [phase, setPhase] = useState<ClaudeWebUpdatePhase>('loading');
   const [status, setStatus] = useState<ClaudeWebUpdateStatus | null>(null);
-  const [offer, setOffer] = useState<ClaudeWebUpdateCheck | null>(null);
+  // Keeps a manual check result when About is rendered outside the workspace provider.
+  const [standaloneOffer, setStandaloneOffer] = useState<ClaudeWebUpdateCheck | null>(null);
+  const offer = availability ? availability.offer : standaloneOffer;
   const [error, setError] = useState<string | null>(null);
   const target = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -57,7 +63,8 @@ export function useClaudeWebUpdate(reload: () => void = reloadPage) {
       const wanted = target.current ?? next.status.version ?? null;
       // The new version answering is what matters; `done` is written just after it does.
       if (wanted && next.installed === wanted && (next.status.state === 'done' || !ACTIVE.includes(next.status.state))) {
-        setOffer(null);
+        if (clearSharedOffer) clearSharedOffer();
+        else setStandaloneOffer(null);
         setPhase('reloading');
         schedule(() => reloadRef.current(), 1500);
         return;
@@ -72,7 +79,7 @@ export function useClaudeWebUpdate(reload: () => void = reloadPage) {
       // ClaudeWeb itself restarts during the update; keep asking until it answers again.
     }
     if (alive.current) schedule(() => void pollStatus(), POLL_MS);
-  }, [schedule]);
+  }, [schedule, clearSharedOffer]);
 
   const follow = useCallback((version: string | null) => {
     target.current = version;
@@ -109,12 +116,13 @@ export function useClaudeWebUpdate(reload: () => void = reloadPage) {
     setError(null);
     setPhase('checking');
     try {
-      setOffer(await readApiJson<ClaudeWebUpdateCheck>(await api.claudewebUpdate.check()));
+      if (checkSharedOffer) await checkSharedOffer();
+      else setStandaloneOffer(await readApiJson<ClaudeWebUpdateCheck>(await api.claudewebUpdate.check()));
     } catch (caught) {
       setError(errorCode(caught));
     }
     setPhase('ready');
-  }, []);
+  }, [checkSharedOffer]);
 
   const update = useCallback(async (version: string) => {
     setError(null);

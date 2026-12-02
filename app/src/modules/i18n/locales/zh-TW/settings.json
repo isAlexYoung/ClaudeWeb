@@ -2,6 +2,7 @@
   "title": "設定",
   "about": {
     "update": {
+      "notification": "ClaudeWeb 有可用更新",
       "errors": {
         "CLAUDEWEB_PLATFORM_INCOMPATIBLE": "此更新不相容於伺服器目前的系統，原版本仍在執行，資料保留。"
       }
@@ -402,6 +403,7 @@
     "title": "權限設定",
     "skipPermissions": {
       "label": "略過權限提示（請謹慎使用）",
+      "globalScope": "作用範圍為全域。",
       "claudeDescription": "等同於 --dangerously-skip-permissions 旗標",
       "cursorDescription": "等同於 Cursor CLI 中的 -f 旗標"
     },

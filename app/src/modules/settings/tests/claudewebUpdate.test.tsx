@@ -1,7 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 
 import { i18n } from '@/modules/i18n';
+import { ClaudeWebUpdateAvailabilityProvider, ClaudeWebUpdateDot } from '@/modules/settings/context/ClaudeWebUpdateAvailability';
+import SettingsSidebar from '@/modules/settings/SettingsSidebar';
 import type { ClaudeWebUpdateStatus } from '@/shared/types';
 
 const mocks = vi.hoisted(() => ({ status: vi.fn(), check: vi.fn(), update: vi.fn(), activity: vi.fn() }));
@@ -27,6 +29,30 @@ beforeEach(async () => {
   await i18n.changeLanguage('en');
   vi.clearAllMocks();
   mocks.activity.mockResolvedValue(json({ runningConversations: 0 }));
+});
+
+test('finds releases in the background and keeps both notification dots in sync on the next check', async () => {
+  vi.useFakeTimers();
+  try {
+    mocks.status.mockImplementation(async () => json(status()));
+    mocks.check.mockResolvedValueOnce(json(offer)).mockResolvedValueOnce(json({ ...offer, newer: [] }));
+    const view = render(
+      <ClaudeWebUpdateAvailabilityProvider>
+        <button aria-label="Settings"><ClaudeWebUpdateDot /></button>
+        <SettingsSidebar activeTab="agents" onChange={() => {}} />
+      </ClaudeWebUpdateAvailabilityProvider>,
+    );
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(screen.getByRole('button', { name: 'Settings' }).querySelector('[role=img]')).not.toBeNull();
+    expect(screen.getAllByRole('button', { name: /About ClaudeWeb update available/ })).not.toHaveLength(0);
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000); });
+    expect(mocks.check).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('img', { name: 'ClaudeWeb update available' })).toBeNull();
+    view.unmount();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('shows the installed version, finds a newer one and installs it only after the interruption warning', async () => {

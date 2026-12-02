@@ -212,6 +212,8 @@ const FRAME_BYTES = 1024 * 1024;
 const LAST_FRAME_FLAG = 0x80000000;
 const GCM_TAG_BYTES = 16;
 const GZIP_MAGIC = Buffer.from([0x1f, 0x8b]);
+const ZIP_LOCAL_MAGIC = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
+const ZIP_EMPTY_MAGIC = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
 
 /** Minimum password length accepted for an encrypted backup. */
 export const BACKUP_PASSWORD_MIN_LENGTH = 8;
@@ -229,13 +231,19 @@ export type EncryptedBackupHeader = {
   frameBytes: number;
 };
 
-/** Identifies a backup from its first bytes. */
-export function detectBackupFormat(firstBytes: Buffer): 'plain' | 'encrypted' | 'unknown' {
+/** Identifies a backup or local Claude archive from its first bytes. */
+export function detectBackupFormat(firstBytes: Buffer): 'plain' | 'encrypted' | 'zip' | 'unknown' {
   if (firstBytes.length >= ENCRYPTED_MAGIC.length && firstBytes.subarray(0, ENCRYPTED_MAGIC.length).equals(ENCRYPTED_MAGIC)) {
     return 'encrypted';
   }
   if (firstBytes.length >= 2 && firstBytes.subarray(0, 2).equals(GZIP_MAGIC)) {
     return 'plain';
+  }
+  if (
+    firstBytes.length >= 4
+    && (firstBytes.subarray(0, 4).equals(ZIP_LOCAL_MAGIC) || firstBytes.subarray(0, 4).equals(ZIP_EMPTY_MAGIC))
+  ) {
+    return 'zip';
   }
   return 'unknown';
 }

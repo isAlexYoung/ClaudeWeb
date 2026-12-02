@@ -6,6 +6,7 @@ import { resolveClaudeCodeExecutablePath } from '@/shared/claude-cli-path.js';
 import type { IProviderAuth } from '@/shared/interfaces.js';
 import type { CliVersionProbe, ProviderAuthStatus, ProviderAuthSubscriptionOverride } from '@/shared/types.js';
 import { probeCliVersion, readObjectRecord, readOptionalString } from '@/shared/utils.js';
+import { claudeSubscriptionLabel, readClaudeAccountInfo } from '@/modules/providers/list/claude/claude-plan.service.js';
 
 type ClaudeCredentialsStatus = {
   authenticated: boolean;
@@ -62,14 +63,19 @@ export class ClaudeProviderAuth implements IProviderAuth {
     }
 
     const credentials = await this.checkCredentials();
+    const account = credentials.authenticated && credentials.method === 'credentials_file'
+      ? await readClaudeAccountInfo()
+      : null;
+    const subscription = claudeSubscriptionLabel(account?.plan);
 
     return {
       installed,
       provider: 'claude',
       installedVersion,
       authenticated: credentials.authenticated,
-      email: credentials.authenticated ? credentials.email || 'Authenticated' : credentials.email,
+      email: credentials.authenticated ? credentials.email || account?.email || 'Authenticated' : credentials.email,
       method: credentials.method,
+      ...(subscription ? { subscription } : {}),
       error: credentials.authenticated ? undefined : credentials.error || 'Not authenticated',
       ...(credentials.subscriptionOverride ? { subscriptionOverride: credentials.subscriptionOverride } : {}),
     };

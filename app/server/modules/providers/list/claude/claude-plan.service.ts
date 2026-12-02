@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { ProviderModelOption, ProviderModelUnavailableReason } from '@/shared/types.js';
+import type { ProviderAuthStatus, ProviderModelOption, ProviderModelUnavailableReason } from '@/shared/types.js';
 import { readObjectRecord, readOptionalString } from '@/shared/utils.js';
 
 /**
@@ -39,16 +39,11 @@ async function readJson(filePath: string): Promise<Record<string, unknown> | nul
   }
 }
 
-/**
- * The plan of the subscription chats run on, or null when it cannot be told:
- * not signed in with a subscription, or signed in some other way. Callers
- * treat null as "no restriction", so nothing usable is ever greyed out on a
- * guess.
- */
-export async function readClaudePlan(
+/** Used by Claude authentication and the model picker to read account metadata without returning credentials. */
+export async function readClaudeAccountInfo(
   home: string = os.homedir(),
   env: NodeJS.ProcessEnv = process.env,
-): Promise<ClaudePlan | null> {
+) {
   if (NON_SUBSCRIPTION_AUTH_VARIABLES.some((name) => env[name]?.trim())) {
     return null;
   }
@@ -68,7 +63,32 @@ export async function readClaudePlan(
     seatTier: readOptionalString(account?.seatTier)?.toLowerCase() ?? null,
     organizationType: readOptionalString(account?.organizationType)?.toLowerCase() ?? null,
   };
-  return plan.subscriptionType || plan.seatTier || plan.organizationType ? plan : null;
+  return {
+    email: readOptionalString(account?.emailAddress) ?? readOptionalString(account?.email) ?? null,
+    plan: plan.subscriptionType || plan.seatTier || plan.organizationType ? plan : null,
+  };
+}
+
+/** Used by the model picker to read the current Claude subscription, when known. */
+export async function readClaudePlan(home?: string, env?: NodeJS.ProcessEnv): Promise<ClaudePlan | null> {
+  return (await readClaudeAccountInfo(home, env))?.plan ?? null;
+}
+
+/** Used by Claude authentication to report known seat and plan labels to the account menu. */
+export function claudeSubscriptionLabel(plan: ClaudePlan | null | undefined): ProviderAuthStatus['subscription'] {
+  if (plan?.seatTier?.includes('standard')) return 'standard';
+  if (plan?.seatTier?.includes('premium')) return 'premium';
+  const tier = plan?.subscriptionType ?? plan?.organizationType?.replace(/^claude_/, '');
+  switch (tier) {
+    case 'free':
+    case 'pro':
+    case 'max':
+    case 'team':
+    case 'enterprise':
+      return tier;
+    default:
+      return undefined;
+  }
 }
 
 /**

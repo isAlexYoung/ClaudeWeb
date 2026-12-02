@@ -19,6 +19,7 @@ type ProviderAuthStatusPayload = {
   email?: string | null;
   method?: string | null;
   error?: string | null;
+  subscription?: ProviderAuthStatus['subscription'];
   subscriptionOverride?: ProviderAuthSubscriptionOverride | null;
   installedVersion?: string | null;
 };
@@ -44,6 +45,7 @@ const toProviderAuthStatus = (
   method: payload.method ?? null,
   error: payload.error ?? fallbackError,
   loading: false,
+  ...(payload.subscription ? { subscription: payload.subscription } : {}),
   // Only the Claude provider ever sends this, and only while a key is bypassing
   // a valid subscription login; keep the key absent otherwise so the shape
   // matches the initial/error statuses above.

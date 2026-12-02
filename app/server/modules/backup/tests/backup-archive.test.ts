@@ -130,6 +130,7 @@ test('headers asking for an excessive key-derivation cost are refused', () => {
   const header = Buffer.from(createEncryptedHeader().bytes);
   header[10] = 30;
   assert.throws(() => parseEncryptedHeader(header), hasCode('BACKUP_FORMAT_UNKNOWN'));
-  assert.equal(detectBackupFormat(Buffer.from('PK\u0003\u0004')), 'unknown');
+  assert.equal(detectBackupFormat(Buffer.from('PK\u0003\u0004')), 'zip');
+  assert.equal(detectBackupFormat(Buffer.from('NOTZIP')), 'unknown');
   assert.equal(detectBackupFormat(Buffer.from([0x1f, 0x8b, 8])), 'plain');
 });

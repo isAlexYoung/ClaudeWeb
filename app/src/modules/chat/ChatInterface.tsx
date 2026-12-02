@@ -41,6 +41,7 @@ import {
 import ChatMessagesPane from '@/modules/chat/transcript/ChatMessagesPane';
 import ChatTurnNavigator from '@/modules/chat/transcript/ChatTurnNavigator';
 import ChatComposer from '@/modules/chat/composer/ChatComposer';
+import ChatAttachmentDropOverlay from '@/modules/chat/composer/ChatAttachmentDropOverlay';
 import PermissionRequestsBanner from '@/modules/chat/composer/PermissionRequestsBanner';
 import { ChatHomeGreeting } from '@/modules/chat/ChatHomeGreeting';
 import ComposerClawd from '@/modules/chat/clawd/ComposerClawd';
@@ -331,7 +332,7 @@ function ChatInterface({
     cancelAttachmentUpload,
     getRootProps,
     getInputProps,
-    isDragActive,
+    handleAttachmentFiles,
     openAttachmentPicker,
     handleSubmit,
     submitPromptText,
@@ -713,6 +714,7 @@ function ChatInterface({
 
   return (
     <PermissionContext.Provider value={permissionContextValue}>
+      {isActive && !hideComposer && <ChatAttachmentDropOverlay getRootProps={getRootProps} onEarlyDrop={handleAttachmentFiles} />}
       <div className={`workspace-chat flex h-full min-h-0 flex-col ${isChatHome ? 'workspace-chat-home' : ''} ${isCodeHome ? 'workspace-code-home' : ''} ${compactLayout ? 'workspace-chat-compact' : ''} ${showComposerClawd ? 'workspace-chat-has-clawd' : ''}`}>
         {isChatHome && <ChatHomeGreeting key={experience.homeRequest} />}
         {isCodeHome && <div className="workspace-code-home-content">{homeContent}</div>}
@@ -884,7 +886,6 @@ function ChatInterface({
           hasInput={Boolean(input.trim())}
           onClearInput={handleClearInput}
           onSubmit={handleSubmit}
-          isDragActive={isDragActive}
           queuedDraft={queuedDraft}
           onOpenUsageSettings={onShowSettings ? () => onShowSettings('usage') : undefined}
           onEditQueuedDraft={editQueuedDraft}
@@ -912,7 +913,6 @@ function ChatInterface({
           onCloseCommandMenu={resetCommandMenuState}
           isCommandMenuOpen={showCommandMenu}
           frequentCommands={commandQuery ? [] : frequentCommands}
-          getRootProps={getRootProps as (...args: unknown[]) => Record<string, unknown>}
           getInputProps={getInputProps as (...args: unknown[]) => Record<string, unknown>}
           openAttachmentPicker={openAttachmentPicker}
           inputHighlightRef={inputHighlightRef}

@@ -30,7 +30,7 @@ export function createBackupRouter(service: BackupService): express.Router {
 
   router.get('/project-folders', respond((req) => service.listProjectFolders(userId(req))));
   router.post('/exports', respond((req) => service.prepareExport(userId(req), req.body?.password, req.body?.projectFiles)));
-  router.post('/imports', respond((req) => service.createImport(userId(req), { size: req.body?.size })));
+  router.post('/imports', respond((req) => service.createImport(userId(req), { size: req.body?.size, uploadKey: req.body?.uploadKey })));
   router.put(
     '/imports/:importId/chunks/:index',
     // Upload pieces are raw bytes; the global JSON parser leaves this content type alone.
@@ -42,7 +42,7 @@ export function createBackupRouter(service: BackupService): express.Router {
     userId(req), param(req, 'importId'), req.body?.password,
   )));
   router.post('/imports/:importId/apply', respond((req) => service.startApply(
-    userId(req), param(req, 'importId'), req.body?.projects,
+    userId(req), param(req, 'importId'), req.body?.projects, req.body?.projectTargets,
   )));
   router.delete('/imports/:importId', respond((req) => service.cancelImport(userId(req), param(req, 'importId'))));
   return router;

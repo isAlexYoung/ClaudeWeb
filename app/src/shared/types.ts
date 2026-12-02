@@ -1613,6 +1613,8 @@ export type ProviderAuthStatus = {
   error: string | null;
   loading: boolean;
   subscriptionOverride?: ProviderAuthSubscriptionOverride;
+  /** Known plan or seat of the active Claude subscription, for the account menu heading. */
+  subscription?: 'free' | 'pro' | 'max' | 'team' | 'enterprise' | 'standard' | 'premium';
   /** Version the provider's CLI printed for `--version`; null when unknown, absent until the server has answered. */
   installedVersion?: string | null;
 };
@@ -1713,6 +1715,16 @@ export type ClaudeWebUpdateCheck = {
 /** Server-side step of one backup import, as reported by `GET /api/backup/imports/:id`. */
 export type BackupImportState = 'uploading' | 'uploaded' | 'reading' | 'password' | 'ready' | 'importing' | 'done' | 'failed';
 
+/** Where an imported archive came from: a ClaudeWeb export or a user's local `~/.claude` folder. */
+export type BackupSourceKind = 'claudeweb' | 'local-claude';
+
+/** One selectable destination on this server when importing a local Claude Code folder. */
+export type BackupAvailableTarget = {
+  path: string;
+  name: string;
+  kind: 'chat' | 'project';
+};
+
 /** One project (Claude transcript folder) in an import preview; `id` is sent back to choose it. */
 export type BackupPreviewProject = {
   id: string;
@@ -1725,16 +1737,30 @@ export type BackupPreviewProject = {
   /** Project files in the backup that do not exist here yet (0 when the backup has none). */
   fileCount: number;
   fileBytes: number;
+  /** Original Windows/macOS/Linux folder path recorded in a local `.claude` archive. */
+  sourcePath?: string | null;
+  /** Project memory files (`memory/*.md`) discovered inside this folder. */
+  memoryCount?: number;
+  /** Recommended server destination path for a local `.claude` project. */
+  defaultTargetPath?: string | null;
+  /** How `defaultTargetPath` was classified (`chat`, an existing server folder, or a new `~/imported/<name>` folder). */
+  targetKind?: 'chat' | 'existing' | 'imported';
 };
 
 /** What a backup contains and what an import would add, shown before anything is written. */
 export type BackupPreview = {
+  /** Whether this archive is a ClaudeWeb backup or a raw local `~/.claude` archive. */
+  sourceKind?: BackupSourceKind;
   createdAt: string | null;
   sourceHome: string | null;
   /** Set when the backup came from another home folder, such as WebDesktop's /home/wdguest. */
   relocation: { from: string; to: string } | null;
   /** Plugins installed where the backup was made; reinstalled from their sources, never copied. */
   plugins?: Array<{ name: string; displayName: string | null; repoUrl: string; enabled: boolean; installed: boolean }>;
+  /** Selectable destination targets on this server for local `.claude` imports (Chat + existing projects). */
+  availableTargets?: BackupAvailableTarget[];
+  /** Number of non-whitelist files (credentials, caches, logs, symlinks) safely skipped in a local `.claude` archive. */
+  ignoredFileCount?: number;
   encrypted: boolean;
   projects: BackupPreviewProject[];
   sharedNewBytes: number;
@@ -1762,6 +1788,10 @@ export type BackupImportStatus = {
   progress: { processedBytes: number; totalBytes: number } | null;
   preview: BackupPreview | null;
   result: BackupImportResult | null;
+  /** Populated when an import fails partway through after safely saving some sessions/files. */
+  partialResult?: BackupImportResult | null;
+  /** True when the archive is still intact on the server and can be retried without re-uploading. */
+  canRetry?: boolean;
 };
 
 // ---------------------------

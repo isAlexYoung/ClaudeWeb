@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/utils';
 import { PillBar, Pill } from '@/shared/ui';
+import { ClaudeWebUpdateDot } from '@/modules/settings/context/ClaudeWebUpdateAvailability';
 import type { SettingsMainTab } from '@/shared/types';
 
 type SettingsSidebarProps = {
@@ -58,6 +59,7 @@ export default function SettingsSidebar({ activeTab, onChange }: SettingsSidebar
               >
                 <Icon className="h-4 w-4 flex-shrink-0" />
                 {t(item.labelKey)}
+                {item.id === 'about' && <ClaudeWebUpdateDot />}
               </button>
               </Fragment>
             );
@@ -81,6 +83,7 @@ export default function SettingsSidebar({ activeTab, onChange }: SettingsSidebar
               >
                 <Icon className="h-3.5 w-3.5" />
                 {t(item.labelKey)}
+                {item.id === 'about' && <ClaudeWebUpdateDot />}
               </Pill>
               </Fragment>
             );

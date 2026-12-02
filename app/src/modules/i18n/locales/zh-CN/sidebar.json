@@ -249,6 +249,17 @@
     "sessionName": "会话名称",
     "saveName": "保存名称",
     "account": {
+      "subscription": {
+        "free": "免费版",
+        "pro": "Pro",
+        "max": "Max",
+        "team": "团队版",
+        "enterprise": "企业版",
+        "standard": "标准席位",
+        "premium": "高级席位",
+        "apiKey": "API 密钥",
+        "oauthToken": "OAuth 令牌"
+      },
       "fallbackName": "账户",
       "usage": "用量",
       "language": "语言",

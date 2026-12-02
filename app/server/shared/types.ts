@@ -956,6 +956,8 @@ export type ProviderAuthStatus = {
   email: string | null;
   method: string | null;
   error?: string;
+  /** Known plan or seat of the active Claude subscription, for display in the account menu. */
+  subscription?: 'free' | 'pro' | 'max' | 'team' | 'enterprise' | 'standard' | 'premium';
   /**
    * Present only when `method` is `api_key` and a valid subscription login is
    * being bypassed; see ProviderAuthSubscriptionOverride. Omitted otherwise so

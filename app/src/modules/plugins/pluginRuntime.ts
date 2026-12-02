@@ -16,7 +16,7 @@ import type {
 } from '@/shared/types';
 
 export const DEFAULT_HOST_INFO: PluginHostInfo = {
-  version: '2.3.15',
+  version: '2.3.16',
   apiVersion: 2,
   capabilities: [
     'slots:tab',

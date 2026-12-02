@@ -338,6 +338,19 @@
     }
   },
   "workspace": {
+    "account": {
+      "subscription": {
+        "free": "免費版",
+        "pro": "Pro",
+        "max": "Max",
+        "team": "團隊版",
+        "enterprise": "企業版",
+        "standard": "標準席位",
+        "premium": "進階席位",
+        "apiKey": "API 金鑰",
+        "oauthToken": "OAuth 權杖"
+      }
+    },
     "fileManagement": "檔案管理",
     "projectFiles": {
       "title": "檔案管理",

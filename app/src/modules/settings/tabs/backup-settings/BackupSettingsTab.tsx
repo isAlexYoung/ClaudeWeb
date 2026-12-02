@@ -189,12 +189,28 @@ function PreviewPanel({
   onCancel,
 }: {
   preview: BackupPreview;
-  onApply: (projectIds: string[]) => void;
+  onApply: (projectIds: string[], projectTargets?: Record<string, string>) => void;
   onCancel: () => void;
 }) {
   const { t, i18n } = useTranslation('settings');
+  const isLocalClaude = preview.sourceKind === 'local-claude';
+  const availableTargets = preview.availableTargets ?? [];
+  const chatTarget = availableTargets.find((target) => target.kind === 'chat') ?? null;
+
   // Projects the user unticked; everything else is imported.
   const [excluded, setExcluded] = useState<string[]>([]);
+  // Per-project destination path chosen by the user for local `.claude` archives.
+  const [projectTargets, setProjectTargets] = useState<Record<string, string>>(() => {
+    if (!isLocalClaude) return {};
+    const initial: Record<string, string> = {};
+    for (const project of preview.projects) {
+      if (project.id === CLAUDE_USER_ID || project.id === ARTEFACTS_ID) continue;
+      const target = project.defaultTargetPath || project.path;
+      if (target) initial[project.id] = target;
+    }
+    return initial;
+  });
+
   const selected = preview.projects.filter((project) => !excluded.includes(project.id));
   const requiredBytes = selected.reduce((sum, project) => sum + project.newBytes, preview.sharedNewBytes);
   const notEnoughSpace = requiredBytes > preview.freeBytes;
@@ -202,12 +218,69 @@ function PreviewPanel({
     current.includes(projectId) ? current.filter((id) => id !== projectId) : [...current, projectId]
   ));
 
+  const setAllToChat = () => {
+    if (!chatTarget) return;
+    setProjectTargets((current) => {
+      const next = { ...current };
+      for (const project of preview.projects) {
+        if (project.id === CLAUDE_USER_ID || project.id === ARTEFACTS_ID) continue;
+        next[project.id] = chatTarget.path;
+      }
+      return next;
+    });
+  };
+
+  const resetRecommendedTargets = () => {
+    const next: Record<string, string> = {};
+    for (const project of preview.projects) {
+      if (project.id === CLAUDE_USER_ID || project.id === ARTEFACTS_ID) continue;
+      const target = project.defaultTargetPath || project.path;
+      if (target) next[project.id] = target;
+    }
+    setProjectTargets(next);
+  };
+
+  const handleApply = () => {
+    const selectedIds = selected.map((project) => project.id);
+    if (!isLocalClaude) {
+      onApply(selectedIds);
+      return;
+    }
+    const chosenTargets: Record<string, string> = {};
+    for (const id of selectedIds) {
+      if (id === CLAUDE_USER_ID || id === ARTEFACTS_ID) continue;
+      if (projectTargets[id]) chosenTargets[id] = projectTargets[id];
+    }
+    onApply(selectedIds, chosenTargets);
+  };
+
+  const hasLocalProjects = isLocalClaude && preview.projects.some(
+    (project) => project.id !== CLAUDE_USER_ID && project.id !== ARTEFACTS_ID,
+  );
+
   return (
     <div className="space-y-4">
       <div className="text-sm text-muted-foreground">
-        {preview.createdAt && t('backup.import.createdAt', { date: new Date(preview.createdAt).toLocaleString(i18n.language) })}
+        {isLocalClaude
+          ? t('backup.import.localClaudeDetected')
+          : preview.createdAt && t('backup.import.createdAt', { date: new Date(preview.createdAt).toLocaleString(i18n.language) })}
         {preview.encrypted && <span className="ml-2 inline-flex items-center gap-1"><Lock className="h-3.5 w-3.5" />{t('backup.import.encrypted')}</span>}
       </div>
+      {isLocalClaude && (preview.ignoredFileCount ?? 0) > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {t('backup.import.localIgnored', { count: preview.ignoredFileCount })}
+        </p>
+      )}
+      {hasLocalProjects && chatTarget && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={resetRecommendedTargets}>
+            {t('backup.import.useRecommendedTargets')}
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={setAllToChat}>
+            {t('backup.import.allToChat')}
+          </Button>
+        </div>
+      )}
       {preview.relocation && (
         <p className="text-sm text-muted-foreground">{t('backup.import.relocated', preview.relocation)}</p>
       )}
@@ -245,10 +318,15 @@ function PreviewPanel({
                   <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
                     <input type="checkbox" className="mt-1 h-4 w-4 flex-shrink-0 accent-primary" checked={checked} onChange={() => toggle(project.id)} />
                     <span className="min-w-0 flex-1 space-y-1">
-                      <span className="block text-sm font-medium text-foreground">{t('backup.import.userSettings')}</span>
+                      <span className="block text-sm font-medium text-foreground">
+                        {isLocalClaude ? t('backup.import.localUserMemory') : t('backup.import.userSettings')}
+                      </span>
                       <span className="block text-xs text-muted-foreground">
                         {project.fileCount > 0
-                          ? t('backup.import.userSettingsFiles', { count: project.fileCount, size: formatBytes(project.fileBytes) })
+                          ? t(
+                              isLocalClaude ? 'backup.import.localUserMemoryFiles' : 'backup.import.userSettingsFiles',
+                              { count: project.fileCount, size: formatBytes(project.fileBytes) },
+                            )
                           : t('backup.import.userSettingsExisting')}
                       </span>
                     </span>
@@ -256,35 +334,93 @@ function PreviewPanel({
                 </li>
               );
             }
+
+            const chosenTarget = isLocalClaude ? (projectTargets[project.id] || project.defaultTargetPath || project.path || '') : '';
+            const defaultTarget = project.defaultTargetPath || project.path || '';
+            const defaultInAvailable = availableTargets.some((option) => option.path === defaultTarget);
+            const targetIsNewFolder = isLocalClaude && Boolean(chosenTarget) && !availableTargets.some((option) => option.path === chosenTarget);
+
             return (
-              <li key={project.id}>
-                <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
+              <li key={project.id} className="px-4 py-3">
+                <div className="flex items-start gap-3">
                   <input
                     type="checkbox"
-                    className="mt-1 h-4 w-4 flex-shrink-0 accent-primary"
+                    aria-label={project.name}
+                    className="mt-1 h-4 w-4 flex-shrink-0 cursor-pointer accent-primary"
                     checked={checked}
                     onChange={() => toggle(project.id)}
                   />
-                  <span className="min-w-0 flex-1 space-y-1">
-                    <span className="block text-sm font-medium text-foreground">{project.name}</span>
-                    {project.path && <span className="block truncate font-mono text-xs text-muted-foreground" title={project.path}>{project.path}</span>}
-                    <span className="block text-xs text-muted-foreground">
-                      {t('backup.import.sessions', { count: newSessions })}
-                      {project.existingSessionCount > 0 && ` · ${t('backup.import.existing', { count: project.existingSessionCount })}`}
-                    </span>
-                    {project.fileCount > 0 && (
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <button
+                      type="button"
+                      className="block w-full text-left"
+                      onClick={() => toggle(project.id)}
+                    >
+                      <span className="block text-sm font-medium text-foreground">{project.name}</span>
+                      {isLocalClaude ? (
+                        project.sourcePath && (
+                          <span className="block truncate font-mono text-xs text-muted-foreground" title={project.sourcePath}>
+                            {t('backup.import.localSourcePath', { path: project.sourcePath })}
+                          </span>
+                        )
+                      ) : (
+                        project.path && <span className="block truncate font-mono text-xs text-muted-foreground" title={project.path}>{project.path}</span>
+                      )}
                       <span className="block text-xs text-muted-foreground">
-                        {t('backup.import.files', { count: project.fileCount, size: formatBytes(project.fileBytes) })}
+                        {t('backup.import.sessions', { count: newSessions })}
+                        {project.existingSessionCount > 0 && ` · ${t('backup.import.existing', { count: project.existingSessionCount })}`}
+                        {(project.memoryCount ?? 0) > 0 && ` · ${t('backup.import.memoryFiles', { count: project.memoryCount })}`}
                       </span>
+                      {project.fileCount > 0 && (
+                        <span className="block text-xs text-muted-foreground">
+                          {t('backup.import.files', { count: project.fileCount, size: formatBytes(project.fileBytes) })}
+                        </span>
+                      )}
+                    </button>
+                    {isLocalClaude && availableTargets.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                        <label className="text-xs text-muted-foreground" htmlFor={`backup-target-${project.id}`}>
+                          {t('backup.import.targetPrefix')}
+                        </label>
+                        <select
+                          id={`backup-target-${project.id}`}
+                          aria-label={t('backup.import.targetLabel', { name: project.name })}
+                          disabled={!checked}
+                          value={chosenTarget}
+                          onChange={(event) => setProjectTargets((current) => ({ ...current, [project.id]: event.target.value }))}
+                          className="max-w-full rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                        >
+                          {chatTarget && (
+                            <option value={chatTarget.path}>
+                              {t('backup.import.targetChatOption', { path: chatTarget.path })}
+                            </option>
+                          )}
+                          {defaultTarget && !defaultInAvailable && (
+                            <option value={defaultTarget}>
+                              {t('backup.import.targetImportedOption', { path: defaultTarget })}
+                            </option>
+                          )}
+                          {availableTargets
+                            .filter((option) => option.kind === 'project')
+                            .map((option) => (
+                              <option key={option.path} value={option.path}>
+                                {t('backup.import.targetExistingOption', { name: option.name, path: option.path })}
+                              </option>
+                            ))}
+                        </select>
+                        {targetIsNewFolder && (
+                          <span className="text-xs text-muted-foreground">{t('backup.import.targetWillCreate')}</span>
+                        )}
+                      </div>
                     )}
-                    {!project.pathExists && !project.fileCount && (
+                    {!isLocalClaude && !project.pathExists && !project.fileCount && (
                       <span className="flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
                         <FolderX className="mt-px h-3.5 w-3.5 flex-shrink-0" />
                         {project.path ? t('backup.import.pathMissing') : t('backup.import.pathUnknown')}
                       </span>
                     )}
-                  </span>
-                </label>
+                  </div>
+                </div>
               </li>
             );
           })}
@@ -294,7 +430,7 @@ function PreviewPanel({
         {t('backup.import.space', { required: formatBytes(requiredBytes), free: formatBytes(preview.freeBytes) })}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => onApply(selected.map((project) => project.id))} disabled={selected.length === 0 || notEnoughSpace}>
+        <Button onClick={handleApply} disabled={selected.length === 0 || notEnoughSpace}>
           {t('backup.import.apply', { count: selected.length })}
         </Button>
         <Button variant="outline" onClick={onCancel}>{t('backup.import.cancel')}</Button>
@@ -396,7 +532,7 @@ function PasswordPanel({ status, onSubmit, onCancel }: {
 
 function ImportSection() {
   const { t } = useTranslation('settings');
-  const { view, requestError, start, submitPassword, apply, reset } = useBackupImport();
+  const { view, requestError, start, submitPassword, retry, apply, reset } = useBackupImport();
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     multiple: false,
     disabled: view.step !== 'idle',
@@ -414,6 +550,9 @@ function ImportSection() {
         <p className="text-sm text-foreground">
           {t('backup.import.uploading', { sent: formatBytes(view.sentBytes), total: formatBytes(view.totalBytes) })}
         </p>
+        {view.resumed && (
+          <p className="text-xs text-muted-foreground">{t('backup.import.resumedUpload')}</p>
+        )}
         <ProgressBar value={view.sentBytes} total={view.totalBytes} />
         <p className="text-xs text-muted-foreground">{t('backup.import.keepOpen')}</p>
         <Button variant="outline" onClick={reset}>{t('backup.import.cancel')}</Button>
@@ -430,7 +569,14 @@ function ImportSection() {
   } else if (status?.state === 'password') {
     body = <PasswordPanel status={status} onSubmit={(password) => void submitPassword(password)} onCancel={reset} />;
   } else if (status?.state === 'ready' && status.preview) {
-    body = <PreviewPanel key={status.importId} preview={status.preview} onApply={(ids) => void apply(ids)} onCancel={reset} />;
+    body = (
+      <PreviewPanel
+        key={status.importId}
+        preview={status.preview}
+        onApply={(ids, targets) => void apply(ids, targets)}
+        onCancel={reset}
+      />
+    );
   } else if (status?.state === 'importing') {
     body = (
       <div className="space-y-3">
@@ -458,13 +604,28 @@ function ImportSection() {
       </div>
     );
   } else if (status?.state === 'failed') {
+    const partial = status.partialResult;
+    const hasPartial = Boolean(partial && (partial.restoredSessions > 0 || partial.restoredFiles > 0));
     body = (
       <div className="space-y-3">
         <p className="flex items-start gap-2 text-sm text-destructive" role="alert">
           <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
           {errorText(status.error?.code ?? 'generic')}
         </p>
-        <Button variant="outline" onClick={reset}>{t('backup.import.chooseAgain')}</Button>
+        {hasPartial && partial && (
+          <p className="text-xs text-muted-foreground">
+            {t('backup.import.partialSaved', {
+              sessions: partial.restoredSessions,
+              files: partial.restoredFiles,
+            })}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {status.canRetry && (
+            <Button onClick={() => void retry()}>{t('backup.import.retryImport')}</Button>
+          )}
+          <Button variant="outline" onClick={reset}>{t('backup.import.chooseAgain')}</Button>
+        </div>
       </div>
     );
   } else {

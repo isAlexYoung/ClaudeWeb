@@ -129,7 +129,7 @@ test('import uploads in pieces, asks for the password, previews and imports the 
   });
 
   expect(await screen.findByText('This backup is protected with a password')).toBeTruthy();
-  expect(mocks.createImport).toHaveBeenCalledWith(10);
+  expect(mocks.createImport).toHaveBeenCalledWith(10, expect.stringMatching(/^v1-10-/));
   expect(mocks.uploadChunk.mock.calls.map((call) => [call[0], call[1], (call[2] as Blob).size])).toEqual([
     ['imp-1', 0, 4], ['imp-1', 1, 4], ['imp-1', 2, 2],
   ]);
@@ -210,4 +210,134 @@ test('a full disk is reported before anything is uploaded', async () => {
   });
   expect(await screen.findByText('There is not enough free disk space on this server.')).toBeTruthy();
   expect(mocks.uploadChunk).not.toHaveBeenCalled();
+});
+
+test('local .claude preview lets the user choose Chat or project targets and passes projectTargets on apply', async () => {
+  mocks.createImport.mockResolvedValue(json({ importId: 'imp-local', chunkSize: 1024, received: 0, resumed: false }));
+  mocks.uploadChunk.mockResolvedValue(json({ received: 4 }));
+  mocks.preview.mockResolvedValue(json(importStatus({
+    importId: 'imp-local',
+    state: 'ready',
+    encrypted: false,
+    preview: {
+      sourceKind: 'local-claude',
+      createdAt: null,
+      sourceHome: null,
+      relocation: null,
+      encrypted: false,
+      ignoredFileCount: 12,
+      availableTargets: [
+        { path: '/home/claudeweb', name: 'Chat', kind: 'chat' },
+        { path: '/home/claudeweb/ClaudeWeb', name: 'ClaudeWeb', kind: 'project' },
+      ],
+      sharedNewBytes: 0,
+      freeBytes: 10 * 1024 * 1024 * 1024,
+      projects: [
+        {
+          id: 'E--my-app',
+          name: 'my-app',
+          sourcePath: 'E:\\my-app',
+          path: '/home/claudeweb/imported/my-app',
+          defaultTargetPath: '/home/claudeweb/imported/my-app',
+          targetKind: 'imported',
+          pathExists: false,
+          sessionCount: 4,
+          existingSessionCount: 1,
+          memoryCount: 2,
+          newBytes: 4096,
+          fileCount: 0,
+          fileBytes: 0,
+        },
+        {
+          id: '@claude-user',
+          name: 'Claude user settings',
+          path: null,
+          pathExists: true,
+          sessionCount: 0,
+          existingSessionCount: 0,
+          newBytes: 128,
+          fileCount: 1,
+          fileBytes: 128,
+        },
+      ],
+    },
+  })));
+  mocks.apply.mockResolvedValue(json(importStatus({
+    importId: 'imp-local',
+    state: 'done',
+    result: { restoredSessions: 3, skippedExistingSessions: 1, restoredFiles: 6, skippedExistingFiles: 0 },
+  })));
+
+  const { container } = render(<BackupSettingsTab />);
+  await act(async () => {
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File(['PK\x03\x04'], '.claude.zip')] },
+    });
+  });
+
+  expect(await screen.findByText('Detected local Claude Code (.claude) folder')).toBeTruthy();
+  expect(screen.getByText(/Automatically ignored 12 cache/)).toBeTruthy();
+  expect(screen.getByText('From: E:\\my-app')).toBeTruthy();
+  expect(screen.getByText(/2 memory files/)).toBeTruthy();
+  expect(screen.getByText('Folder will be created automatically on import.')).toBeTruthy();
+
+  // Switch all projects to Chat with the quick button.
+  fireEvent.click(screen.getByRole('button', { name: 'Import all into Chat' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Import 2 projects' }));
+
+  await waitFor(() => expect(mocks.apply).toHaveBeenCalledWith(
+    'imp-local',
+    ['E--my-app', '@claude-user'],
+    { 'E--my-app': '/home/claudeweb' },
+  ));
+});
+
+test('resumed uploads skip already-received chunks and failed partial imports offer one-click resume', async () => {
+  mocks.createImport.mockResolvedValue(json({ importId: 'imp-resume', chunkSize: 4, received: 4, resumed: true }));
+  mocks.uploadChunk.mockResolvedValue(json({ received: 10 }));
+  mocks.preview
+    .mockResolvedValueOnce(json(importStatus({
+      importId: 'imp-resume',
+      state: 'failed',
+      size: 10,
+      received: 10,
+      canRetry: true,
+      error: { code: 'BACKUP_DISK_FULL', message: 'disk full' },
+      partialResult: { restoredSessions: 5, skippedExistingSessions: 0, restoredFiles: 12, skippedExistingFiles: 0 },
+    })))
+    .mockResolvedValueOnce(json(importStatus({
+      importId: 'imp-resume',
+      state: 'ready',
+      size: 10,
+      received: 10,
+      preview: {
+        sourceKind: 'local-claude',
+        createdAt: null,
+        sourceHome: null,
+        relocation: null,
+        encrypted: false,
+        sharedNewBytes: 0,
+        freeBytes: 10 * 1024 * 1024 * 1024,
+        projects: [],
+      },
+    })));
+
+  const { container } = render(<BackupSettingsTab />);
+  await act(async () => {
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File(['0123456789'], '.claude.zip')] },
+    });
+  });
+
+  expect(await screen.findByText(/Before the interruption, 5 conversation\(s\) and 12 file\(s\) were safely saved/)).toBeTruthy();
+
+  // Chunk 0 (bytes 0..3) was already on the server, so only chunks 1 and 2 were uploaded.
+  expect(mocks.uploadChunk.mock.calls.map((call) => [call[0], call[1], (call[2] as Blob).size])).toEqual([
+    ['imp-resume', 1, 4],
+    ['imp-resume', 2, 2],
+  ]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Resume import' }));
+  await waitFor(() => expect(mocks.preview).toHaveBeenCalledTimes(2));
+  expect(await screen.findByText('Detected local Claude Code (.claude) folder')).toBeTruthy();
 });

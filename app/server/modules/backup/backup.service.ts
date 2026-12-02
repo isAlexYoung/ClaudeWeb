@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { createReadStream, createWriteStream, type Stats } from 'node:fs';
-import { link, lstat, mkdir, open, readFile, readdir, rename, rm, stat, utimes } from 'node:fs/promises';
+import { link, lstat, mkdir, open, readFile, readdir, rename, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable, Transform, type TransformCallback, type Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -34,6 +34,19 @@ import {
   type BackupEntryTarget,
   type EncryptedBackupHeader,
 } from '@/modules/backup/backup-archive.service.js';
+import {
+  TargetPathTranscriptRewrite,
+  classifyLocalClaudeEntry,
+  detectLocalClaudePrefix,
+  extractLocalWorkingDirectory,
+  mergeMarkdownMemoryFile,
+  mergeProjectMemoryTopicFile,
+  parseAnyWorkingDirectory,
+  parseHistoryDisplayMap,
+  recommendLocalProjectTarget,
+  validateLocalProjectTarget,
+} from '@/modules/backup/local-claude.service.js';
+import { listZipEntries } from '@/modules/backup/zip-reader.js';
 import type {
   BackupDatabaseSnapshot,
   BackupMergeResult,
@@ -42,6 +55,10 @@ import type {
 } from '@/shared/types.js';
 import { normalizeTimeZone, readSchedule } from '@/modules/scheduled-tasks/index.js';
 import { AppError, normalizeScheduledTaskPermission } from '@/shared/utils.js';
+
+type BackupSourceKind = 'claudeweb' | 'local-claude';
+type BackupAvailableTarget = { path: string; name: string; kind: 'chat' | 'project' };
+type StreamSource = Readable | ReadEntry;
 
 /**
  * Size of one upload piece. Requests through Cloudflare are capped at 100 MB
@@ -55,13 +72,17 @@ const MAX_UPLOAD_BYTES = 64 * 1024 * 1024 * 1024;
 const MAX_ARCHIVE_ENTRIES = 500_000;
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 const MAX_DATA_BYTES = 256 * 1024 * 1024;
+const MAX_HISTORY_BYTES = 32 * 1024 * 1024;
+const MAX_MEMORY_FILE_BYTES = 4 * 1024 * 1024;
 const TRANSCRIPT_HEAD_BYTES = 256 * 1024;
 // Kept free on top of what an upload or import needs, so the VPS never fills up.
 const DISK_RESERVE_BYTES = 256 * 1024 * 1024;
 const EXPORT_TICKET_TTL_MS = 2 * 60 * 1000;
 const STALE_IMPORT_MS = 24 * 60 * 60 * 1000;
 const UPLOAD_SUFFIX = '.upload';
+const UPLOAD_META_SUFFIX = '.upload.meta.json';
 const RESTORE_TEMP_SUFFIX = '.claudeweb-restore.tmp';
+const UPLOAD_KEY_PATTERN = /^[A-Za-z0-9._:-]{8,256}$/;
 
 type BackupServiceDependencies = {
   /** Home of the service user; recorded in the manifest so a preview can say where a backup came from. */
@@ -112,15 +133,28 @@ type BackupPreviewProject = {
   /** Project files in the backup for this project that do not exist here yet. */
   fileCount: number;
   fileBytes: number;
+  /** Original Windows/macOS/Linux folder path from a local `.claude` archive. */
+  sourcePath?: string | null;
+  /** Project memory files (`memory/*.md`) inside this folder. */
+  memoryCount?: number;
+  /** Recommended target path on this server for a local `.claude` project. */
+  defaultTargetPath?: string | null;
+  /** How `defaultTargetPath` was chosen (`chat`, `existing`, or `imported`). */
+  targetKind?: 'chat' | 'existing' | 'imported';
 };
 
 type BackupPreview = {
+  sourceKind?: BackupSourceKind;
   createdAt: string | null;
   sourceHome: string | null;
   /** Set when the backup came from another home folder: paths under `from` are restored under `to`. */
   relocation: { from: string; to: string } | null;
   /** Plugins installed where the backup was made, to reinstall here from their sources. */
   plugins: BackupPlugin[];
+  /** Selectable destination targets on this server for local `.claude` imports. */
+  availableTargets?: BackupAvailableTarget[];
+  /** Count of non-whitelist files (credentials, caches, logs, symlinks) skipped in a local `.claude` archive. */
+  ignoredFileCount?: number;
   encrypted: boolean;
   projects: BackupPreviewProject[];
   /** Bytes outside any project (chat images, task lists of unknown sessions). */
@@ -144,31 +178,49 @@ type BackupPlugin = { name: string; displayName: string | null; repoUrl: string;
 type Relocation = { from: string; to: string; fromFolder: string; toFolder: string };
 
 type ImportPlan = {
+  sourceKind: BackupSourceKind;
+  localRootPrefix: string | null;
   snapshot: BackupDatabaseSnapshot;
-  /** Provider session id -> its transcript folder. */
+  /** Provider session id -> its transcript folder inside the archive. */
   sessionFolders: Map<string, string>;
   /** Sessions this account already has; their files are never written. */
   existingSessions: Set<string>;
   /** Transcript folder -> absolute project path on this server, when known. */
   folderPaths: Map<string, string | null>;
+  /** Recommended destination path per archive project folder (local `.claude` imports). */
+  defaultProjectTargets: Map<string, string>;
+  /** Display name per archive project folder for memory merge headings. */
+  projectSourceNames: Map<string, string>;
   relocation: Relocation | null;
   /** Exported project folders (relative to home), longest first, and the preview project each belongs to. */
   workspaceDirs: Array<{ dir: string; projectId: string }>;
+};
+
+type UploadMeta = {
+  importId: string;
+  userId: number;
+  size: number;
+  received: number;
+  uploadKey: string | null;
+  touchedAt: number;
 };
 
 type ImportJob = {
   id: string;
   userId: number;
   filePath: string;
+  metaPath: string;
+  uploadKey: string | null;
   size: number;
   received: number;
   state: ImportState;
   error: { code: string; message: string } | null;
-  format: 'plain' | 'encrypted' | null;
+  format: 'plain' | 'encrypted' | 'zip' | null;
   encryption: { header: EncryptedBackupHeader; key: Buffer } | null;
   plan: ImportPlan | null;
   preview: BackupPreview | null;
   result: BackupImportResult | null;
+  partialResult: BackupImportResult | null;
   progress: { processedBytes: number; totalBytes: number } | null;
   abort: ((error: Error) => void) | null;
   touchedAt: number;
@@ -548,22 +600,47 @@ async function exists(target: string): Promise<boolean> {
   }
 }
 
+/** Reads a whole stream into memory, refusing payloads larger than `limit`. */
+function collectStream(stream: StreamSource, limit: number, label = 'archive entry'): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    let settled = false;
+    const fail = (error: unknown) => {
+      if (settled) return;
+      settled = true;
+      stream.destroy();
+      reject(error);
+    };
+    stream.on('data', (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > limit) {
+        fail(new AppError(`${label} is too large`, { code: 'BACKUP_UNSAFE_ENTRY', statusCode: 400 }));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    stream.on('end', () => {
+      if (!settled) {
+        settled = true;
+        resolve(Buffer.concat(chunks, total));
+      }
+    });
+    stream.on('error', fail);
+  });
+}
+
 /** Reads a whole entry into memory, refusing entries larger than `limit`. */
 function collectEntry(entry: ReadEntry, limit: number): Promise<Buffer> {
   if ((entry.size ?? 0) > limit) {
     entry.resume();
     return Promise.reject(new AppError(`${entry.path} is too large`, { code: 'BACKUP_UNSAFE_ENTRY', statusCode: 400 }));
   }
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    entry.on('data', (chunk: Buffer) => chunks.push(chunk));
-    entry.on('end', () => resolve(Buffer.concat(chunks)));
-    entry.on('error', reject);
-  });
+  return collectStream(entry, limit, entry.path);
 }
 
-/** Reads the first `limit` bytes of an entry and discards the rest. */
-function collectEntryHead(entry: ReadEntry, limit: number): Promise<Buffer> {
+/** Reads the first `limit` bytes of a stream and drains the rest. */
+function collectEntryHead(entry: StreamSource, limit: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let collected = 0;
@@ -574,13 +651,13 @@ function collectEntryHead(entry: ReadEntry, limit: number): Promise<Buffer> {
         collected += part.length;
       }
     });
-    entry.on('end', () => resolve(Buffer.concat(chunks)));
+    entry.on('end', () => resolve(Buffer.concat(chunks, collected)));
     entry.on('error', reject);
   });
 }
 
-/** Pipes one entry (through `transform`, if given) into a new file and waits until the file is closed. */
-function writeEntryTo(entry: ReadEntry, filePath: string, mode = 0o600, transform: Transform | null = null): Promise<void> {
+/** Pipes one readable stream (through `transform`, if given) into a new file and waits until the file is closed. */
+function writeEntryTo(entry: StreamSource, filePath: string, mode = 0o600, transform: Transform | null = null): Promise<void> {
   return new Promise((resolve, reject) => {
     const output = createWriteStream(filePath, { flags: 'wx', mode });
     let failed: unknown = null;
@@ -597,17 +674,24 @@ function writeEntryTo(entry: ReadEntry, filePath: string, mode = 0o600, transfor
     output.on('close', () => {
       if (!failed) resolve();
     });
+    const readable = entry as unknown as NodeJS.ReadableStream;
     if (transform) {
       transform.on('error', (error: unknown) => {
         failed = error;
         output.destroy();
         reject(error);
       });
-      entry.pipe(transform).pipe(output);
+      readable.pipe(transform).pipe(output);
     } else {
-      entry.pipe(output);
+      readable.pipe(output);
     }
   });
+}
+
+function validateUploadKey(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return UPLOAD_KEY_PATTERN.test(trimmed) ? trimmed : null;
 }
 
 /** Used by the Backup module composition root to build the export and import service. */
@@ -655,6 +739,43 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       folders.push({ path: project.projectPath, name: project.customProjectName?.trim() || path.basename(project.projectPath), relative });
     }
     return folders.sort((left, right) => left.name.localeCompare(right.name));
+  }
+
+  /**
+   * Selectable server destinations for local `.claude` projects: Chat (the home
+   * directory), every registered project folder under home, plus top-level
+   * non-hidden folders already present under home (e.g. pre-cloned repos).
+   */
+  async function collectAvailableTargets(userId: number): Promise<BackupAvailableTarget[]> {
+    const home = path.resolve(dependencies.homeDirectory);
+    const targets: BackupAvailableTarget[] = [{ path: home, name: 'Chat', kind: 'chat' }];
+    const seen = new Set<string>([home]);
+
+    const addFolder = (folderPath: string, name: string) => {
+      const resolved = path.resolve(folderPath);
+      if (seen.has(resolved)) return;
+      seen.add(resolved);
+      targets.push({ path: resolved, name, kind: 'project' });
+    };
+
+    for (const folder of await projectFolders(userId)) {
+      addFolder(folder.path, folder.name);
+    }
+
+    try {
+      const entries = await readdir(home, { withFileTypes: true });
+      for (const entry of entries) {
+        if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
+        if (entry.name.startsWith('.') || entry.name === 'Artefacts' || entry.name === 'imported') continue;
+        addFolder(path.join(home, entry.name), entry.name);
+      }
+    } catch {
+      // Home directory scan is best-effort.
+    }
+
+    const [chatTarget, ...projectTargets] = targets;
+    projectTargets.sort((left, right) => left.name.localeCompare(right.name));
+    return [chatTarget, ...projectTargets];
   }
 
   // ---------------------------------------------------------------- export
@@ -841,7 +962,114 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       progress: job.progress,
       preview: job.preview,
       result: job.result,
+      partialResult: job.partialResult,
+      canRetry: job.state === 'failed' && job.received === job.size,
     };
+  }
+
+  async function persistUploadMeta(job: ImportJob): Promise<void> {
+    const meta: UploadMeta = {
+      importId: job.id,
+      userId: job.userId,
+      size: job.size,
+      received: job.received,
+      uploadKey: job.uploadKey,
+      touchedAt: job.touchedAt,
+    };
+    const temp = `${job.metaPath}.${randomBytes(4).toString('hex')}.tmp`;
+    try {
+      await writeFile(temp, `${JSON.stringify(meta)}\n`, { mode: 0o600 });
+      await rename(temp, job.metaPath);
+    } catch (error) {
+      await rm(temp, { force: true }).catch(() => undefined);
+      logger.error(`[Backup] Could not persist upload metadata ${job.metaPath}`, error);
+    }
+  }
+
+  /**
+   * Finds an existing upload of the exact same file (matching `userId`, `size`
+   * and client `uploadKey`), checking memory first and then persisted metadata
+   * sidecars on disk so a large upload or half-failed import can resume even
+   * after a network drop, page reload or server restart.
+   */
+  async function findResumableUpload(userId: number, size: number, uploadKey: string): Promise<ImportJob | null> {
+    for (const job of imports.values()) {
+      if (job.userId !== userId || job.size !== size || job.uploadKey !== uploadKey) continue;
+      if (job.state === 'reading' || job.state === 'importing' || job.state === 'done') continue;
+      if (!(await exists(job.filePath))) continue;
+      if (job.received < job.size) {
+        const diskSize = (await stat(job.filePath)).size;
+        job.received = Math.floor(Math.min(job.received, diskSize) / BACKUP_CHUNK_BYTES) * BACKUP_CHUNK_BYTES;
+        job.state = 'uploading';
+      } else {
+        job.state = 'uploaded';
+      }
+      job.error = null;
+      job.preview = null;
+      job.plan = null;
+      job.result = null;
+      job.partialResult = null;
+      job.encryption = null;
+      job.touchedAt = Date.now();
+      await persistUploadMeta(job);
+      return job;
+    }
+
+    let names: string[];
+    try {
+      names = await readdir(dependencies.uploadsDirectory);
+    } catch {
+      return null;
+    }
+    for (const name of names) {
+      if (!name.endsWith(UPLOAD_META_SUFFIX)) continue;
+      const metaPath = path.join(dependencies.uploadsDirectory, name);
+      try {
+        const raw = JSON.parse(await readFile(metaPath, 'utf8')) as Partial<UploadMeta>;
+        if (
+          typeof raw.importId !== 'string'
+          || raw.userId !== userId
+          || raw.size !== size
+          || raw.uploadKey !== uploadKey
+          || typeof raw.received !== 'number'
+        ) {
+          continue;
+        }
+        const filePath = path.join(dependencies.uploadsDirectory, `${raw.importId}${UPLOAD_SUFFIX}`);
+        if (!(await exists(filePath))) continue;
+        const diskSize = (await stat(filePath)).size;
+        const complete = raw.received >= size && diskSize >= size;
+        const safeReceived = complete
+          ? size
+          : Math.floor(Math.min(raw.received, diskSize) / BACKUP_CHUNK_BYTES) * BACKUP_CHUNK_BYTES;
+        const hydrated: ImportJob = {
+          id: raw.importId,
+          userId,
+          filePath,
+          metaPath,
+          uploadKey,
+          size,
+          received: safeReceived,
+          state: complete ? 'uploaded' : 'uploading',
+          error: null,
+          format: null,
+          encryption: null,
+          plan: null,
+          preview: null,
+          result: null,
+          partialResult: null,
+          progress: null,
+          abort: null,
+          touchedAt: Date.now(),
+        };
+        imports.set(hydrated.id, hydrated);
+        await persistUploadMeta(hydrated);
+        return hydrated;
+      } catch {
+        // Malformed or racing sidecar; ignore and keep scanning.
+      }
+    }
+    return null;
   }
 
   async function freeBytesNear(directory: string): Promise<number> {
@@ -865,6 +1093,7 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
   async function discardJob(job: ImportJob): Promise<void> {
     imports.delete(job.id);
     await rm(job.filePath, { force: true });
+    await rm(job.metaPath, { force: true });
   }
 
   /**
@@ -1022,7 +1251,13 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
    * temporary name first and is then hard-linked into place, which fails
    * instead of replacing anything that appeared in the meantime.
    */
-  async function writeNewFile(entry: ReadEntry, destination: string, mode = 0o600, transform: Transform | null = null): Promise<boolean> {
+  async function writeNewFile(
+    entry: StreamSource,
+    destination: string,
+    mode = 0o600,
+    transform: Transform | null = null,
+    mtime?: Date | null,
+  ): Promise<boolean> {
     if (await exists(destination)) {
       entry.resume();
       return false;
@@ -1039,8 +1274,9 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
         if (await exists(destination)) return false;
         await rename(temporary, destination);
       }
-      if (entry.mtime instanceof Date) {
-        await utimes(destination, entry.mtime, entry.mtime).catch(() => undefined);
+      const entryMtime = mtime ?? ('mtime' in entry && entry.mtime instanceof Date ? entry.mtime : null);
+      if (entryMtime instanceof Date) {
+        await utimes(destination, entryMtime, entryMtime).catch(() => undefined);
       }
       return true;
     } finally {
@@ -1241,8 +1477,20 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       project.pathExists = project.path ? await exists(project.path) : false;
     }
 
-    job.plan = { snapshot: relocatedSnapshot, sessionFolders, existingSessions, folderPaths, relocation, workspaceDirs };
+    job.plan = {
+      sourceKind: 'claudeweb',
+      localRootPrefix: null,
+      snapshot: relocatedSnapshot,
+      sessionFolders,
+      existingSessions,
+      folderPaths,
+      defaultProjectTargets: new Map(),
+      projectSourceNames: new Map(),
+      relocation,
+      workspaceDirs,
+    };
     job.preview = {
+      sourceKind: 'claudeweb',
       createdAt: typeof checkedManifest.createdAt === 'string' ? checkedManifest.createdAt : null,
       sourceHome: typeof checkedManifest.sourceHome === 'string' ? checkedManifest.sourceHome : null,
       relocation: relocation ? { from: relocation.from, to: relocation.to } : null,
@@ -1252,6 +1500,418 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       })(),
       encrypted: job.format === 'encrypted',
       projects: [...projects.values()].sort((left, right) => left.name.localeCompare(right.name)),
+      sharedNewBytes,
+      freeBytes: await freeBytesNear(dependencies.claudeHome),
+    };
+  }
+
+  /**
+   * Lightweight header-only pass over a plain `.tar.gz` to tell a ClaudeWeb
+   * backup (`manifest.json` present) apart from a locally tarred `~/.claude`
+   * folder without buffering file contents.
+   */
+  function probePlainTar(job: ImportJob): Promise<{ hasManifest: boolean; localPrefix: string | null }> {
+    return new Promise((resolve, reject) => {
+      const source = createReadStream(job.filePath);
+      const parser = new Parser({ strict: true });
+      const paths: string[] = [];
+      let hasManifest = false;
+      let entries = 0;
+      let settled = false;
+
+      const done = (error: unknown) => {
+        if (settled) return;
+        settled = true;
+        job.abort = null;
+        if (error) reject(error);
+        else resolve({ hasManifest, localPrefix: hasManifest ? null : detectLocalClaudePrefix(paths) });
+      };
+      const fail = (error: unknown) => {
+        source.destroy();
+        done(error);
+      };
+      job.abort = (error) => fail(error);
+
+      parser.on('entry', (entry: ReadEntry) => {
+        entry.on('error', () => undefined);
+        entries += 1;
+        if (entries > MAX_ARCHIVE_ENTRIES) {
+          entry.resume();
+          fail(new AppError('The backup contains too many files', { code: 'BACKUP_UNSAFE_ENTRY', statusCode: 400 }));
+          return;
+        }
+        const cleaned = entry.path.replace(/^\.\//, '');
+        if (cleaned === BACKUP_MANIFEST_ENTRY) hasManifest = true;
+        paths.push(entry.path);
+        entry.resume();
+      });
+      parser.on('error', fail);
+      parser.on('end', () => done(null));
+      source.on('error', fail);
+      source.pipe(parser as unknown as Writable);
+    });
+  }
+
+  /**
+   * Streams a local `~/.claude` `.tar.gz` archive using the strict local
+   * allow-list: unsafe traversal paths still fail the import, while harmless
+   * caches, credentials and symlinks are skipped safely.
+   */
+  function readLocalClaudeTarArchive(
+    job: ImportJob,
+    rootPrefix: string,
+    handlers: {
+      onHistory?(entry: ReadEntry): Promise<void>;
+      onFile(entry: ReadEntry, target: Extract<BackupEntryTarget, { kind: 'file' }>): Promise<void>;
+      onIgnored?(): void;
+    },
+  ): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const source = createReadStream(job.filePath);
+      const parser = new Parser({ strict: true });
+      const pending: Promise<void>[] = [];
+      const active = new Set<ReadEntry>();
+      let failure: unknown = null;
+      let entries = 0;
+      let settled = false;
+
+      job.progress = { processedBytes: 0, totalBytes: job.size };
+      source.on('data', (chunk) => {
+        if (job.progress) job.progress.processedBytes += chunk.length;
+      });
+
+      const finish = (error: unknown) => {
+        if (settled) return;
+        settled = true;
+        job.abort = null;
+        void Promise.allSettled(pending).then(() => {
+          const cause = failure ?? error;
+          if (cause) reject(cause);
+          else resolve();
+        });
+      };
+      const fail = (error: unknown) => {
+        if (!failure) failure = error;
+        source.destroy();
+        for (const entry of active) entry.destroy(error instanceof Error ? error : new Error(String(error)));
+        active.clear();
+        finish(error);
+      };
+      job.abort = (error) => fail(error);
+
+      parser.on('entry', (entry: ReadEntry) => {
+        entry.on('error', () => undefined);
+        if (failure) {
+          entry.resume();
+          return;
+        }
+        active.add(entry);
+        entry.on('end', () => active.delete(entry));
+        try {
+          entries += 1;
+          if (entries > MAX_ARCHIVE_ENTRIES) {
+            throw new AppError('The backup contains too many files', { code: 'BACKUP_UNSAFE_ENTRY', statusCode: 400 });
+          }
+          if (entry.type === 'Directory') {
+            entry.resume();
+            return;
+          }
+          if (entry.type === 'SymbolicLink' || entry.type === 'Link') {
+            handlers.onIgnored?.();
+            entry.resume();
+            return;
+          }
+          if (entry.type !== 'File' && entry.type !== 'OldFile' && entry.type !== 'ContiguousFile') {
+            throw new AppError(`The archive contains an unsupported ${entry.type} entry: ${entry.path.slice(0, 200)}`, {
+              code: 'BACKUP_UNSAFE_ENTRY',
+              statusCode: 400,
+            });
+          }
+          const classified = classifyLocalClaudeEntry(entry.path, rootPrefix);
+          if (classified.kind === 'ignored') {
+            handlers.onIgnored?.();
+            entry.resume();
+            return;
+          }
+          if (classified.kind === 'history') {
+            if (handlers.onHistory) pending.push(handlers.onHistory(entry).catch(fail));
+            else entry.resume();
+            return;
+          }
+          pending.push(handlers.onFile(entry, classified).catch(fail));
+        } catch (error) {
+          entry.resume();
+          fail(error);
+        }
+      });
+      parser.on('error', fail);
+      parser.on('end', () => finish(null));
+      source.on('error', fail);
+      source.pipe(parser as unknown as Writable);
+    });
+  }
+
+  async function scanLocalClaudeArchive(job: ImportJob, format: 'zip' | 'plain', predetectedPrefix: string | null): Promise<void> {
+    const files: ScannedFile[] = [];
+    const sessionFolders = new Map<string, string>();
+    const sessionPaths = new Map<string, string | null>();
+    let historyTitles = new Map<string, string>();
+    let ignoredFileCount = 0;
+    let rootPrefix = predetectedPrefix;
+
+    if (format === 'zip') {
+      const zipEntries = await listZipEntries(job.filePath, { maxEntries: MAX_ARCHIVE_ENTRIES });
+      rootPrefix = detectLocalClaudePrefix(zipEntries.map((entry) => entry.path));
+      if (rootPrefix === null) {
+        throw new AppError('This archive is neither a ClaudeWeb backup nor a local .claude folder', {
+          code: 'BACKUP_FORMAT_UNKNOWN',
+          statusCode: 400,
+        });
+      }
+      job.progress = { processedBytes: 0, totalBytes: job.size };
+      let cancelled = false;
+      job.abort = () => { cancelled = true; };
+      try {
+        for (const entry of zipEntries) {
+          if (cancelled) {
+            throw new AppError('Cancelled', { code: 'BACKUP_CANCELLED', statusCode: 409 });
+          }
+          if (job.progress) {
+            job.progress.processedBytes = Math.min(job.size, job.progress.processedBytes + entry.compressedSize);
+          }
+          if (entry.isDirectory) continue;
+          if (entry.isSymlink) {
+            ignoredFileCount += 1;
+            continue;
+          }
+          const classified = classifyLocalClaudeEntry(entry.path, rootPrefix);
+          if (classified.kind === 'ignored') {
+            ignoredFileCount += 1;
+            continue;
+          }
+          if (entry.isEncrypted) {
+            throw new AppError('Encrypted zip files are not supported. Use an unencrypted zip or a ClaudeWeb encrypted backup.', {
+              code: 'BACKUP_ZIP_ENCRYPTED',
+              statusCode: 400,
+            });
+          }
+          if (classified.kind === 'history') {
+            if (entry.size <= MAX_HISTORY_BYTES) {
+              try {
+                historyTitles = parseHistoryDisplayMap(await collectStream(entry.openStream(), MAX_HISTORY_BYTES, entry.path));
+              } catch {
+                // Best-effort session title extraction.
+              }
+            }
+            continue;
+          }
+          files.push({ area: classified.area, segments: classified.segments, size: entry.size });
+          const [folder, name] = classified.segments;
+          if (classified.area === 'projects' && classified.segments.length === 2 && name.endsWith('.jsonl') && name.length > '.jsonl'.length) {
+            const sessionId = name.slice(0, -'.jsonl'.length);
+            if (!sessionFolders.has(sessionId)) {
+              sessionFolders.set(sessionId, folder);
+              const head = await collectEntryHead(entry.openStream(), TRANSCRIPT_HEAD_BYTES);
+              sessionPaths.set(sessionId, extractLocalWorkingDirectory(head));
+            }
+          }
+        }
+      } finally {
+        job.abort = null;
+      }
+    } else {
+      if (rootPrefix === null) {
+        throw new AppError('This is not a ClaudeWeb backup file', { code: 'BACKUP_FORMAT_UNKNOWN', statusCode: 400 });
+      }
+      await readLocalClaudeTarArchive(job, rootPrefix, {
+        onIgnored() { ignoredFileCount += 1; },
+        async onHistory(entry) {
+          if ((entry.size ?? 0) > MAX_HISTORY_BYTES) {
+            entry.resume();
+            return;
+          }
+          try {
+            historyTitles = parseHistoryDisplayMap(await collectEntry(entry, MAX_HISTORY_BYTES));
+          } catch {
+            // Best-effort title extraction.
+          }
+        },
+        async onFile(entry, target) {
+          files.push({ area: target.area, segments: target.segments, size: entry.size ?? 0 });
+          const [folder, name] = target.segments;
+          if (target.area === 'projects' && target.segments.length === 2 && name.endsWith('.jsonl') && name.length > '.jsonl'.length) {
+            const sessionId = name.slice(0, -'.jsonl'.length);
+            if (!sessionFolders.has(sessionId)) {
+              sessionFolders.set(sessionId, folder);
+              sessionPaths.set(sessionId, extractLocalWorkingDirectory(await collectEntryHead(entry, TRANSCRIPT_HEAD_BYTES)));
+              return;
+            }
+          }
+          entry.resume();
+        },
+      });
+    }
+
+    const availableTargets = await collectAvailableTargets(job.userId);
+    const existingProjectFolders = availableTargets.filter((target) => target.kind === 'project');
+    const usedImportedNames = new Set<string>();
+
+    // Determine each local project folder's original path by majority vote across its sessions.
+    const folderVotes = new Map<string, Map<string, number>>();
+    for (const [sessionId, folder] of sessionFolders) {
+      const cwd = sessionPaths.get(sessionId);
+      if (!cwd) continue;
+      const votes = folderVotes.get(folder) ?? new Map<string, number>();
+      votes.set(cwd, (votes.get(cwd) ?? 0) + 1);
+      folderVotes.set(folder, votes);
+    }
+
+    const folderPaths = new Map<string, string | null>();
+    const defaultProjectTargets = new Map<string, string>();
+    const projectSourceNames = new Map<string, string>();
+    const projects = new Map<string, BackupPreviewProject>();
+
+    const projectOf = (folder: string): BackupPreviewProject => {
+      let project = projects.get(folder);
+      if (!project) {
+        const votes = folderVotes.get(folder);
+        const voted = votes ? [...votes.entries()].sort((left, right) => right[1] - left[1])[0][0] : null;
+        const parsedSource = voted ? parseAnyWorkingDirectory(voted) : null;
+        const recommendation = recommendLocalProjectTarget(
+          voted,
+          folder,
+          dependencies.homeDirectory,
+          existingProjectFolders,
+          usedImportedNames,
+        );
+        const displayName = parsedSource?.basename || folder;
+        folderPaths.set(folder, recommendation.targetPath);
+        defaultProjectTargets.set(folder, recommendation.targetPath);
+        projectSourceNames.set(folder, displayName);
+        project = {
+          id: folder,
+          name: displayName,
+          path: recommendation.targetPath,
+          pathExists: recommendation.targetKind !== 'imported',
+          sessionCount: 0,
+          existingSessionCount: 0,
+          newBytes: 0,
+          fileCount: 0,
+          fileBytes: 0,
+          sourcePath: parsedSource?.displayPath ?? null,
+          memoryCount: 0,
+          defaultTargetPath: recommendation.targetPath,
+          targetKind: recommendation.targetKind,
+        };
+        projects.set(folder, project);
+      }
+      return project;
+    };
+
+    // Ensure every folder with sessions or memory is created and assigned a target before duplicate checking.
+    for (const folder of new Set([
+      ...sessionFolders.values(),
+      ...files.filter((file) => file.area === 'projects').map((file) => file.segments[0]),
+    ])) {
+      projectOf(folder);
+    }
+
+    const known = dependencies.database.findKnownProviderSessionIds([...sessionFolders.keys()]);
+    const existingSessions = new Set<string>();
+    for (const [sessionId, folder] of sessionFolders) {
+      const targetPath = defaultProjectTargets.get(folder) ?? dependencies.homeDirectory;
+      const targetFolder = claudeProjectFolderName(targetPath);
+      if (known.has(sessionId) || await exists(path.join(areaRoots.projects, targetFolder, `${sessionId}.jsonl`))) {
+        existingSessions.add(sessionId);
+      }
+    }
+
+    for (const [sessionId, folder] of sessionFolders) {
+      const project = projectOf(folder);
+      project.sessionCount += 1;
+      if (existingSessions.has(sessionId)) project.existingSessionCount += 1;
+    }
+
+    let sharedNewBytes = 0;
+    for (const file of files) {
+      const target = { kind: 'file' as const, area: file.area, segments: file.segments };
+      if (file.area === 'claudeUser') {
+        let settings = projects.get(CLAUDE_USER_ID);
+        if (!settings) {
+          settings = {
+            id: CLAUDE_USER_ID, name: 'Claude user settings', path: null, pathExists: true,
+            sessionCount: 0, existingSessionCount: 0, newBytes: 0, fileCount: 0, fileBytes: 0,
+          };
+          projects.set(CLAUDE_USER_ID, settings);
+        }
+        const isClaudeMd = file.segments.length === 1 && file.segments[0] === 'CLAUDE.md';
+        // CLAUDE.md is idempotently merged even when the server already has its seeded CLAUDE.md.
+        if (!isClaudeMd && await exists(destinationOf(target))) continue;
+        settings.newBytes += file.size;
+        settings.fileBytes += file.size;
+        settings.fileCount += 1;
+        continue;
+      }
+
+      const sessionId = sessionOf(target, sessionFolders);
+      if (sessionId && existingSessions.has(sessionId)) continue;
+      const folder = sessionId ? sessionFolders.get(sessionId) as string : file.area === 'projects' ? file.segments[0] : null;
+      if (file.area === 'projects' && file.segments[1] === 'memory' && file.segments.length >= 3 && folder) {
+        const project = projectOf(folder);
+        project.memoryCount = (project.memoryCount ?? 0) + 1;
+        project.newBytes += file.size;
+        continue;
+      }
+      if (folder) projectOf(folder).newBytes += file.size;
+      else sharedNewBytes += file.size;
+    }
+
+    const syntheticSnapshot = parseSnapshot({});
+    for (const [sessionId, folder] of sessionFolders) {
+      const title = historyTitles.get(sessionId) ?? null;
+      const targetPath = defaultProjectTargets.get(folder) ?? path.resolve(dependencies.homeDirectory);
+      if (title) {
+        syntheticSnapshot.sessions.push({
+          sessionId,
+          providerSessionId: sessionId,
+          projectPath: targetPath,
+          customName: title,
+          model: null,
+          effort: null,
+          forkedFromSessionId: null,
+          isArchived: false,
+          createdAt: null,
+          updatedAt: null,
+        });
+      }
+    }
+
+    job.plan = {
+      sourceKind: 'local-claude',
+      localRootPrefix: rootPrefix,
+      snapshot: syntheticSnapshot,
+      sessionFolders,
+      existingSessions,
+      folderPaths,
+      defaultProjectTargets,
+      projectSourceNames,
+      relocation: null,
+      workspaceDirs: [],
+    };
+    job.preview = {
+      sourceKind: 'local-claude',
+      createdAt: null,
+      sourceHome: null,
+      relocation: null,
+      plugins: [],
+      availableTargets,
+      ignoredFileCount,
+      encrypted: false,
+      projects: [...projects.values()].sort((left, right) => {
+        if (left.id === CLAUDE_USER_ID) return 1;
+        if (right.id === CLAUDE_USER_ID) return -1;
+        return left.name.localeCompare(right.name);
+      }),
       sharedNewBytes,
       freeBytes: await freeBytesNear(dependencies.claudeHome),
     };
@@ -1270,7 +1930,7 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
 
     const format = detectBackupFormat(head);
     if (format === 'unknown') {
-      throw new AppError('This is not a ClaudeWeb backup file', { code: 'BACKUP_FORMAT_UNKNOWN', statusCode: 400 });
+      throw new AppError('This is not a ClaudeWeb backup or local Claude archive', { code: 'BACKUP_FORMAT_UNKNOWN', statusCode: 400 });
     }
     job.format = format;
     if (format === 'encrypted' && !job.encryption) {
@@ -1284,7 +1944,18 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
     }
 
     try {
-      await scanArchive(job);
+      if (format === 'zip') {
+        await scanLocalClaudeArchive(job, 'zip', null);
+      } else if (format === 'plain') {
+        const probe = await probePlainTar(job);
+        if (!probe.hasManifest && probe.localPrefix !== null) {
+          await scanLocalClaudeArchive(job, 'plain', probe.localPrefix);
+        } else {
+          await scanArchive(job);
+        }
+      } else {
+        await scanArchive(job);
+      }
     } catch (error) {
       if (error instanceof AppError && error.code === 'BACKUP_PASSWORD_WRONG') {
         job.encryption = null;
@@ -1296,102 +1967,43 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
     }
     job.state = 'ready';
     job.error = null;
+    job.partialResult = null;
   }
 
-  async function runImport(job: ImportJob, selectedFolders: Set<string>): Promise<void> {
-    const plan = job.plan as ImportPlan;
-    const restored = new Map<string, string>();
-    let skippedExistingSessions = 0;
-    let restoredFiles = 0;
-    let skippedExistingFiles = 0;
+  /**
+   * Merges and indexes every transcript already written safely to disk. Called
+   * both on normal completion and when a large import fails partway through so
+   * completed sessions are never orphaned and retries skip them cleanly.
+   */
+  async function commitRestoredWork(
+    job: ImportJob,
+    plan: ImportPlan,
+    selectedFolders: Set<string>,
+    restored: Map<string, string>,
+    projectPaths: Set<string>,
+    sessionTargetPaths: Map<string, string>,
+  ): Promise<BackupMergeResult> {
+    const effectiveSnapshot: BackupDatabaseSnapshot = plan.sourceKind === 'local-claude'
+      ? {
+          ...plan.snapshot,
+          sessions: plan.snapshot.sessions.map((session) => ({
+            ...session,
+            projectPath: sessionTargetPaths.get(session.providerSessionId) ?? session.projectPath,
+          })),
+        }
+      : plan.snapshot;
 
-    await readArchive(job, {
-      async onManifest(entry) { entry.resume(); },
-      async onData(entry) { entry.resume(); },
-      async onFile(entry, target) {
-        if (target.area === 'artefacts') {
-          if (!selectedFolders.has(ARTEFACTS_ID)) {
-            entry.resume();
-            return;
-          }
-          await prepareParent(target);
-          if (await writeNewFile(entry, destinationOf(target))) restoredFiles += 1;
-          else skippedExistingFiles += 1;
-          return;
-        }
-        if (target.area === 'claudeUser') {
-          const settingsFile = target.segments.length === 1 && target.segments[0] === 'settings.json';
-          // A file only at a listed file name or inside a listed folder.
-          const allowed = target.segments.length === 1
-            ? (CLAUDE_USER_FILES as readonly string[]).includes(target.segments[0])
-            : target.segments.length >= 2;
-          if (!selectedFolders.has(CLAUDE_USER_ID) || !allowed) {
-            entry.resume();
-            return;
-          }
-          await prepareParent(target);
-          const mode = settingsFile ? 0o600 : typeof entry.mode === 'number' ? (entry.mode & 0o755) | 0o600 : 0o600;
-          const transform = settingsFile && plan.relocation ? new JsonRelocation(plan.relocation) : null;
-          if (await writeNewFile(entry, destinationOf(target), mode, transform)) restoredFiles += 1;
-          else skippedExistingFiles += 1;
-          return;
-        }
-        if (target.area === 'workspace') {
-          const owner = workspaceOwner(plan.workspaceDirs, target.segments);
-          if (!owner || !selectedFolders.has(owner.projectId)) {
-            entry.resume();
-            return;
-          }
-          await prepareParent(target);
-          // Kept: read and execute bits for the owner and others; never set-id bits.
-          const mode = typeof entry.mode === 'number' ? (entry.mode & 0o755) | 0o600 : 0o644;
-          if (await writeNewFile(entry, destinationOf(target), mode)) restoredFiles += 1;
-          else skippedExistingFiles += 1;
-          return;
-        }
-        const sessionId = sessionOf(target, plan.sessionFolders);
-        const folder = sessionId ? plan.sessionFolders.get(sessionId) as string : target.area === 'projects' ? target.segments[0] : null;
-        if (folder && !selectedFolders.has(folder)) {
-          entry.resume();
-          return;
-        }
-        if (sessionId && plan.existingSessions.has(sessionId)) {
-          entry.resume();
-          return;
-        }
-        const placed = relocatedTarget(plan.relocation, target);
-        const destination = destinationOf(placed);
-        await prepareParent(placed);
-        const transcript = plan.relocation && target.area === 'projects' && target.segments[target.segments.length - 1].endsWith('.jsonl');
-        if (await writeNewFile(entry, destination, 0o600, transcript ? new TranscriptRelocation(plan.relocation as Relocation) : null)) {
-          restoredFiles += 1;
-          if (sessionId && target.area === 'projects' && target.segments.length === 2) {
-            restored.set(sessionId, destination);
-          }
-        } else {
-          skippedExistingFiles += 1;
-        }
-      },
-    });
-
-    for (const sessionId of plan.existingSessions) {
-      if (selectedFolders.has(plan.sessionFolders.get(sessionId) as string)) skippedExistingSessions += 1;
-    }
-
-    const projectPaths = new Set<string>();
-    for (const project of job.preview?.projects ?? []) {
-      if (selectedFolders.has(project.id) && project.path) projectPaths.add(project.path);
-    }
     // An artefact's record comes back only with its file in place (written now, or already here under its name).
     let artefacts: { directory: string; records: BackupDatabaseSnapshot['artefacts'] } | undefined;
     if (selectedFolders.has(ARTEFACTS_ID)) {
       const records: BackupDatabaseSnapshot['artefacts'] = [];
-      for (const record of plan.snapshot.artefacts) {
+      for (const record of effectiveSnapshot.artefacts) {
         if (await exists(path.join(areaRoots.artefacts, record.fileName))) records.push(record);
       }
       artefacts = { directory: areaRoots.artefacts, records };
     }
-    const database = dependencies.database.mergeSnapshot(plan.snapshot, {
+
+    const database = dependencies.database.mergeSnapshot(effectiveSnapshot, {
       userId: job.userId,
       projectPaths,
       restoredSessions: restored,
@@ -1406,13 +2018,260 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
         logger.error(`[Backup] Could not index restored transcript ${transcript}`, error);
       }
     }
-    const restoredRows = plan.snapshot.sessions.filter((session) => restored.has(session.providerSessionId));
+    const restoredRows = effectiveSnapshot.sessions.filter((session) => restored.has(session.providerSessionId));
     dependencies.database.restoreSessionFlags(restoredRows);
 
     const appIds = new Map(restoredRows.map((session) => [session.providerSessionId, session.sessionId]));
-    await dependencies.announceSessions([...restored.keys()].map((sessionId) => appIds.get(sessionId) ?? sessionId))
-      .catch((error) => logger.error('[Backup] Could not announce restored sessions', error));
+    if (restored.size > 0) {
+      await dependencies.announceSessions([...restored.keys()].map((sessionId) => appIds.get(sessionId) ?? sessionId))
+        .catch((error) => logger.error('[Backup] Could not announce restored sessions', error));
+    }
 
+    return database;
+  }
+
+  async function runImport(
+    job: ImportJob,
+    selectedFolders: Set<string>,
+    resolvedLocalTargets: Map<string, string>,
+  ): Promise<void> {
+    const plan = job.plan as ImportPlan;
+    const restored = new Map<string, string>();
+    const sessionTargetPaths = new Map<string, string>();
+    let skippedExistingSessions = 0;
+    let restoredFiles = 0;
+    let skippedExistingFiles = 0;
+
+    const projectPaths = new Set<string>();
+    if (plan.sourceKind === 'local-claude') {
+      for (const folder of selectedFolders) {
+        if (folder === CLAUDE_USER_ID || folder === ARTEFACTS_ID) continue;
+        const targetPath = resolvedLocalTargets.get(folder) ?? plan.defaultProjectTargets.get(folder);
+        if (targetPath) {
+          projectPaths.add(targetPath);
+          // Ensure destination project directories (e.g. ~/imported/<name>) exist on disk so Claude CLI can resume inside them.
+          await mkdir(targetPath, { recursive: true, mode: 0o755 });
+        }
+      }
+    } else {
+      for (const project of job.preview?.projects ?? []) {
+        if (selectedFolders.has(project.id) && project.path) projectPaths.add(project.path);
+      }
+    }
+
+    const applyLocalEntry = async (
+      stream: StreamSource,
+      target: Extract<BackupEntryTarget, { kind: 'file' }>,
+      mode: number,
+      mtime: Date | null,
+    ): Promise<void> => {
+      if (target.area === 'claudeUser') {
+        if (!selectedFolders.has(CLAUDE_USER_ID)) {
+          stream.resume();
+          return;
+        }
+        const destination = destinationOf(target);
+        await prepareParent(target);
+        if (target.segments.length === 1 && target.segments[0] === 'CLAUDE.md') {
+          const content = await collectStream(stream, MAX_MEMORY_FILE_BYTES, 'CLAUDE.md');
+          const outcome = await mergeMarkdownMemoryFile(destination, content, 'Imported from local Claude Code');
+          if (outcome === 'skipped') skippedExistingFiles += 1;
+          else restoredFiles += 1;
+          return;
+        }
+        if (await writeNewFile(stream, destination, mode, null, mtime)) restoredFiles += 1;
+        else skippedExistingFiles += 1;
+        return;
+      }
+
+      const sessionId = sessionOf(target, plan.sessionFolders);
+      const folder = sessionId ? plan.sessionFolders.get(sessionId) as string : target.area === 'projects' ? target.segments[0] : null;
+      if (folder && !selectedFolders.has(folder)) {
+        stream.resume();
+        return;
+      }
+      if (sessionId && plan.existingSessions.has(sessionId)) {
+        stream.resume();
+        return;
+      }
+
+      if (target.area === 'projects') {
+        const targetPath = (folder ? resolvedLocalTargets.get(folder) ?? plan.defaultProjectTargets.get(folder) : null)
+          ?? path.resolve(dependencies.homeDirectory);
+        const targetFolder = claudeProjectFolderName(targetPath);
+        const placed: Extract<BackupEntryTarget, { kind: 'file' }> = {
+          ...target,
+          segments: [targetFolder, ...target.segments.slice(1)],
+        };
+        const destination = destinationOf(placed);
+        await prepareParent(placed);
+
+        // Merge project memory files safely without ever overwriting existing server memory.
+        if (target.segments[1] === 'memory' && target.segments.length >= 3) {
+          const content = await collectStream(stream, MAX_MEMORY_FILE_BYTES, target.segments.join('/'));
+          if (target.segments.length === 3 && target.segments[2].toLowerCase() === 'memory.md') {
+            const sourceName = (folder ? plan.projectSourceNames.get(folder) : null) ?? 'local project';
+            const outcome = await mergeMarkdownMemoryFile(destination, content, `Imported memory (${sourceName})`);
+            if (outcome === 'skipped') skippedExistingFiles += 1;
+            else restoredFiles += 1;
+          } else {
+            const outcome = await mergeProjectMemoryTopicFile(destination, content);
+            if (outcome === 'skipped') skippedExistingFiles += 1;
+            else restoredFiles += 1;
+          }
+          return;
+        }
+
+        const isJsonl = target.segments[target.segments.length - 1].endsWith('.jsonl');
+        const transform = isJsonl ? new TargetPathTranscriptRewrite(targetPath) : null;
+        if (await writeNewFile(stream, destination, 0o600, transform, mtime)) {
+          restoredFiles += 1;
+          if (sessionId && target.segments.length === 2) {
+            restored.set(sessionId, destination);
+            sessionTargetPaths.set(sessionId, targetPath);
+          }
+        } else {
+          skippedExistingFiles += 1;
+        }
+        return;
+      }
+
+      const destination = destinationOf(target);
+      await prepareParent(target);
+      if (await writeNewFile(stream, destination, 0o600, null, mtime)) restoredFiles += 1;
+      else skippedExistingFiles += 1;
+    };
+
+    try {
+      if (plan.sourceKind === 'local-claude') {
+        const rootPrefix = plan.localRootPrefix ?? '';
+        if (job.format === 'zip') {
+          const zipEntries = await listZipEntries(job.filePath, { maxEntries: MAX_ARCHIVE_ENTRIES });
+          job.progress = { processedBytes: 0, totalBytes: job.size };
+          let cancelled = false;
+          job.abort = () => { cancelled = true; };
+          try {
+            for (const entry of zipEntries) {
+              if (cancelled) {
+                throw new AppError('Cancelled', { code: 'BACKUP_CANCELLED', statusCode: 409 });
+              }
+              if (job.progress) {
+                job.progress.processedBytes = Math.min(job.size, job.progress.processedBytes + entry.compressedSize);
+              }
+              if (entry.isDirectory || entry.isSymlink) continue;
+              const classified = classifyLocalClaudeEntry(entry.path, rootPrefix);
+              if (classified.kind !== 'file') continue;
+              await applyLocalEntry(entry.openStream(), classified, entry.mode, entry.mtime);
+            }
+          } finally {
+            job.abort = null;
+          }
+        } else {
+          await readLocalClaudeTarArchive(job, rootPrefix, {
+            async onFile(entry, target) {
+              const mode = typeof entry.mode === 'number' ? (entry.mode & 0o755) | 0o600 : 0o600;
+              await applyLocalEntry(entry, target, mode, entry.mtime instanceof Date ? entry.mtime : null);
+            },
+          });
+        }
+      } else {
+        await readArchive(job, {
+          async onManifest(entry) { entry.resume(); },
+          async onData(entry) { entry.resume(); },
+          async onFile(entry, target) {
+            if (target.area === 'artefacts') {
+              if (!selectedFolders.has(ARTEFACTS_ID)) {
+                entry.resume();
+                return;
+              }
+              await prepareParent(target);
+              if (await writeNewFile(entry, destinationOf(target))) restoredFiles += 1;
+              else skippedExistingFiles += 1;
+              return;
+            }
+            if (target.area === 'claudeUser') {
+              const settingsFile = target.segments.length === 1 && target.segments[0] === 'settings.json';
+              // A file only at a listed file name or inside a listed folder.
+              const allowed = target.segments.length === 1
+                ? (CLAUDE_USER_FILES as readonly string[]).includes(target.segments[0])
+                : target.segments.length >= 2;
+              if (!selectedFolders.has(CLAUDE_USER_ID) || !allowed) {
+                entry.resume();
+                return;
+              }
+              await prepareParent(target);
+              const mode = settingsFile ? 0o600 : typeof entry.mode === 'number' ? (entry.mode & 0o755) | 0o600 : 0o600;
+              const transform = settingsFile && plan.relocation ? new JsonRelocation(plan.relocation) : null;
+              if (await writeNewFile(entry, destinationOf(target), mode, transform)) restoredFiles += 1;
+              else skippedExistingFiles += 1;
+              return;
+            }
+            if (target.area === 'workspace') {
+              const owner = workspaceOwner(plan.workspaceDirs, target.segments);
+              if (!owner || !selectedFolders.has(owner.projectId)) {
+                entry.resume();
+                return;
+              }
+              await prepareParent(target);
+              // Kept: read and execute bits for the owner and others; never set-id bits.
+              const mode = typeof entry.mode === 'number' ? (entry.mode & 0o755) | 0o600 : 0o644;
+              if (await writeNewFile(entry, destinationOf(target), mode)) restoredFiles += 1;
+              else skippedExistingFiles += 1;
+              return;
+            }
+            const sessionId = sessionOf(target, plan.sessionFolders);
+            const folder = sessionId ? plan.sessionFolders.get(sessionId) as string : target.area === 'projects' ? target.segments[0] : null;
+            if (folder && !selectedFolders.has(folder)) {
+              entry.resume();
+              return;
+            }
+            if (sessionId && plan.existingSessions.has(sessionId)) {
+              entry.resume();
+              return;
+            }
+            const placed = relocatedTarget(plan.relocation, target);
+            const destination = destinationOf(placed);
+            await prepareParent(placed);
+            const transcript = plan.relocation && target.area === 'projects' && target.segments[target.segments.length - 1].endsWith('.jsonl');
+            if (await writeNewFile(entry, destination, 0o600, transcript ? new TranscriptRelocation(plan.relocation as Relocation) : null)) {
+              restoredFiles += 1;
+              if (sessionId && target.area === 'projects' && target.segments.length === 2) {
+                restored.set(sessionId, destination);
+              }
+            } else {
+              skippedExistingFiles += 1;
+            }
+          },
+        });
+      }
+    } catch (error) {
+      // Persist and index whatever sessions already completed cleanly before failing,
+      // and keep the uploaded archive on disk so retrying or re-dropping skips them.
+      if (restored.size > 0 || restoredFiles > 0) {
+        try {
+          for (const sessionId of plan.existingSessions) {
+            if (selectedFolders.has(plan.sessionFolders.get(sessionId) as string)) skippedExistingSessions += 1;
+          }
+          const database = await commitRestoredWork(job, plan, selectedFolders, restored, projectPaths, sessionTargetPaths);
+          job.partialResult = {
+            restoredSessions: restored.size,
+            skippedExistingSessions,
+            restoredFiles,
+            skippedExistingFiles,
+            database,
+          };
+        } catch (commitError) {
+          logger.error('[Backup] Could not commit partial restore progress', commitError);
+        }
+      }
+      throw error;
+    }
+
+    for (const sessionId of plan.existingSessions) {
+      if (selectedFolders.has(plan.sessionFolders.get(sessionId) as string)) skippedExistingSessions += 1;
+    }
+
+    const database = await commitRestoredWork(job, plan, selectedFolders, restored, projectPaths, sessionTargetPaths);
     job.result = {
       restoredSessions: restored.size,
       skippedExistingSessions,
@@ -1420,10 +2279,12 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       skippedExistingFiles,
       database,
     };
+    job.partialResult = null;
     job.state = 'done';
     job.error = null;
     job.encryption = null;
     await rm(job.filePath, { force: true });
+    await rm(job.metaPath, { force: true });
   }
 
   async function cleanupStaleImports(): Promise<void> {
@@ -1439,7 +2300,10 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       throw error;
     }
     for (const name of names) {
-      if (!name.endsWith(UPLOAD_SUFFIX) || imports.has(name.slice(0, -UPLOAD_SUFFIX.length))) continue;
+      let id: string | null = null;
+      if (name.endsWith(UPLOAD_META_SUFFIX)) id = name.slice(0, -UPLOAD_META_SUFFIX.length);
+      else if (name.endsWith(UPLOAD_SUFFIX)) id = name.slice(0, -UPLOAD_SUFFIX.length);
+      if (!id || imports.has(id)) continue;
       const filePath = path.join(dependencies.uploadsDirectory, name);
       try {
         if ((await stat(filePath)).mtimeMs < cutoff) await rm(filePath, { force: true });
@@ -1513,14 +2377,45 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       await pipeline(source, gzip, new BackupEncryptStream(key, header), destination);
     },
 
-    /** Starts an upload of `size` bytes after checking that the disk can hold it. */
-    async createImport(userId: number, input: { size?: unknown }): Promise<{ importId: string; chunkSize: number }> {
+    /**
+     * Starts or resumes an upload of `size` bytes after checking free disk space.
+     * Passing a stable `uploadKey` lets a large upload or half-failed import
+     * pick up where it left off without re-sending chunks already on the server.
+     */
+    async createImport(
+      userId: number,
+      input: { size?: unknown; uploadKey?: unknown },
+    ): Promise<{ importId: string; chunkSize: number; received: number; resumed: boolean }> {
       const size = input.size;
       if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES) {
         throw new AppError('The backup file size is not valid', { code: 'BACKUP_SIZE_INVALID', statusCode: 400 });
       }
+      const uploadKey = validateUploadKey(input.uploadKey);
       await mkdir(dependencies.uploadsDirectory, { recursive: true, mode: 0o700 });
       await cleanupStaleImports();
+
+      if (uploadKey) {
+        const resumable = await findResumableUpload(userId, size, uploadKey);
+        if (resumable) {
+          for (const job of [...imports.values()]) {
+            if (job.id !== resumable.id && job.userId === userId && job.state !== 'reading' && job.state !== 'importing') {
+              await discardJob(job);
+            }
+          }
+          const remaining = Math.max(0, size - resumable.received);
+          if (remaining > 0) {
+            const freeBytes = await freeBytesNear(dependencies.uploadsDirectory);
+            if (freeBytes < remaining + DISK_RESERVE_BYTES) throw diskFull(remaining + DISK_RESERVE_BYTES, freeBytes);
+          }
+          return {
+            importId: resumable.id,
+            chunkSize: BACKUP_CHUNK_BYTES,
+            received: resumable.received,
+            resumed: resumable.received > 0,
+          };
+        }
+      }
+
       for (const job of [...imports.values()]) {
         if (job.userId === userId && job.state !== 'reading' && job.state !== 'importing') await discardJob(job);
       }
@@ -1529,12 +2424,15 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
 
       const importId = randomBytes(16).toString('hex');
       const filePath = path.join(dependencies.uploadsDirectory, `${importId}${UPLOAD_SUFFIX}`);
+      const metaPath = path.join(dependencies.uploadsDirectory, `${importId}${UPLOAD_META_SUFFIX}`);
       const handle = await open(filePath, 'wx', 0o600);
       await handle.close();
-      imports.set(importId, {
+      const job: ImportJob = {
         id: importId,
         userId,
         filePath,
+        metaPath,
+        uploadKey,
         size,
         received: 0,
         state: 'uploading',
@@ -1544,11 +2442,14 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
         plan: null,
         preview: null,
         result: null,
+        partialResult: null,
         progress: null,
         abort: null,
         touchedAt: Date.now(),
-      });
-      return { importId, chunkSize: BACKUP_CHUNK_BYTES };
+      };
+      imports.set(importId, job);
+      await persistUploadMeta(job);
+      return { importId, chunkSize: BACKUP_CHUNK_BYTES, received: 0, resumed: false };
     },
 
     /** Stores one piece. Pieces arrive in order; resending the last one is allowed. */
@@ -1571,6 +2472,7 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
       }
       job.received = Math.max(job.received, offset + body.length);
       if (job.received === job.size) job.state = 'uploaded';
+      await persistUploadMeta(job);
       return { received: job.received };
     },
 
@@ -1594,7 +2496,7 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
     },
 
     /** Restores the selected projects in the background after checking free space. */
-    async startApply(userId: number, importId: string, projectIds: unknown) {
+    async startApply(userId: number, importId: string, projectIds: unknown, projectTargets?: unknown) {
       const job = findJob(userId, importId);
       if (job.state !== 'ready' || !job.preview || !job.plan) throw wrongState();
       const known = new Set(job.preview.projects.map((project) => project.id));
@@ -1602,6 +2504,19 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
         throw new AppError('Choose projects from the preview', { code: 'BACKUP_SELECTION_INVALID', statusCode: 400 });
       }
       const selected = new Set(projectIds as string[]);
+      const resolvedLocalTargets = new Map<string, string>();
+      if (job.plan.sourceKind === 'local-claude') {
+        const rawTargets = (projectTargets && typeof projectTargets === 'object' && !Array.isArray(projectTargets))
+          ? projectTargets as Record<string, unknown>
+          : {};
+        for (const id of selected) {
+          if (id === CLAUDE_USER_ID || id === ARTEFACTS_ID) continue;
+          const requested = Object.prototype.hasOwnProperty.call(rawTargets, id)
+            ? rawTargets[id]
+            : job.plan.defaultProjectTargets.get(id);
+          resolvedLocalTargets.set(id, validateLocalProjectTarget(requested, dependencies.homeDirectory));
+        }
+      }
       const requiredBytes = job.preview.projects
         .filter((project) => selected.has(project.id))
         .reduce((sum, project) => sum + project.newBytes, job.preview.sharedNewBytes) + DISK_RESERVE_BYTES;
@@ -1610,7 +2525,8 @@ export function createBackupService(dependencies: BackupServiceDependencies) {
 
       job.state = 'importing';
       job.error = null;
-      runInBackground(job, runImport(job, selected));
+      job.partialResult = null;
+      runInBackground(job, runImport(job, selected, resolvedLocalTargets));
       return statusOf(job);
     },
 

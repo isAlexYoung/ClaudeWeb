@@ -1,5 +1,9 @@
+import { lstat, realpath } from 'node:fs/promises';
 import os from 'node:os';
-import { posix as path } from 'node:path';
+import { basename, dirname, relative, resolve, posix as path } from 'node:path';
+
+import { getDatabasePath, uploadedFilesDb } from '@/modules/database/index.js';
+import { getGlobalImageAssetsDir, normalizeAttachmentDescriptors } from '@/shared/image-attachments.js';
 
 /**
  * The one list of the user's sensitive information on this server, and the
@@ -75,4 +79,57 @@ export function findSensitiveAccess(input: unknown, { cwd, home = os.homedir(), 
     }
   }
   return [...found];
+}
+
+/**
+ * Used by Claude's PreToolUse hook to distinguish a direct read of an attached
+ * upload from reaching ClaudeWeb's internal data. Detached entries and every
+ * other tool still use the normal sensitive-path check.
+ */
+export async function findSensitiveToolAccess(toolName: unknown, input: unknown, {
+  cwd,
+  sessionId,
+  files,
+}: {
+  cwd: string;
+  sessionId?: string;
+  files?: unknown;
+}): Promise<SensitiveKind[]> {
+  const kinds = findSensitiveAccess(input, { cwd });
+  if (toolName !== 'Read' || !sessionId || kinds.length !== 1 || kinds[0] !== 'claudewebData') return kinds;
+
+  const { file_path: filePath, ...otherInput } = input as Record<string, unknown>;
+  if (typeof filePath !== 'string' || filePath.split(/[\\/]/).includes('..') || findSensitiveAccess(otherInput, { cwd }).length) return kinds;
+
+  const target = resolve(cwd, filePath.startsWith('~/') ? resolve(os.homedir(), filePath.slice(2)) : filePath);
+  const assets = resolve(getGlobalImageAssetsDir());
+  if (relative(assets, dirname(target)) !== '') return kinds;
+
+  try {
+    const upload = uploadedFilesDb.get(basename(target));
+    if (!upload) return kinds;
+    // The upload index remembers the first conversation. A later conversation
+    // can also read this file when the user attaches it to the current turn.
+    if (upload.session_id !== sessionId && !normalizeAttachmentDescriptors(files).some(
+      (file) => relative(target, resolve(assets, file.path)) === '',
+    )) return kinds;
+
+    // Refuse the exemption if an upload has been replaced with a link, or if
+    // any directory component would redirect it outside the expected store.
+    const details = await lstat(target);
+    if (!details.isFile() || details.nlink !== 1) return kinds;
+    const canonicalHome = await realpath(os.homedir());
+    const expected = resolve(canonicalHome, '.claudeweb', 'assets', basename(target));
+    if (relative(await realpath(target), expected) !== '') return kinds;
+
+    const database = resolve(getDatabasePath());
+    const canonicalDatabase = await realpath(database).catch(() => database);
+    const protectsDatabase = ['', '-wal', '-shm', '-journal'].some((suffix) =>
+      relative(target, database + suffix) === '' || relative(expected, canonicalDatabase + suffix) === '',
+    );
+    if (!protectsDatabase) return [];
+  } catch {
+    // Missing upload records or files leave the original confirmation in place.
+  }
+  return kinds;
 }

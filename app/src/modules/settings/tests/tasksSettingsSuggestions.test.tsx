@@ -48,6 +48,7 @@ it('moves the permission mode here while preserving existing saved tool rules', 
   const change = vi.fn();
   const permissions = { skipPermissions: false, allowedTools: ['Read'], disallowedTools: ['Bash(rm:*)'] };
   const view = render(<UiPreferencesProvider><TasksSettingsTab claudePermissions={permissions} onClaudePermissionsChange={change} /></UiPreferencesProvider>);
+  expect(view.getByText(/Applies globally\./)).toBeTruthy();
   fireEvent.click(view.getByRole('switch', { name: /Skip permission prompts/i }));
   expect(change).toHaveBeenCalledWith({ ...permissions, skipPermissions: true });
   expect(view.queryByText('Allowed tools')).toBeNull();

@@ -715,7 +715,10 @@ export const api = {
     // A link the browser follows itself, so it carries the sub-path that fetch adds automatically.
     downloadUrl: (downloadId: string) =>
       `/${import.meta.env.BASE_URL.replace(/^\/+|\/+$/g, '')}/api/backup-download/${encodeURIComponent(downloadId)}`.replace(/^\/\//, '/'),
-    createImport: (size: number) => post('/api/backup/imports', { size }),
+    createImport: (size: number, uploadKey?: string) => post('/api/backup/imports', {
+      size,
+      ...(uploadKey ? { uploadKey } : {}),
+    }),
     uploadChunk: (importId: string, index: number, chunk: Blob) =>
       authenticatedFetch(`/api/backup/imports/${encodeURIComponent(importId)}/chunks/${index}`, {
         method: 'PUT',
@@ -725,8 +728,11 @@ export const api = {
     status: (importId: string) => get(`/api/backup/imports/${encodeURIComponent(importId)}`),
     preview: (importId: string, password?: string) =>
       post(`/api/backup/imports/${encodeURIComponent(importId)}/preview`, password ? { password } : {}),
-    apply: (importId: string, projects: string[]) =>
-      post(`/api/backup/imports/${encodeURIComponent(importId)}/apply`, { projects }),
+    apply: (importId: string, projects: string[], projectTargets?: Record<string, string>) =>
+      post(`/api/backup/imports/${encodeURIComponent(importId)}/apply`, {
+        projects,
+        ...(projectTargets && Object.keys(projectTargets).length > 0 ? { projectTargets } : {}),
+      }),
     cancel: (importId: string) => del(`/api/backup/imports/${encodeURIComponent(importId)}`),
   },
 

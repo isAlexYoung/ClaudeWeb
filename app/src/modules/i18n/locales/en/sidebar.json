@@ -258,6 +258,17 @@
     "sessionName": "Conversation name",
     "saveName": "Save name",
     "account": {
+      "subscription": {
+        "free": "Free",
+        "pro": "Pro",
+        "max": "Max",
+        "team": "Team",
+        "enterprise": "Enterprise",
+        "standard": "Standard seat",
+        "premium": "Premium seat",
+        "apiKey": "API key",
+        "oauthToken": "OAuth token"
+      },
       "fallbackName": "Account",
       "usage": "Usage",
       "language": "Language",

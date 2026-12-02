@@ -200,6 +200,7 @@
     "technicalDetails": "Technical details"
   },
   "input": {
+    "dropFiles": "Drop files to attach",
     "placeholder": "Type / for commands, @ for files, or ask {{provider}} anything...",
     "placeholderDefault": "Type your message...",
     "disabled": "Input disabled",

@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 
 import { artefactKind, useArtefactKindsBySession } from '@/modules/artefacts';
+import { ClaudeWebUpdateDot } from '@/modules/settings';
 import {
   ScheduledTaskMenu,
   ScheduledTaskMenuDivider,
@@ -584,8 +585,9 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
         <button className="workspace-icon-button" aria-label={t('settings:mainTabs.plugins')} aria-pressed={experience.pluginsOpen} onClick={() => { experience.openPlugins(); props.onNavigatePage?.(); }}>
           <Plug size={19} />
         </button>
-        <button className="workspace-icon-button workspace-rail-settings" aria-label={t('workspace.settings')} onClick={() => props.onSettings()}>
+        <button className="workspace-icon-button workspace-rail-settings relative" aria-label={t('workspace.settings')} onClick={() => props.onSettings()}>
           <SettingsIcon size={19} />
+          <ClaudeWebUpdateDot className="absolute right-0.5 top-0.5" />
         </button>
         <SidebarSearchDialog {...props} open={searchOpen} onOpenChange={setSearchOpen} projects={projects} onOpenSession={openSession} />
         <RenameDialogs list={list} />

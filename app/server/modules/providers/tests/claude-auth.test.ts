@@ -70,15 +70,16 @@ const withEnv = async (
 
 const withTempHome = async (fn: (homeDir: string) => Promise<void>) => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'claude-auth-test-'));
-  const originalHome = process.env.HOME;
-  process.env.HOME = homeDir;
+  const homeVariable = process.platform === 'win32' ? 'USERPROFILE' : 'HOME';
+  const originalHome = process.env[homeVariable];
+  process.env[homeVariable] = homeDir;
   try {
     await fn(homeDir);
   } finally {
     if (originalHome === undefined) {
-      delete process.env.HOME;
+      delete process.env[homeVariable];
     } else {
-      process.env.HOME = originalHome;
+      process.env[homeVariable] = originalHome;
     }
     await rm(homeDir, { recursive: true, force: true });
   }
@@ -353,6 +354,27 @@ test('getStatus: passes the subscription override through to the wire shape, and
       assert.equal(status.method, 'credentials_file');
       // Omitted, not null: existing JSON consumers see exactly the old payload.
       assert.equal('subscriptionOverride' in status, false);
+    });
+  });
+});
+
+test('getStatus reads the account email and seat for the active subscription only', async () => {
+  await withTempHome(async (homeDir) => {
+    await writeCredentialsFile(homeDir, validSubscriptionCredentials());
+    await writeFile(path.join(homeDir, '.claude.json'), JSON.stringify({
+      oauthAccount: { emailAddress: 'member@example.com', seatTier: 'team_standard' },
+    }));
+
+    await withEnv({}, async () => {
+      const status = await getStatusWithCliInstalled(new ClaudeProviderAuth());
+      assert.equal(status.email, 'member@example.com');
+      assert.equal(status.subscription, 'standard');
+    });
+
+    await withEnv({ ANTHROPIC_API_KEY: 'test-api-key' }, async () => {
+      const status = await getStatusWithCliInstalled(new ClaudeProviderAuth());
+      assert.equal(status.method, 'api_key');
+      assert.equal(status.subscription, undefined);
     });
   });
 });

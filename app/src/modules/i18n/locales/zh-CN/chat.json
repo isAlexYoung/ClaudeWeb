@@ -170,6 +170,7 @@
     "technicalDetails": "技术细节"
   },
   "input": {
+    "dropFiles": "松开鼠标以添加附件",
     "placeholder": "输入 / 调用命令，@ 选择文件，或向 {{provider}} 提问...",
     "placeholderDefault": "输入您的消息...",
     "disabled": "输入已禁用",

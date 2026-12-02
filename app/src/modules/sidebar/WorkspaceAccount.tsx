@@ -4,6 +4,8 @@ import { ChevronUp, Gauge, Globe, LogOut, Settings as SettingsIcon } from 'lucid
 
 import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
 import { useAuth } from '@/modules/auth';
+import { useProviderAuthStatus } from '@/modules/provider-auth';
+import { ClaudeWebUpdateDot } from '@/modules/settings';
 import { LanguageSelector } from '@/modules/i18n';
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui';
 import type { SettingsMainTab } from '@/shared/types';
@@ -16,6 +18,7 @@ type AccountDialog = 'language' | 'logout';
 export default function WorkspaceAccount({ onSettings }: { onSettings: (tab?: SettingsMainTab) => void }) {
   const { t } = useTranslation('sidebar');
   const { logout } = useAuth();
+  const { providerAuthStatus, refreshProviderAuthStatuses } = useProviderAuthStatus();
   // The name and photo set in Settings > General; a label for this interface only.
   const profile = useWorkspaceProfile();
   // The popover closes before any of its dialogs opens.
@@ -24,6 +27,10 @@ export default function WorkspaceAccount({ onSettings }: { onSettings: (tab?: Se
   const [dialog, setDialog] = useState<AccountDialog | null>(null);
   const { isPresent, presenceProps } = useSurfacePresence(open);
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open) void refreshProviderAuthStatuses();
+  }, [open, refreshProviderAuthStatuses]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -42,6 +49,13 @@ export default function WorkspaceAccount({ onSettings }: { onSettings: (tab?: Se
   }, [open]);
 
   const name = profile.displayName.trim() || DEFAULT_WORKSPACE_DISPLAY_NAME;
+  const account = providerAuthStatus.claude;
+  const email = account.authenticated && account.email && /^[^\s@<>?,;]+@[^\s@<>?,;]+\.[^\s@<>?,;]+$/.test(account.email)
+    ? account.email
+    : null;
+  const subscription = account.authenticated
+    ? account.subscription ?? (account.method === 'api_key' ? 'apiKey' : account.method === 'environment' ? 'oauthToken' : null)
+    : null;
   const openDialog = (next: AccountDialog) => {
     setOpen(false);
     setDialog(next);
@@ -56,12 +70,17 @@ export default function WorkspaceAccount({ onSettings }: { onSettings: (tab?: Se
         <span>{name}</span>
         <ChevronUp size={13} />
       </button>
-      <button className="workspace-icon-button" type="button" aria-label={t('workspace.settings')} onClick={() => onSettings()}>
+      <button className="workspace-icon-button relative" type="button" aria-label={t('workspace.settings')} onClick={() => onSettings()}>
         <SettingsIcon size={19} />
+        <ClaudeWebUpdateDot className="absolute right-0.5 top-0.5" />
       </button>
       {isPresent && (
         <div {...presenceProps} className="workspace-account-menu motion-surface" role="menu">
-          <small>{name}</small>
+          <small>
+            {email && <a role="menuitem" className="font-semibold text-foreground hover:underline" href={`mailto:${encodeURIComponent(email).replace('%40', '@')}`}>{email}</a>}
+            {email && subscription && ' '}
+            {subscription ? t(`workspace.account.subscription.${subscription}`) : !email && name}
+          </small>
           <button role="menuitem" onClick={() => { setOpen(false); onSettings(); }}>
             <SettingsIcon />
             {t('workspace.settings')}

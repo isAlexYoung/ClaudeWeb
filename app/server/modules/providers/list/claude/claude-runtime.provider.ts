@@ -39,7 +39,7 @@ import {
 } from '@/modules/providers/list/claude/claude-models.provider.js';
 import { resolveClaudeCodeExecutablePath } from '@/shared/claude-cli-path.js';
 import { sudoShimEnvironment } from '@/modules/sudo/index.js';
-import { findSensitiveAccess } from '@/modules/sensitive-access/index.js';
+import { findSensitiveToolAccess } from '@/modules/sensitive-access/index.js';
 import {
   createNotificationEvent,
   notifyBackgroundWorkCompleted,
@@ -1451,7 +1451,11 @@ async function queryClaudeSDK(
         matcher: '',
         timeout: SENSITIVE_HOOK_TIMEOUT_SECONDS,
         hooks: [async (input: AnyRecord, _toolUseId?: string, hookOptions?: { signal?: AbortSignal }) => {
-          const kinds = findSensitiveAccess(input?.tool_input, { cwd: typeof input?.cwd === 'string' ? input.cwd : (options.cwd || process.cwd()) });
+          const kinds = await findSensitiveToolAccess(input?.tool_name, input?.tool_input, {
+            cwd: typeof input?.cwd === 'string' ? input.cwd : (options.cwd || process.cwd()),
+            sessionId: options.unattended ? undefined : sessionId || undefined,
+            files: options.files,
+          });
           if (!kinds.length) return {};
           const refuse = (reason: string) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } });
           const what = `the user's sensitive information (${kinds.join(', ')})`;

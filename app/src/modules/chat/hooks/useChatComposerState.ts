@@ -703,11 +703,12 @@ export function useChatComposerState({
 
   // No size limit here: a file the dropzone refused would vanish without a
   // word, while handleAttachmentFiles says why it was not attached.
-  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+  const { getRootProps, getInputProps, open } = useDropzone({
     maxFiles: MAX_ATTACHMENT_COUNT,
     onDrop: handleAttachmentFiles,
     noClick: true,
     noKeyboard: true,
+    preventDropOnDocument: false,
   });
 
   // Snapshot of everything `chat.send` needs beyond the text itself. Built at
@@ -1697,7 +1698,7 @@ export function useChatComposerState({
     cancelAttachmentUpload,
     getRootProps,
     getInputProps,
-    isDragActive,
+    handleAttachmentFiles,
     openAttachmentPicker: open,
     handleSubmit,
     submitPromptText,

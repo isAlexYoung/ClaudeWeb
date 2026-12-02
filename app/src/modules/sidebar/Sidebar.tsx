@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useDeviceSettings } from '@/shared/hooks/useDeviceSettings';
+import { ClaudeWebUpdateAvailabilityProvider } from '@/modules/settings';
 import { useUiPreferences, useSetUiPreference } from '@/shared/context/UiPreferencesContext';
 import { useSidebarController } from '@/modules/sidebar/hooks/useSidebarController';
 import { useTaskMaster, useTasksSettings } from '@/modules/task-master';
@@ -237,7 +238,7 @@ function Sidebar({
   };
 
   return (
-    <>
+    <ClaudeWebUpdateAvailabilityProvider>
       <SidebarModals
         projects={projects}
         showSettings={showSettings}
@@ -287,7 +288,7 @@ function Sidebar({
         onSessionArchived={onSessionDelete}
       />
 
-    </>
+    </ClaudeWebUpdateAvailabilityProvider>
   );
 }
 

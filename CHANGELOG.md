@@ -5,6 +5,14 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.3.16 - 2026-12-02 (stable)
+
+- Backup & restore can upload and import a local Claude Code `.claude` folder compressed as `.zip` or `.tar.gz`. Preview and choose the destination before importing. Large uploads resume after interruptions, existing conversations are skipped, and Claude credentials are excluded.
+- Drop files anywhere in the chat workspace to attach them to the active draft. The viewport blurs and shows where to drop.
+- ClaudeWeb checks for available updates while the workspace is open and marks the Settings gear and About tab when a compatible release is available.
+- The sidebar account menu shows the Claude CLI account email and subscription or seat when available.
+- Settings labels Skip permission prompts as global. Reading a registered attachment in the conversation where it was sent no longer triggers the database confirmation.
+
 ## 2.3.15 - 2026-11-29 (stable)
 
 - Code home: the usage card has a collapse button at its top right. Collapsed, it shows only the project folders: the default Code folder and the first two projects, with "Show N more" for the rest; a long list scrolls and gets a filter field. Clicking a folder makes it the folder the next task starts in, the same choice as the folder picker under the message box. The choice is remembered in this browser, and a collapsed card does not load usage history.

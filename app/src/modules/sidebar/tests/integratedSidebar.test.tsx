@@ -17,6 +17,12 @@ vi.mock('@/shared/api', () => ({
     deleteSession: vi.fn(async () => ({ ok: true })),
     deleteProject: vi.fn(async () => ({ ok: true })),
     restoreSession: vi.fn(async () => ({ ok: true })),
+    providers: {
+      authStatus: vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ success: true, data: { authenticated: true, email: 'member@example.com', subscription: 'standard' } }),
+      })),
+    },
     assets: {
       projectFiles: vi.fn(async () => new Response(JSON.stringify({ files: [] }), { status: 200 })),
     },
@@ -192,6 +198,17 @@ test('sidebar refresh is visibly busy and rejects repeated clicks until its requ
   const button = view.getByRole('button', { name: 'Refresh' }) as HTMLButtonElement;
   assert.equal(button.disabled, true); assert.equal(button.getAttribute('aria-busy'), 'true');
   fireEvent.click(button); assert.equal(refresh.mock.calls.length, 0);
+});
+
+test('the sidebar account menu shows the active Claude account email and seat', async () => {
+  const view = renderSidebar();
+  const trigger = view.container.querySelector('.workspace-account-trigger');
+  assert.ok(trigger);
+  fireEvent.click(trigger);
+
+  const email = await view.findByRole('menuitem', { name: 'member@example.com' });
+  assert.equal(email.getAttribute('href'), 'mailto:member@example.com');
+  assert.equal(view.getByText('Standard seat').closest('small'), email.closest('small'));
 });
 
 test('Plugins opens a main-area page without opening Settings in expanded and collapsed navigation', () => {
