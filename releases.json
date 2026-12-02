@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.3.16",
+   "channel": "stable",
+   "published_at": "2026-12-02T03:04:47Z",
+   "notes": "- \u300c\u5907\u4efd\u4e0e\u6062\u590d\u300d\u652f\u6301\u4e0a\u4f20\u672c\u5730 Claude Code \u7684 .claude \u538b\u7f29\u5305\uff08ZIP \u6216 TAR.GZ\uff09\uff0c\u9884\u89c8\u5e76\u9009\u62e9\u5bfc\u5165\u76ee\u6807\u3002\u5927\u6587\u4ef6\u4e0a\u4f20\u53ef\u65ad\u70b9\u7eed\u4f20\uff0c\u5df2\u6709\u4f1a\u8bdd\u4f1a\u8df3\u8fc7\uff0c\u767b\u5f55\u51ed\u636e\u4e0d\u4f1a\u5bfc\u5165\u3002\n- \u804a\u5929\u9644\u4ef6\u652f\u6301\u62d6\u5165\u6574\u4e2a\u7a97\u53e3\uff0c\u677e\u5f00\u540e\u52a0\u5165\u5f53\u524d\u8349\u7a3f\u3002\u76f4\u63a5\u8bfb\u53d6\u5f53\u524d\u4f1a\u8bdd\u7684\u4e0a\u4f20\u9644\u4ef6\u65f6\uff0c\u4fee\u590d\u8bef\u62a5\u4e3a\u6570\u636e\u5e93\u7684\u786e\u8ba4\u63d0\u793a\u3002\n- \u8bbe\u7f6e\u9f7f\u8f6e\u548c\u300c\u5173\u4e8e\u300d\u53ef\u63d0\u793a\u53ef\u7528\u66f4\u65b0\u3002\u4fa7\u680f\u8d26\u53f7\u83dc\u5355\u663e\u793a Claude CLI \u90ae\u7bb1\u548c\u8ba2\u9605\u7c7b\u578b\u3002\u300c\u8df3\u8fc7\u6743\u9650\u63d0\u793a\u300d\u6ce8\u660e\u5168\u5c40\u751f\u6548\u3002\r",
+   "package": {
+    "name": "claudeweb-2.3.16-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.3.16/claudeweb-2.3.16-linux-x64.tar.xz",
+    "bytes": 115258184,
+    "sha256": "23e2c34a374e37fabf1209b6fb8f4e9aa70e7eadee88a940ce76f6fc6236ae5b"
+   }
+  },
+  {
    "version": "2.3.15",
    "channel": "stable",
    "published_at": "2026-11-29T13:06:36Z",
@@ -374,5 +386,5 @@
    }
   }
  ],
- "generated_at": "2026-11-29T13:06:37Z"
+ "generated_at": "2026-12-02T03:04:48Z"
 }
