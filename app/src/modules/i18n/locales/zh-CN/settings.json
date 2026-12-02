@@ -155,6 +155,14 @@
     }
   },
   "appearanceSettings": {
+    "claudeDesktop": {
+      "label": "是否显示ClaudeDesktop",
+      "ready": "在主页右上角显示 ClaudeDesktop 图标。",
+      "checking": "正在检查服务器上的 ClaudeDesktop…",
+      "notInstalled": "未安装 ClaudeDesktop。请在服务器以 root 运行 claudeweb download-claudedesktop。",
+      "notReady": "已安装 ClaudeDesktop，但缺少图形依赖。请以 root 运行 claudeweb download-claudedesktop 修复。",
+      "checkFailed": "无法检查 ClaudeDesktop 的安装状态。"
+    },
     "darkMode": {
       "label": "深色模式",
       "description": "切换浅色和深色主题"
@@ -494,6 +502,12 @@
   },
   "permissions": {
     "title": "权限设置",
+    "skipSensitiveAccess": {
+      "label": "跳过隐私信息确认",
+      "description": "作用范围为全局，适用于你发起的聊天会话。开启后，ClaudeWeb 自动通过隐私信息检查，普通工具权限仍按原有设置处理。",
+      "loadError": "无法读取隐私确认设置，请重新打开设置后重试。",
+      "saveError": "未能保存隐私确认设置，请重试。"
+    },
     "skipPermissions": {
       "label": "跳过权限提示（请谨慎使用）",
       "globalScope": "作用范围为全局。",

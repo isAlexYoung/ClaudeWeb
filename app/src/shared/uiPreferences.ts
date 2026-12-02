@@ -18,6 +18,8 @@ export type UiPreferences = {
   promptSuggestionsEnabled: boolean;
   /** The card listing what a turn changed, under its last reply. */
   changeSummaryEnabled: boolean;
+  /** Shows the ClaudeDesktop launcher in the workspace toolbar when the server can run it. */
+  showClaudeDesktop: boolean;
   /** Clawd next to the greeting of a new Chat or Code conversation. */
   clawdOnHome: boolean;
   /** Clawd above a conversation's composer, acting out what Claude is doing. */
@@ -44,6 +46,7 @@ const DEFAULTS: UiPreferences = {
   chatMcpEnabled: false,
   promptSuggestionsEnabled: true,
   changeSummaryEnabled: true,
+  showClaudeDesktop: false,
   clawdOnHome: true,
   clawdAboveComposer: true,
   clawdDoubleClick: true,

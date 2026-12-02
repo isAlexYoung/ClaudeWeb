@@ -1,21 +1,25 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import { i18n } from '@/modules/i18n';
 import AppearanceSettingsTab from '@/modules/settings/tabs/AppearanceSettingsTab';
 import { UiPreferencesProvider, useUiPreferences } from '@/shared/context/UiPreferencesContext';
-import { resetUserPreferences } from '@/shared/userSettings';
+import { readUserPreference, resetUserPreferences, writeUserPreference } from '@/shared/userSettings';
 
 /** Appearance > Default transcript view sets the two transcript preferences together, like Claude Code's Normal / Thinking / Verbose. */
 
 vi.mock('@/modules/settings/ThemeCards', () => ({ default: () => null }));
 vi.mock('@/modules/i18n', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), LanguageSelector: () => null }));
+const desktopAvailable = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/api', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  api: { user: { savePreferences: async () => ({ ok: true }) } },
+  api: { user: { savePreferences: async () => ({ ok: true }) }, desktop: { available: desktopAvailable } },
 }));
 
 beforeAll(async () => { await i18n.changeLanguage('en'); });
+beforeEach(() => {
+  desktopAvailable.mockReset().mockImplementation(async () => Response.json({ installed: false, available: false }));
+});
 afterEach(() => { resetUserPreferences(); });
 
 function Probe() {
@@ -39,8 +43,9 @@ const renderTab = () => render(
   </UiPreferencesProvider>,
 );
 
-it('starts on Thinking and maps each view onto showThinking and showRawParameters', () => {
+it('starts on Thinking and maps each view onto showThinking and showRawParameters', async () => {
   renderTab();
+  await screen.findByText(/ClaudeDesktop is not installed/);
   const select = screen.getByRole('combobox', { name: 'Default transcript view' }) as HTMLSelectElement;
   expect(select.value).toBe('thinking');
   expect([...select.options].map((option) => option.textContent)).toEqual(['Normal', 'Thinking', 'Verbose']);
@@ -52,4 +57,35 @@ it('starts on Thinking and maps each view onto showThinking and showRawParameter
   fireEvent.change(select, { target: { value: 'normal' } });
   expect(screen.getByTestId('probe').textContent).toBe('false/false');
   expect(select.value).toBe('normal');
+});
+
+it('keeps the ClaudeDesktop switch disabled until the server has installed it', async () => {
+  renderTab();
+  const toggle = screen.getByRole<HTMLButtonElement>('switch', { name: 'Show ClaudeDesktop' });
+  await screen.findByText(/ClaudeDesktop is not installed.*claudeweb download-claudedesktop/);
+  expect(toggle.disabled).toBe(true);
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+  desktopAvailable.mockImplementation(async () => Response.json({ installed: true, available: true }));
+  fireEvent.focus(window);
+  await waitFor(() => expect(toggle.disabled).toBe(false));
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
+});
+
+it('defaults an existing installation to hidden and persists explicit changes', async () => {
+  writeUserPreference('uiPreferences', { showThinking: false });
+  desktopAvailable.mockImplementation(async () => Response.json({ installed: true, available: true }));
+  const view = renderTab();
+  const toggle = screen.getByRole<HTMLButtonElement>('switch', { name: 'Show ClaudeDesktop' });
+  await waitFor(() => expect(toggle.disabled).toBe(false));
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+  fireEvent.click(toggle);
+  expect(readUserPreference('uiPreferences', {})).toMatchObject({ showClaudeDesktop: true });
+  view.unmount();
+  renderTab();
+  const reopened = screen.getByRole<HTMLButtonElement>('switch', { name: 'Show ClaudeDesktop' });
+  await waitFor(() => expect(reopened.getAttribute('aria-checked')).toBe('true'));
+  fireEvent.click(reopened);
+  expect(readUserPreference('uiPreferences', {})).toMatchObject({ showClaudeDesktop: false });
 });

@@ -4,6 +4,7 @@
 # Options:
 #   --version=X.Y.Z   install that release (default: the latest stable one)
 #   --package=FILE    install from a local release package instead of downloading
+#   --desktop         also install the official ClaudeDesktop application
 # The release list is verified with the minisign key below before anything
 # from it is used.
 # Running it again repairs an installation of the same version and never
@@ -191,6 +192,7 @@ cw_check_release_platform() {
 
 VERSION=""
 PACKAGE=""
+INSTALL_DESKTOP=0
 STAGE="starting"
 WORK=""
 
@@ -283,7 +285,8 @@ for argument in "$@"; do
   case "$argument" in
     --version=*) VERSION="${argument#--version=}" ;;
     --package=*) PACKAGE="${argument#--package=}" ;;
-    -h|--help) say "Usage: install.sh [--version=X.Y.Z] [--package=FILE]"; exit 0 ;;
+    --desktop) INSTALL_DESKTOP=1 ;;
+    -h|--help) say "Usage: install.sh [--version=X.Y.Z] [--package=FILE] [--desktop]"; exit 0 ;;
     *) fail "unknown option $argument (see --help)" ;;
   esac
 done
@@ -419,9 +422,12 @@ fi
 step "Installing the browser"
 "$CURRENT/bin/claudeweb" install-browser \
   || warn "The built-in browser could not be installed; everything else works. Retry later with: claudeweb install-browser"
-step "Installing ClaudeDesktop"
-"$CURRENT/bin/claudeweb" install-desktop \
-  || warn "ClaudeDesktop could not be installed; ClaudeWeb works. Retry later with: claudeweb install-desktop"
+step "Checking optional ClaudeDesktop installation"
+if (( INSTALL_DESKTOP )); then
+  # Use the original command name so --desktop works with older release packages too.
+  "$CURRENT/bin/claudeweb" install-desktop \
+    || warn "ClaudeDesktop could not be installed; ClaudeWeb works. Retry later with: claudeweb install-desktop"
+fi
 
 step "Checking swap"
 "$CURRENT/bin/claudeweb" swap --auto || warn "Swap was not added; set it later with: claudeweb swap --size=2G"

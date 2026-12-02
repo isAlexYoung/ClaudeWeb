@@ -653,7 +653,7 @@
       "waiting": "{{stage}} ({{seconds}} s)",
       "reconnecting": "Connection lost, reconnecting… the ClaudeDesktop is still running ({{seconds}} s)",
       "ended": "The ClaudeDesktop connection ended. Reopen it, or ask the administrator to check the logs.",
-      "unavailable": "ClaudeDesktop or its display dependencies are missing. Run sudo claudeweb install-desktop on the server.",
+      "unavailable": "ClaudeDesktop or its display dependencies are missing. Run sudo claudeweb download-claudedesktop on the server.",
       "reopen": "Reopen",
       "clipboardInput": "Remote clipboard input",
       "closeNotice": "Close",

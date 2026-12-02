@@ -153,6 +153,14 @@
     }
   },
   "appearanceSettings": {
+    "claudeDesktop": {
+      "label": "是否顯示ClaudeDesktop",
+      "ready": "在首頁右上角顯示 ClaudeDesktop 圖示。",
+      "checking": "正在檢查伺服器上的 ClaudeDesktop…",
+      "notInstalled": "尚未安裝 ClaudeDesktop。請在伺服器以 root 執行 claudeweb download-claudedesktop。",
+      "notReady": "已安裝 ClaudeDesktop，但缺少圖形相依套件。請以 root 執行 claudeweb download-claudedesktop 修復。",
+      "checkFailed": "無法檢查 ClaudeDesktop 的安裝狀態。"
+    },
     "darkMode": {
       "label": "深色模式",
       "description": "切換淺色和深色佈景主題"
@@ -401,6 +409,12 @@
   },
   "permissions": {
     "title": "權限設定",
+    "skipSensitiveAccess": {
+      "label": "略過隱私資訊確認",
+      "description": "作用範圍為全域，適用於你發起的對話。開啟後，ClaudeWeb 自動通過隱私資訊檢查，一般工具權限仍依原有設定處理。",
+      "loadError": "無法讀取隱私確認設定，請重新開啟設定後再試。",
+      "saveError": "無法儲存隱私確認設定，請再試一次。"
+    },
     "skipPermissions": {
       "label": "略過權限提示（請謹慎使用）",
       "globalScope": "作用範圍為全域。",

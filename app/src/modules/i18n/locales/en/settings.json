@@ -155,6 +155,14 @@
     }
   },
   "appearanceSettings": {
+    "claudeDesktop": {
+      "label": "Show ClaudeDesktop",
+      "ready": "Show the ClaudeDesktop icon in the workspace toolbar.",
+      "checking": "Checking the server for ClaudeDesktop…",
+      "notInstalled": "ClaudeDesktop is not installed. Run claudeweb download-claudedesktop as root on the server.",
+      "notReady": "ClaudeDesktop is installed, but its display dependencies are missing. Run claudeweb download-claudedesktop as root to repair them.",
+      "checkFailed": "Could not check the ClaudeDesktop installation."
+    },
     "darkMode": {
       "label": "Dark Mode",
       "description": "Toggle between light and dark themes"
@@ -494,6 +502,12 @@
   },
   "permissions": {
     "title": "Permission Settings",
+    "skipSensitiveAccess": {
+      "label": "Skip privacy confirmations",
+      "description": "Applies to all interactive sessions. ClaudeWeb passes the privacy check automatically. Ordinary tool permission settings still apply.",
+      "loadError": "Could not load the privacy confirmation setting. Reopen Settings to retry.",
+      "saveError": "Could not save the privacy confirmation setting. Try again."
+    },
     "skipPermissions": {
       "label": "Skip permission prompts (use with caution)",
       "globalScope": "Applies globally.",

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import { closeConnection, initializeDatabase, userDb, userPreferencesDb } from '@/modules/database/index.js';
 import { ClaudeSessionsProvider } from '@/modules/providers/list/claude/claude-sessions.provider.js';
 import { CLAUDE_PREDEFINED_MODELS } from '@/modules/providers/list/claude/claude-models.provider.js';
 import { queryClaudeSDK, resolveToolApproval } from '@/modules/providers/list/claude/claude-runtime.provider.js';
@@ -23,10 +24,11 @@ type PreToolUse = (input: Record<string, unknown>, toolUseId: string | undefined
 async function withRun(
   runOptions: Record<string, unknown>,
   runTest: (context: { hook: PreToolUse; sent: NormalizedMessage[] }) => Promise<void>,
+  userId: number | null = null,
 ): Promise<void> {
   const cwd = await mkdtemp(path.join(os.tmpdir(), 'claude-sensitive-'));
   const sent: NormalizedMessage[] = [];
-  const writer = { send: (message: NormalizedMessage) => { sent.push(message); }, userId: null };
+  const writer = { send: (message: NormalizedMessage) => { sent.push(message); }, userId };
   const sessions = new ClaudeSessionsProvider({ getLiveRunStartTime: () => null });
   let captured: PreToolUse | null = null;
   let finish: () => void = () => {};
@@ -58,9 +60,12 @@ async function withRun(
       await new Promise((resolve) => { setTimeout(resolve, 10); });
     }
     assert.ok(captured, 'queryClaudeSDK passed no PreToolUse hook to the SDK');
-    await runTest({ hook: captured, sent });
-    finish();
-    await done;
+    try {
+      await runTest({ hook: captured, sent });
+    } finally {
+      finish();
+      await done;
+    }
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
@@ -104,4 +109,53 @@ test('ordinary calls are not asked about, and an unattended run refuses at once'
     assert.equal(output?.permissionDecision, 'deny');
     assert.equal(prompt(sent), undefined, 'nobody is asked in an unattended run');
   });
+});
+
+test('the authenticated user can opt out of the privacy prompt and turn it back on', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'claude-privacy-preference-'));
+  const savedDatabase = process.env.DATABASE_PATH;
+  closeConnection();
+  try {
+    const database = path.join(directory, 'auth.db');
+    process.env.DATABASE_PATH = database;
+    await writeFile(database, '');
+    await initializeDatabase();
+    const userId = Number(userDb.createUser('privacy-test', '!').id);
+    const savePreference = (value: boolean) => userPreferencesDb.savePreferences(userId, {
+      skipSensitiveAccessConfirmation: value,
+    });
+    savePreference(true);
+
+    await withRun({}, async ({ hook, sent }) => {
+      const controller = new AbortController();
+      const { signal } = controller;
+      // An empty hook result leaves the ordinary tool permission check in effect.
+      assert.deepEqual(await hook(credentials, 'opt-in', { signal }), {});
+      assert.equal(prompt(sent), undefined);
+
+      savePreference(false);
+      const pending = hook(credentials, 'opt-out', { signal });
+      try {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        const request = prompt(sent);
+        assert.ok(request);
+        resolveToolApproval(request.requestId as string, { allow: false });
+        assert.equal((await pending).hookSpecificOutput?.permissionDecision, 'deny');
+      } finally {
+        controller.abort();
+      }
+    }, userId);
+
+    savePreference(true);
+    await withRun({ unattended: true }, async ({ hook, sent }) => {
+      const result = await hook(credentials, 'unattended', { signal: new AbortController().signal });
+      assert.equal(result.hookSpecificOutput?.permissionDecision, 'deny');
+      assert.equal(prompt(sent), undefined);
+    }, userId);
+  } finally {
+    closeConnection();
+    if (savedDatabase === undefined) delete process.env.DATABASE_PATH;
+    else process.env.DATABASE_PATH = savedDatabase;
+    await rm(directory, { recursive: true, force: true });
+  }
 });

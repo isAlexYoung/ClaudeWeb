@@ -165,10 +165,12 @@ export default function IntegratedWorkspaceHeader(props: IntegratedWorkspaceHead
         {notice && <span className="workspace-header-notice" role="status">{notice}</span>}
         {!props.compact && (
           <>
-            <button className="workspace-icon-button workspace-tool-button" aria-label={t('workspace.header.desktop')} title={t('workspace.header.desktop')} onClick={props.onDesktop}>
-              <Asterisk size={19} />
-              {props.minimizedTools?.desktop && <span className="workspace-tool-running-dot" data-testid="desktop-running-dot" />}
-            </button>
+            {props.onDesktop && (
+              <button className="workspace-icon-button workspace-tool-button" aria-label={t('workspace.header.desktop')} title={t('workspace.header.desktop')} onClick={props.onDesktop}>
+                <Asterisk size={19} />
+                {props.minimizedTools?.desktop && <span className="workspace-tool-running-dot" data-testid="desktop-running-dot" />}
+              </button>
+            )}
             <button className="workspace-icon-button workspace-tool-button" aria-label={t('workspace.header.terminal')} title={t('workspace.header.terminal')} onClick={() => props.onTool('shell')}>
               <TerminalSquare size={19} />
               {props.minimizedTools?.terminal && <span className="workspace-tool-running-dot" data-testid="terminal-running-dot" />}

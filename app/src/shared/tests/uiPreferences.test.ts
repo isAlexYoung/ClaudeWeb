@@ -39,6 +39,7 @@ test('a fresh install gets the documented defaults', () => {
     chatMcpEnabled: false,
     promptSuggestionsEnabled: true,
     changeSummaryEnabled: true,
+    showClaudeDesktop: false,
     clawdOnHome: true,
     clawdAboveComposer: true,
     clawdDoubleClick: true,

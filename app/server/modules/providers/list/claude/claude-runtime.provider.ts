@@ -39,7 +39,7 @@ import {
 } from '@/modules/providers/list/claude/claude-models.provider.js';
 import { resolveClaudeCodeExecutablePath } from '@/shared/claude-cli-path.js';
 import { sudoShimEnvironment } from '@/modules/sudo/index.js';
-import { findSensitiveToolAccess } from '@/modules/sensitive-access/index.js';
+import { findSensitiveToolAccess, skipsSensitiveAccessConfirmation } from '@/modules/sensitive-access/index.js';
 import {
   createNotificationEvent,
   notifyBackgroundWorkCompleted,
@@ -1445,8 +1445,8 @@ async function queryClaudeSDK(
           return {};
         }]
       }],
-      // Runs before the permission mode is applied, so the question is asked even
-      // when tool approvals are turned off. Allowing answers for this call only.
+      // Runs before the ordinary permission mode. A saved privacy opt-in lets
+      // interactive calls proceed to that mode without a separate prompt.
       PreToolUse: [{
         matcher: '',
         timeout: SENSITIVE_HOOK_TIMEOUT_SECONDS,
@@ -1462,6 +1462,7 @@ async function queryClaudeSDK(
           if (options.unattended) {
             return refuse(`This call reaches ${what}, and nobody is here to allow it in an unattended run. Continue without it.`);
           }
+          if (skipsSensitiveAccessConfirmation(ws?.userId)) return {};
           const requestId = createRequestId();
           const promptInput = { toolName: input?.tool_name, toolInput: input?.tool_input, kinds };
           ws.send(createNormalizedMessage({ kind: 'permission_request', requestId, toolName: SENSITIVE_ACCESS_TOOL_NAME, input: promptInput, sessionId: capturedSessionId || sessionId || null, provider: 'claude' }));

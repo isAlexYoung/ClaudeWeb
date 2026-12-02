@@ -264,7 +264,7 @@
       "restore": "退出全屏",
       "minimize": "最小化",
       "close": "关闭ClaudeDesktop",
-      "unavailable": "ClaudeDesktop 尚未安装或图形依赖不完整，请在服务器运行 sudo claudeweb install-desktop。"
+      "unavailable": "ClaudeDesktop 尚未安裝或圖形相依套件不完整，請在伺服器執行 sudo claudeweb download-claudedesktop。"
     }
   }
 }

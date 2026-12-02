@@ -111,6 +111,8 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
 
   const panelDirtyRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
+  // A slow read started before uninstall must never replace a newer catalog.
+  const pluginListRequestRef = useRef(0);
   const eventBus = useMemo(() => createPluginEventBus(), []);
   const instanceManager = useMemo(() => createPluginInstanceManager(), []);
 
@@ -226,10 +228,12 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
   }, [bumpPluginRevision]);
 
   const refreshPlugins = useCallback(async () => {
+    const requestId = ++pluginListRequestRef.current;
     try {
       const res = await api.plugins.list();
       if (res.ok) {
         const data = await res.json();
+        if (requestId !== pluginListRequestRef.current) return;
         setPlugins(data.plugins || []);
         if (data.host && typeof data.host === 'object') {
           setHostInfo({
@@ -252,14 +256,15 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
         } catch {
           errorMessage = res.statusText || errorMessage;
         }
-        setPluginsError(errorMessage);
+        if (requestId === pluginListRequestRef.current) setPluginsError(errorMessage);
       }
     } catch (err) {
+      if (requestId !== pluginListRequestRef.current) return;
       const message = err instanceof Error ? err.message : 'Failed to fetch plugins';
       setPluginsError(message);
       console.error('[Plugins] Failed to fetch plugins:', err);
     } finally {
-      setLoading(false);
+      if (requestId === pluginListRequestRef.current) setLoading(false);
     }
   }, []);
 
@@ -292,6 +297,10 @@ export function PluginsProvider({ children }: { children: ReactNode }) {
         instanceManager.forceDeactivate(name);
         clearBootBlockedPlugin(name);
         setPluginRuntimeState(name, null);
+        setPlugins(previous => previous.filter(plugin => plugin.name !== name));
+        setHostInfo(previous => previous.activeBackgroundPlugin === name
+          ? { ...previous, activeBackgroundPlugin: null }
+          : previous);
         await refreshPlugins();
         return { success: true };
       }

@@ -539,7 +539,7 @@
       "waiting": "{{stage}}（已等待 {{seconds}} 秒）",
       "reconnecting": "连接中断，正在重新连接…ClaudeDesktop仍在运行（已等待 {{seconds}} 秒）",
       "ended": "ClaudeDesktop连接已结束，请重新打开或联系管理员检查日志。",
-      "unavailable": "ClaudeDesktop 尚未安装或图形依赖不完整，请在服务器运行 sudo claudeweb install-desktop。",
+      "unavailable": "ClaudeDesktop 尚未安装或图形依赖不完整，请在服务器运行 sudo claudeweb download-claudedesktop。",
       "reopen": "重新打开",
       "clipboardInput": "远程剪贴板输入",
       "closeNotice": "关闭",

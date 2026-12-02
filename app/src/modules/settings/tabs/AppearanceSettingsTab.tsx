@@ -5,6 +5,7 @@ import { useTranscriptAppearance } from '@/shared/hooks/useTranscriptAppearance'
 import { writeTranscriptAppearance } from '@/shared/utils';
 import type { TranscriptAppearance, CodeEditorSettingsState, ProjectSortOrder } from '@/shared/types';
 import ThemeCards from '@/modules/settings/ThemeCards';
+import { useClaudeDesktopStatus } from '@/modules/claude-desktop';
 import { LanguageSelector } from '@/modules/i18n';
 import SettingsCard from '@/modules/settings/SettingsCard';
 import SettingsRow from '@/modules/settings/SettingsRow';
@@ -56,6 +57,7 @@ export default function AppearanceSettingsTab({
   const { t } = useTranslation('settings');
   const preferences = useUiPreferences();
   const setPreference = useSetUiPreference();
+  const desktopStatus = useClaudeDesktopStatus();
   const fonts = useWorkspaceFonts();
   const reading = useTranscriptAppearance();
   const transcriptView: TranscriptView = !preferences.showThinking ? 'normal' : preferences.showRawParameters ? 'verbose' : 'thinking';
@@ -73,6 +75,17 @@ export default function AppearanceSettingsTab({
       <SettingsSection title={t('mainTabs.appearance')}>
         <SettingsCard>
           <LanguageSelector />
+          <SettingsRow
+            label={t('appearanceSettings.claudeDesktop.label')}
+            description={t(`appearanceSettings.claudeDesktop.${desktopStatus}`)}
+          >
+            <SettingsToggle
+              ariaLabel={t('appearanceSettings.claudeDesktop.label')}
+              checked={desktopStatus === 'ready' && preferences.showClaudeDesktop}
+              disabled={desktopStatus !== 'ready'}
+              onChange={visible => setPreference('showClaudeDesktop', visible)}
+            />
+          </SettingsRow>
         </SettingsCard>
       </SettingsSection>
 

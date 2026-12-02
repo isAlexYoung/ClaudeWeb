@@ -29,13 +29,13 @@ ClaudeWeb runs on your own server; a computer and a phone open the same address 
   <img src="doc/images/mobile-chat.jpg" alt="ClaudeWeb on a phone: a new Chat conversation" width="19%" />
 </p>
 
-- **Computer (left):** the sidebar holds New chat, Search, Artefacts, Scheduled tasks and Plugins, with your recent conversations below; the buttons at its top switch between Chat and Code. On the right of the top bar are ClaudeDesktop (the asterisk), the terminal, files, the built-in browser, more actions and the side panel. Under the message box you pick the model, the thinking effort and the permission mode.
+- **Computer (left):** the sidebar holds New chat, Search, Artefacts, Scheduled tasks and Plugins, with your recent conversations below; the buttons at its top switch between Chat and Code. The right side of the top bar has the optional ClaudeDesktop launcher (the asterisk), the terminal, files, the built-in browser, more actions and the side panel. Under the message box you pick the model, the thinking effort and the permission mode.
 - **Phone (right):** the sidebar folds into the button at the top left, while the top bar tools and the message box stay the same, so you can send a message or change the model and permission mode with one hand.
 - A new conversation opens with a different greeting each time, such as "A moonlit conversation" or "What's on your mind?".
 
 ## Install
 
-The current stable release is **2.3.16**. Run this as root on the server:
+The current stable release is **2.3.17**. Run this as root on the server:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ If signed in as a user with sudo access, replace `bash` with `sudo bash`. To ins
 
 You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, and your own Claude account or API credentials.
 
-| System | 2.3.16 |
+| System | 2.3.17 |
 | --- | --- |
 | Debian 12 | Supported |
 | Debian 13 | Supported |
@@ -55,7 +55,17 @@ You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, an
 
 ARM64 is not supported.
 
-The installer sets up ClaudeWeb, the official Claude Code CLI, Chromium and ClaudeDesktop, configures swap, and prints the login and sudo passwords at the end. It shows numbered stages and saves download details in `/var/log/claudeweb/install.log`, readable only by root. A failed optional graphical installation can be retried later.
+The installer sets up ClaudeWeb, the official Claude Code CLI and Chromium, configures swap, and prints the login and sudo passwords at the end. It shows numbered stages and saves download details in `/var/log/claudeweb/install.log`, readable only by root.
+
+### Optional ClaudeDesktop
+
+To include ClaudeDesktop in a fresh install, run this as root:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash -s -- --desktop
+```
+
+To add it later, run `claudeweb download-claudedesktop` as root. The toolbar icon starts hidden even if ClaudeDesktop was already installed before an upgrade. To show it, open **Settings → Appearance** and turn on **Show ClaudeDesktop**. The switch is disabled until ClaudeDesktop is installed. See the [ClaudeDesktop guide](doc/CLAUDE_DESKTOP.md).
 
 Packages are available in [Releases](https://github.com/isAlexYoung/ClaudeWeb/releases). The installer verifies packages against a signed release list. Without `--version`, it installs the latest stable release.
 
@@ -81,7 +91,7 @@ The [user guide](doc/USER_GUIDE.md) covers installation, access, CMCP, migration
 - Chats and projects: use Claude Code with streaming replies, quoted messages, search and collapsible thinking/execution sections.
 - Server tools: work with files and run commands in the built-in terminal.
 - Built-in browser: use server-side Chromium with Chinese fonts, Pinyin input and clipboard support. Press Shift to switch input modes.
-- ClaudeDesktop: open it from the asterisk next to Terminal; minimize, restore, go fullscreen or close it. An orange dot marks a hidden live tool window.
+- ClaudeDesktop: after installing it, enable **Show ClaudeDesktop** in Settings → Appearance. Open it from the asterisk next to Terminal. An orange dot marks a minimized live tool window.
 - Custom plugins: install your own Git-based plugins, enable or disable them, and remove them. See the [custom-plugin guide](doc/CUSTOM_PLUGINS.md) to write one.
 - Task management: scheduled tasks and a task board in the same interface.
 - Backup and migration: export and restore data, including moving from ClaudeWeb inside WebDesktop. See the [migration guide](doc/USER_GUIDE.md#5-move-from-webdesktop).
@@ -146,7 +156,7 @@ Run `claudeweb password` or `claudeweb sudo-password` as root. `claudeweb passwo
 
 **The browser or ClaudeDesktop will not open.**
 
-Run `claudeweb doctor` and check `claudeweb logs`. Retry the relevant installation with `claudeweb install-browser` or `claudeweb install-desktop`, as root.
+Run `claudeweb doctor` and check `claudeweb logs`. Retry the relevant installation with `claudeweb install-browser` or `claudeweb download-claudedesktop`, as root.
 
 **Where are the logs and management commands?**
 

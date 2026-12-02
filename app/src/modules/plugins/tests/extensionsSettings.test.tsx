@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { i18n } from '@/modules/i18n';
 import { PluginsProvider } from '@/modules/plugins/context/PluginsContext';
@@ -10,6 +10,7 @@ import type { Plugin, ProviderMcpServer, ProviderSkill } from '@/shared/types';
 let plugins: Plugin[];
 let connectors: ProviderMcpServer[];
 let skills: ProviderSkill[];
+let listPlugins: () => Response | Promise<Response>;
 let rejectToggle = false;
 let fixtureId = 0;
 const plugin = (name: string, enabled = true): Plugin => ({ name, displayName: name, version: '1.0.0', description: 'Custom wallpaper and glass effects', author: '', icon: '', type: 'module', slot: 'settings', slots: ['settings'], entry: 'index.js', server: null, permissions: [], enabled, serverRunning: false, dirName: name, repoUrl: null });
@@ -20,13 +21,18 @@ beforeEach(async () => {
   await i18n.changeLanguage('en');
   localStorage.clear(); sessionStorage.clear(); rejectToggle = false;
   plugins = [plugin('Wallpaper'), plugin('Stats', false), plugin('claude-usage')];
+  listPlugins = () => Response.json({ plugins });
   connectors = [connector('windows-pc-files'), connector('Docs', false)];
   skills = [skill('Summary'), skill('Notes', false)];
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
     const address = new URL(String(input), 'http://localhost');
     const path = address.pathname;
     const body = options?.body ? JSON.parse(String(options.body)) : {};
-    if (path === '/api/plugins') return Response.json({ plugins });
+    if (path === '/api/plugins') return listPlugins();
+    if (path === '/api/plugins/Wallpaper' && options?.method === 'DELETE') {
+      plugins = plugins.filter(item => item.name !== 'Wallpaper');
+      return Response.json({ success: true });
+    }
     if (path === '/api/plugins/install') { plugins.push(plugin('New Plugin')); return Response.json({ success: true }); }
     if (path.endsWith('/mcp/servers')) {
       if (options?.method === 'POST') {
@@ -96,6 +102,43 @@ it('keeps a card in its original group on a failed toggle and shows the failure'
   fireEvent.click(screen.getByRole('switch', { name: 'Enable windows-pc-files' }));
   expect(await screen.findByText('State could not be saved')).toBeTruthy();
   expect(within(screen.getByRole('region', { name: 'Enabled' })).getByRole('article', { name: 'windows-pc-files' })).toBeTruthy();
+});
+
+it('does not restore an uninstalled plugin when a pre-uninstall refresh finishes later', async () => {
+  openPage();
+  await screen.findByRole('article', { name: 'Wallpaper' });
+  const staleResponse = Response.json({ plugins });
+  let finishRefresh!: () => void;
+  const slowRefresh = new Promise<Response>(resolve => {
+    finishRefresh = () => resolve(staleResponse);
+  });
+  const readList = vi.fn<() => Response | Promise<Response>>(() => Response.json({ plugins })).mockImplementationOnce(() => slowRefresh);
+  listPlugins = readList;
+
+  const refresh = screen.getByRole<HTMLButtonElement>('button', { name: 'Refresh' });
+  fireEvent.click(refresh);
+  expect(readList).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Uninstall Wallpaper' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Uninstall' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(screen.queryByRole('article', { name: 'Wallpaper' })).toBeNull();
+
+  await act(async () => { finishRefresh(); });
+  await waitFor(() => expect(refresh.disabled).toBe(false));
+  expect(screen.queryByRole('article', { name: 'Wallpaper' })).toBeNull();
+});
+
+it('removes the card when uninstall succeeds and the follow-up list request fails', async () => {
+  openPage();
+  await screen.findByRole('article', { name: 'Wallpaper' });
+  listPlugins = () => Response.json({ error: { message: 'List unavailable' } }, { status: 503 });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Uninstall Wallpaper' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Uninstall' }));
+
+  expect(await screen.findByText('List unavailable')).toBeTruthy();
+  expect(screen.queryByRole('article', { name: 'Wallpaper' })).toBeNull();
+  expect(screen.getByRole('article', { name: 'Stats' })).toBeTruthy();
 });
 
 it('opens installation with the plus action and returns newly installed plugins to All', async () => {

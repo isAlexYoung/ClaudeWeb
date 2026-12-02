@@ -214,7 +214,8 @@ Commands:
   help                       Show this list
   status                     Version, service state, address, swap and disk
   logs [--follow]            Recent service log (--follow keeps printing)
-  install-desktop            Install/repair the official ClaudeDesktop graphical application
+  download-claudedesktop     Download and install the official ClaudeDesktop application
+  install-desktop            Alias for download-claudedesktop (also repairs dependencies)
   doctor                     Diagnostic report for a bug report (no passwords or keys)
   password                   Show the login password
   password --set             Set a new, generated login password; every device signs out
@@ -622,10 +623,6 @@ cmd_update() {
       || echo "warning: the browser for $target could not be installed; run: claudeweb install-browser" >&2
   fi
 
-  if [[ ! -x /usr/bin/claude-desktop ]]; then
-    "$RELEASES/$target/bin/claudeweb" install-desktop \
-      || echo "warning: ClaudeDesktop is unavailable; run: claudeweb install-desktop" >&2
-  fi
   # A distribution upgrade can introduce AppArmor restrictions even when the
   # browser revision and Desktop package have not changed.
   cw_configure_graphical_sandbox \
@@ -759,14 +756,14 @@ cmd_install_browser() {
 
 # Installs the official APT package; no third-party Electron repack and no sandbox bypass.
 cmd_install_desktop() (
-  need_root install-desktop
+  need_root download-claudedesktop
   local work key source fingerprint
   work="$(mktemp -d)"
   trap 'rm -rf -- "$work"' EXIT
   cw_install_dependencies desktop || die "ClaudeDesktop dependencies could not be installed"
   if [[ $(dpkg-query -W -f='${Status}' claude-desktop 2>/dev/null || true) == 'install ok installed' ]]; then
     cw_configure_graphical_sandbox || die 'ClaudeDesktop sandbox policy could not be prepared'
-    echo 'ClaudeDesktop is already installed; its profile and package version were kept.'
+    echo 'ClaudeDesktop is already installed. Enable Show ClaudeDesktop in Settings > Appearance.'
     exit 0
   fi
   curl -fsSL --retry 3 -o "$work/key.asc" https://downloads.claude.ai/claude-desktop/key.asc
@@ -786,7 +783,7 @@ cmd_install_desktop() (
   apt-get -o DPkg::Lock::Timeout=180 update
   apt-get -o DPkg::Lock::Timeout=180 install -y --no-install-recommends claude-desktop
   cw_configure_graphical_sandbox || die 'ClaudeDesktop sandbox policy could not be prepared'
-  echo 'ClaudeDesktop is installed. Open it with the asterisk in ClaudeWeb.'
+  echo 'ClaudeDesktop is installed. Enable Show ClaudeDesktop in Settings > Appearance.'
 )
 
 # ------------------------------------------------------------------ domain
@@ -1221,7 +1218,10 @@ case "$command" in
   rollback) cmd_rollback "$@" ;;
   serve-update) cmd_serve_update "$@" ;;
   install-browser) cmd_install_browser "$@" ;;
-  install-desktop) cmd_install_desktop "$@" ;;
+  download-claudedesktop) cmd_install_desktop "$@" ;;
+  install-desktop)
+    # Older updaters call this alias on the target release with their update lock inherited on fd 9.
+    if [[ ! /dev/fd/9 -ef $UPDATE_LOCK ]]; then cmd_install_desktop "$@"; fi ;;
   domain) cmd_domain "$@" ;;
   plugins) cmd_plugins "$@" ;;
   uninstall) cmd_uninstall "$@" ;;

@@ -2,7 +2,7 @@ import { lstat, realpath } from 'node:fs/promises';
 import os from 'node:os';
 import { basename, dirname, relative, resolve, posix as path } from 'node:path';
 
-import { getDatabasePath, uploadedFilesDb } from '@/modules/database/index.js';
+import { getDatabasePath, uploadedFilesDb, userPreferencesDb } from '@/modules/database/index.js';
 import { getGlobalImageAssetsDir, normalizeAttachmentDescriptors } from '@/shared/image-attachments.js';
 
 /**
@@ -15,6 +15,18 @@ import { getGlobalImageAssetsDir, normalizeAttachmentDescriptors } from '@/share
 
 /** What a match is about; the page words each kind. */
 export type SensitiveKind = 'claudeCredentials' | 'browserData' | 'claudewebData' | 'claudewebSettings' | 'signingKey';
+
+/** Reads the authenticated user's saved opt-in for Claude's interactive privacy check. */
+export function skipsSensitiveAccessConfirmation(userId: string | number | null | undefined): boolean {
+  const id = Number(userId);
+  if (!Number.isSafeInteger(id) || id <= 0) return false;
+  try {
+    return userPreferencesDb.getPreferences(id).skipSensitiveAccessConfirmation === true;
+  } catch {
+    // If preferences are unavailable, keep asking for confirmation.
+    return false;
+  }
+}
 
 type Entry = {
   kind: SensitiveKind;

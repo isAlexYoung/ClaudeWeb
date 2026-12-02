@@ -355,7 +355,7 @@ export const api = {
     open: (url: string) => post('/api/browser/open', { url }),
   },
   desktop: {
-    available: () => get('/api/claude-desktop/available'),
+    available: (signal?: AbortSignal) => get('/api/claude-desktop/available', { signal }),
     status: (sid: string, signal?: AbortSignal) => get(`/api/claude-desktop/status${query({ sid })}`, { signal }),
     text: (body: { sid: string; op: string; text?: string }, signal?: AbortSignal) =>
       post('/api/claude-desktop/text-clipboard', body, { signal }),

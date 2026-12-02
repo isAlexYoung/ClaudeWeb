@@ -19,7 +19,9 @@ function reply(operation: (req: express.Request) => Promise<GraphicalReply>) {
 /** Used by the claude-desktop module to mount the browser panel's requests under `/api/claude-desktop`. */
 export function createDesktopRouter(service: DesktopService): express.Router {
   const router = express.Router();
-  router.get('/available', async (_req, res) => { res.json({ available: await service.available() }); });
+  router.get('/available', async (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ installed: service.installed(), available: await service.available() });
+  });
   router.get('/status', reply((req) => service.status(req.query.sid)));
   router.post('/text-clipboard', reply((req) => service.text(req.body)));
   router.post('/image-clipboard', express.raw({ type: 'image/png', limit: 1024 * 1024 }),

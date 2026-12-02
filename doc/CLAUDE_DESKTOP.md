@@ -6,7 +6,9 @@ to the desktop application.
 
 ## Use
 
-The asterisk immediately before Terminal opens ClaudeDesktop in a fixed window.
+Once ClaudeDesktop is installed, turn on **Show ClaudeDesktop** in **Settings → Appearance**.
+The setting starts off on new and upgraded installations. The asterisk immediately
+before Terminal then opens ClaudeDesktop in a fixed window.
 Hover text is “打开ClaudeDesktop” in Simplified Chinese. Its title bar offers:
 
 - Fullscreen, with a restore control; Escape leaves native fullscreen.
@@ -20,12 +22,17 @@ removes its dot. Closing ClaudeDesktop does not close the independent browser.
 
 ## Installation
 
-Fresh installs install the official signed ClaudeDesktop APT package. The updater
-also attempts to install it when absent. An installation failure does not prevent
-the rest of ClaudeWeb from running; an administrator can retry with:
+ClaudeDesktop is optional. To install the official signed APT package along with
+ClaudeWeb, pass `--desktop` to the one-line installer:
 
 ```sh
-sudo claudeweb install-desktop
+curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | sudo bash -s -- --desktop
+```
+
+To download and install ClaudeDesktop on an existing ClaudeWeb server, run:
+
+```sh
+sudo claudeweb download-claudedesktop
 ```
 
 The installer verifies the official signing key before adding the APT

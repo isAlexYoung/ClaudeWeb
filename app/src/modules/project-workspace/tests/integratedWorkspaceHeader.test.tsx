@@ -31,6 +31,7 @@ const renderHeader = (actions?: TranscriptActions, minimizedTools?: { terminal: 
       onInspectorToggle={() => {}}
       onTool={() => {}}
       onTasks={() => {}}
+      onDesktop={minimizedTools && (() => {})}
       minimizedTools={minimizedTools}
     />
   </WorkspaceExperienceProvider>,
@@ -38,6 +39,12 @@ const renderHeader = (actions?: TranscriptActions, minimizedTools?: { terminal: 
 
 beforeAll(async () => {
   await i18n.changeLanguage('en');
+});
+
+test('hides ClaudeDesktop when the launcher is disabled and keeps the other tools', () => {
+  const view = renderHeader();
+  assert.equal(view.queryByRole('button', { name: 'Open ClaudeDesktop' }), null);
+  assert.ok(view.getByRole('button', { name: 'Terminal' }));
 });
 
 test('the asterisk precedes Terminal and orange dots reflect only minimized tools', () => {

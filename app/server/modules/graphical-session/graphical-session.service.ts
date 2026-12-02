@@ -153,7 +153,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
     while (ended.size > ENDED_MEMORY) ended.delete(ended.keys().next().value as string);
   }
 
-  function findChromium(): string | null {
+  function findExecutable(): string | null {
     if (desktop) return fs.existsSync('/usr/bin/claude-desktop') ? '/usr/bin/claude-desktop' : null;
     if (chromiumPath) return fs.existsSync(chromiumPath) ? chromiumPath : null;
     const cache = path.join(homeDirectory, '.cache', 'ms-playwright');
@@ -173,7 +173,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
     const required = [PROGRAMS.xvnc, PROGRAMS.xauth, PROGRAMS.xprop, PROGRAMS.openbox, PROGRAMS.xdotool, PROGRAMS.xclip,
       PROGRAMS.dbusDaemon, PROGRAMS.dbusSend];
     if (desktop) required.push('/usr/bin/gnome-keyring-daemon');
-    return required.every((program) => fs.existsSync(program)) && findChromium() !== null;
+    return required.every((program) => fs.existsSync(program)) && findExecutable() !== null;
   }
 
   function freeDisplay(): number {
@@ -262,7 +262,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
   }
 
   async function launch(current: Session, width: number, height: number) {
-    const chromium = findChromium();
+    const chromium = findExecutable();
     if (!chromium) throw new Error('Chromium is not installed');
     fs.mkdirSync(runDirectory, { recursive: true, mode: 0o700 });
     fs.mkdirSync(path.join(profileDirectory, 'fcitx5'), { recursive: true, mode: 0o700 });
@@ -438,6 +438,8 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
 
   return {
     available,
+    /** The ClaudeDesktop settings distinguish a missing application from missing display dependencies. */
+    installed: () => findExecutable() !== null,
 
     /** Server shutdown uses the same bounded process and cache cleanup as explicit Close. */
     async shutdown(): Promise<void> {
@@ -544,7 +546,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
         pendingUrl = { url: url.href, at: Date.now() };
         return jsonReply({ ok: true, opened: 'pending' });
       }
-      const chromium = findChromium();
+      const chromium = findExecutable();
       // The browser may have been closed while it was starting; `stopping` is set then.
       if (!chromium || session !== current || current.stopping) {
         pendingUrl = { url: url.href, at: Date.now() };

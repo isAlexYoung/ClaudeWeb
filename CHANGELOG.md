@@ -5,6 +5,12 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.3.17 - 2026-12-02 (stable)
+
+- Tasks & sessions has an opt-in setting to skip ClaudeWeb's extra privacy confirmation in interactive sessions.
+- Uninstalled custom plugins disappear from the list even if a refresh fails or an older refresh finishes late.
+- ClaudeDesktop is optional. Pass `--desktop` during installation or run `claudeweb download-claudedesktop` later, then enable its launcher in Settings → Appearance. The launcher starts hidden on new and upgraded installs.
+
 ## 2.3.16 - 2026-12-02 (stable)
 
 - Backup & restore can upload and import a local Claude Code `.claude` folder compressed as `.zip` or `.tar.gz`. Preview and choose the destination before importing. Large uploads resume after interruptions, existing conversations are skipped, and Claude credentials are excluded.

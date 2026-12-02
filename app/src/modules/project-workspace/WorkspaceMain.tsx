@@ -2,6 +2,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, type Dispatch
 import { useTranslation } from 'react-i18next';
 
 import { ChatInterface } from '@/modules/chat';
+import { useClaudeDesktopStatus } from '@/modules/claude-desktop';
 import { FileTree } from '@/modules/file-tree';
 import { StandaloneShell } from '@/modules/standalone-shell';
 import { GitPanel } from '@/modules/git-panel';
@@ -150,6 +151,8 @@ function WorkspaceMain({
   }, [isMobile, experience.home, experience.homeRequest]);
   const viewRef = useViewMotion([activeTab, selectedProject?.projectId, selectedSession?.id, newSessionTrigger, experience.mode, isLoading].join(':'));
   const preferences = useUiPreferences();
+  const showClaudeDesktop = preferences.showClaudeDesktop === true;
+  const desktopStatus = useClaudeDesktopStatus(showClaudeDesktop);
   const { showRawParameters, showThinking, sendByCtrlEnter, changeSummaryEnabled } = preferences;
 
   const { tasksEnabled, isTaskMasterInstalled } = useTasksSettings();
@@ -510,7 +513,7 @@ function WorkspaceMain({
           scrollProgress={cardScrollProgress}
         />
       ) : null}
-      onDesktop={tools.openDesktop}
+      onDesktop={showClaudeDesktop && desktopStatus === 'ready' ? tools.openDesktop : undefined}
       minimizedTools={tools.minimized}
       onMenu={onMenuClick}
       onInspectorToggle={() => setInspectorOpen((value) => !value)}

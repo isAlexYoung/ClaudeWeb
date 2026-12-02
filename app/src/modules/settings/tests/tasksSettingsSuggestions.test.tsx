@@ -1,5 +1,5 @@
-import { fireEvent, render } from '@testing-library/react';
-import { beforeAll, expect, it, vi } from 'vitest';
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import { i18n } from '@/modules/i18n';
 import TasksSettingsTab from '@/modules/settings/tabs/tasks-settings/TasksSettingsTab';
@@ -12,9 +12,17 @@ vi.mock('@/modules/task-master', () => ({
   useTasksSettings: () => ({ tasksEnabled: false, setTasksEnabled: vi.fn(), isTaskMasterInstalled: false, isCheckingInstallation: false }),
 }));
 vi.mock('@/modules/settings/tabs/tasks-settings/ArchivedSessionsSection', () => ({ default: () => <div data-testid="archive" /> }));
-vi.mock('@/shared/api', () => ({ api: { user: { savePreferences: async () => ({ ok: true }) } } }));
+const preferenceApi = vi.hoisted(() => ({ preferences: vi.fn(), savePreferences: vi.fn() }));
+vi.mock('@/shared/api', async (original) => ({
+  ...await original<Record<string, unknown>>(),
+  api: { user: preferenceApi },
+}));
 
 beforeAll(async () => { await i18n.changeLanguage('en'); });
+beforeEach(() => {
+  preferenceApi.preferences.mockReset().mockImplementation(async () => new Response(JSON.stringify({ preferences: {} })));
+  preferenceApi.savePreferences.mockReset().mockResolvedValue({ ok: true });
+});
 
 it('shows the suggestion switch above the archive and toggles the preference', () => {
   const view = render(<UiPreferencesProvider><TasksSettingsTab /></UiPreferencesProvider>);
@@ -53,4 +61,29 @@ it('moves the permission mode here while preserving existing saved tool rules', 
   expect(change).toHaveBeenCalledWith({ ...permissions, skipPermissions: true });
   expect(view.queryByText('Allowed tools')).toBeNull();
   expect(view.queryByText('Blocked tools')).toBeNull();
+});
+
+it('keeps the privacy switch off by default and only changes it after the server saves it', async () => {
+  const props = {
+    claudePermissions: { skipPermissions: false, allowedTools: [], disallowedTools: [] },
+    onClaudePermissionsChange: vi.fn(),
+  };
+  const view = render(<UiPreferencesProvider><TasksSettingsTab {...props} /></UiPreferencesProvider>);
+  const toggle = view.getByRole('switch', { name: 'Skip privacy confirmations' });
+  await waitFor(() => expect(toggle.hasAttribute('disabled')).toBe(false));
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+  preferenceApi.savePreferences.mockResolvedValueOnce({ ok: false });
+  fireEvent.click(toggle);
+  expect((await view.findByRole('alert')).textContent).toContain('Could not save the privacy confirmation setting.');
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+  fireEvent.click(toggle);
+  await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('true'));
+  expect(preferenceApi.savePreferences).toHaveBeenLastCalledWith({ skipSensitiveAccessConfirmation: true });
+  expect(props.onClaudePermissionsChange).not.toHaveBeenCalled();
+
+  fireEvent.click(toggle);
+  await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('false'));
+  expect(preferenceApi.savePreferences).toHaveBeenLastCalledWith({ skipSensitiveAccessConfirmation: false });
 });

@@ -18,6 +18,7 @@ import unittest
 
 INSTALLER = (Path(__file__).resolve().parent.parent / 'install.sh').read_text()
 HELPERS = INSTALLER[INSTALLER.index('VERSION=""'):INSTALLER.index('\nfor argument in "$@"; do')]
+COMMAND = (Path(__file__).resolve().parent / 'claudeweb').read_text()
 
 
 class InstallerOutputTest(unittest.TestCase):
@@ -146,6 +147,37 @@ print_welcome
         total = int(re.search(r'readonly STEP_TOTAL=(\d+)', HELPERS).group(1))
         self.assertEqual(len(re.findall(r'^step "', INSTALLER, re.M)), total)
         self.assertEqual(INSTALLER.rstrip().splitlines()[-1], 'print_welcome')
+
+    def test_desktop_installation_requires_the_desktop_flag(self):
+        options = INSTALLER[INSTALLER.index('for argument in "$@"; do'):INSTALLER.index('# ------------------------------------------------------------------ checks')]
+        desktop = INSTALLER[INSTALLER.index('step "Checking optional ClaudeDesktop installation"'):INSTALLER.index('step "Checking swap"')]
+        with tempfile.TemporaryDirectory(prefix='claudeweb-desktop-install-') as directory:
+            root = Path(directory)
+            (root / 'bin').mkdir()
+            command = root / 'bin/claudeweb'
+            command.write_text('#!/bin/sh\necho "called $*"\n')
+            command.chmod(0o755)
+            for flags, called in [((), False), (('--desktop', '--version=2.3.16'), True)]:
+                with self.subTest(flags=flags):
+                    result = subprocess.run(['bash', '-c', 'set -euo pipefail\n' + HELPERS + options + desktop, 'test', *flags],
+                                            env={**os.environ, 'CURRENT': directory}, text=True, capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual('called install-desktop' in result.stdout, called)
+
+    def test_desktop_download_command_is_explicit_even_during_upgrade_from_an_older_release(self):
+        dispatch = COMMAND[COMMAND.index('command="${1:-help}"'):]
+        fixture = 'set -euo pipefail\ncmd_install_desktop() { echo installed; }\n'
+        with tempfile.TemporaryDirectory(prefix='claudeweb-desktop-update-') as directory:
+            env = {**os.environ, 'UPDATE_LOCK': str(Path(directory) / 'update.lock')}
+            for command, updating, expected in [('download-claudedesktop', False, 'installed'),
+                                                 ('install-desktop', False, 'installed'),
+                                                 ('install-desktop', True, '')]:
+                with self.subTest(command=command, updating=updating):
+                    lock = 'exec 9>"$UPDATE_LOCK"\nflock -n 9\n' if updating else ''
+                    result = subprocess.run(['bash', '-c', fixture + lock + dispatch, 'test', command],
+                                            env=env, text=True, capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), expected)
 
     def test_redirected_output_skips_domain_even_with_a_controlling_terminal(self):
         branch = INSTALLER[INSTALLER.index('DOMAIN_STATE="$ETC_DIR/domain.json"'):INSTALLER.index('# Old release folders')]

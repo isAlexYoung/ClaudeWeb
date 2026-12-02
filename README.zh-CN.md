@@ -29,13 +29,13 @@ ClaudeWeb 运行在你自己的服务器上，电脑和手机用浏览器打开�
   <img src="doc/images/mobile-chat.jpg" alt="手机上的 ClaudeWeb：Chat 新对话页" width="19%" />
 </p>
 
-- **电脑（左）：** 左侧栏是新建对话、搜索、成果物、定时任务和插件，下面是最近的对话；侧栏顶部的按钮在 Chat 和 Code 之间切换。顶栏右侧依次是 ClaudeDesktop（星号）、终端、文件、内置浏览器、更多操作和右侧面板。输入框下方可以选择模型、思考强度和权限模式。
+- **电脑（左）：** 左侧栏是新建对话、搜索、成果物、定时任务和插件，下面是最近的对话；侧栏顶部的按钮在 Chat 和 Code 之间切换。顶栏右侧有可选的 ClaudeDesktop 入口（星号），以及终端、文件、内置浏览器、更多操作和右侧面板。输入框下方可以选择模型、思考强度和权限模式。
 - **手机（右）：** 侧栏收进左上角的按钮，顶栏工具和输入框与电脑上一致，单手就能发消息、切换模型和权限模式。
 - 每次打开新对话，标题都会换一句问候，比如「A moonlit conversation」「What's on your mind?」。
 
 ## 安装
 
-当前正式版为 **2.3.16**。在服务器上以 root 运行：
+当前正式版为 **2.3.17**。在服务器上以 root 运行：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 需要一台 amd64（x86_64）服务器，至少 **2 核 CPU、2 GB 内存**，以及你自己的 Claude 账号或 API 凭据。
 
-| 系统 | 2.3.16 |
+| 系统 | 2.3.17 |
 | --- | --- |
 | Debian 12 | 支持 |
 | Debian 13 | 支持 |
@@ -55,7 +55,17 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 不支持 ARM64。
 
-安装程序会安装 ClaudeWeb、官方 Claude Code CLI、Chromium 和 ClaudeDesktop，配置交换空间，并在结束时显示登录密码和 sudo 密码。终端按编号显示安装阶段，下载详情保存在仅 root 可读的 `/var/log/claudeweb/install.log`。可选图形组件安装失败时，可以之后单独重试。
+安装程序会安装 ClaudeWeb、官方 Claude Code CLI 和 Chromium，配置交换空间，并在结束时显示登录密码和 sudo 密码。终端按编号显示安装阶段，下载详情保存在仅 root 可读的 `/var/log/claudeweb/install.log`。
+
+### 可选安装 ClaudeDesktop
+
+需要一键安装时同时安装 ClaudeDesktop，在服务器上以 root 运行以下命令。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash -s -- --desktop
+```
+
+也可以之后以 root 运行 `claudeweb download-claudedesktop`。即使升级前已经安装 ClaudeDesktop，右上角图标也会默认隐藏。安装后在「设置 → 外观」开启「是否显示ClaudeDesktop」即可显示图标。未安装时，开关置灰并提示安装命令。详见 [ClaudeDesktop 说明](doc/CLAUDE_DESKTOP.md)。
 
 安装包见 [Releases](https://github.com/isAlexYoung/ClaudeWeb/releases)。安装器根据签名版本清单校验安装包；不加 `--version` 时安装最新正式版。
 
@@ -81,7 +91,7 @@ ClaudeWeb 只监听 `127.0.0.1:3001`。手机和平板使用[域名访问](#域�
 - 对话与项目：通过 Claude Code 工作，支持流式回复、消息引用、搜索，以及思考和执行过程折叠。
 - 服务器工具：在文件面板中管理文件，在内置终端中执行命令。
 - 内置浏览器：运行在服务器上的 Chromium，带中文字体、拼音输入和剪贴板支持；按 Shift 切换中英文。
-- ClaudeDesktop：点击终端旁的星号打开，支持最小化、恢复、全屏和关闭；隐藏但仍在运行的工具会显示橙色圆点。
+- ClaudeDesktop：安装后可在「设置 → 外观」开启「是否显示ClaudeDesktop」，再点击终端旁的星号打开。最小化且仍在运行的工具会显示橙色圆点。
 - 自定义插件：从 Git 仓库安装自己的插件，支持启用、停用和删除；编写方法见[自定义插件指南（英文）](doc/CUSTOM_PLUGINS.md)。
 - 任务管理：在同一界面中使用定时任务和任务看板。
 - 备份与迁移：导出和恢复数据，支持从 WebDesktop 内的旧 ClaudeWeb 迁入，详见[迁移说明](doc/USER_GUIDE.zh-CN.md#5-从-webdesktop-迁移)。
@@ -146,7 +156,7 @@ claudeweb update
 
 **浏览器或 ClaudeDesktop 打不开怎么办？**
 
-运行 `claudeweb doctor`，通过 `claudeweb logs` 查看日志。以 root 运行 `claudeweb install-browser` 或 `claudeweb install-desktop`，单独重试对应组件的安装。
+运行 `claudeweb doctor`，通过 `claudeweb logs` 查看日志。以 root 运行 `claudeweb install-browser` 或 `claudeweb download-claudedesktop`，单独重试对应组件的安装。
 
 **日志和管理命令在哪里？**
 
