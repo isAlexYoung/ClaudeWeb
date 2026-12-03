@@ -176,6 +176,5 @@ claudeweb update
 
 ## 许可证
 
-ClaudeWeb 是 Siteboon AI B.V. 及贡献者开发的 [CloudCLI UI](https://github.com/siteboon/claudecodeui)（Claude Code UI）的修改版本，基于上游提交 `58a28e0`；并非原版 CloudCLI UI，也未得到原作者认可。
-
+ClaudeWeb 是基于 Siteboon AI B.V. 及贡献者开发的 [CloudCLI UI](https://github.com/siteboon/claudecodeui)（Claude Code UI） 而开发的，上游提交 `58a28e0`；
 代码采用 **GNU AGPL 3.0 或更新版本**，并保留上游第 7 节附加条款。详见 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和[第三方声明](THIRD_PARTY_NOTICES.md)。
