@@ -46,17 +46,17 @@ const renderTab = () => render(
 it('starts on Thinking and maps each view onto showThinking and showRawParameters', async () => {
   renderTab();
   await screen.findByText(/ClaudeDesktop is not installed/);
-  const select = screen.getByRole('combobox', { name: 'Default transcript view' }) as HTMLSelectElement;
-  expect(select.value).toBe('thinking');
-  expect([...select.options].map((option) => option.textContent)).toEqual(['Normal', 'Thinking', 'Verbose']);
+  fireEvent.click(screen.getByRole('button', { name: 'Default transcript view Thinking' }));
+  expect(screen.getAllByRole('menuitemradio').map((option) => option.textContent)).toEqual(['Normal', 'Thinking', 'Verbose']);
 
-  fireEvent.change(select, { target: { value: 'verbose' } });
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Verbose' }));
   expect(screen.getByTestId('probe').textContent).toBe('true/true');
   expect(screen.getByText(/raw parameters of each tool call/)).toBeTruthy();
 
-  fireEvent.change(select, { target: { value: 'normal' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Default transcript view Verbose' }));
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Normal' }));
   expect(screen.getByTestId('probe').textContent).toBe('false/false');
-  expect(select.value).toBe('normal');
+  expect(screen.getByRole('button', { name: 'Default transcript view Normal' })).toBeTruthy();
 });
 
 it('keeps the ClaudeDesktop switch disabled until the server has installed it', async () => {

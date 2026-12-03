@@ -5,6 +5,16 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.3.19 - 2026-12-03 (stable)
+
+- Plugins can add fonts to Settings → Appearance → Fonts (`fonts-v1`): a manifest-only font pack or `host.fonts.register()` at runtime. Fonts load on demand, are cached per plugin version, and the choice falls back to the built-in font when the plugin is disabled or removed.
+- Settings dropdowns (fonts, reading, transcript view, project sorting, editor font size, output style, auto-archive, backup import targets and language) use the app's own menu, which unfolds from the field, marks the current choice and works with the arrow keys.
+- The account menu's language dialog shows every language as a tile instead of a dropdown.
+- Usage details in Settings → Usage, the Code home's Limits tab and the composer's quota popover name the Team or Enterprise seat after the plan.
+- Smoother motion: the Code home usage card glides between its collapsed and expanded views, the search dialog glides when switching between projects and conversations, and Scheduled tasks no longer jumps when its list finishes loading.
+- The file panel expands folders above the project in place, loading them on demand, and the parent-folder button points left.
+- The environment note ClaudeWeb adds to `~/.claude/CLAUDE.md` is written in the user's own voice and says that MCP is off by default in Chat mode and on in Code mode; existing installs get it refreshed at the next start.
+
 ## 2.3.18 - 2026-12-02 (stable)
 
 - Disconnected browser and CMCP login sessions now expire after 3 minutes once all WebSocket connections close, freeing device slots promptly so CMCP reconnects do not hit the 3-device limit while active browser tabs and connected CMCP channels stay signed in.

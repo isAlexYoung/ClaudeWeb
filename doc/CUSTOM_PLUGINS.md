@@ -1,6 +1,6 @@
 # Custom plugins (Plugin Host v2)
 
-ClaudeWeb plugins extend the workspace with tabs, full-screen backgrounds (such as wallpapers), floating overlays (such as desktop pets or widgets), custom settings panels, and optional local Node.js backends.
+ClaudeWeb plugins extend the workspace with tabs, full-screen backgrounds (such as wallpapers), floating overlays (such as desktop pets or widgets), custom settings panels, custom Appearance fonts (`fonts-v1`), and optional local Node.js backends.
 
 ## Developer Kit & Reference Plugin
 
@@ -88,7 +88,7 @@ Key rules:
 - `build.mode` accepts **`"auto"`** or **`"prebuilt"`**:
   - `"prebuilt"`: skips `npm install` and `npm run build` at install/update time when `entry` (and `server`, if declared) already exist and pass `build.integrity` SHA-256 verification. Add `dist/** -text` to `.gitattributes` so line endings never alter digests across OSes.
   - `"auto"` (default when omitted): if `package.json` exists, runs `npm ci --ignore-scripts` (when `package-lock.json` is present) or `npm install --ignore-scripts`, then `npm run build` if defined.
-- All `entry` / `icon` / `server` paths must be relative POSIX paths without `..` or symlinks escaping the plugin directory.
+- All `entry` / `icon` / `server` / `fonts[].faces[].src` paths must be relative POSIX paths without `..` or symlinks escaping the plugin directory.
 
 ## Frontend Lifecycle Contract
 
@@ -131,10 +131,51 @@ Always observe `host.signal` (`AbortSignal`) in async work so a disable, update,
 | `assets.fetch(relativePath)` | Authenticated fetch for static assets inside the plugin folder. |
 | `ws.connect()` | Authenticated WebSocket connection to `/plugin-ws/:name`. |
 | `style.set(id, css)` / `remove(id)` / `clearAll()` | Host-managed `<style data-cw-plugin="...">` tags, auto-purged on disable/uninstall. |
+| `fonts.register(font)` / `unregister(id)` / `clearAll()` | Dynamically registers custom fonts into **Settings → Appearance → Fonts** (`fonts-v1`), loaded lazily via `FontFace` and auto-cleaned when the plugin deactivates. |
 | `surface.setWallpaperVars(vars)` / `clear()` | Available **only** to the active `background` plugin. Sets `html[data-cw-wallpaper="chat" \| "workspace"]`, `html[data-cw-wallpaper-tone="dark" \| "light"]`, `--cw-surface-opacity`, and `--cw-glass-blur`. |
 | `storage.get/set/remove` | Namespaced `localStorage` (`cw-plugin:<name>:`). |
 | `publicAppearance.uploadMedia/publish/clear` | Available when `publicAppearance: true`. Publishes a host-verified, non-sensitive login-screen snapshot (`single` or `per-theme` for `warm`/`light`/`dark`) served via `GET /api/public/appearance` (`no-store`) and `GET /api/public/appearance/media/:hash`. |
 | `ui.closePanel()`, `ui.notify(msg, tone?)`, `ui.setPanelDirty?(dirty)` | Panel dismissal, toast notification, and unsaved-draft close guard. |
+
+## Custom Font Packs (`fonts-v1`)
+
+Plugins can contribute selectable fonts directly to **Settings → Appearance → Fonts** (**Interface font** and **Response font**) in two ways:
+
+1. **Zero-code declarative font pack** (`manifest.json` only — no JavaScript `entry` or backend `server` required):
+   Declare `fonts` in `manifest.json` and bundle `.woff2`, `.woff`, `.ttf`, or `.otf` files in the repository. When the plugin is enabled, its fonts appear automatically in the matching Appearance dropdowns; font files are fetched lazily on demand only when selected, served with strong `ETag` / immutable `Cache-Control` headers, and cached in browser Cache Storage (`claudeweb-plugin-fonts-v1`) per plugin version.
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 2,
+  "minPluginApi": 2,
+  "requiredCapabilities": ["fonts-v1"],
+  "name": "custom-serif-pack",
+  "displayName": "Custom Serif Font Pack",
+  "version": "1.0.0",
+  "description": "Adds a custom serif typeface to Appearance -> Fonts.",
+  "author": "your-name",
+  "build": { "mode": "prebuilt" },
+  "fonts": [
+    {
+      "id": "custom-serif",
+      "label": "Custom Serif",
+      "family": "Custom Serif",
+      "targets": ["chat", "ui"],
+      "fallback": "serif",
+      "faces": [
+        { "src": "fonts/custom-serif-regular.woff2", "weight": "400", "style": "normal" },
+        { "src": "fonts/custom-serif-bold.woff2", "weight": "700", "style": "normal" }
+      ]
+    }
+  ]
+}
+```
+
+2. **Runtime registration** (`host.fonts`):
+   JavaScript plugins that let users upload or toggle fonts dynamically can call `host.fonts.register({ id, label, family, targets, fallback, faces })`. Registered fonts are automatically removed and unloaded when the plugin is disabled, updated, uninstalled, or the user signs out.
+
+Font selection preferences are namespaced as `plugin:<pluginName>:<fontId>`. If a font plugin is disabled, uninstalled, or paused in Safe Mode, ClaudeWeb immediately clears the inline CSS override and falls back cleanly to its built-in default font.
 
 ## Scoped Media Ticket Renewal & Backend `Range` Streaming
 
@@ -263,7 +304,7 @@ process.on('SIGTERM', () => server.close(() => process.exit(0)));
 | `413` | `RPC_BODY_TOO_LARGE` / `PUBLIC_MEDIA_TOO_LARGE` | Binary upload exceeded host limit (100 MiB for `rpcRaw`, 50 MiB for public login media). |
 | `415` | `UNSAFE_MEDIA_TYPE` / `UNSUPPORTED_PUBLIC_MEDIA` | Media MIME or binary magic bytes are not in the safe whitelist (SVG/HTML/scripts are rejected). |
 | `422` | `PLUGIN_INCOMPATIBLE` | Plugin requires a newer `minPluginApi` or unsupported capability in `requiredCapabilities`. |
-| `422` | `PLUGIN_ARTIFACT_MISSING` / `PLUGIN_INTEGRITY_MISMATCH` | Declared `entry`/`server` missing or SHA-256 mismatch against `build.integrity`. |
+| `422` | `PLUGIN_ARTIFACT_MISSING` / `PLUGIN_INTEGRITY_MISMATCH` | Declared `entry`, `server`, or `fonts[].faces[].src` file missing, or SHA-256 mismatch against `build.integrity`. |
 | `503` | `PLUGIN_SERVER_UNAVAILABLE` / `PLUGIN_CIRCUIT_OPEN` | Plugin backend is disabled, failed startup, or tripped the 3-in-5-minute crash circuit breaker. |
 
 ## Minimal Overlay Example (Desktop Pet Skeleton)

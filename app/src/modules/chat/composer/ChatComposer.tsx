@@ -25,7 +25,7 @@ import CommandMenu from '@/modules/chat/composer/CommandMenu';
 import ComposerAttachment from '@/modules/chat/composer/ComposerAttachment';
 import AttachmentUploadProgressRow from '@/modules/chat/composer/AttachmentUploadProgressRow';
 import PermissionRequestsBanner from '@/modules/chat/composer/PermissionRequestsBanner';
-import { QuotaRing } from '@/shared/ui';
+import { ChatQuotaRing } from '@/modules/chat/composer/ChatQuotaRing';
 import QueuedMessageCard from '@/modules/chat/composer/QueuedMessageCard';
 import ComposerAddMenu from '@/modules/chat/composer/ComposerAddMenu';
 import { ScheduledMessageList } from '@/modules/chat/composer/ScheduledMessageList';
@@ -471,7 +471,7 @@ export default function ChatComposer({
           onSelectPermissionMode={onSelectPermissionMode}
           providerLabel={providerLabel}
         />
-        {showQuotaRing && <QuotaRing onSeeAll={onOpenUsageSettings} />}
+        {showQuotaRing && <ChatQuotaRing onSeeAll={onOpenUsageSettings} />}
       </div>
       </div>}
     </div>

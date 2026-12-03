@@ -168,6 +168,7 @@
     "refresh": "刷新",
     "collapseAll": "折叠全部已展开文件夹",
     "parentDirectory": "返回上一级文件夹",
+    "folderLoadFailed": "无法打开“{{folder}}”",
     "backToProject": "返回项目目录",
     "outsideProjectReadOnly": "当前目录在项目之外，可浏览和下载；返回项目目录后可新建、修改文件。",
     "uploadFiles": "上传文件（每个文件最大 {{size}}）",

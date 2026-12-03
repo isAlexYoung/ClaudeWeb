@@ -12,7 +12,7 @@ import express from 'express';
 
 import { createMediaTicketService, normalizePluginMediaPath } from '../media-ticket.service.js';
 import { detectSafeMediaMime, isSafeCssGradient } from '../plugin-contract.js';
-import { createPluginMediaRouter, createPublicAppearanceRouter } from '../plugins.routes.js';
+import { createPluginMediaRouter, createPluginsRouter, createPublicAppearanceRouter } from '../plugins.routes.js';
 import { createPluginsService } from '../plugins.service.js';
 import { createPublicAppearanceService } from '../public-appearance.service.js';
 
@@ -28,6 +28,8 @@ const {
   checkPluginCompatibility,
   getPluginDir,
   installPluginFromGit,
+  normalizeManifestSlots,
+  scanPlugins,
   shouldSkipBuild,
   updatePluginFromGit,
   validateManifest,
@@ -526,5 +528,169 @@ test('updatePluginFromGit stages updates in a temp dir and keeps previous versio
     assert.equal(entries.some((entry) => entry.startsWith('.tmp-')), false);
   } finally {
     fs.rmSync(sandbox, { recursive: true, force: true });
+  }
+});
+
+test('fonts-v1 manifest validation supports pure font-pack plugins and rejects unsafe declarations', () => {
+  const pureFontManifest = {
+    manifestVersion: 2,
+    minPluginApi: 2,
+    requiredCapabilities: ['fonts-v1'],
+    name: 'custom-serif-pack',
+    displayName: 'Custom Serif Pack',
+    version: '1.0.0',
+    build: { mode: 'prebuilt' },
+    fonts: [
+      {
+        id: 'custom-serif',
+        label: 'Custom Serif',
+        family: 'Custom Serif',
+        targets: ['chat', 'ui'],
+        fallback: 'serif',
+        faces: [
+          { src: 'fonts/custom-serif-regular.woff2', weight: '400', style: 'normal' },
+          { src: 'fonts/custom-serif-bold.woff2', weight: 700, style: 'normal', unicodeRange: 'U+0000-00FF, U+4E00-9FFF' },
+        ],
+      },
+    ],
+  };
+  assert.equal(validateManifest(pureFontManifest).valid, true);
+  assert.equal(checkPluginCompatibility(pureFontManifest).compatible, true);
+  assert.deepEqual(normalizeManifestSlots(pureFontManifest), []);
+
+  // Declaring a UI slot alongside fonts still requires an entry module.
+  assert.equal(validateManifest({ ...pureFontManifest, slots: ['settings'] }).valid, false);
+  assert.equal(validateManifest({ ...pureFontManifest, slots: ['settings'], entry: 'dist/index.js' }).valid, true);
+
+  // Reject unsafe font extension, traversal, CSS injection in family, invalid weight/unicodeRange, duplicate IDs.
+  assert.equal(validateManifest({
+    ...pureFontManifest,
+    fonts: [{ ...pureFontManifest.fonts[0], faces: [{ src: 'fonts/script.js' }] }],
+  }).valid, false);
+  assert.equal(validateManifest({
+    ...pureFontManifest,
+    fonts: [{ ...pureFontManifest.fonts[0], faces: [{ src: '../escape.woff2' }] }],
+  }).valid, false);
+  assert.equal(validateManifest({
+    ...pureFontManifest,
+    fonts: [{ ...pureFontManifest.fonts[0], family: 'Evil"; } body { display: none' }],
+  }).valid, false);
+  assert.equal(validateManifest({
+    ...pureFontManifest,
+    fonts: [{ ...pureFontManifest.fonts[0], faces: [{ src: 'fonts/a.woff2', weight: '700 400' }] }],
+  }).valid, false);
+  assert.equal(validateManifest({
+    ...pureFontManifest,
+    fonts: [{ ...pureFontManifest.fonts[0], faces: [{ src: 'fonts/a.woff2', unicodeRange: 'url(evil)' }] }],
+  }).valid, false);
+  assert.equal(validateManifest({
+    ...pureFontManifest,
+    fonts: [pureFontManifest.fonts[0], { ...pureFontManifest.fonts[0] }],
+  }).valid, false);
+});
+
+test('fonts-v1 verifies font files on disk, scans pure font packs with empty slots, and serves fonts with ETag/immutable caching', async () => {
+  const pluginsRoot = path.join(fixtureHome, '.claude-code-ui', 'plugins');
+  const pluginDir = path.join(pluginsRoot, 'custom-serif-pack');
+  fs.mkdirSync(path.join(pluginDir, 'fonts'), { recursive: true });
+  const fontBytes = Buffer.from('wOF2fakefontpayloaddata1234567890');
+  const fontFile = path.join(pluginDir, 'fonts', 'regular.woff2');
+  const jsFile = path.join(pluginDir, 'helper.js');
+  fs.writeFileSync(fontFile, fontBytes);
+  fs.writeFileSync(jsFile, 'export {};\n');
+
+  const manifest = {
+    manifestVersion: 2,
+    minPluginApi: 2,
+    requiredCapabilities: ['fonts-v1'],
+    name: 'custom-serif-pack',
+    displayName: 'Custom Serif Pack',
+    version: '1.2.3',
+    build: { mode: 'prebuilt' },
+    fonts: [
+      {
+        id: 'custom-serif',
+        label: 'Custom Serif',
+        family: 'Custom Serif',
+        targets: ['chat'],
+        faces: [{ src: 'fonts/regular.woff2', weight: '400' }],
+      },
+    ],
+  };
+  fs.writeFileSync(path.join(pluginDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+
+  try {
+    assert.doesNotThrow(() => verifyPluginArtifacts(pluginDir, manifest));
+
+    // Missing declared font file fails verification with PLUGIN_ARTIFACT_MISSING.
+    assert.throws(
+      () => verifyPluginArtifacts(pluginDir, {
+        ...manifest,
+        fonts: [{ ...manifest.fonts[0], faces: [{ src: 'fonts/missing.woff2' }] }],
+      }),
+      (err: any) => err?.code === 'PLUGIN_ARTIFACT_MISSING',
+    );
+
+    const scanned = scanPlugins().find((p: any) => p.name === 'custom-serif-pack');
+    assert.ok(scanned);
+    assert.deepEqual(scanned.slots, []);
+    assert.equal(scanned.slot, null);
+    assert.equal(scanned.entry, null);
+    assert.equal(scanned.fonts.length, 1);
+    assert.equal(scanned.fonts[0].fallback, 'serif');
+
+    // Mount plugins router and verify font asset headers + ETag 304 behavior.
+    const service = createPluginsService({
+      scanPlugins,
+      readConfig: () => ({}),
+      saveConfig: () => {},
+      getPluginDirectory: () => pluginDir,
+      resolveAsset: (_name, assetPath) => path.join(pluginDir, assetPath),
+      assetIsFile: (p) => fs.existsSync(p) && fs.statSync(p).isFile(),
+      contentType: () => 'application/octet-stream',
+      install: async () => ({}),
+      update: async () => ({}),
+      uninstall: async () => ({}),
+      startServer: async () => 0,
+      stopServer: async () => {},
+      getServerPort: () => undefined,
+      isServerRunning: () => false,
+      logError: () => {},
+    });
+
+    const app = express();
+    app.use('/api/plugins', createPluginsRouter(service));
+    const server = await new Promise<http.Server>((resolve) => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    const addr = server.address() as { port: number };
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      const versionedRes = await fetch(`${baseUrl}/api/plugins/custom-serif-pack/assets/fonts/regular.woff2?v=1.2.3`);
+      assert.equal(versionedRes.status, 200);
+      assert.equal(versionedRes.headers.get('content-type'), 'font/woff2');
+      assert.equal(versionedRes.headers.get('cache-control'), 'private, max-age=31536000, immutable');
+      const etag = versionedRes.headers.get('etag');
+      assert.ok(etag);
+      assert.deepEqual(Buffer.from(await versionedRes.arrayBuffer()), fontBytes);
+
+      const unversionedRes = await fetch(`${baseUrl}/api/plugins/custom-serif-pack/assets/fonts/regular.woff2`);
+      assert.equal(unversionedRes.status, 200);
+      assert.equal(unversionedRes.headers.get('cache-control'), 'private, max-age=3600, must-revalidate');
+
+      const notModifiedRes = await fetch(`${baseUrl}/api/plugins/custom-serif-pack/assets/fonts/regular.woff2?v=1.2.3`, {
+        headers: { 'If-None-Match': etag },
+      });
+      assert.equal(notModifiedRes.status, 304);
+
+      const jsRes = await fetch(`${baseUrl}/api/plugins/custom-serif-pack/assets/helper.js`);
+      assert.equal(jsRes.status, 200);
+      assert.equal(jsRes.headers.get('cache-control'), 'no-store, no-cache, must-revalidate');
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  } finally {
+    fs.rmSync(pluginDir, { recursive: true, force: true });
   }
 });

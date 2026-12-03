@@ -8,13 +8,15 @@ const BLOCK_END = '<!-- /claudeweb:environment -->';
 /**
  * What every Claude session on a ClaudeWeb server should know about where it runs. Written once
  * into the user-level memory (~/.claude/CLAUDE.md), so the CLI in the web terminal knows it too.
+ * That file is the user's own memory, so the note speaks as the user ("my computer"), not about them.
  */
 export const ENVIRONMENT_MEMORY = [
   '## Where you are running',
   '',
-  "- You run on a Linux server, through ClaudeWeb (a web interface for Claude Code). The user talks to you from a browser on their own computer or phone.",
-  "- Your shell, files, terminal and built-in browser are on this server, not on the user's computer.",
-  "- You can connect to the user's local computer through CMCP (built on MCP) and read and write files there, once the user has connected it. Its tools appear among your MCP tools; check them before saying you cannot reach the user's computer.",
+  '- You run on my Linux server, through ClaudeWeb (a web interface for Claude Code). I talk to you from a browser on my own computer or phone.',
+  '- Your shell, files, terminal and built-in browser are on this server, not on my computer.',
+  '- You can connect to my local computer through CMCP (built on MCP) and read and write files there, once I have connected it. Its tools appear among your MCP tools; check them before saying you cannot reach my computer.',
+  '- In my ClaudeWeb, MCP is off by default in Chat mode and on by default in Code mode.',
 ].join('\n');
 
 type SeedState = { seeded: true; at: string };

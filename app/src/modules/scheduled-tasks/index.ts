@@ -14,6 +14,10 @@ export {
   ScheduledTaskSubmenu,
 } from '@/modules/scheduled-tasks/ScheduledTaskMenu';
 
+// A dropdown field built from that menu, used by Settings and the language selector.
+export { default as MenuSelect } from '@/modules/scheduled-tasks/MenuSelect';
+export type { MenuSelectOption } from '@/modules/scheduled-tasks/MenuSelect';
+
 /** Used by the sidebar to mark conversations a scheduled task started with a clock icon. */
 export function useScheduledTaskSessionIds(): Set<string> {
   const { tasks } = useScheduledTasks();

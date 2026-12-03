@@ -36,12 +36,20 @@ it('shows the suggestion switch above the archive and toggles the preference', (
 it('stores the inactive-session archive period the server archiver reads', () => {
   resetUserPreferences();
   const view = render(<UiPreferencesProvider><TasksSettingsTab /></UiPreferencesProvider>);
-  const select = view.getByRole('combobox', { name: 'Archive inactive sessions' }) as HTMLSelectElement;
-  expect(select.value).toBe('0');
-  expect([...select.options].map((option) => option.textContent)).toEqual(['Never', 'After 1 day', 'After 3 days', 'After 7 days', 'After 14 days', 'After 30 days']);
-  fireEvent.change(select, { target: { value: '7' } });
+  const field = view.getByRole('button', { name: 'Archive inactive sessions Never' });
+  fireEvent.click(field);
+  const options = view.getAllByRole('menuitemradio');
+  expect(options.map((option) => option.textContent)).toEqual(['Never', 'After 1 day', 'After 3 days', 'After 7 days', 'After 14 days', 'After 30 days']);
+  // The list opens on the current choice, so the keyboard starts there.
+  expect(document.activeElement).toBe(options[0]);
+  fireEvent.keyDown(options[0], { key: 'ArrowDown' });
+  expect(document.activeElement).toBe(options[1]);
+  fireEvent.keyDown(options[1], { key: 'End' });
+  expect(document.activeElement).toBe(options[5]);
+  fireEvent.click(view.getByRole('menuitemradio', { name: 'After 7 days' }));
   expect(readUserPreference('autoArchiveInactiveDays', 0)).toBe(7);
-  expect(select.value).toBe('7');
+  expect(view.queryByRole('menu')).toBeNull();
+  expect(view.getByRole('button', { name: 'Archive inactive sessions After 7 days' })).toBe(document.activeElement);
 });
 
 it('turns the change summary card off and on', () => {

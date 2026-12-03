@@ -8,3 +8,5 @@ export { default as PluginsPage } from '@/modules/plugins/PluginsPage';
 export { default as PluginTabContent } from '@/modules/plugins/PluginTabContent';
 export { default as PublicLoginAppearance } from '@/modules/plugins/PublicLoginAppearance';
 export { getPluginSlots } from '@/modules/plugins/pluginRuntime';
+export { useAvailablePluginFonts } from '@/modules/plugins/useAvailablePluginFonts';
+export type { ResolvedPluginFont } from '@/modules/plugins/pluginFonts';

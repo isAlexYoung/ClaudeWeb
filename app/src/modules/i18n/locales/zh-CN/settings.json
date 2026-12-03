@@ -205,6 +205,7 @@
     },
     "fonts": {
       "title": "字体",
+      "pluginGroup": "插件字体",
       "ui": {
         "label": "界面字体",
         "description": "中文始终使用系统字体。",
@@ -691,7 +692,8 @@
     "removePluginData": "同时删除插件保存的数据（壁纸与配置）",
     "safeModeBanner": "插件安全模式已开启 — 第三方插件已暂停加载。",
     "safeModeTabBlocked": "当前处于插件安全模式，恢复插件后可打开此标签页。",
-    "exitSafeMode": "恢复插件"
+    "exitSafeMode": "恢复插件",
+    "fontsBadge": "字体"
   },
   "workspaceThemes": {
     "system": "跟随系统",

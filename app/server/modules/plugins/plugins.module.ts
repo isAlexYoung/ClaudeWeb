@@ -6,6 +6,7 @@ import mime from 'mime-types';
 import { loginSessionAlive } from '@/modules/auth/index.js';
 
 import { createMediaTicketService } from './media-ticket.service.js';
+import { getSafeFontMimeByPath } from './plugin-contract.js';
 import {
   getHostVersion,
   getPluginPort,
@@ -62,7 +63,7 @@ const pluginsService = createPluginsService({
   },
   resolveAsset: resolvePluginAssetPath,
   assetIsFile: (assetPath) => { try { return fs.statSync(assetPath).isFile(); } catch { return false; } },
-  contentType: (assetPath) => mime.lookup(assetPath) || 'application/octet-stream',
+  contentType: (assetPath) => getSafeFontMimeByPath(assetPath) || mime.lookup(assetPath) || 'application/octet-stream',
   install: installPluginFromGit,
   update: updatePluginFromGit,
   uninstall: async (pluginName, options) => { await uninstallPlugin(pluginName, options); },

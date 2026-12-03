@@ -209,6 +209,9 @@
       "normalDescription": "顯示回覆和工具步驟，隱藏 Claude 的思考過程。",
       "thinkingDescription": "同時顯示 Claude 的思考過程。",
       "verboseDescription": "同時顯示思考過程和每次工具呼叫的原始參數。"
+    },
+    "fonts": {
+      "pluginGroup": "外掛字體"
     }
   },
   "mcpForm": {
@@ -569,7 +572,8 @@
     "installAriaLabel": "外掛 git 儲存庫 URL",
     "tab": "分頁",
     "runningStatus": "執行中",
-    "customPlugins": "自訂外掛"
+    "customPlugins": "自訂外掛",
+    "fontsBadge": "字體"
   },
   "archive": {
     "title": "已封存會話",

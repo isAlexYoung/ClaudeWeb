@@ -9,6 +9,7 @@ import { readUserPreference, writeUserPreference } from '@/shared/userSettings';
 import SettingsCard from '@/modules/settings/SettingsCard';
 import SettingsRow from '@/modules/settings/SettingsRow';
 import SettingsSection from '@/modules/settings/SettingsSection';
+import { MenuSelect } from '@/modules/scheduled-tasks';
 import SettingsToggle from '@/modules/settings/SettingsToggle';
 import ArchivedSessionsSection from '@/modules/settings/tabs/tasks-settings/ArchivedSessionsSection';
 
@@ -121,20 +122,21 @@ export default function TasksSettingsTab({ onArchiveChanged, claudePermissions, 
           <SettingsToggle checked={changeSummaryEnabled} onChange={value => setPreference('changeSummaryEnabled', value)} ariaLabel={t('tasks.changeSummary.label')} />
         </SettingsRow>
         <SettingsRow label={t('tasks.autoArchive.label')} description={t('tasks.autoArchive.description')}>
-          <select
-            className="w-full touch-manipulation rounded-lg border border-input bg-card p-2.5 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary sm:w-36"
-            aria-label={t('tasks.autoArchive.label')}
-            value={archiveDays}
-            onChange={(event) => {
-              const days = Number(event.target.value);
+          <MenuSelect
+            className="w-full sm:w-36"
+            ariaLabel={t('tasks.autoArchive.label')}
+            value={String(archiveDays)}
+            align="end"
+            onChange={(value) => {
+              const days = Number(value);
               setArchiveDays(days);
               writeUserPreference('autoArchiveInactiveDays', days);
             }}
-          >
-            {ARCHIVE_DAY_OPTIONS.map((days) => (
-              <option key={days} value={days}>{days === 0 ? t('tasks.autoArchive.never') : t('tasks.autoArchive.days', { count: days })}</option>
-            ))}
-          </select>
+            options={ARCHIVE_DAY_OPTIONS.map((days) => ({
+              value: String(days),
+              label: days === 0 ? t('tasks.autoArchive.never') : t('tasks.autoArchive.days', { count: days }),
+            }))}
+          />
         </SettingsRow>
       </SettingsSection>
       {claudePermissions && onClaudePermissionsChange && <PermissionsContent

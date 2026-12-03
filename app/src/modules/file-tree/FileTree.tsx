@@ -7,6 +7,7 @@ import { cn } from '@/shared/utils';
 import { ICON_SIZE_CLASS, getFileIconData } from '@/modules/file-tree/utils/fileIcons';
 import { useExpandedDirectories } from '@/modules/file-tree/hooks/useExpandedDirectories';
 import { useFileTreeData } from '@/modules/file-tree/hooks/useFileTreeData';
+import { useLazyDirectoryChildren } from '@/modules/file-tree/hooks/useLazyDirectoryChildren';
 import { useFileTreeOperations } from '@/modules/file-tree/hooks/useFileTreeOperations';
 import { useFileTreeSearch } from '@/modules/file-tree/hooks/useFileTreeSearch';
 import { useFileTreeViewMode } from '@/modules/file-tree/hooks/useFileTreeViewMode';
@@ -56,13 +57,23 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
 
   const directoryPath = browsedDirectory?.projectId === selectedProject?.projectId && browsedDirectory?.reveal === revealDirectory
     ? browsedDirectory?.path : undefined;
-  const { files, loading, error, refreshFiles, location } = useFileTreeData(selectedProject, directoryPath);
-  const outsideProject = Boolean(location && location.path !== location.projectPath && directoryPath);
+  const { files: listing, loading, error, refreshFiles, location } = useFileTreeData(selectedProject, directoryPath);
   const browseDirectory = useCallback((path: string) => {
     if (selectedProject) setBrowsedDirectory({ projectId: selectedProject.projectId, path, reveal: revealDirectory });
   }, [selectedProject, revealDirectory]);
   const { viewMode, changeViewMode } = useFileTreeViewMode();
-  const { expandedDirs, toggleDirectory, expandDirectories, collapseAll } = useExpandedDirectories();
+  const { expandedDirs, toggleDirectory, collapseDirectory, expandDirectories, collapseAll } = useExpandedDirectories();
+  // Folders the listing stopped short of (everything below the top level outside the project) load when opened.
+  const handleFolderLoadFailed = useCallback((path: string) => {
+    collapseDirectory(path);
+    showToast(t('fileTree.folderLoadFailed', 'Could not open "{{folder}}"', { folder: path.split(/[\\/]/).pop() }), 'error');
+  }, [collapseDirectory, showToast, t]);
+  const files = useLazyDirectoryChildren({
+    projectId: selectedProject?.projectId,
+    files: listing,
+    expandedDirs,
+    onLoadFailed: handleFolderLoadFailed,
+  });
   const { searchQuery, setSearchQuery, filteredFiles } = useFileTreeSearch({
     files,
     expandDirectories,
@@ -152,7 +163,7 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
   const handleItemClick = useCallback(
     (item: FileTreeNode) => {
       if (item.type === 'directory') {
-        if (outsideProject) { browseDirectory(item.path); return; }
+        // Folders open in place everywhere, also above the project; the arrow in the header goes back up.
         toggleDirectory(item.path);
         return;
       }
@@ -171,7 +182,7 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
 
       onFileOpen?.(item.path);
     },
-    [onFileOpen, selectedProject, toggleDirectory, outsideProject, browseDirectory],
+    [onFileOpen, selectedProject, toggleDirectory],
   );
 
   const formatRelativeTimeLabel = useCallback(

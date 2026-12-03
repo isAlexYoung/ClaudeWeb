@@ -5,7 +5,7 @@ import express from 'express';
 
 import { AppError } from '@/shared/utils.js';
 
-import { SAFE_MEDIA_MIME_TYPES } from './plugin-contract.js';
+import { getSafeFontMimeByPath, SAFE_MEDIA_MIME_TYPES } from './plugin-contract.js';
 import type { createPluginsService } from './plugins.service.js';
 import type { createPublicAppearanceService } from './public-appearance.service.js';
 
@@ -113,9 +113,35 @@ export function createPluginsRouter(
   router.get('/:name/assets/*', async (req, res, next) => {
     try {
       const asset = service.resolveAsset(routeParameter(req.params.name), wildcardPath(req));
-      res.setHeader('Content-Type', asset.contentType);
-      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      const fontMime = getSafeFontMimeByPath(asset.path);
+      res.setHeader('Content-Type', fontMime ?? asset.contentType);
       res.setHeader('X-Content-Type-Options', 'nosniff');
+
+      if (fontMime) {
+        const stat = fs.statSync(asset.path);
+        const etag = `"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
+        const hasVersion = typeof req.query.v === 'string' && req.query.v.trim().length > 0;
+        res.setHeader('ETag', etag);
+        res.setHeader('Content-Length', String(stat.size));
+        res.setHeader(
+          'Cache-Control',
+          hasVersion ? 'private, max-age=31536000, immutable' : 'private, max-age=3600, must-revalidate',
+        );
+        const ifNoneMatch = typeof req.headers['if-none-match'] === 'string' ? req.headers['if-none-match'] : '';
+        const matched = ifNoneMatch
+          .split(',')
+          .some((tag) => {
+            const candidate = tag.trim();
+            return candidate === etag || candidate === `W/${etag}` || candidate === '*';
+          });
+        if (matched) {
+          res.status(304).end();
+          return;
+        }
+      } else {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
+
       const stream = fs.createReadStream(asset.path);
       stream.on('error', next);
       stream.pipe(res);

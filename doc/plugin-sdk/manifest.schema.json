@@ -4,7 +4,11 @@
   "title": "ClaudeWeb Plugin Manifest v2",
   "description": "Schema for ClaudeWeb Plugin Host v2 manifest.json (compatible with v1 manifests).",
   "type": "object",
-  "required": ["name", "displayName", "entry"],
+  "required": ["name", "displayName"],
+  "anyOf": [
+    { "required": ["entry"] },
+    { "required": ["fonts"] }
+  ],
   "additionalProperties": true,
   "properties": {
     "$schema": {
@@ -29,7 +33,7 @@
         "minLength": 1
       },
       "uniqueItems": true,
-      "description": "Host capability identifiers required by this plugin (e.g. slots:background, media-ticket, public-appearance-v1)."
+      "description": "Host capability identifiers required by this plugin (e.g. slots:background, media-ticket, public-appearance-v1, fonts-v1)."
     },
     "name": {
       "type": "string",
@@ -64,20 +68,103 @@
       "default": "module"
     },
     "slot": {
-      "type": "string",
-      "enum": ["tab", "background", "overlay", "settings"],
+      "type": ["string", "null"],
+      "enum": ["tab", "background", "overlay", "settings", null],
       "default": "tab",
-      "description": "Primary slot (retained for v1 compatibility; combine with `slots` in v2)."
+      "description": "Primary slot (retained for v1 compatibility; combine with `slots` in v2, or omit for pure font-pack plugins)."
     },
     "slots": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "uniqueItems": true,
       "items": {
         "type": "string",
         "enum": ["tab", "background", "overlay", "settings"]
       },
-      "description": "All UI slots claimed by this plugin."
+      "description": "All UI slots claimed by this plugin (may be empty for pure declarative font-pack plugins)."
+    },
+    "fonts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Declarative custom fonts exposed in Settings -> Appearance -> Fonts (requires host capability `fonts-v1`).",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "family", "faces"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "description": "Unique font identifier within this plugin."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Display label shown in the Appearance -> Fonts dropdown."
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "CSS font-family name registered when the user selects this font."
+          },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["ui", "chat"]
+            },
+            "default": ["ui", "chat"],
+            "description": "Appearance dropdowns where this font should appear (`ui` = Interface font, `chat` = Response font)."
+          },
+          "fallback": {
+            "type": "string",
+            "enum": ["serif", "sans-serif", "monospace", "system-ui"],
+            "description": "Generic fallback family appended after the plugin font."
+          },
+          "faces": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": ["src"],
+              "additionalProperties": false,
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\).+\\.(?:woff2|woff|ttf|otf)$",
+                  "description": "Relative POSIX path to a `.woff2`, `.woff`, `.ttf`, or `.otf` font file inside the plugin directory."
+                },
+                "weight": {
+                  "type": ["string", "integer"],
+                  "default": "400",
+                  "description": "CSS font-weight descriptor (single weight such as `400` or variable range such as `100 900`)."
+                },
+                "style": {
+                  "type": "string",
+                  "enum": ["normal", "italic", "oblique"],
+                  "default": "normal"
+                },
+                "unicodeRange": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "description": "Optional CSS unicode-range descriptor (e.g. `U+4E00-9FFF`)."
+                },
+                "display": {
+                  "type": "string",
+                  "enum": ["auto", "block", "swap", "fallback", "optional"],
+                  "default": "swap"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "panel": {
       "type": "object",
@@ -106,9 +193,9 @@
       "description": "Allows publishing host-verified, non-sensitive login-screen appearance snapshots."
     },
     "entry": {
-      "type": "string",
+      "type": ["string", "null"],
       "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\).+$",
-      "description": "Relative POSIX path to the self-contained browser ES module entry."
+      "description": "Relative POSIX path to the self-contained browser ES module entry (optional for pure declarative font-pack plugins)."
     },
     "server": {
       "type": ["string", "null"],

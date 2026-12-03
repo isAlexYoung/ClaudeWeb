@@ -1289,6 +1289,47 @@ export type SettingsExtensionItem =
 /** Supported UI placement slots for ClaudeWeb plugins. */
 export type PluginSlot = 'tab' | 'background' | 'overlay' | 'settings';
 
+/** Appearance font dropdown targets a plugin font can register into. */
+export type PluginFontTarget = 'ui' | 'chat';
+
+/** Generic CSS fallback family appended after a plugin-provided font family. */
+export type PluginFontFallback = 'serif' | 'sans-serif' | 'monospace' | 'system-ui';
+
+/** Font style descriptor for a plugin `@font-face` / `FontFace` source. */
+export type PluginFontStyle = 'normal' | 'italic' | 'oblique';
+
+/** CSS font-display strategy for a plugin font face. */
+export type PluginFontDisplay = 'auto' | 'block' | 'swap' | 'fallback' | 'optional';
+
+/** Single font file source declared by a font plugin. */
+export type PluginFontFaceSpec = {
+  src: string;
+  weight?: string;
+  style?: PluginFontStyle;
+  unicodeRange?: string;
+  display?: PluginFontDisplay;
+};
+
+/** Declarative font entry in `manifest.json` (`fonts-v1`). */
+export type PluginFontManifestEntry = {
+  id: string;
+  label: string;
+  family: string;
+  targets: PluginFontTarget[];
+  fallback: PluginFontFallback;
+  faces: PluginFontFaceSpec[];
+};
+
+/** Runtime font registration payload accepted by `host.fonts.register(...)`. */
+export type PluginFontRegistration = {
+  id: string;
+  label: string;
+  family: string;
+  targets?: PluginFontTarget[];
+  fallback?: PluginFontFallback;
+  faces: PluginFontFaceSpec[];
+};
+
 /** Optional configuration for a plugin's custom panel opened from Settings > Plugins. */
 export type PluginPanelConfig = {
   title?: string;
@@ -1340,8 +1381,9 @@ export type Plugin = {
   author: string;
   icon: string;
   type: 'react' | 'module';
-  slot: PluginSlot;
+  slot: PluginSlot | null;
   slots?: PluginSlot[];
+  fonts?: PluginFontManifestEntry[];
   manifestVersion?: number;
   minPluginApi?: number;
   requiredCapabilities?: string[];
@@ -1351,7 +1393,7 @@ export type Plugin = {
   incompatibilityReason?: string | null;
   activeBackground?: boolean;
   overlayOrder?: number | null;
-  entry: string;
+  entry: string | null;
   server: string | null;
   permissions: string[];
   enabled: boolean;
@@ -1489,6 +1531,11 @@ export type PluginHostApi = {
   style: {
     set: (id: string, cssText: string) => void;
     remove: (id: string) => void;
+    clearAll: () => void;
+  };
+  fonts: {
+    register: (font: PluginFontRegistration) => () => void;
+    unregister: (id: string) => void;
     clearAll: () => void;
   };
   surface?: {

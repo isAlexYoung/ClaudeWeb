@@ -104,12 +104,13 @@ it('keeps the Account name editable when the separate CLI settings JSON is inval
 
 it('picks an output style from the built-ins and style files, and Default clears it', async () => {
   render(<YourClaudeSettingsTab />);
-  const select = await screen.findByRole('combobox', { name: 'Output style' }) as HTMLSelectElement;
-  expect([...select.options].map((option) => option.textContent)).toEqual(['Default', 'Explanatory', 'Learning', 'Proactive', 'Terse']);
-  fireEvent.change(select, { target: { value: 'Terse' } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Output style Default' }));
+  expect(screen.getAllByRole('menuitemradio').map((option) => option.textContent)).toEqual(['Default', 'Explanatory', 'Learning', 'Proactive', 'Terse']);
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Terse' }));
   await waitFor(() => expect(api.updateYourClaude).toHaveBeenLastCalledWith({ outputStyle: 'Terse' }));
   await waitFor(() => expect(screen.getByText('Saved')).toBeTruthy());
-  fireEvent.change(screen.getByRole('combobox', { name: 'Output style' }), { target: { value: '' } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Output style Terse' }));
+  fireEvent.click(screen.getByRole('menuitemradio', { name: 'Default' }));
   await waitFor(() => expect(api.updateYourClaude).toHaveBeenLastCalledWith({ outputStyle: null }));
 });
 
@@ -122,7 +123,6 @@ it('describes the chosen style file with its own description', async () => {
 it('keeps a style the list does not know, with a warning', async () => {
   state.outputStyle = 'FromPlugin';
   render(<YourClaudeSettingsTab />);
-  const select = await screen.findByRole('combobox', { name: 'Output style' }) as HTMLSelectElement;
-  expect(select.value).toBe('FromPlugin');
+  expect(await screen.findByRole('button', { name: 'Output style FromPlugin' })).toBeTruthy();
   expect(screen.getByText(/not in the list/)).toBeTruthy();
 });

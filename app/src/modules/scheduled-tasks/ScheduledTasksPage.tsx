@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -7,6 +7,8 @@ import {
 
 import { api } from '@/shared/api';
 import { CHAT_WORKSPACE_PATH } from '@/shared/constants';
+import { GLIDE_EASING, useHeightGlide } from '@/shared/hooks/useHeightGlide';
+import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 import type { ScheduledTask, ScheduledTaskInput } from '@/shared/types';
 import ScheduledTaskEditor from '@/modules/scheduled-tasks/ScheduledTaskEditor';
 import ScheduledTaskTemplates from '@/modules/scheduled-tasks/ScheduledTaskTemplates';
@@ -137,6 +139,22 @@ export default function ScheduledTasksPage({ menuButton, onOpenSession, onStartC
   }, [tasks, query, sourceFilter, stateFilter, includeCompleted, sortKey, i18n.language]);
   const filtersActive = sourceFilter !== 'all' || stateFilter !== 'all';
 
+  // The list area glides to its new height and fades its new contents in when it
+  // swaps between loading, empty and the list, instead of jumping the page.
+  const { outerRef: listOuterRef, innerRef: listInnerRef, inner: listContent } = useHeightGlide<HTMLDivElement, HTMLDivElement>();
+  const listPhase = loading ? 'loading' : tasks.length === 0 ? 'empty' : visibleTasks.length === 0 ? 'noMatches' : 'list';
+  const reducedMotion = useReducedMotion();
+  const previousPhase = useRef(listPhase);
+  useLayoutEffect(() => {
+    if (previousPhase.current === listPhase) return undefined;
+    previousPhase.current = listPhase;
+    if (!listContent?.animate || reducedMotion) return undefined;
+    const animation = listContent.animate(
+      [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 260, delay: 40, easing: GLIDE_EASING, fill: 'backwards' },
+    );
+    return () => animation.cancel();
+  }, [listPhase, listContent, reducedMotion]);
   const act = async (taskId: string, request: () => Promise<Response>) => {
     setBusyTaskId(taskId);
     setActionError(null);
@@ -370,19 +388,23 @@ export default function ScheduledTasksPage({ menuButton, onOpenSession, onStartC
 
           {tab === 'mine' ? (
             <>
-              {(error || actionError) && <p role="alert" className="scheduled-task-error">{actionError || error}</p>}
-              {loading && <p role="status" className="scheduled-tasks-status">{t('scheduledTasks.loading')}</p>}
-              {!loading && tasks.length === 0 && !error && (
-                <div className="scheduled-tasks-empty">
-                  <StopwatchIllustration />
-                  <p>{t('scheduledTasks.empty')}</p>
-                  <button type="button" className="scheduled-tasks-soft-button" onClick={() => openEditor(null)}>{t('scheduledTasks.manualSetup')}</button>
+              <div ref={listOuterRef}>
+                <div ref={listInnerRef}>
+                  {(error || actionError) && <p role="alert" className="scheduled-task-error">{actionError || error}</p>}
+                  {loading && <p role="status" className="scheduled-tasks-status">{t('scheduledTasks.loading')}</p>}
+                  {!loading && tasks.length === 0 && !error && (
+                    <div className="scheduled-tasks-empty">
+                      <StopwatchIllustration />
+                      <p>{t('scheduledTasks.empty')}</p>
+                      <button type="button" className="scheduled-tasks-soft-button" onClick={() => openEditor(null)}>{t('scheduledTasks.manualSetup')}</button>
+                    </div>
+                  )}
+                  {!loading && tasks.length > 0 && visibleTasks.length === 0 && (
+                    <p className="scheduled-tasks-status">{t('scheduledTasks.noMatches')}</p>
+                  )}
+                  {visibleTasks.length > 0 && <ul className="scheduled-tasks-list">{visibleTasks.map(renderTask)}</ul>}
                 </div>
-              )}
-              {!loading && tasks.length > 0 && visibleTasks.length === 0 && (
-                <p className="scheduled-tasks-status">{t('scheduledTasks.noMatches')}</p>
-              )}
-              {visibleTasks.length > 0 && <ul className="scheduled-tasks-list">{visibleTasks.map(renderTask)}</ul>}
+              </div>
               <WaveDivider />
               <ScheduledTaskTemplates onPick={onStartChat} />
             </>

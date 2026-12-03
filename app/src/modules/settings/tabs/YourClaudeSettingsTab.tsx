@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import SettingsCard from '@/modules/settings/SettingsCard';
 import SettingsRow from '@/modules/settings/SettingsRow';
 import SettingsSection from '@/modules/settings/SettingsSection';
+import { MenuSelect } from '@/modules/scheduled-tasks';
 import SettingsToggle from '@/modules/settings/SettingsToggle';
 import { api, readApiJson } from '@/shared/api';
 import { Button, Input } from '@/shared/ui';
@@ -25,7 +26,6 @@ type YourClaude = {
 type Update = Partial<Pick<YourClaude, 'name' | 'outputStyle' | 'autoMemoryEnabled' | 'autoMemoryDirectory' | 'autoDreamEnabled'>>;
 type Field = keyof Update;
 
-const SELECT_CLASS = 'w-full touch-manipulation rounded-lg border border-input bg-card p-2.5 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary sm:w-48';
 const BUILT_IN_STYLE_KEYS = new Set(['Explanatory', 'Learning', 'Proactive']);
 
 /**
@@ -90,17 +90,19 @@ export default function YourClaudeSettingsTab() {
       <SettingsSection title={t('yourClaude.responsesTitle')}>
         <SettingsCard>
           <SettingsRow label={t('yourClaude.outputStyleLabel')} description={status('outputStyle') ?? styleDescription}>
-            <select
-              className={SELECT_CLASS}
-              aria-label={t('yourClaude.outputStyleLabel')}
+            <MenuSelect
+              className="w-full sm:w-48"
+              ariaLabel={t('yourClaude.outputStyleLabel')}
               value={current.outputStyle ?? ''}
               disabled={settingsLocked || busy}
-              onChange={(event) => void save('outputStyle', { outputStyle: event.target.value || null })}
-            >
-              <option value="">{t('yourClaude.styles.default.label')}</option>
-              {current.outputStyles.map((style) => <option key={style.name} value={style.name}>{styleLabel(style)}</option>)}
-              {current.outputStyle !== null && !selectedStyle && <option value={current.outputStyle}>{current.outputStyle}</option>}
-            </select>
+              align="end"
+              onChange={(value) => void save('outputStyle', { outputStyle: value || null })}
+              options={[
+                { value: '', label: t('yourClaude.styles.default.label') },
+                ...current.outputStyles.map((style) => ({ value: style.name, label: styleLabel(style) })),
+                ...(current.outputStyle !== null && !selectedStyle ? [{ value: current.outputStyle, label: current.outputStyle }] : []),
+              ]}
+            />
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>

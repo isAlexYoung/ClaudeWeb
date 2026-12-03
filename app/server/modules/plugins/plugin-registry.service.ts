@@ -13,6 +13,7 @@ import {
   ALLOWED_PLUGIN_SLOTS,
   HOST_CAPABILITY_SET,
   PLUGIN_API_VERSION,
+  validateAndNormalizeManifestFonts,
 } from './plugin-contract.js';
 import {
   createPluginGitError, createPluginGitSpawnError, getPluginGitSpawnOptions, stopPluginGitOnServerExit,
@@ -22,7 +23,7 @@ const PLUGINS_DIR = path.join(os.homedir(), '.claude-code-ui', 'plugins');
 const PLUGIN_DATA_ROOT = path.join(os.homedir(), '.claude-code-ui', 'plugin-data');
 const PLUGINS_CONFIG_PATH = path.join(os.homedir(), '.claude-code-ui', 'plugins.json');
 
-const REQUIRED_MANIFEST_FIELDS = ['name', 'displayName', 'entry'];
+const REQUIRED_MANIFEST_FIELDS = ['name', 'displayName'];
 const ALLOWED_TYPES = ['react', 'module'];
 const ALLOWED_SLOTS = [...ALLOWED_PLUGIN_SLOTS];
 const INTEGRITY_PATTERN = /^sha256-([a-f0-9]{64}|[A-Za-z0-9+/]{43}=)$/;
@@ -104,10 +105,22 @@ export function savePluginsConfig(config) {
 }
 
 export function normalizeManifestSlots(manifest) {
-  if (Array.isArray(manifest.slots) && manifest.slots.length > 0) {
-    return [...new Set(manifest.slots)];
+  const hasFonts = Array.isArray(manifest.fonts) && manifest.fonts.length > 0;
+  if (Array.isArray(manifest.slots)) {
+    if (manifest.slots.length > 0) {
+      return [...new Set(manifest.slots)];
+    }
+    if (hasFonts) {
+      return [];
+    }
   }
-  return [manifest.slot || 'tab'];
+  if (manifest.slot) {
+    return [manifest.slot];
+  }
+  if (hasFonts && !manifest.entry) {
+    return [];
+  }
+  return ['tab'];
 }
 
 export function normalizePanelConfig(panel) {
@@ -166,16 +179,22 @@ export function validateManifest(manifest) {
     }
   }
 
+  const fontsResult = validateAndNormalizeManifestFonts(manifest.fonts);
+  if (!fontsResult.valid) {
+    return { valid: false, error: fontsResult.error };
+  }
+  const hasDeclaredFonts = fontsResult.fonts.length > 0;
+
   if (manifest.type && !ALLOWED_TYPES.includes(manifest.type)) {
     return { valid: false, error: `Invalid plugin type: ${manifest.type}. Must be one of: ${ALLOWED_TYPES.join(', ')}` };
   }
 
-  if (manifest.slot && !ALLOWED_SLOTS.includes(manifest.slot)) {
+  if (manifest.slot !== undefined && manifest.slot !== null && !ALLOWED_SLOTS.includes(manifest.slot)) {
     return { valid: false, error: `Invalid plugin slot: ${manifest.slot}. Must be one of: ${ALLOWED_SLOTS.join(', ')}` };
   }
 
   if (manifest.slots !== undefined) {
-    if (!Array.isArray(manifest.slots) || manifest.slots.length === 0) {
+    if (!Array.isArray(manifest.slots) || (manifest.slots.length === 0 && !hasDeclaredFonts)) {
       return { valid: false, error: 'slots must be a non-empty array of slot names' };
     }
     for (const s of manifest.slots) {
@@ -201,8 +220,16 @@ export function validateManifest(manifest) {
     return { valid: false, error: 'publicAppearance must be a boolean' };
   }
 
-  // Validate entry is a relative path without traversal
-  if (!isSafeRelativePath(manifest.entry)) {
+  const normalizedSlots = normalizeManifestSlots(manifest);
+  const requiresEntry = !hasDeclaredFonts || normalizedSlots.length > 0;
+  if (manifest.entry === undefined || manifest.entry === null || manifest.entry === '') {
+    if (requiresEntry) {
+      return { valid: false, error: 'Missing or invalid required field: entry' };
+    }
+  } else if (typeof manifest.entry !== 'string') {
+    return { valid: false, error: 'Missing or invalid required field: entry' };
+  } else if (!isSafeRelativePath(manifest.entry)) {
+    // Validate entry is a relative path without traversal
     return { valid: false, error: 'Entry must be a relative path without ".."' };
   }
 
@@ -276,16 +303,26 @@ function resolveRegularFileInside(rootDir, relativePath) {
 }
 
 /**
- * Verifies declared entry/server artifacts exist inside the plugin directory,
+ * Verifies declared entry/server/font artifacts exist inside the plugin directory,
  * and checks SHA-256 digests when `build.integrity` is provided.
  */
 export function verifyPluginArtifacts(pluginDir, manifest) {
-  const entryPath = resolveRegularFileInside(pluginDir, manifest.entry);
-  if (!entryPath) {
-    throw new AppError(`Plugin entry file "${manifest.entry}" was not found after installation`, {
-      code: 'PLUGIN_ARTIFACT_MISSING',
+  const fontsResult = validateAndNormalizeManifestFonts(manifest.fonts);
+  if (!fontsResult.valid) {
+    throw new AppError(`Invalid plugin fonts declaration: ${fontsResult.error}`, {
+      code: 'INVALID_PLUGIN_MANIFEST',
       statusCode: 422,
     });
+  }
+
+  if (manifest.entry || fontsResult.fonts.length === 0) {
+    const entryPath = resolveRegularFileInside(pluginDir, manifest.entry);
+    if (!entryPath) {
+      throw new AppError(`Plugin entry file "${manifest.entry}" was not found after installation`, {
+        code: 'PLUGIN_ARTIFACT_MISSING',
+        statusCode: 422,
+      });
+    }
   }
   if (manifest.server) {
     const serverPath = resolveRegularFileInside(pluginDir, manifest.server);
@@ -294,6 +331,17 @@ export function verifyPluginArtifacts(pluginDir, manifest) {
         code: 'PLUGIN_ARTIFACT_MISSING',
         statusCode: 422,
       });
+    }
+  }
+  for (const font of fontsResult.fonts) {
+    for (const face of font.faces) {
+      const fontPath = resolveRegularFileInside(pluginDir, face.src);
+      if (!fontPath) {
+        throw new AppError(`Plugin font file "${face.src}" was not found after installation`, {
+          code: 'PLUGIN_ARTIFACT_MISSING',
+          statusCode: 422,
+        });
+      }
     }
   }
 
@@ -429,6 +477,8 @@ export function scanPlugins() {
       } catch { /* ignore */ }
 
       const slots = normalizeManifestSlots(manifest);
+      const fontsResult = validateAndNormalizeManifestFonts(manifest.fonts);
+      const fonts = fontsResult.valid ? fontsResult.fonts : [];
       const compat = checkPluginCompatibility(manifest);
       const enabled = compat.compatible && config[manifest.name]?.enabled !== false;
       const overlayIndex = overlayOrder.indexOf(manifest.name);
@@ -441,8 +491,9 @@ export function scanPlugins() {
         author: manifest.author || '',
         icon: manifest.icon || 'Puzzle',
         type: manifest.type || 'module',
-        slot: slots[0] || 'tab',
+        slot: slots[0] ?? null,
         slots,
+        fonts,
         manifestVersion: manifest.manifestVersion || 1,
         minPluginApi: manifest.minPluginApi ?? 1,
         requiredCapabilities: manifest.requiredCapabilities || [],
@@ -452,7 +503,7 @@ export function scanPlugins() {
         incompatibilityReason: compat.reason,
         activeBackground: enabled && slots.includes('background') && activeBackgroundPlugin === manifest.name,
         overlayOrder: overlayIndex >= 0 ? overlayIndex : null,
-        entry: manifest.entry,
+        entry: manifest.entry || null,
         server: manifest.server || null,
         permissions: manifest.permissions || [],
         enabled,

@@ -6,6 +6,8 @@ import { Check, ChevronRight } from 'lucide-react';
 /** Marks every open panel, so a click inside any of them (or a submenu) does not count as outside. */
 const MENU_PANEL_ATTRIBUTE = 'data-scheduled-task-menu';
 const VIEWPORT_MARGIN = 8;
+/** The rows arrow keys move between: every enabled item and submenu row, in order. */
+const MENU_ITEM_SELECTOR = '[role="menuitem"]:not(:disabled), [role="menuitemradio"]:not(:disabled)';
 
 type MenuPanelContextValue = {
   /** The single submenu open inside this panel, or null when none is open. */
@@ -15,7 +17,8 @@ type MenuPanelContextValue = {
 
 const MenuPanelContext = createContext<MenuPanelContextValue | null>(null);
 
-type PanelPosition = { top: number; left: number; maxHeight: number };
+/** `side` says whether the panel ended up below (or beside) its anchor or was flipped above it. */
+type PanelPosition = { top: number; left: number; maxHeight: number; side: 'top' | 'bottom' };
 
 /**
  * Where a panel goes next to an anchor rectangle: below it (or beside it for a
@@ -40,15 +43,35 @@ function placePanel(anchor: DOMRect, panel: { width: number; height: number }, p
   }
   left = Math.max(VIEWPORT_MARGIN, Math.min(left, viewportWidth - panel.width - VIEWPORT_MARGIN));
   top = Math.max(VIEWPORT_MARGIN, Math.min(top, viewportHeight - VIEWPORT_MARGIN - Math.min(panel.height, viewportHeight - 2 * VIEWPORT_MARGIN)));
-  return { top, left, maxHeight: viewportHeight - top - VIEWPORT_MARGIN };
+  const side = placement !== 'side' && top < anchor.top ? 'top' : 'bottom';
+  return { top, left, maxHeight: viewportHeight - top - VIEWPORT_MARGIN, side };
+}
+
+/** Moves focus between a panel's own rows with the arrow keys, Home and End, wrapping at either end. */
+function moveFocus(panel: HTMLElement, key: string): boolean {
+  const items = Array.from(panel.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR));
+  if (items.length === 0) return false;
+  const current = items.indexOf(document.activeElement as HTMLElement);
+  let next: number;
+  if (key === 'ArrowDown') next = current < 0 ? 0 : (current + 1) % items.length;
+  else if (key === 'ArrowUp') next = current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length;
+  else if (key === 'Home') next = 0;
+  else if (key === 'End') next = items.length - 1;
+  else return false;
+  items[next].focus();
+  return true;
 }
 
 /** A floating panel rendered on document.body, measured once mounted and then placed beside its anchor. */
-function FloatingPanel({ anchor, placement, className, label, children }: {
+function FloatingPanel({ anchor, placement, className, label, matchAnchorWidth = false, focusOnOpen = false, children }: {
   anchor: HTMLElement;
   placement: 'below-start' | 'below-end' | 'side';
   className?: string;
   label?: string;
+  /** At least as wide as the anchor, like a dropdown list under its field. */
+  matchAnchorWidth?: boolean;
+  /** Focus the checked row (or the first one) once placed, so the keyboard starts there. */
+  focusOnOpen?: boolean;
   children: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -62,6 +85,7 @@ function FloatingPanel({ anchor, placement, className, label, children }: {
     const place = () => {
       const panel = panelRef.current;
       if (!panel) return;
+      if (matchAnchorWidth) panel.style.minWidth = `${anchor.getBoundingClientRect().width}px`;
       // scrollHeight leaves out the border while maxHeight (border-box) includes it; measuring
       // without it made a panel pushed against the window's bottom edge 2px too short, so it
       // showed a scrollbar for nothing.
@@ -72,7 +96,16 @@ function FloatingPanel({ anchor, placement, className, label, children }: {
     // A resize (rotating a phone, the on-screen keyboard opening) moves the anchor; follow it rather than closing.
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [anchor, placement]);
+  }, [anchor, placement, matchAnchorWidth]);
+
+  const placed = position !== null;
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!placed || !focusOnOpen || !panel) return;
+    const target = panel.querySelector<HTMLElement>('[aria-checked="true"]:not(:disabled)') ?? panel.querySelector<HTMLElement>(MENU_ITEM_SELECTOR);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: 'nearest' });
+  }, [placed, focusOnOpen]);
 
   return createPortal(
     <div
@@ -81,6 +114,14 @@ function FloatingPanel({ anchor, placement, className, label, children }: {
       aria-label={label}
       {...{ [MENU_PANEL_ATTRIBUTE]: '' }}
       className={`scheduled-task-menu ${className ?? ''}`}
+      data-side={position?.side}
+      onKeyDown={(event) => {
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+        if (moveFocus(event.currentTarget, event.key)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
       style={position
         ? { top: position.top, left: position.left, maxHeight: position.maxHeight }
         : { top: 0, left: 0, visibility: 'hidden' }}
@@ -105,6 +146,16 @@ type ScheduledTaskMenuProps = {
   align?: 'start' | 'end';
   /** The trigger's tab order, e.g. -1 while the surface holding it is hidden. */
   triggerTabIndex?: number;
+  /** Names the trigger by other elements instead of `ariaLabel`, e.g. a label plus the current value. */
+  triggerLabelledBy?: string;
+  triggerId?: string;
+  disabled?: boolean;
+  /**
+   * 'select' makes the menu behave like a dropdown field (MenuSelect): the panel is at
+   * least as wide as the trigger, unfolds from it, starts with the checked row focused, and
+   * hands focus back to the trigger when it closes.
+   */
+  variant?: 'menu' | 'select';
   /** Receives `close` so an item can shut the menu after acting. */
   children: (close: () => void) => ReactNode;
 };
@@ -115,12 +166,19 @@ type ScheduledTaskMenuProps = {
  * fixed position so the editor dialog's scroll area cannot clip it, and Escape
  * closes only the menu, not the dialog around it.
  */
-export function ScheduledTaskMenu({ trigger, ariaLabel, title, triggerClassName, panelClassName, align = 'start', triggerTabIndex, children }: ScheduledTaskMenuProps) {
+export function ScheduledTaskMenu({
+  trigger, ariaLabel, title, triggerClassName, panelClassName, align = 'start', triggerTabIndex,
+  triggerLabelledBy, triggerId, disabled, variant = 'menu', children,
+}: ScheduledTaskMenuProps) {
   // The trigger the open panel hangs from, or null while closed. Kept as state (not a ref)
   // because rendering the panel needs it.
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const open = anchor !== null;
-  const close = useCallback(() => setAnchor(null), []);
+  const isSelect = variant === 'select';
+  const close = useCallback(() => {
+    if (isSelect) anchor?.focus();
+    setAnchor(null);
+  }, [anchor, isSelect]);
 
   useEffect(() => {
     if (!anchor) return;
@@ -156,10 +214,13 @@ export function ScheduledTaskMenu({ trigger, ariaLabel, title, triggerClassName,
     <>
       <button
         type="button"
+        id={triggerId}
         className={triggerClassName}
-        aria-label={ariaLabel}
+        aria-label={triggerLabelledBy ? undefined : ariaLabel}
+        aria-labelledby={triggerLabelledBy}
         title={title}
         tabIndex={triggerTabIndex}
+        disabled={disabled}
         aria-haspopup="menu"
         aria-expanded={open}
         data-open={open ? 'true' : undefined}
@@ -171,7 +232,14 @@ export function ScheduledTaskMenu({ trigger, ariaLabel, title, triggerClassName,
         {trigger}
       </button>
       {anchor && (
-        <FloatingPanel anchor={anchor} placement={align === 'end' ? 'below-end' : 'below-start'} className={panelClassName} label={ariaLabel}>
+        <FloatingPanel
+          anchor={anchor}
+          placement={align === 'end' ? 'below-end' : 'below-start'}
+          className={`${isSelect ? 'scheduled-task-menu-select' : ''} ${panelClassName ?? ''}`}
+          label={ariaLabel}
+          matchAnchorWidth={isSelect}
+          focusOnOpen={isSelect}
+        >
           {children(close)}
         </FloatingPanel>
       )}

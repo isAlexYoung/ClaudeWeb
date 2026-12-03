@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import SettingsCard from '@/modules/settings/SettingsCard';
 import SettingsRow from '@/modules/settings/SettingsRow';
 import SettingsSection from '@/modules/settings/SettingsSection';
+import { MenuSelect } from '@/modules/scheduled-tasks';
 import SettingsToggle from '@/modules/settings/SettingsToggle';
 import { useBackupImport } from '@/modules/settings/hooks/useBackupImport';
 import { api } from '@/shared/api';
@@ -382,32 +383,23 @@ function PreviewPanel({
                         <label className="text-xs text-muted-foreground" htmlFor={`backup-target-${project.id}`}>
                           {t('backup.import.targetPrefix')}
                         </label>
-                        <select
+                        <MenuSelect
                           id={`backup-target-${project.id}`}
-                          aria-label={t('backup.import.targetLabel', { name: project.name })}
+                          size="sm"
+                          ariaLabel={t('backup.import.targetLabel', { name: project.name })}
                           disabled={!checked}
                           value={chosenTarget}
-                          onChange={(event) => setProjectTargets((current) => ({ ...current, [project.id]: event.target.value }))}
-                          className="max-w-full rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
-                        >
-                          {chatTarget && (
-                            <option value={chatTarget.path}>
-                              {t('backup.import.targetChatOption', { path: chatTarget.path })}
-                            </option>
-                          )}
-                          {defaultTarget && !defaultInAvailable && (
-                            <option value={defaultTarget}>
-                              {t('backup.import.targetImportedOption', { path: defaultTarget })}
-                            </option>
-                          )}
-                          {availableTargets
-                            .filter((option) => option.kind === 'project')
-                            .map((option) => (
-                              <option key={option.path} value={option.path}>
-                                {t('backup.import.targetExistingOption', { name: option.name, path: option.path })}
-                              </option>
-                            ))}
-                        </select>
+                          onChange={(value) => setProjectTargets((current) => ({ ...current, [project.id]: value }))}
+                          options={[
+                            ...(chatTarget ? [{ value: chatTarget.path, label: t('backup.import.targetChatOption', { path: chatTarget.path }) }] : []),
+                            ...(defaultTarget && !defaultInAvailable
+                              ? [{ value: defaultTarget, label: t('backup.import.targetImportedOption', { path: defaultTarget }) }]
+                              : []),
+                            ...availableTargets
+                              .filter((option) => option.kind === 'project')
+                              .map((option) => ({ value: option.path, label: t('backup.import.targetExistingOption', { name: option.name, path: option.path }) })),
+                          ]}
+                        />
                         {targetIsNewFolder && (
                           <span className="text-xs text-muted-foreground">{t('backup.import.targetWillCreate')}</span>
                         )}

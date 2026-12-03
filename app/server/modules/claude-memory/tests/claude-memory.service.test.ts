@@ -20,6 +20,10 @@ test('a fresh install gets the environment note in a new user memory', async (t)
   assert.ok(text.includes(ENVIRONMENT_MEMORY));
   assert.match(text, /Linux server/);
   assert.match(text, /CMCP \(built on MCP\)/);
+  // The note lives in the user's own memory, so it speaks as them.
+  assert.match(text, /my local computer/);
+  assert.match(text, /MCP is off by default in Chat mode and on by default in Code mode/);
+  assert.doesNotMatch(text, /\bthe user\b|user's/i);
   assert.equal(await seedClaudeEnvironmentMemory({ homeDirectory: home, now }), 'unchanged');
   assert.equal(await memory(home), text, 'a second start writes nothing');
 });

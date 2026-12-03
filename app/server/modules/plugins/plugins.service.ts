@@ -3,6 +3,7 @@ import { AppError } from '@/shared/utils.js';
 import {
   HOST_CAPABILITIES,
   PLUGIN_API_VERSION,
+  type PluginFontManifestEntry,
   type PublicAppearanceState,
 } from './plugin-contract.js';
 
@@ -10,9 +11,11 @@ type PluginManifest = Record<string, unknown> & {
   name: string;
   dirName?: string;
   enabled?: boolean;
+  entry?: string | null;
   server?: unknown;
   slots?: string[];
-  slot?: string;
+  slot?: string | null;
+  fonts?: PluginFontManifestEntry[];
   compatible?: boolean;
   incompatibilityReason?: string | null;
   publicAppearance?: boolean;
@@ -95,7 +98,14 @@ function normalizePluginManifest(value: unknown): PluginManifest {
 }
 
 function slotsOf(plugin: PluginManifest): string[] {
-  if (Array.isArray(plugin.slots) && plugin.slots.length > 0) return plugin.slots;
+  if (Array.isArray(plugin.slots)) {
+    if (plugin.slots.length > 0) return plugin.slots;
+    if ((Array.isArray(plugin.fonts) && plugin.fonts.length > 0) || plugin.slot === null) {
+      return [];
+    }
+  }
+  if (plugin.slot === null) return [];
+  if (!plugin.slot && Array.isArray(plugin.fonts) && plugin.fonts.length > 0) return [];
   return [typeof plugin.slot === 'string' && plugin.slot ? plugin.slot : 'tab'];
 }
 

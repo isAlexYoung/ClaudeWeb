@@ -177,6 +177,11 @@ function PluginCard({
                     {slot}
                   </span>
                 ))}
+                {Array.isArray(plugin.fonts) && plugin.fonts.length > 0 && (
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                    {t('pluginSettings.fontsBadge', { defaultValue: 'fonts' })}
+                  </span>
+                )}
                 {isActiveBackground && plugin.enabled && (
                   <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
                     {t('pluginSettings.activeBackgroundBadge', { defaultValue: 'Active background' })}

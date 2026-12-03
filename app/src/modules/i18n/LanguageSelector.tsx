@@ -1,58 +1,74 @@
-
-
+import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Languages } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 import { languages } from '@/modules/i18n/languages';
+import { MenuSelect } from '@/modules/scheduled-tasks';
 
 type LanguageSelectorProps = {
-  compact?: boolean;
+  /**
+   * 'row': a settings row with a dropdown (Settings > Appearance).
+   * 'grid': every language laid out as a tile at once (the sidebar account menu's language dialog).
+   */
+  layout?: 'row' | 'grid';
 };
 
+/** Arrow keys move between the tiles; picking one stays on Enter/Space so browsing does not reload the UI each step. */
+function moveBetweenTiles(event: KeyboardEvent<HTMLDivElement>) {
+  const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+  if (!step) return;
+  const tiles = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+  const current = tiles.indexOf(document.activeElement as HTMLButtonElement);
+  const next = tiles[(current + step + tiles.length) % tiles.length];
+  if (!next) return;
+  event.preventDefault();
+  next.focus();
+}
+
 /**
- * Language Selector Component
+ * The application language picker. Changing it updates i18n at once, which
+ * also persists it as a user preference.
  *
- * A dropdown component for selecting the application language.
- * Automatically updates the i18n language and persists it as a user preference.
- *
- * Used by the settings module (appearance tab) and the quick-settings-panel module
- * so the user can switch language from either surface.
- *
- * Props:
- * @param {boolean} compact - If true, uses compact style (default: false)
+ * Used by the settings module (appearance tab, 'row') and the sidebar's
+ * account menu (language dialog, 'grid').
  */
-export default function LanguageSelector({ compact = false }: LanguageSelectorProps) {
+export default function LanguageSelector({ layout = 'row' }: LanguageSelectorProps) {
   const { i18n, t } = useTranslation('settings');
+  const current = languages.some((lang) => lang.value === i18n.language) ? i18n.language : (i18n.resolvedLanguage ?? i18n.language);
 
-  const handleLanguageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const newLanguage = event.target.value;
-    i18n.changeLanguage(newLanguage);
-  };
-
-  // Compact style for QuickSettingsPanel
-  if (compact) {
+  if (layout === 'grid') {
+    const currentListed = languages.some((lang) => lang.value === current);
     return (
-      <div className="flex items-center justify-between rounded-lg border border-transparent bg-muted/50 p-3 transition-colors hover:border-border hover:bg-accent">
-        <span className="flex items-center gap-2 text-sm text-foreground">
-          <Languages className="h-4 w-4 text-muted-foreground" />
-          {t('account.language')}
-        </span>
-        <select
-          value={i18n.language}
-          onChange={handleLanguageChange}
-          className="w-auto min-w-[120px] max-w-[160px] rounded-lg border border-input bg-card p-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
-        >
-          {languages.map((lang) => (
-            <option key={lang.value} value={lang.value}>
-              {lang.nativeName}
-            </option>
-          ))}
-        </select>
+      <div className="workspace-language-picker">
+        <div className="workspace-language-head">
+          <strong>{t('account.languageLabel')}</strong>
+          <span>{t('account.languageDescription')}</span>
+        </div>
+        <div role="radiogroup" aria-label={t('account.languageLabel')} className="workspace-language-grid" onKeyDown={moveBetweenTiles}>
+          {languages.map((lang, index) => {
+            const selected = lang.value === current;
+            return (
+              <button
+                key={lang.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                // One tab stop for the group: the current language, or the first tile when none matches.
+                tabIndex={selected || (!currentListed && index === 0) ? 0 : -1}
+                className="workspace-language-option"
+                onClick={() => { if (!selected) void i18n.changeLanguage(lang.value); }}
+              >
+                <span className="workspace-language-native" lang={lang.value}>{lang.nativeName}</span>
+                {lang.label !== lang.nativeName && <span className="workspace-language-english">{lang.label}</span>}
+                {selected && <Check size={16} className="workspace-language-check" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
 
-  // Full style for Settings page
   return (
     <div className="flex items-center justify-between px-4 py-3.5">
       <div>
@@ -63,17 +79,14 @@ export default function LanguageSelector({ compact = false }: LanguageSelectorPr
           {t('account.languageDescription')}
         </div>
       </div>
-      <select
-        value={i18n.language}
-        onChange={handleLanguageChange}
-        className="w-36 rounded-lg border border-input bg-card p-2 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary"
-      >
-        {languages.map((lang) => (
-          <option key={lang.value} value={lang.value}>
-            {lang.nativeName}
-          </option>
-        ))}
-      </select>
+      <MenuSelect
+        className="w-36"
+        align="end"
+        ariaLabel={t('account.languageLabel')}
+        value={current}
+        onChange={(value) => void i18n.changeLanguage(value)}
+        options={languages.map((lang) => ({ value: lang.value, label: lang.nativeName }))}
+      />
     </div>
   );
 }

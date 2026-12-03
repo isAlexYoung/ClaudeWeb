@@ -9,13 +9,21 @@ import { useWorkspaceProfile } from '@/shared/workspacePreferences';
 import { QuotaDetails } from '@/shared/ui';
 import { useSubscriptionQuota } from '@/shared/context/SubscriptionQuotaContext';
 import { ClawdHeading } from '@/modules/clawd';
+import { useClaudeSeat } from '@/modules/provider-auth';
 import { UsageActivity, UsageModels } from '@/modules/usage-dashboard/UsageHistoryCharts';
+import { useCardSwapMotion } from '@/modules/usage-dashboard/useCardSwapMotion';
 import '@/modules/usage-dashboard/usage-dashboard.css';
 
 type Tab = 'overview' | 'models' | 'quota';
 const TABS: Tab[] = ['overview', 'models', 'quota'];
 const RANGES: UsageDashboardRange[] = ['all', '30', '7'];
 const COLLAPSED_KEY = 'claudeweb-usage-collapsed';
+
+/** The Limits tab's quota, with the account's seat; it asks for the sign-in only once that tab is open. */
+function QuotaWithSeat() {
+  const seat = useClaudeSeat();
+  return <QuotaDetails seat={seat} />;
+}
 
 function readCollapsed(): boolean {
   try { return localStorage.getItem(COLLAPSED_KEY) === '1'; } catch { return false; }
@@ -47,6 +55,8 @@ export function UsageDashboard({ folders }: UsageDashboardProps = {}) {
   // The toggle moves between the two layouts; keep keyboard focus on it.
   const toggleRef = useRef<HTMLButtonElement>(null);
   const refocusToggle = useRef(false);
+  // One card element serves both views, so its height can glide between them.
+  const { cardRef, bodyRef, prepare: prepareSwap } = useCardSwapMotion<HTMLElement, HTMLDivElement>(collapsed ? 'folders' : 'usage');
   useEffect(() => {
     if (!refocusToggle.current) return;
     refocusToggle.current = false;
@@ -55,6 +65,7 @@ export function UsageDashboard({ folders }: UsageDashboardProps = {}) {
   const toggleCollapsed = () => {
     const next = !collapsed;
     refocusToggle.current = true;
+    prepareSwap();
     setCollapsedPreference(next);
     try { localStorage.setItem(COLLAPSED_KEY, next ? '1' : '0'); } catch { /* The choice still applies until reload. */ }
   };
@@ -110,52 +121,51 @@ export function UsageDashboard({ folders }: UsageDashboardProps = {}) {
     {collapsed ? <ChevronsUpDown size={15} aria-hidden="true" /> : <ChevronsDownUp size={15} aria-hidden="true" />}
   </button> : null;
   const greeting = <ClawdHeading mode="code"><h1 className="usage-greeting"><Sparkles aria-hidden="true" />{t(profile.displayName.trim() ? 'usageDashboard.greetingNamed' : 'usageDashboard.greeting', { name: profile.displayName.trim() })}</h1></ClawdHeading>;
-  if (collapsed) return (
-    <div className="usage-home">
-      {greeting}
-      <section className="usage-dashboard usage-dashboard-collapsed" aria-label={t('usageDashboard.folders')}>
-        <div className="usage-folders-head"><span>{t('usageDashboard.folders')}</span>{toggle}</div>
-        {folders}
-      </section>
-    </div>
-  );
   return (
     <div className="usage-home">
       {greeting}
-      <section className="usage-dashboard" aria-label={t('usageDashboard.title')}>
-        <div className="usage-toolbar">
-          <div role="tablist" aria-label={t('usageDashboard.title')} ref={tabsRef} onKeyDown={(event) => {
-            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-            event.preventDefault();
-            const current = TABS.indexOf(tab);
-            const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (current + (event.key === 'ArrowRight' ? 1 : 2)) % 3;
-            setTab(TABS[next]);
-            tabsRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-          }}>
-            {TABS.map((value) => <button key={value} id={`${id}-${value}`} type="button" role="tab" aria-selected={tab === value} aria-controls={`${id}-panel`} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)}>{t(`usageDashboard.${value}`)}</button>)}
-          </div>
-          <div className="usage-toolbar-end">
-            {tab !== 'quota' && <div className="usage-ranges" role="group" aria-label={t('usageDashboard.period')}>
-              {RANGES.map((value) => <button key={value} type="button" aria-pressed={range === value} onClick={() => setRange(value)}>{t(`usageDashboard.range${value}`)}</button>)}
-            </div>}
-            {toggle}
-          </div>
+      <section ref={cardRef} className={collapsed ? 'usage-dashboard usage-dashboard-collapsed' : 'usage-dashboard'}
+        aria-label={t(collapsed ? 'usageDashboard.folders' : 'usageDashboard.title')}>
+        <div ref={bodyRef}>
+          {collapsed ? <>
+            <div className="usage-folders-head"><span data-usage-swap="">{t('usageDashboard.folders')}</span>{toggle}</div>
+            <div data-usage-swap="">{folders}</div>
+          </> : <>
+            <div className="usage-toolbar">
+              <div role="tablist" data-usage-swap="" aria-label={t('usageDashboard.title')} ref={tabsRef} onKeyDown={(event) => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const current = TABS.indexOf(tab);
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (current + (event.key === 'ArrowRight' ? 1 : 2)) % 3;
+                setTab(TABS[next]);
+                tabsRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+              }}>
+                {TABS.map((value) => <button key={value} id={`${id}-${value}`} type="button" role="tab" aria-selected={tab === value} aria-controls={`${id}-panel`} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)}>{t(`usageDashboard.${value}`)}</button>)}
+              </div>
+              <div className="usage-toolbar-end">
+                {tab !== 'quota' && <div className="usage-ranges" role="group" data-usage-swap="" aria-label={t('usageDashboard.period')}>
+                  {RANGES.map((value) => <button key={value} type="button" aria-pressed={range === value} onClick={() => setRange(value)}>{t(`usageDashboard.range${value}`)}</button>)}
+                </div>}
+                {toggle}
+              </div>
+            </div>
+            <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} data-usage-swap="">
+              {tab === 'quota' ? <>
+                <div className="usage-caption">{t('usageDashboard.quotaNote')}</div>
+                {quota.loading && <div role="status">{t('usageDashboard.loadingQuota')}</div>}
+                <QuotaWithSeat />
+              </> : loading ? <div className="usage-skeleton" role="status" aria-label={t('usageDashboard.loading')}><div /><div /><div /><span className="sr-only">{t('usageDashboard.loading')}</span></div>
+                : error ? <div className="usage-empty" role="status"><span>{t('usageDashboard.error')}</span><button type="button" onClick={() => setRetry((value) => value + 1)}>{t('buttons.retry')}</button></div>
+                  : !data || !summary?.messages ? <div className="usage-empty" role="status">{t('usageDashboard.empty')}</div>
+                    : tab === 'overview' ? <>
+                      <dl className="usage-summary">{cells.map(([label, value]) => <div key={label}><dt>{label}</dt><dd title={value}>{value}</dd></div>)}</dl>
+                      <UsageActivity data={data} />
+                      <div className="usage-token-details">{t('usageDashboard.tokenCounts', { input: number.format(summary.tokens.input), output: number.format(summary.tokens.output), cache: number.format(summary.tokens.cacheRead + summary.tokens.cacheCreate) })}</div>
+                    </> : <UsageModels data={data} />}
+            </div>
+            <footer data-usage-swap="">{t('usageDashboard.scope', { timeZone })}</footer>
+          </>}
         </div>
-        <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>
-          {tab === 'quota' ? <>
-            <div className="usage-caption">{t('usageDashboard.quotaNote')}</div>
-            {quota.loading && <div role="status">{t('usageDashboard.loadingQuota')}</div>}
-            <QuotaDetails />
-          </> : loading ? <div className="usage-skeleton" role="status" aria-label={t('usageDashboard.loading')}><div /><div /><div /><span className="sr-only">{t('usageDashboard.loading')}</span></div>
-            : error ? <div className="usage-empty" role="status"><span>{t('usageDashboard.error')}</span><button type="button" onClick={() => setRetry((value) => value + 1)}>{t('buttons.retry')}</button></div>
-              : !data || !summary?.messages ? <div className="usage-empty" role="status">{t('usageDashboard.empty')}</div>
-                : tab === 'overview' ? <>
-                  <dl className="usage-summary">{cells.map(([label, value]) => <div key={label}><dt>{label}</dt><dd title={value}>{value}</dd></div>)}</dl>
-                  <UsageActivity data={data} />
-                  <div className="usage-token-details">{t('usageDashboard.tokenCounts', { input: number.format(summary.tokens.input), output: number.format(summary.tokens.output), cache: number.format(summary.tokens.cacheRead + summary.tokens.cacheCreate) })}</div>
-                </> : <UsageModels data={data} />}
-        </div>
-        <footer>{t('usageDashboard.scope', { timeZone })}</footer>
       </section>
     </div>
   );

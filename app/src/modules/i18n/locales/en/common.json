@@ -169,6 +169,7 @@
     "refresh": "Refresh",
     "collapseAll": "Collapse all expanded folders",
     "parentDirectory": "Go to parent folder",
+    "folderLoadFailed": "Could not open \"{{folder}}\"",
     "backToProject": "Back to project folder",
     "outsideProjectReadOnly": "Outside this project: browse and download files here; return to the project to create or change files.",
     "uploadFiles": "Upload files (max {{size}} each)",

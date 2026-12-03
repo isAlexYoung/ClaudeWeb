@@ -100,12 +100,12 @@ export default function WorkspaceAccount({ onSettings }: { onSettings: (tab?: Se
         </div>
       )}
       <Dialog open={dialog !== null} onOpenChange={(value) => { if (!value) setDialog(null); }}>
-        <DialogContent className="workspace-account-dialog">
+        <DialogContent className={`workspace-account-dialog ${dialog === 'language' ? 'workspace-language-dialog' : ''}`}>
           <DialogTitle>
             {dialog === 'language' && t('workspace.account.language')}
             {dialog === 'logout' && t('workspace.account.logout')}
           </DialogTitle>
-          {dialog === 'language' && <LanguageSelector />}
+          {dialog === 'language' && <LanguageSelector layout="grid" />}
           {dialog === 'logout' && (
             <>
               <p>{t('workspace.account.logoutConfirm')}</p>

@@ -1,6 +1,6 @@
 import type { DragEvent, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Folder, FolderOpen, Upload } from 'lucide-react';
+import { ChevronRight, Folder, FolderOpen, Loader2, Upload } from 'lucide-react';
 
 import { cn } from '@/shared/utils';
 import type { FileTreeNode as FileTreeNodeType, FileTreeViewMode } from '@/shared/types';
@@ -52,14 +52,16 @@ function getParentDirectoryPath(itemPath: string) {
 
 function TreeItemIcon({ item, isOpen, renderFileIcon }: TreeItemIconProps) {
   if (item.type === 'directory') {
+    // Open but not listed yet: its contents are on their way (see useLazyDirectoryChildren).
+    const loadingChildren = isOpen && item.children === undefined;
     return (
       <span className="flex flex-shrink-0 items-center gap-0.5">
-        <ChevronRight
+        {loadingChildren ? <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground/70" aria-hidden="true" /> : <ChevronRight
           className={cn(
             'w-3.5 h-3.5 text-muted-foreground/70 transition-transform duration-150',
             isOpen && 'rotate-90',
           )}
-        />
+        />}
         {isOpen ? (
           <FolderOpen className="h-4 w-4 flex-shrink-0 text-blue-500" />
         ) : (

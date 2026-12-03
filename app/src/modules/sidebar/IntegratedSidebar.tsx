@@ -53,6 +53,8 @@ import { api } from '@/shared/api';
 import { CHAT_WORKSPACE_PATH } from '@/shared/constants';
 import { getWorkspaceSessionMode } from '@/shared/utils';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
+import { useHeightGlide } from '@/shared/hooks/useHeightGlide';
+import { useViewMotion } from '@/shared/hooks/useViewMotion';
 import { Dialog, DialogContent, DialogTitle, MotionSurface } from '@/shared/ui';
 import type {
   ArchivedProjectListItem,
@@ -800,65 +802,71 @@ function SidebarSearchDialog({ open, onOpenChange, projects, onOpenSession, ...p
     ['conversations', t('workspace.searchDialog.scopeChats')],
     // Archived sessions are not part of the sidebar: they live in Settings > Tasks and sessions.
   ] as const;
+  // The dialog is centred, so a jump in its height moved both edges; it glides instead,
+  // and the results fade in when the scope changes.
+  const { outerRef: dialogOuterRef, innerRef: dialogInnerRef } = useHeightGlide<HTMLDivElement, HTMLDivElement>({ duration: 280 });
+  const resultsRef = useViewMotion(props.searchMode);
 
   return (
     <Dialog open={open} onOpenChange={(value) => { onOpenChange(value); if (!value) props.onSearch(''); }}>
-      <DialogContent className="workspace-search-dialog">
-        <DialogTitle>{t('workspace.searchDialog.title')}</DialogTitle>
-        <div className="workspace-search-input">
-          <Search size={19} />
-          <input
-            autoFocus
-            aria-label={t('workspace.searchDialog.title')}
-            placeholder={t('workspace.searchDialog.placeholder')}
-            value={props.searchFilter}
-            onChange={(event) => props.onSearch(event.target.value)}
-          />
-        </div>
-        <div className="workspace-search-scopes">
-          {scopes.map(([mode, label]) => (
-            <button key={mode} aria-pressed={props.searchMode === mode} onClick={() => props.onSearchMode(mode)}>{label}</button>
-          ))}
-        </div>
-        <div className="workspace-search-results">
-          {props.searchMode === 'projects' && projects.map((project) => (
-            <button key={project.projectId} onClick={() => { onOpenChange(false); props.list.onNewSession(project); }}>
-              <Folder size={17} />
-              <span>{project.displayName}<small>{project.fullPath}</small></span>
-            </button>
-          ))}
-          {props.searchMode === 'conversations' && (
-            <>
-              {props.isSearching && <p role="status">{t('workspace.searchDialog.searching')}</p>}
-              {(props.searchFilter.trim().length >= 2 ? titleResults : props.recent).map((session) => (
-                <button
-                  key={session.sessionId}
-                  onClick={() => onOpenSession(
-                    { id: session.sessionId, summary: session.sessionTitle, __provider: session.provider as ProjectSession['__provider'] },
-                    session.projectId || '',
-                  )}
-                >
-                  <MessageCircle size={17} />
-                  <span>{session.sessionTitle}<small>{session.projectDisplayName}</small></span>
-                </button>
-              ))}
-              {props.searchResults?.results.map((project) => project.sessions.flatMap((session) => session.matches.map((match, index) => (
-                <button
-                  key={`content-${session.sessionId}-${index}`}
-                  onClick={() => onOpenSession(
-                    { id: session.sessionId, summary: session.sessionSummary, __provider: (session.provider || 'claude') as ProjectSession['__provider'],
-                      __searchQuery: props.searchFilter, __searchTargetSnippet: match.snippet, __searchTargetTimestamp: match.timestamp,
-                      __searchTargetMessageUuid: match.messageUuid, __searchTargetRole: match.role,
-                      __searchTargetRequest: crypto.randomUUID() },
-                    project.projectId || '',
-                  )}
-                >
-                  <Search size={17} />
-                  <span>{session.sessionSummary}<small>{match.snippet}</small></span>
-                </button>
-              ))))}
-            </>
-          )}
+      <DialogContent ref={dialogOuterRef} className="workspace-search-dialog">
+        <div ref={dialogInnerRef}>
+          <DialogTitle>{t('workspace.searchDialog.title')}</DialogTitle>
+          <div className="workspace-search-input">
+            <Search size={19} />
+            <input
+              autoFocus
+              aria-label={t('workspace.searchDialog.title')}
+              placeholder={t('workspace.searchDialog.placeholder')}
+              value={props.searchFilter}
+              onChange={(event) => props.onSearch(event.target.value)}
+            />
+          </div>
+          <div className="workspace-search-scopes">
+            {scopes.map(([mode, label]) => (
+              <button key={mode} aria-pressed={props.searchMode === mode} onClick={() => props.onSearchMode(mode)}>{label}</button>
+            ))}
+          </div>
+          <div className="workspace-search-results" ref={resultsRef}>
+            {props.searchMode === 'projects' && projects.map((project) => (
+              <button key={project.projectId} onClick={() => { onOpenChange(false); props.list.onNewSession(project); }}>
+                <Folder size={17} />
+                <span>{project.displayName}<small>{project.fullPath}</small></span>
+              </button>
+            ))}
+            {props.searchMode === 'conversations' && (
+              <>
+                {props.isSearching && <p role="status">{t('workspace.searchDialog.searching')}</p>}
+                {(props.searchFilter.trim().length >= 2 ? titleResults : props.recent).map((session) => (
+                  <button
+                    key={session.sessionId}
+                    onClick={() => onOpenSession(
+                      { id: session.sessionId, summary: session.sessionTitle, __provider: session.provider as ProjectSession['__provider'] },
+                      session.projectId || '',
+                    )}
+                  >
+                    <MessageCircle size={17} />
+                    <span>{session.sessionTitle}<small>{session.projectDisplayName}</small></span>
+                  </button>
+                ))}
+                {props.searchResults?.results.map((project) => project.sessions.flatMap((session) => session.matches.map((match, index) => (
+                  <button
+                    key={`content-${session.sessionId}-${index}`}
+                    onClick={() => onOpenSession(
+                      { id: session.sessionId, summary: session.sessionSummary, __provider: (session.provider || 'claude') as ProjectSession['__provider'],
+                        __searchQuery: props.searchFilter, __searchTargetSnippet: match.snippet, __searchTargetTimestamp: match.timestamp,
+                        __searchTargetMessageUuid: match.messageUuid, __searchTargetRole: match.role,
+                        __searchTargetRequest: crypto.randomUUID() },
+                      project.projectId || '',
+                    )}
+                  >
+                    <Search size={17} />
+                    <span>{session.sessionSummary}<small>{match.snippet}</small></span>
+                  </button>
+                ))))}
+              </>
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>

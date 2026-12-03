@@ -204,8 +204,14 @@ export const sessionMessagesUrl = (
 const fileContentPath = (projectId: string, filePath: string) =>
   `/api/file-tree/projects/${projectId}/files/content${query({ path: filePath })}`;
 
-const pluginAssetPath = (pluginName: string, assetFile: string) =>
-  `/api/plugins/${encodeURIComponent(pluginName)}/assets/${encodeURIComponent(assetFile)}`;
+const pluginAssetPath = (pluginName: string, assetFile: string, version?: string) => {
+  const encodedPath = assetFile
+    .replace(/^\/+/, '')
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/');
+  return `/api/plugins/${encodeURIComponent(pluginName)}/assets/${encodedPath}${version ? query({ v: version }) : ''}`;
+};
 
 // ─── API endpoints ──────────────────────────────────────────────────────────
 // Every `/api/...` path the frontend talks to is declared here; components
@@ -785,9 +791,10 @@ export const api = {
       put(`/api/plugins/${encodeURIComponent(pluginName)}/public-appearance`, payload),
     clearPublicAppearance: (pluginName: string) =>
       del(`/api/plugins/${encodeURIComponent(pluginName)}/public-appearance`),
-    // Plugin bundles/icons are fetched with auth headers and handed to the
-    // browser as blobs, so a bare asset URL is never requested unauthenticated.
-    asset: (pluginName: string, assetFile: string) => get(pluginAssetPath(pluginName, assetFile)),
+    // Plugin bundles/icons/fonts are fetched with auth headers and handed to the
+    // browser as blobs or ArrayBuffers, so a bare asset URL is never requested unauthenticated.
+    asset: (pluginName: string, assetFile: string, options?: { version?: string }) =>
+      get(pluginAssetPath(pluginName, assetFile, options?.version)),
     // Exposed so the icon cache can key on the resolved asset path.
     assetUrl: pluginAssetPath,
     rpc: (pluginName: string, method: string, path: string, body?: unknown) =>

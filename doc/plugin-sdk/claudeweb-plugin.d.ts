@@ -9,6 +9,44 @@
 
 export type PluginSlot = 'tab' | 'background' | 'overlay' | 'settings';
 
+export type PluginFontTarget = 'ui' | 'chat';
+
+export type PluginFontFallback = 'serif' | 'sans-serif' | 'monospace' | 'system-ui';
+
+export type PluginFontStyle = 'normal' | 'italic' | 'oblique';
+
+export type PluginFontDisplay = 'auto' | 'block' | 'swap' | 'fallback' | 'optional';
+
+export type PluginFontFaceSpec = {
+  /** Relative path to a `.woff2`, `.woff`, `.ttf`, or `.otf` file inside the plugin directory (or `blob:` / plugin media URL for runtime registration). */
+  src: string;
+  /** CSS `font-weight` descriptor (e.g. `"400"`, `"700"`, or variable range `"100 900"`). Defaults to `"400"`. */
+  weight?: string | number;
+  /** CSS `font-style` descriptor. Defaults to `"normal"`. */
+  style?: PluginFontStyle;
+  /** Optional CSS `unicode-range` descriptor (e.g. `"U+4E00-9FFF"`). */
+  unicodeRange?: string;
+  /** CSS `font-display` descriptor. Defaults to `"swap"`. */
+  display?: PluginFontDisplay;
+};
+
+export type PluginFontManifestEntry = {
+  /** Unique font identifier within this plugin (`^[a-zA-Z0-9_-]{1,64}$`). */
+  id: string;
+  /** Display label shown in Settings -> Appearance -> Fonts. */
+  label: string;
+  /** CSS `font-family` name registered via the browser `FontFace` API. */
+  family: string;
+  /** Dropdowns where this font should appear (`["ui", "chat"]` by default). */
+  targets?: PluginFontTarget[];
+  /** Generic fallback family appended after the plugin font (`"serif"` when chat-only, otherwise `"sans-serif"`). */
+  fallback?: PluginFontFallback;
+  /** One or more font face files (`.woff2`, `.woff`, `.ttf`, `.otf`) bundled in the plugin repository. */
+  faces: PluginFontFaceSpec[];
+};
+
+export type PluginFontRegistration = PluginFontManifestEntry;
+
 export type PluginPanelMode = 'drawer' | 'modal';
 
 export type PluginPanelConfig = {
@@ -42,11 +80,14 @@ export type PluginManifestV2 = {
   author?: string;
   icon?: string;
   type?: 'module' | 'react';
-  slot?: PluginSlot;
+  slot?: PluginSlot | null;
   slots?: PluginSlot[];
+  /** Declarative custom fonts contributed to Settings -> Appearance -> Fonts (`fonts-v1`). */
+  fonts?: PluginFontManifestEntry[];
   panel?: PluginPanelConfig;
   publicAppearance?: boolean;
-  entry: string;
+  /** Required when any UI slot is declared; optional for pure declarative font-pack plugins. */
+  entry?: string | null;
   server?: string | null;
   build?: PluginBuildConfig;
   permissions?: string[];
@@ -203,6 +244,12 @@ export type PluginHostApi = {
   style: {
     set: (id: string, cssText: string) => void;
     remove: (id: string) => void;
+    clearAll: () => void;
+  };
+  /** Dynamically registers custom fonts into Settings -> Appearance -> Fonts (`fonts-v1`), auto-cleaned on deactivate. */
+  fonts: {
+    register: (font: PluginFontRegistration) => () => void;
+    unregister: (id: string) => void;
     clearAll: () => void;
   };
   /** Provided ONLY to the single currently active `background` plugin. */

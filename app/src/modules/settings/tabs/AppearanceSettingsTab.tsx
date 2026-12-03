@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useUiPreferences, useSetUiPreference } from '@/shared/context/UiPreferencesContext';
@@ -7,23 +8,28 @@ import type { TranscriptAppearance, CodeEditorSettingsState, ProjectSortOrder } 
 import ThemeCards from '@/modules/settings/ThemeCards';
 import { useClaudeDesktopStatus } from '@/modules/claude-desktop';
 import { LanguageSelector } from '@/modules/i18n';
+import { useAvailablePluginFonts } from '@/modules/plugins';
+import { MenuSelect } from '@/modules/scheduled-tasks';
 import SettingsCard from '@/modules/settings/SettingsCard';
 import SettingsRow from '@/modules/settings/SettingsRow';
 import SettingsSection from '@/modules/settings/SettingsSection';
 import SettingsToggle from '@/modules/settings/SettingsToggle';
 import {
   CHAT_FONTS,
+  DEFAULT_CHAT_FONT,
+  DEFAULT_UI_FONT,
   UI_FONTS,
   useWorkspaceFonts,
   writeWorkspaceFonts,
 } from '@/shared/workspacePreferences';
-import type { ChatFont, UiFont } from '@/shared/workspacePreferences';
+import type { BuiltinChatFont, BuiltinUiFont, ChatFont, UiFont } from '@/shared/workspacePreferences';
 
 // Like Claude Code's default transcript view, mapped onto the two transcript preferences.
 const TRANSCRIPT_VIEWS = ['normal', 'thinking', 'verbose'] as const;
 type TranscriptView = (typeof TRANSCRIPT_VIEWS)[number];
 
-const FONT_SELECT_CLASS = 'w-full touch-manipulation rounded-lg border border-input bg-card p-2.5 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary sm:w-48';
+const FONT_SELECT_CLASS = 'w-full sm:w-48';
+const CODE_FONT_SIZES = ['10', '11', '12', '13', '14', '15', '16', '18', '20'] as const;
 
 // Clawd's switches, in the order they are shown; their text is under appearanceSettings.clawd.<key>.
 const CLAWD_TOGGLES = [
@@ -59,12 +65,56 @@ export default function AppearanceSettingsTab({
   const setPreference = useSetUiPreference();
   const desktopStatus = useClaudeDesktopStatus();
   const fonts = useWorkspaceFonts();
+  const availablePluginFonts = useAvailablePluginFonts();
+  const uiPluginFonts = useMemo(
+    () => availablePluginFonts.filter((font) => font.targets.includes('ui')),
+    [availablePluginFonts],
+  );
+  const chatPluginFonts = useMemo(
+    () => availablePluginFonts.filter((font) => font.targets.includes('chat')),
+    [availablePluginFonts],
+  );
+  const uiDuplicateLabels = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const font of uiPluginFonts) counts.set(font.label, (counts.get(font.label) ?? 0) + 1);
+    return new Set([...counts.entries()].filter(([, count]) => count > 1).map(([label]) => label));
+  }, [uiPluginFonts]);
+  const chatDuplicateLabels = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const font of chatPluginFonts) counts.set(font.label, (counts.get(font.label) ?? 0) + 1);
+    return new Set([...counts.entries()].filter(([, count]) => count > 1).map(([label]) => label));
+  }, [chatPluginFonts]);
+  const selectedUiFont: UiFont = (
+    (UI_FONTS as readonly string[]).includes(fonts.uiFont)
+    || uiPluginFonts.some((font) => font.id === fonts.uiFont)
+  ) ? fonts.uiFont : DEFAULT_UI_FONT as BuiltinUiFont;
+  const selectedChatFont: ChatFont = (
+    (CHAT_FONTS as readonly string[]).includes(fonts.chatFont)
+    || chatPluginFonts.some((font) => font.id === fonts.chatFont)
+  ) ? fonts.chatFont : DEFAULT_CHAT_FONT as BuiltinChatFont;
   const reading = useTranscriptAppearance();
   const transcriptView: TranscriptView = !preferences.showThinking ? 'normal' : preferences.showRawParameters ? 'verbose' : 'thinking';
   const setTranscriptView = (view: TranscriptView) => {
     setPreference('showThinking', view !== 'normal');
     setPreference('showRawParameters', view === 'verbose');
   };
+  const pluginGroup = t('appearanceSettings.fonts.pluginGroup', { defaultValue: 'Plugin fonts' });
+  const uiFontOptions = [
+    ...UI_FONTS.map((font) => ({ value: font as UiFont, label: t(`appearanceSettings.fonts.ui.${font}`) })),
+    ...uiPluginFonts.map((font) => ({
+      value: font.id as UiFont,
+      label: uiDuplicateLabels.has(font.label) ? `${font.label} (${font.pluginDisplayName})` : font.label,
+      group: pluginGroup,
+    })),
+  ];
+  const chatFontOptions = [
+    ...CHAT_FONTS.map((font) => ({ value: font as ChatFont, label: t(`appearanceSettings.fonts.chat.${font}`) })),
+    ...chatPluginFonts.map((font) => ({
+      value: font.id as ChatFont,
+      label: chatDuplicateLabels.has(font.label) ? `${font.label} (${font.pluginDisplayName})` : font.label,
+      group: pluginGroup,
+    })),
+  ];
 
   return (
     <div className="space-y-6">
@@ -95,32 +145,28 @@ export default function AppearanceSettingsTab({
             label={t('appearanceSettings.fonts.ui.label')}
             description={t('appearanceSettings.fonts.ui.description')}
           >
-            <select
-              value={fonts.uiFont}
-              onChange={(event) => writeWorkspaceFonts({ uiFont: event.target.value as UiFont })}
+            <MenuSelect
+              value={selectedUiFont}
+              options={uiFontOptions}
+              onChange={(value) => writeWorkspaceFonts({ uiFont: value })}
               className={FONT_SELECT_CLASS}
-              aria-label={t('appearanceSettings.fonts.ui.label')}
-            >
-              {UI_FONTS.map((font) => (
-                <option key={font} value={font}>{t(`appearanceSettings.fonts.ui.${font}`)}</option>
-              ))}
-            </select>
+              align="end"
+              ariaLabel={t('appearanceSettings.fonts.ui.label')}
+            />
           </SettingsRow>
 
           <SettingsRow
             label={t('appearanceSettings.fonts.chat.label')}
             description={t('appearanceSettings.fonts.chat.description')}
           >
-            <select
-              value={fonts.chatFont}
-              onChange={(event) => writeWorkspaceFonts({ chatFont: event.target.value as ChatFont })}
+            <MenuSelect
+              value={selectedChatFont}
+              options={chatFontOptions}
+              onChange={(value) => writeWorkspaceFonts({ chatFont: value })}
               className={FONT_SELECT_CLASS}
-              aria-label={t('appearanceSettings.fonts.chat.label')}
-            >
-              {CHAT_FONTS.map((font) => (
-                <option key={font} value={font}>{t(`appearanceSettings.fonts.chat.${font}`)}</option>
-              ))}
-            </select>
+              align="end"
+              ariaLabel={t('appearanceSettings.fonts.chat.label')}
+            />
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>
@@ -134,17 +180,16 @@ export default function AppearanceSettingsTab({
             ['width', ['narrow', 'standard', 'wide']],
           ] as const).map(([key, options]) => (
             <SettingsRow key={key} label={t('appearanceSettings.reading.' + key)}>
-              <select className={FONT_SELECT_CLASS} aria-label={t('appearanceSettings.reading.' + key)}
-                value={reading[key]} onChange={event => writeTranscriptAppearance({ [key]: event.target.value } as Partial<TranscriptAppearance>)}>
-                {options.map(value => <option key={value} value={value}>{t('appearanceSettings.reading.options.' + value)}</option>)}
-              </select>
+              <MenuSelect className={FONT_SELECT_CLASS} align="end" ariaLabel={t('appearanceSettings.reading.' + key)}
+                value={reading[key] as string}
+                onChange={value => writeTranscriptAppearance({ [key]: value } as Partial<TranscriptAppearance>)}
+                options={options.map(value => ({ value, label: t('appearanceSettings.reading.options.' + value) }))} />
             </SettingsRow>
           ))}
           <SettingsRow label={t('appearanceSettings.transcriptView.label')} description={t(`appearanceSettings.transcriptView.${transcriptView}Description`)}>
-            <select className={FONT_SELECT_CLASS} aria-label={t('appearanceSettings.transcriptView.label')}
-              value={transcriptView} onChange={event => setTranscriptView(event.target.value as TranscriptView)}>
-              {TRANSCRIPT_VIEWS.map(view => <option key={view} value={view}>{t(`appearanceSettings.transcriptView.${view}`)}</option>)}
-            </select>
+            <MenuSelect className={FONT_SELECT_CLASS} align="end" ariaLabel={t('appearanceSettings.transcriptView.label')}
+              value={transcriptView} onChange={setTranscriptView}
+              options={TRANSCRIPT_VIEWS.map(view => ({ value: view, label: t(`appearanceSettings.transcriptView.${view}`) }))} />
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>
@@ -165,14 +210,17 @@ export default function AppearanceSettingsTab({
             label={t('appearanceSettings.projectSorting.label')}
             description={t('appearanceSettings.projectSorting.description')}
           >
-            <select
+            <MenuSelect<ProjectSortOrder>
               value={projectSortOrder}
-              onChange={(event) => onProjectSortOrderChange(event.target.value as ProjectSortOrder)}
-              className="w-full touch-manipulation rounded-lg border border-input bg-card p-2.5 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary sm:w-36"
-            >
-              <option value="name">{t('appearanceSettings.projectSorting.alphabetical')}</option>
-              <option value="date">{t('appearanceSettings.projectSorting.recentActivity')}</option>
-            </select>
+              onChange={onProjectSortOrderChange}
+              className="w-full sm:w-36"
+              align="end"
+              ariaLabel={t('appearanceSettings.projectSorting.label')}
+              options={[
+                { value: 'name', label: t('appearanceSettings.projectSorting.alphabetical') },
+                { value: 'date', label: t('appearanceSettings.projectSorting.recentActivity') },
+              ]}
+            />
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>
@@ -216,21 +264,14 @@ export default function AppearanceSettingsTab({
             label={t('appearanceSettings.codeEditor.fontSize.label')}
             description={t('appearanceSettings.codeEditor.fontSize.description')}
           >
-            <select
+            <MenuSelect
               value={codeEditorSettings.fontSize}
-              onChange={(event) => onCodeEditorFontSizeChange(event.target.value)}
-              className="w-full touch-manipulation rounded-lg border border-input bg-card p-2.5 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary sm:w-28"
-            >
-              <option value="10">10px</option>
-              <option value="11">11px</option>
-              <option value="12">12px</option>
-              <option value="13">13px</option>
-              <option value="14">14px</option>
-              <option value="15">15px</option>
-              <option value="16">16px</option>
-              <option value="18">18px</option>
-              <option value="20">20px</option>
-            </select>
+              onChange={onCodeEditorFontSizeChange}
+              className="w-full sm:w-28"
+              align="end"
+              ariaLabel={t('appearanceSettings.codeEditor.fontSize.label')}
+              options={CODE_FONT_SIZES.map((size) => ({ value: size, label: `${size}px` }))}
+            />
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>

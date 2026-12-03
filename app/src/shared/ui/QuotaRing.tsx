@@ -37,6 +37,18 @@ function useQuotaLabel() {
 /** The plan name as the plugin reports it, capitalised for display ("pro" -> "Pro"). */
 const planName = (plan: string | null) => (plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : null);
 
+type Seat = 'standard' | 'premium';
+
+/**
+ * "Plan usage limits · Team · Standard seat": the plan from the usage plugin, then the Team or
+ * Enterprise seat from the Claude sign-in, worded as in the account menu.
+ */
+function usePlanHeading(plan: string | null, seat: Seat | null | undefined) {
+  const { t } = useTranslation('common');
+  const parts = [planName(plan), seat ? t(`workspace.account.subscription.${seat}`, { ns: 'sidebar' }) : null].filter(Boolean);
+  return [t('workspace.quota.planTitle'), ...parts].join(' · ');
+}
+
 /**
  * One row per quota window: its name, when it resets and how much is used,
  * over a bar. `exact` spells the reset out in full (the Settings page); the
@@ -97,9 +109,14 @@ function QuotaNotes({ showLoading = true }: { showLoading?: boolean }) {
 /**
  * Used by chat's composer for the live subscription quota; an unknown value
  * never becomes a made-up percentage. Clicking it opens the plan's limits in
- * a popover above it; "See all" opens Settings > Usage.
+ * a popover above it; "See all" opens Settings > Usage. `onOpenChange` lets the caller look up
+ * the `seat` only while the popover is open.
  */
-export function QuotaRing({ onSeeAll }: { onSeeAll?: () => void }) {
+export function QuotaRing({ onSeeAll, seat, onOpenChange }: {
+  onSeeAll?: () => void;
+  seat?: Seat | null;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { t } = useTranslation('common');
   const quota = useSubscriptionQuota();
   const quotaLabel = useQuotaLabel();
@@ -111,7 +128,8 @@ export function QuotaRing({ onSeeAll }: { onSeeAll?: () => void }) {
   const label = percent === null
     ? (quota.loading ? t('workspace.quota.loading') : t('workspace.quota.unavailable'))
     : t(quota.stale ? 'workspace.quota.ringStale' : 'workspace.quota.ring', { window: quotaLabel(limit), percent: percent.toFixed(0) });
-  const plan = planName(quota.plan);
+  const heading = usePlanHeading(quota.plan, seat);
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -160,7 +178,7 @@ export function QuotaRing({ onSeeAll }: { onSeeAll?: () => void }) {
       {isPresent && (
         <div {...presenceProps} className="workspace-quota-popover motion-surface" role="dialog" aria-label={t('workspace.quota.planTitle')}>
           <div className="workspace-quota-popover-head">
-            <span>{plan ? `${t('workspace.quota.planTitle')} · ${plan}` : t('workspace.quota.planTitle')}</span>
+            <span>{heading}</span>
             {onSeeAll && (
               <button type="button" onClick={() => { setOpen(false); onSeeAll(); }}>
                 {t('workspace.quota.seeAll')}
@@ -176,15 +194,19 @@ export function QuotaRing({ onSeeAll }: { onSeeAll?: () => void }) {
   );
 }
 
-/** Used by Settings > Usage: every quota window with its exact reset time, and a manual refresh. */
-export function QuotaDetails() {
+/**
+ * Used by Settings > Usage and the Code home's Limits tab: every quota window with its exact
+ * reset time, and a manual refresh. `seat` (a Team or Enterprise seat, from the Claude sign-in)
+ * is named after the plan, worded as in the account menu.
+ */
+export function QuotaDetails({ seat }: { seat?: Seat | null } = {}) {
   const { t } = useTranslation('common');
   const quota = useSubscriptionQuota();
-  const plan = planName(quota.plan);
+  const heading = usePlanHeading(quota.plan, seat);
 
   return (
     <div className="workspace-quota-details">
-      {plan && <p className="workspace-quota-plan">{t('workspace.quota.planTitle')} · {plan}</p>}
+      {(quota.plan || seat) && <p className="workspace-quota-plan">{heading}</p>}
       <QuotaBars limits={quota.limits} exact />
       <QuotaNotes />
       <p className="workspace-quota-note">{t('workspace.quota.refreshNote')}</p>

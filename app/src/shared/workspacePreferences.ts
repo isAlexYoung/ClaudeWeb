@@ -14,8 +14,13 @@ import {
  * never sent to Claude and has nothing to do with the Claude Desktop profile.
  */
 
-export type UiFont = 'inter' | 'system';
-export type ChatFont = 'serif' | 'sans' | 'system';
+export type BuiltinUiFont = 'inter' | 'system';
+export type BuiltinChatFont = 'serif' | 'sans' | 'system';
+/** Namespaced identifier for a font provided by an installed plugin: `plugin:<pluginName>:<fontId>`. */
+export type PluginFontId = `plugin:${string}:${string}`;
+
+export type UiFont = BuiltinUiFont | PluginFontId;
+export type ChatFont = BuiltinChatFont | PluginFontId;
 
 export type WorkspaceFonts = {
   uiFont: UiFont;
@@ -28,9 +33,18 @@ export type WorkspaceProfile = {
   avatar: string | null;
 };
 
-export const UI_FONTS: UiFont[] = ['inter', 'system'];
-export const CHAT_FONTS: ChatFont[] = ['serif', 'sans', 'system'];
+export const UI_FONTS: BuiltinUiFont[] = ['inter', 'system'];
+export const CHAT_FONTS: BuiltinChatFont[] = ['serif', 'sans', 'system'];
+export const DEFAULT_UI_FONT: BuiltinUiFont = 'inter';
+export const DEFAULT_CHAT_FONT: BuiltinChatFont = 'serif';
 export const MAX_DISPLAY_NAME_LENGTH = 40;
+
+const PLUGIN_FONT_ID_PATTERN = /^plugin:[a-zA-Z0-9_-]{1,64}:[a-zA-Z0-9_-]{1,64}$/;
+
+/** Checks whether a stored font selection references a plugin-provided font. */
+export function isPluginFontId(value: unknown): value is PluginFontId {
+  return typeof value === 'string' && PLUGIN_FONT_ID_PATTERN.test(value);
+}
 
 /**
  * A stored avatar is the 160px image the settings page produced; anything far
@@ -38,18 +52,26 @@ export const MAX_DISPLAY_NAME_LENGTH = 40;
  */
 const MAX_AVATAR_DATA_URL_LENGTH = 400_000;
 
-const DEFAULT_FONTS: WorkspaceFonts = { uiFont: 'inter', chatFont: 'serif' };
+const DEFAULT_FONTS: WorkspaceFonts = { uiFont: DEFAULT_UI_FONT, chatFont: DEFAULT_CHAT_FONT };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => (
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+);
+
+const isValidUiFont = (value: unknown): value is UiFont => (
+  (UI_FONTS as readonly unknown[]).includes(value) || isPluginFontId(value)
+);
+
+const isValidChatFont = (value: unknown): value is ChatFont => (
+  (CHAT_FONTS as readonly unknown[]).includes(value) || isPluginFontId(value)
 );
 
 export function readWorkspaceFonts(): WorkspaceFonts {
   const stored = readUserPreference<unknown>('workspaceFonts', null);
   const record = isRecord(stored) ? stored : {};
   return {
-    uiFont: UI_FONTS.includes(record.uiFont as UiFont) ? record.uiFont as UiFont : DEFAULT_FONTS.uiFont,
-    chatFont: CHAT_FONTS.includes(record.chatFont as ChatFont) ? record.chatFont as ChatFont : DEFAULT_FONTS.chatFont,
+    uiFont: isValidUiFont(record.uiFont) ? record.uiFont : DEFAULT_FONTS.uiFont,
+    chatFont: isValidChatFont(record.chatFont) ? record.chatFont : DEFAULT_FONTS.chatFont,
   };
 }
 
@@ -87,6 +109,14 @@ export const useWorkspaceProfile = (): WorkspaceProfile => usePreferenceValue(re
 
 /** Puts the chosen fonts on <html>, where workspace-theme.css turns them into font stacks. */
 export function applyWorkspaceFonts(fonts: WorkspaceFonts): void {
-  document.documentElement.dataset.uiFont = fonts.uiFont;
-  document.documentElement.dataset.chatFont = fonts.chatFont;
+  const root = document.documentElement;
+  root.dataset.uiFont = fonts.uiFont;
+  root.dataset.chatFont = fonts.chatFont;
+  // Built-in selections rely on workspace-theme.css rules; clear any prior plugin font override immediately.
+  if (!isPluginFontId(fonts.uiFont)) {
+    root.style.removeProperty('--workspace-ui-font');
+  }
+  if (!isPluginFontId(fonts.chatFont)) {
+    root.style.removeProperty('--workspace-chat-font');
+  }
 }

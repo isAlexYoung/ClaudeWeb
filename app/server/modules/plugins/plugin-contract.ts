@@ -14,6 +14,7 @@ export const HOST_CAPABILITIES = [
   'public-appearance-v1',
   'style-manager',
   'surface-wallpaper-vars',
+  'fonts-v1',
 ] as const;
 
 export type HostCapability = (typeof HOST_CAPABILITIES)[number];
@@ -156,3 +157,260 @@ export type PublicAppearanceState = {
 export type StoredPublicAppearanceState = PublicAppearanceState & {
   ownerPlugin: string | null;
 };
+
+export const ALLOWED_PLUGIN_FONT_TARGETS = ['ui', 'chat'] as const;
+export type PluginFontTarget = (typeof ALLOWED_PLUGIN_FONT_TARGETS)[number];
+
+export const ALLOWED_PLUGIN_FONT_FALLBACKS = ['serif', 'sans-serif', 'monospace', 'system-ui'] as const;
+export type PluginFontFallback = (typeof ALLOWED_PLUGIN_FONT_FALLBACKS)[number];
+
+export const ALLOWED_PLUGIN_FONT_STYLES = ['normal', 'italic', 'oblique'] as const;
+export type PluginFontStyle = (typeof ALLOWED_PLUGIN_FONT_STYLES)[number];
+
+export const ALLOWED_PLUGIN_FONT_DISPLAYS = ['auto', 'block', 'swap', 'fallback', 'optional'] as const;
+export type PluginFontDisplay = (typeof ALLOWED_PLUGIN_FONT_DISPLAYS)[number];
+
+export const SAFE_FONT_EXT_TO_MIME: Record<string, string> = {
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+};
+
+export type PluginFontFaceSpec = {
+  src: string;
+  weight: string;
+  style: PluginFontStyle;
+  unicodeRange?: string;
+  display: PluginFontDisplay;
+};
+
+export type PluginFontManifestEntry = {
+  id: string;
+  label: string;
+  family: string;
+  targets: PluginFontTarget[];
+  fallback: PluginFontFallback;
+  faces: PluginFontFaceSpec[];
+};
+
+const MAX_PLUGIN_FONTS = 16;
+const MAX_PLUGIN_FONT_FACES = 32;
+const FONT_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
+const RESERVED_CSS_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer', 'default']);
+const UNICODE_RANGE_TOKEN_PATTERN = /^U\+[0-9A-Fa-f?]{1,6}(?:-[0-9A-Fa-f]{1,6})?$/;
+
+/** Returns the standard MIME type if the path ends with a supported web font extension. */
+export function getSafeFontMimeByPath(filePath: string): string | null {
+  if (typeof filePath !== 'string') return null;
+  const trimmed = filePath.trim().toLowerCase();
+  for (const [ext, mimeType] of Object.entries(SAFE_FONT_EXT_TO_MIME)) {
+    if (trimmed.endsWith(ext) && trimmed.length > ext.length) {
+      return mimeType;
+    }
+  }
+  return null;
+}
+
+/** Validates that a CSS font-family name cannot break out of a quoted font-family declaration. */
+export function isSafeFontFamilyName(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 80) return false;
+  if (/[;{}()"'\\<>/*:,\x00-\x1f\x7f]/.test(trimmed)) return false;
+  if (RESERVED_CSS_KEYWORDS.has(trimmed.toLowerCase())) return false;
+  return true;
+}
+
+/** Validates and normalizes a CSS font-weight descriptor (single weight, variable range, or keyword). */
+export function normalizePluginFontWeight(value: unknown): string | null {
+  if (value === undefined || value === null || value === '') return '400';
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value) || value < 1 || value > 1000) return null;
+    return String(Math.round(value));
+  }
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim().replace(/\s+/g, ' ');
+  if (trimmed === 'normal' || trimmed === 'bold') return trimmed;
+  const parts = trimmed.split(' ');
+  if (parts.length !== 1 && parts.length !== 2) return null;
+  const nums = parts.map((part) => (/^\d{1,4}$/.test(part) ? Number.parseInt(part, 10) : Number.NaN));
+  if (nums.some((n) => !Number.isFinite(n) || n < 1 || n > 1000)) return null;
+  if (nums.length === 2 && nums[0]! > nums[1]!) return null;
+  return nums.join(' ');
+}
+
+/** Validates a CSS unicode-range descriptor string (comma-separated U+XXXX[-YYYY] tokens). */
+export function isSafeUnicodeRange(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+  const tokens = trimmed.split(',').map((token) => token.trim());
+  return tokens.length > 0 && tokens.every((token) => UNICODE_RANGE_TOKEN_PATTERN.test(token));
+}
+
+function isSafeRelativeFontSrc(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (
+    !trimmed
+    || trimmed.includes('..')
+    || trimmed.includes('\\')
+    || trimmed.startsWith('/')
+    || /^[a-zA-Z]:/.test(trimmed)
+    || /[\x00-\x1f\x7f]/.test(trimmed)
+  ) {
+    return false;
+  }
+  return getSafeFontMimeByPath(trimmed) !== null;
+}
+
+/** Validates and normalizes `manifest.fonts` declarations for the `fonts-v1` SDK capability. */
+export function validateAndNormalizeManifestFonts(
+  rawFonts: unknown,
+): { valid: true; fonts: PluginFontManifestEntry[] } | { valid: false; error: string } {
+  if (rawFonts === undefined || rawFonts === null) {
+    return { valid: true, fonts: [] };
+  }
+  if (!Array.isArray(rawFonts)) {
+    return { valid: false, error: 'fonts must be an array of font declarations' };
+  }
+  if (rawFonts.length > MAX_PLUGIN_FONTS) {
+    return { valid: false, error: `fonts cannot declare more than ${MAX_PLUGIN_FONTS} font entries` };
+  }
+
+  const seenIds = new Set<string>();
+  const normalized: PluginFontManifestEntry[] = [];
+
+  for (let i = 0; i < rawFonts.length; i++) {
+    const entry = rawFonts[i];
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      return { valid: false, error: `fonts[${i}] must be an object` };
+    }
+    const raw = entry as Record<string, unknown>;
+
+    if (typeof raw.id !== 'string' || !FONT_ID_PATTERN.test(raw.id)) {
+      return {
+        valid: false,
+        error: `fonts[${i}].id must be 1-64 characters of letters, numbers, hyphens, or underscores`,
+      };
+    }
+    if (seenIds.has(raw.id)) {
+      return { valid: false, error: `Duplicate font id "${raw.id}" in manifest.fonts` };
+    }
+    seenIds.add(raw.id);
+
+    if (typeof raw.label !== 'string') {
+      return { valid: false, error: `fonts[${i}].label must be a non-empty string` };
+    }
+    const label = raw.label.trim();
+    if (!label || label.length > 80 || /[\x00-\x1f\x7f]/.test(label)) {
+      return { valid: false, error: `fonts[${i}].label must be 1-80 printable characters` };
+    }
+
+    if (!isSafeFontFamilyName(raw.family)) {
+      return { valid: false, error: `fonts[${i}].family must be a safe CSS font-family name` };
+    }
+    const family = raw.family.trim();
+
+    let targets: PluginFontTarget[];
+    if (raw.targets === undefined) {
+      targets = ['ui', 'chat'];
+    } else {
+      if (!Array.isArray(raw.targets) || raw.targets.length === 0) {
+        return { valid: false, error: `fonts[${i}].targets must be a non-empty array of "ui" and/or "chat"` };
+      }
+      const dedupedTargets = new Set<PluginFontTarget>();
+      for (const target of raw.targets) {
+        if (typeof target !== 'string' || !(ALLOWED_PLUGIN_FONT_TARGETS as readonly string[]).includes(target)) {
+          return { valid: false, error: `Invalid font target "${String(target)}" in fonts[${i}].targets` };
+        }
+        dedupedTargets.add(target as PluginFontTarget);
+      }
+      targets = [...dedupedTargets];
+    }
+
+    let fallback: PluginFontFallback;
+    if (raw.fallback === undefined) {
+      fallback = targets.length === 1 && targets[0] === 'chat' ? 'serif' : 'sans-serif';
+    } else if (typeof raw.fallback === 'string' && (ALLOWED_PLUGIN_FONT_FALLBACKS as readonly string[]).includes(raw.fallback)) {
+      fallback = raw.fallback as PluginFontFallback;
+    } else {
+      return {
+        valid: false,
+        error: `fonts[${i}].fallback must be one of: ${ALLOWED_PLUGIN_FONT_FALLBACKS.join(', ')}`,
+      };
+    }
+
+    if (!Array.isArray(raw.faces) || raw.faces.length === 0 || raw.faces.length > MAX_PLUGIN_FONT_FACES) {
+      return {
+        valid: false,
+        error: `fonts[${i}].faces must contain between 1 and ${MAX_PLUGIN_FONT_FACES} font face definitions`,
+      };
+    }
+
+    const faces: PluginFontFaceSpec[] = [];
+    for (let j = 0; j < raw.faces.length; j++) {
+      const faceRaw = raw.faces[j];
+      if (!faceRaw || typeof faceRaw !== 'object' || Array.isArray(faceRaw)) {
+        return { valid: false, error: `fonts[${i}].faces[${j}] must be an object` };
+      }
+      const face = faceRaw as Record<string, unknown>;
+      if (!isSafeRelativeFontSrc(face.src)) {
+        return {
+          valid: false,
+          error: `fonts[${i}].faces[${j}].src must be a safe relative path ending in .woff2, .woff, .ttf, or .otf`,
+        };
+      }
+      const weight = normalizePluginFontWeight(face.weight);
+      if (!weight) {
+        return { valid: false, error: `fonts[${i}].faces[${j}].weight is invalid` };
+      }
+      let style: PluginFontStyle = 'normal';
+      if (face.style !== undefined) {
+        if (typeof face.style !== 'string' || !(ALLOWED_PLUGIN_FONT_STYLES as readonly string[]).includes(face.style)) {
+          return {
+            valid: false,
+            error: `fonts[${i}].faces[${j}].style must be one of: ${ALLOWED_PLUGIN_FONT_STYLES.join(', ')}`,
+          };
+        }
+        style = face.style as PluginFontStyle;
+      }
+      let unicodeRange: string | undefined;
+      if (face.unicodeRange !== undefined && face.unicodeRange !== null && face.unicodeRange !== '') {
+        if (!isSafeUnicodeRange(face.unicodeRange)) {
+          return { valid: false, error: `fonts[${i}].faces[${j}].unicodeRange is invalid` };
+        }
+        unicodeRange = face.unicodeRange.trim();
+      }
+      let display: PluginFontDisplay = 'swap';
+      if (face.display !== undefined) {
+        if (typeof face.display !== 'string' || !(ALLOWED_PLUGIN_FONT_DISPLAYS as readonly string[]).includes(face.display)) {
+          return {
+            valid: false,
+            error: `fonts[${i}].faces[${j}].display must be one of: ${ALLOWED_PLUGIN_FONT_DISPLAYS.join(', ')}`,
+          };
+        }
+        display = face.display as PluginFontDisplay;
+      }
+      faces.push({
+        src: face.src.trim(),
+        weight,
+        style,
+        ...(unicodeRange ? { unicodeRange } : {}),
+        display,
+      });
+    }
+
+    normalized.push({
+      id: raw.id,
+      label,
+      family,
+      targets,
+      fallback,
+      faces,
+    });
+  }
+
+  return { valid: true, fonts: normalized };
+}

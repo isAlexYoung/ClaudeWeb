@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { ChangeEvent } from 'react';
-import { ArrowUp, ChevronDown, Eye, FileText, FolderPlus, List, Loader2, RefreshCw, Search, TableProperties, Upload, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Eye, FileText, FolderPlus, List, Loader2, RefreshCw, Search, TableProperties, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Input } from '@/shared/ui';
@@ -201,7 +201,7 @@ export default function FileTreeHeader({
 
       {currentPath && <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
         <Button variant="ghost" size="sm" className="h-7 w-7 shrink-0 p-0" disabled={!onParentDirectory || operationLoading}
-          onClick={onParentDirectory} title={t('fileTree.parentDirectory')} aria-label={t('fileTree.parentDirectory')}><ArrowUp className="h-3.5 w-3.5" /></Button>
+          onClick={onParentDirectory} title={t('fileTree.parentDirectory')} aria-label={t('fileTree.parentDirectory')}><ArrowLeft className="h-3.5 w-3.5" /></Button>
         <span className="min-w-0 flex-1 truncate" title={currentPath}>{currentPath}</span>
         {onProjectDirectory && <Button variant="ghost" size="sm" className="h-7 shrink-0 text-xs" onClick={onProjectDirectory}>{t('fileTree.backToProject')}</Button>}
       </div>}

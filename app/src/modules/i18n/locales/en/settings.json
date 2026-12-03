@@ -205,6 +205,7 @@
     },
     "fonts": {
       "title": "Fonts",
+      "pluginGroup": "Plugin fonts",
       "ui": {
         "label": "Interface font",
         "description": "Chinese text always uses the system font.",
@@ -691,7 +692,8 @@
     "removePluginData": "Also delete saved plugin data (wallpapers and settings)",
     "safeModeBanner": "Plugin Safe Mode is active — third-party plugins are paused.",
     "safeModeTabBlocked": "Plugin Safe Mode is active. Resume plugins to open this tab.",
-    "exitSafeMode": "Resume plugins"
+    "exitSafeMode": "Resume plugins",
+    "fontsBadge": "fonts"
   },
   "skillsPage": {
     "description": "Manage {{provider}} skills from local files, complete folders, and project-aware locations.",

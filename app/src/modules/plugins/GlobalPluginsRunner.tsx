@@ -4,7 +4,15 @@ import { ShieldAlert } from 'lucide-react';
 
 import { useTheme } from '@/shared/context/ThemeContext';
 import { useWebSocket } from '@/shared/context/WebSocketContext';
+import { useWorkspaceFonts } from '@/shared/workspacePreferences';
 import { usePlugins } from '@/modules/plugins/context/PluginsContext';
+import {
+  applyPluginWorkspaceFontVars,
+  clearPluginWorkspaceFontVars,
+  ensurePluginFontLoaded,
+  type ResolvedPluginFont,
+} from '@/modules/plugins/pluginFonts';
+import { useAvailablePluginFonts } from '@/modules/plugins/useAvailablePluginFonts';
 import {
   applyWallpaperSurfaceVars,
   buildPluginHostContext,
@@ -217,6 +225,8 @@ export default function GlobalPluginsRunner() {
   const { t, i18n } = useTranslation('settings');
   const { isDarkMode, themeMode } = useTheme();
   const { subscribe, connectionStatus } = useWebSocket();
+  const workspaceFonts = useWorkspaceFonts();
+  const availablePluginFonts = useAvailablePluginFonts();
   const {
     plugins,
     hostInfo,
@@ -262,13 +272,27 @@ export default function GlobalPluginsRunner() {
     void refreshPlugins();
   }, [refreshPlugins]);
 
-  // Clear all plugin DOM/surface side effects on sign-out (when ProtectedRoute unmounts this runner).
+  // Clear all plugin DOM/surface/font side effects on sign-out (when ProtectedRoute unmounts this runner).
   useEffect(() => () => {
     activeBackgroundOwnerRef.current = null;
     applyWallpaperSurfaceVars(null);
+    clearPluginWorkspaceFontVars();
     instanceManager.deactivateAll();
     eventBus.clear();
   }, [eventBus, instanceManager]);
+
+  // Apply selected plugin fonts (and load their font files lazily on demand).
+  useEffect(() => {
+    const { uiFont, chatFont } = applyPluginWorkspaceFontVars(workspaceFonts, availablePluginFonts);
+    const selected = new Map<string, ResolvedPluginFont>();
+    if (uiFont) selected.set(uiFont.id, uiFont);
+    if (chatFont) selected.set(chatFont.id, chatFont);
+    for (const font of selected.values()) {
+      void ensurePluginFontLoaded(font).catch((err) => {
+        console.error(`[Plugin:${font.pluginName}] Failed to load font "${font.label}":`, err);
+      });
+    }
+  }, [availablePluginFonts, workspaceFonts]);
 
   // Broadcast theme, locale, route, project, and session changes to every active global plugin.
   useEffect(() => {

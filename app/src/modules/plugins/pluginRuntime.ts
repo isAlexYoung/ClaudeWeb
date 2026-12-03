@@ -1,5 +1,13 @@
 import { api } from '@/shared/api';
 import { getStoredAuthToken } from '@/shared/authToken';
+import {
+  clearAllRuntimePluginFonts,
+  clearRuntimePluginFonts,
+  registerRuntimePluginFont,
+  unloadAllPluginFontFaces,
+  unloadPluginFontFaces,
+  unregisterRuntimePluginFont,
+} from '@/modules/plugins/pluginFonts';
 import type {
   ClaudeWebPluginModule,
   Plugin,
@@ -16,7 +24,7 @@ import type {
 } from '@/shared/types';
 
 export const DEFAULT_HOST_INFO: PluginHostInfo = {
-  version: '2.3.16',
+  version: '2.3.19',
   apiVersion: 2,
   capabilities: [
     'slots:tab',
@@ -29,6 +37,7 @@ export const DEFAULT_HOST_INFO: PluginHostInfo = {
     'public-appearance-v1',
     'style-manager',
     'surface-wallpaper-vars',
+    'fonts-v1',
   ],
   activeBackgroundPlugin: null,
 };
@@ -37,9 +46,16 @@ const SAFE_MODE_STORAGE_KEY = 'claudeweb:plugin-safe-mode';
 const CRASH_GUARD_STORAGE_KEY = 'claudeweb:plugin-boot-guard';
 const PLUGIN_STORAGE_PREFIX = 'cw-plugin:';
 
-/** Returns the normalized slots list for a plugin (falls back to `[plugin.slot]` for v1). */
-export function getPluginSlots(plugin: Pick<Plugin, 'slot' | 'slots'>): PluginSlot[] {
-  if (Array.isArray(plugin.slots) && plugin.slots.length > 0) return plugin.slots;
+/** Returns the normalized slots list for a plugin (returns `[]` for pure font-pack plugins without UI slots). */
+export function getPluginSlots(plugin: Pick<Plugin, 'slot' | 'slots' | 'fonts'>): PluginSlot[] {
+  if (Array.isArray(plugin.slots)) {
+    if (plugin.slots.length > 0) return plugin.slots;
+    if ((Array.isArray(plugin.fonts) && plugin.fonts.length > 0) || plugin.slot === null) {
+      return [];
+    }
+  }
+  if (plugin.slot === null) return [];
+  if (!plugin.slot && Array.isArray(plugin.fonts) && plugin.fonts.length > 0) return [];
   return [plugin.slot || 'tab'];
 }
 
@@ -626,6 +642,19 @@ export function createPluginHostApi(options: CreateHostApiOptions): PluginHostAp
 
     style: styleManager,
 
+    fonts: {
+      register: (font) => {
+        if (signal.aborted) return () => {};
+        return registerRuntimePluginFont(pluginName, plugin.displayName || pluginName, plugin.version || '0.0.0', font);
+      },
+      unregister: (id) => {
+        unregisterRuntimePluginFont(pluginName, id);
+      },
+      clearAll: () => {
+        clearRuntimePluginFonts(pluginName);
+      },
+    },
+
     ...(allowSurface
       ? {
           surface: {
@@ -772,6 +801,8 @@ export function createPluginInstanceManager(): PluginInstanceManager {
     }
     instance.styleManager.clearAll();
     purgePluginStyles(instance.pluginName);
+    clearRuntimePluginFonts(instance.pluginName);
+    unloadPluginFontFaces(instance.pluginName);
   }
 
   return {
@@ -925,6 +956,8 @@ export function createPluginInstanceManager(): PluginInstanceManager {
         teardownInstance(instance);
       } else {
         purgePluginStyles(pluginName);
+        clearRuntimePluginFonts(pluginName);
+        unloadPluginFontFaces(pluginName);
       }
       evictPluginModuleCache(pluginName);
     },
@@ -933,6 +966,8 @@ export function createPluginInstanceManager(): PluginInstanceManager {
       for (const instance of [...instances.values()]) {
         teardownInstance(instance);
       }
+      clearAllRuntimePluginFonts();
+      unloadAllPluginFontFaces();
       evictPluginModuleCache();
     },
   };

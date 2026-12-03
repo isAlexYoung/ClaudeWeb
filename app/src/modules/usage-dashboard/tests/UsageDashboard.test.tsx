@@ -126,6 +126,35 @@ describe('Code home usage dashboard', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it('glides the same card between heights and fades the new view in when toggled', async () => {
+    vi.spyOn(api, 'usageDashboard').mockResolvedValue(response());
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
+    const finishers: Array<() => void> = [];
+    const animate = vi.fn(() => ({
+      cancel: vi.fn(),
+      addEventListener: (type: string, listener: () => void) => { if (type === 'finish') finishers.push(listener); },
+    }) as unknown as Animation);
+    Object.defineProperty(Element.prototype, 'animate', { configurable: true, writable: true, value: animate });
+    try {
+      const view = render(<UsageDashboard folders={<p>folder list</p>} />);
+      await screen.findByText('Model messages');
+      const card = view.container.querySelector('section')!;
+      vi.spyOn(card, 'getBoundingClientRect').mockImplementation(() => ({ height: card.classList.contains('usage-dashboard-collapsed') ? 120 : 420 }) as DOMRect);
+      animate.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Collapse to project folders' }));
+      expect(view.container.querySelector('section')).toBe(card);
+      expect(animate).toHaveBeenCalledWith([{ height: '420px' }, { height: '120px' }], expect.objectContaining({ duration: expect.any(Number) }));
+      expect(animate).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ opacity: 0 })]), expect.objectContaining({ fill: 'backwards' }));
+      finishers.splice(0).forEach((finish) => finish());
+      animate.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Show usage' }));
+      expect(animate).toHaveBeenCalledWith([{ height: '120px' }, { height: '420px' }], expect.anything());
+    } finally {
+      if (original) Object.defineProperty(Element.prototype, 'animate', original);
+      else delete (Element.prototype as { animate?: unknown }).animate;
+    }
+  });
+
   it('offers no collapse without a folder list', async () => {
     localStorage.setItem('claudeweb-usage-collapsed', '1');
     vi.spyOn(api, 'usageDashboard').mockResolvedValue(response());

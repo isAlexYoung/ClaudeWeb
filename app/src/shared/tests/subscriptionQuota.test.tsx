@@ -98,3 +98,30 @@ test('weekly-only quotas omit the 5-hour window and show no external reset links
   assert.equal(view.queryByRole('link'), null);
   assert.equal(view.container.textContent?.includes('reset cards'), false);
 });
+
+test('the usage details name the Team seat after the plan, worded as in the account menu', async () => {
+  rpc.mockResolvedValue({ ok: true, json: async () => ({ plan: 'team', limits: [{ kind: 'session', label: '5h', percent: 11 }] }) });
+  const seated = render(<SubscriptionQuotaProvider><QuotaDetails seat="standard" /></SubscriptionQuotaProvider>);
+  await seated.findByText('Plan usage limits · Team · Standard seat');
+  seated.unmount();
+  const plain = render(<SubscriptionQuotaProvider><QuotaDetails /></SubscriptionQuotaProvider>);
+  await plain.findByText('Plan usage limits · Team');
+  plain.unmount();
+  await i18n.changeLanguage('zh-CN');
+  try {
+    const chinese = render(<SubscriptionQuotaProvider><QuotaDetails seat="premium" /></SubscriptionQuotaProvider>);
+    await chinese.findByText('套餐用量限额 · Team · 高级席位');
+    chinese.unmount();
+  } finally {
+    await i18n.changeLanguage('en');
+  }
+});
+
+test('the ring popover names the seat too, and reports when it opens so the seat can be looked up then', async () => {
+  rpc.mockResolvedValue({ ok: true, json: async () => ({ plan: 'team', limits: [{ kind: 'session', label: '5h', percent: 11 }] }) });
+  const onOpenChange = vi.fn();
+  const view = render(<SubscriptionQuotaProvider><QuotaRing seat="standard" onOpenChange={onOpenChange} /></SubscriptionQuotaProvider>);
+  fireEvent.click(await view.findByRole('button', { name: '5-hour limit: 11%' }));
+  await view.findByText('Plan usage limits · Team · Standard seat');
+  assert.equal(onOpenChange.mock.calls.at(-1)?.[0], true);
+});
