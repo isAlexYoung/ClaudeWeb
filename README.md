@@ -176,5 +176,5 @@ Report problems and suggestions in [Issues](https://github.com/isAlexYoung/Claud
 
 ## License
 
-ClaudeWeb is a modified version of [CloudCLI UI](https://github.com/siteboon/claudecodeui) (Claude Code UI), by Siteboon AI B.V. and contributors, based on upstream commit `58a28e0`. 
+ClaudeWeb is based on [CloudCLI UI](https://github.com/siteboon/claudecodeui) (Claude Code UI), by Siteboon AI B.V. and contributors, upstream commit `58a28e0`. 
 The code is licensed under **GNU AGPL v3.0 or later**, with the upstream additional terms under Section 7. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
