@@ -505,6 +505,8 @@ export function normalizedToChatMessages(messages: NormalizedMessage[]): ChatMes
             content: msg.content,
             timestamp: msg.timestamp,
             isThinking: true,
+            // A thinking summary still being streamed: drawn open until it is done.
+            ...(msg.streaming ? { isStreaming: true } : {}),
             ...sharedMetadata,
           });
         }

@@ -375,7 +375,7 @@ export const McpElicitationPanel: React.FC<PermissionPanelProps> = ({ request, o
   return (
     <div className="w-full" data-testid="mcp-elicitation-panel">
       <div className="relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-lg dark:border-gray-700/50 dark:bg-gray-800/90 dark:shadow-2xl">
-        <div className="absolute left-0 right-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 via-cyan-400 to-teal-400" />
+        <div className="absolute end-0 start-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 via-cyan-400 to-teal-400" />
 
         <form onSubmit={handleSubmit} noValidate className="flex max-h-[70dvh] flex-col">
           {/* Only this part scrolls: a long form must not push its buttons out of reach, with the composer hidden. */}
@@ -417,7 +417,7 @@ export const McpElicitationPanel: React.FC<PermissionPanelProps> = ({ request, o
                     <span>
                       {field.label}
                       {!field.required && field.kind !== 'boolean' && (
-                        <span className="ml-1 font-normal text-gray-400 dark:text-gray-500">
+                        <span className="ms-1 font-normal text-gray-400 dark:text-gray-500">
                           ({t('chat:mcpElicitation.optional', { defaultValue: 'optional' })})
                         </span>
                       )}
@@ -436,7 +436,7 @@ export const McpElicitationPanel: React.FC<PermissionPanelProps> = ({ request, o
                           />
                           {labelText}
                         </label>
-                        {field.description && <p className="ml-6 text-[11px] text-gray-500 dark:text-gray-400">{field.description}</p>}
+                        {field.description && <p className="ms-6 text-[11px] text-gray-500 dark:text-gray-400">{field.description}</p>}
                       </div>
                     );
                   }

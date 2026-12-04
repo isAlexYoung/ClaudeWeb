@@ -1,0 +1,218 @@
+{
+  "notConfigured": {
+    "title": "TaskMaster AI غير مُعدّ",
+    "description": "يساعدك TaskMaster على تقسيم المشاريع المعقدة إلى مهام يسهل إدارتها بمساعدة الذكاء الاصطناعي",
+    "whatIsTitle": "🎯 ما هو TaskMaster؟",
+    "features": {
+      "aiPowered": "إدارة المهام بالذكاء الاصطناعي: قسّم المشاريع المعقدة إلى مهام فرعية يسهل إدارتها",
+      "prdTemplates": "قوالب PRD: أنشئ المهام من مستندات متطلبات المنتج",
+      "dependencyTracking": "تتبع الاعتماديات: افهم العلاقات بين المهام وترتيب تنفيذها",
+      "progressVisualization": "عرض التقدم مرئيًا: لوحات Kanban وتحليلات مفصلة للمهام",
+      "cliIntegration": "التكامل مع CLI: استخدم أوامر taskmaster لسير عمل متقدم"
+    },
+    "initializeButton": "تهيئة TaskMaster AI"
+  },
+  "gettingStarted": {
+    "title": "البدء مع TaskMaster",
+    "subtitle": "تمت تهيئة TaskMaster! إليك الخطوات التالية:",
+    "steps": {
+      "createPRD": {
+        "title": "إنشاء مستند متطلبات المنتج (PRD)",
+        "description": "ناقش فكرة مشروعك وأنشئ PRD يصف ما تريد بناءه.",
+        "addButton": "إضافة PRD",
+        "existingPRDs": "مستندات PRD الحالية:"
+      },
+      "generateTasks": {
+        "title": "إنشاء المهام من PRD",
+        "description": "بعد أن يصبح لديك PRD، اطلب من مساعد الذكاء الاصطناعي تحليله، وسيقسّمه TaskMaster تلقائيًا إلى مهام يسهل إدارتها مع تفاصيل التنفيذ."
+      },
+      "analyzeTasks": {
+        "title": "تحليل المهام وتوسيعها",
+        "description": "اطلب من مساعد الذكاء الاصطناعي تحليل مدى تعقيد المهام وتوسيعها إلى مهام فرعية مفصلة لتسهيل تنفيذها."
+      },
+      "startBuilding": {
+        "title": "ابدأ البناء",
+        "description": "اطلب من مساعد الذكاء الاصطناعي بدء العمل على المهام وتحديث حالتها وإضافة مهام جديدة مع تطور مشروعك."
+      }
+    },
+    "tip": "💡 تلميح: ابدأ بـ PRD لتحقيق أقصى استفادة من إنشاء المهام بالذكاء الاصطناعي في TaskMaster"
+  },
+  "setupModal": {
+    "title": "إعداد TaskMaster",
+    "subtitle": "تهيئة إدارة المهام لـ {{projectName}}",
+    "willStart": "ستبدأ تهيئة TaskMaster تلقائيًا",
+    "completed": "اكتمل إعداد TaskMaster! يمكنك الآن إغلاق هذه النافذة.",
+    "closeButton": "إغلاق",
+    "closeContinueButton": "إغلاق ومتابعة",
+    "apiDescription": "هيّئ هذا المشروع باستخدام TaskMaster المثبّت واضبطه لاستخدام Claude Code. لا حاجة إلى مفتاح API منفصل للنموذج.",
+    "initializing": "جارٍ التهيئة…",
+    "initializeButton": "تهيئة",
+    "failed": "فشلت التهيئة. يُرجى إعادة المحاولة.",
+    "output": "عرض المخرجات"
+  },
+  "helpGuide": {
+    "title": "البدء مع TaskMaster",
+    "subtitle": "دليلك إلى إدارة مهام فعّالة",
+    "examples": {
+      "parsePRD": "💬 مثال:\n\"لقد هيّأت للتو مشروعًا جديدًا باستخدام Claude Task Master. لدي PRD في .taskmaster/docs/prd.txt. هل يمكنك مساعدتي في تحليله وإعداد المهام الأولية؟\"",
+      "expandTask": "💬 مثال:\n\"تبدو المهمة 5 معقدة. هل يمكنك تقسيمها إلى مهام فرعية؟\"",
+      "addTask": "💬 مثال:\n\"يُرجى إضافة مهمة جديدة لتنفيذ رفع صور الملف الشخصي للمستخدمين باستخدام Cloudinary، مع البحث عن أفضل طريقة.\""
+    },
+    "moreExamples": "عرض مزيد من الأمثلة وأنماط الاستخدام ←",
+    "proTips": {
+      "title": "💡 نصائح احترافية",
+      "search": "استخدم شريط البحث للعثور على مهام محددة بسرعة",
+      "views": "بدّل بين عروض Kanban والقائمة والشبكة باستخدام أزرار العرض",
+      "filters": "استخدم عوامل التصفية للتركيز على حالات أو أولويات محددة للمهام",
+      "details": "انقر على أي مهمة لعرض معلوماتها المفصلة وإدارة مهامها الفرعية"
+    },
+    "learnMore": {
+      "title": "📚 اعرف المزيد",
+      "description": "TaskMaster AI نظام متقدم لإدارة المهام مصمم للمطورين. احصل على الوثائق والأمثلة وساهم في المشروع.",
+      "githubButton": "عرض على GitHub"
+    }
+  },
+  "search": {
+    "placeholder": "البحث في المهام..."
+  },
+  "filters": {
+    "button": "عوامل التصفية",
+    "status": "الحالة",
+    "priority": "الأولوية",
+    "sortBy": "الترتيب حسب",
+    "allStatuses": "كل الحالات",
+    "allPriorities": "كل الأولويات",
+    "showing": "عرض {{filtered}} من أصل {{total}} مهمة",
+    "clearFilters": "مسح عوامل التصفية"
+  },
+  "sort": {
+    "id": "المعرّف",
+    "status": "الحالة",
+    "priority": "الأولوية",
+    "idAsc": "المعرّف (تصاعديًا)",
+    "idDesc": "المعرّف (تنازليًا)",
+    "titleAsc": "العنوان (أ-ي)",
+    "titleDesc": "العنوان (ي-أ)",
+    "statusAsc": "الحالة (قيد الانتظار أولًا)",
+    "statusDesc": "الحالة (المنجزة أولًا)",
+    "priorityAsc": "الأولوية (العالية أولًا)",
+    "priorityDesc": "الأولوية (المنخفضة أولًا)"
+  },
+  "views": {
+    "kanban": "عرض Kanban",
+    "list": "عرض القائمة",
+    "grid": "عرض الشبكة"
+  },
+  "kanban": {
+    "pending": "📋 للتنفيذ",
+    "inProgress": "🚀 قيد التنفيذ",
+    "done": "✅ منجزة",
+    "blocked": "🚫 معطّلة",
+    "deferred": "⏳ مؤجلة",
+    "cancelled": "❌ ملغاة",
+    "noTasksYet": "لا توجد مهام بعد",
+    "tasksWillAppear": "ستظهر المهام هنا",
+    "moveTasksHere": "انقل المهام إلى هنا عند بدئها",
+    "completedTasksHere": "تظهر المهام المكتملة هنا",
+    "statusTasksHere": "ستظهر هنا المهام التي لها هذه الحالة"
+  },
+  "buttons": {
+    "help": "دليل البدء مع TaskMaster",
+    "prds": "مستندات PRD",
+    "addPRD": "إضافة PRD",
+    "addTask": "إضافة مهمة",
+    "createNewPRD": "إنشاء PRD جديد",
+    "prdsAvailable": "مستندات PRD المتاحة: {{count}}"
+  },
+  "prd": {
+    "modified": "تاريخ التعديل: {{date}}"
+  },
+  "statuses": {
+    "pending": "قيد الانتظار",
+    "in-progress": "قيد التنفيذ",
+    "done": "منجزة",
+    "blocked": "معطّلة",
+    "deferred": "مؤجلة",
+    "cancelled": "ملغاة"
+  },
+  "priorities": {
+    "high": "عالية",
+    "medium": "متوسطة",
+    "low": "منخفضة",
+    "highTitle": "أولوية عالية",
+    "mediumTitle": "أولوية متوسطة",
+    "lowTitle": "أولوية منخفضة"
+  },
+  "noMatchingTasks": {
+    "title": "لا توجد مهام تطابق عوامل التصفية",
+    "description": "جرّب تعديل البحث أو معايير التصفية."
+  },
+  "banner": {
+    "initialize": "تهيئة",
+    "hideDetails": "إخفاء التفاصيل",
+    "whatIsTaskmaster": "ما هو TaskMaster؟",
+    "detailAiPowered": "- إدارة المهام بالذكاء الاصطناعي مع الاعتماديات والمهام الفرعية.",
+    "detailPrdDriven": "- إنشاء المهام انطلاقًا من PRD لبدء المشاريع بسرعة أكبر.",
+    "detailKanbanList": "- عروض Kanban والقائمة للتنفيذ اليومي.",
+    "startTask": "بدء المهمة",
+    "viewTaskDetails": "عرض تفاصيل المهمة",
+    "viewAllTasks": "عرض كل المهام",
+    "allComplete": "اكتملت كل المهام",
+    "taskNumber": "المهمة {{id}}",
+    "review": "مراجعة",
+    "noPending": "لا توجد مهام قيد الانتظار"
+  },
+  "composerMenu": {
+    "nextTaskPrompt": "ابدأ مهمة TaskMaster رقم {{id}} «{{title}}»: شغّل `task-master show {{id}}` للاطلاع على التفاصيل، وعلّمها قيد التنفيذ باستخدام `task-master set-status --id={{id}} --status=in-progress`، ثم اضبطها على done عند الانتهاء.",
+    "parsePrdPrompt": "شغّل `task-master parse-prd .taskmaster/docs/{{fileName}}` لإنشاء مهام من هذا PRD (أضف --append إذا كان للمشروع مهام بالفعل حتى تُحفظ)، ثم لخّص المهام التي أنشأها."
+  },
+  "taskPage": {
+    "retry": "إعادة المحاولة",
+    "loading": "جارٍ تحميل المهام…",
+    "backToChat": "العودة إلى الدردشة"
+  },
+  "prdEditor": {
+    "title": "مستند متطلبات المنتج",
+    "fileNamePlaceholder": "اسم ملف PRD",
+    "focusFileName": "تعديل اسم الملف",
+    "newBadge": "جديد",
+    "preview": "معاينة",
+    "edit": "العودة إلى التحرير",
+    "wrapOn": "إيقاف التفاف الأسطر",
+    "wrapOff": "تشغيل التفاف الأسطر",
+    "wrapLabel": "التفاف",
+    "theme": "تبديل ألوان المحرر",
+    "download": "تنزيل",
+    "generateTasks": "إنشاء المهام",
+    "generateTasksTitle": "إنشاء المهام من هذا PRD",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم الحفظ",
+    "fullscreen": "ملء الشاشة",
+    "exitFullscreen": "الخروج من ملء الشاشة",
+    "close": "إغلاق",
+    "stats": "{{lines}} سطر · {{words}} كلمة · {{characters}} حرف",
+    "shortcuts": "Ctrl+S للحفظ، Esc للإغلاق",
+    "loading": "جارٍ تحميل PRD…",
+    "savedNotice": "تم حفظ PRD",
+    "errors": {
+      "empty": "أضف بعض المحتوى قبل الحفظ.",
+      "noFileName": "أدخل اسم الملف.",
+      "noProject": "لا يوجد مشروع مفتوح. أعد فتح المحرر.",
+      "saveFailed": "فشل الحفظ: {{reason}}",
+      "unknown": "خطأ غير معروف"
+    },
+    "overwrite": {
+      "title": "الملف موجود بالفعل",
+      "message": "يوجد بالفعل PRD باسم «{{fileName}}». هل تريد استبداله؟",
+      "cancel": "إلغاء",
+      "confirm": "استبدال"
+    },
+    "generate": {
+      "title": "إنشاء المهام من هذا PRD",
+      "lead": "احفظ PRD أولًا. ثم اختر «إنشاء المهام من PRD» من القائمة + في حقل إدخال الدردشة، أو أرسل إلى Claude موجّهًا مثل هذا:",
+      "docs": "وثائق TaskMaster",
+      "done": "حسنًا"
+    }
+  }
+}

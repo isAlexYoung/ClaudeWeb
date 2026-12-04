@@ -40,7 +40,7 @@ const readContextPatterns = (context: unknown, key: 'always' | 'patterns'): stri
 };
 
 const PatternList = ({ patterns }: { patterns: string[] }) => (
-  <span className="ml-1 inline-flex flex-wrap gap-1 align-middle">
+  <span className="ms-1 inline-flex flex-wrap gap-1 align-middle">
     {patterns.map((pattern) => (
       <code key={pattern} className="break-all rounded bg-muted px-1 py-0.5 text-xs">{pattern}</code>
     ))}
@@ -113,7 +113,7 @@ export default function PermissionRequestsBanner({
                 <div className="min-w-0 flex-1">
                   <div>
                     <span className="font-medium text-foreground">Permission required</span>
-                    <span className="ml-2 text-muted-foreground">
+                    <span className="ms-2 text-muted-foreground">
                       Tool: <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{request.toolName}</code>
                     </span>
                   </div>

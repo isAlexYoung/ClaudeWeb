@@ -601,6 +601,14 @@ export function readCachedSessionIds(): string[] {
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
 
+/** Which block a live stream previews: the reply, or the thinking summary before it. */
+export type StreamBlockType = 'text' | 'thinking';
+
+/** The well-known id of a session's streaming row for one block type. */
+function streamingRowId(sessionId: string, blockType: StreamBlockType): string {
+  return blockType === 'thinking' ? `__streaming_thinking_${sessionId}` : `__streaming_${sessionId}`;
+}
+
 export function useSessionStore() {
   const storeRef = useRef(sessionSlots);
   // Once per mount, before anything in this mount can start a stream.
@@ -868,18 +876,30 @@ export function useSessionStore() {
   /**
    * Update or create a streaming message (accumulated text so far).
    * Uses a well-known ID so subsequent calls replace the same message.
+   * A reply streams as a `stream_delta` row; a thinking summary streams as a
+   * `thinking` row flagged `streaming`, so it draws as the thinking it is.
    */
-  const updateStreaming = useCallback((sessionId: string, accumulatedText: string, msgProvider: LLMProvider) => {
+  const updateStreaming = useCallback((sessionId: string, accumulatedText: string, msgProvider: LLMProvider, blockType: StreamBlockType = 'text') => {
     const slot = getSlot(sessionId);
-    const streamId = `__streaming_${sessionId}`;
-    const msg: NormalizedMessage = {
-      id: streamId,
-      sessionId,
-      timestamp: new Date().toISOString(),
-      provider: msgProvider,
-      kind: 'stream_delta',
-      content: accumulatedText,
-    };
+    const streamId = streamingRowId(sessionId, blockType);
+    const msg: NormalizedMessage = blockType === 'thinking'
+      ? {
+        id: streamId,
+        sessionId,
+        timestamp: new Date().toISOString(),
+        provider: msgProvider,
+        kind: 'thinking',
+        content: accumulatedText,
+        streaming: true,
+      }
+      : {
+        id: streamId,
+        sessionId,
+        timestamp: new Date().toISOString(),
+        provider: msgProvider,
+        kind: 'stream_delta',
+        content: accumulatedText,
+      };
     const idx = slot.realtimeMessages.findIndex(m => m.id === streamId);
     if (idx >= 0) {
       slot.realtimeMessages = [...slot.realtimeMessages];
@@ -895,23 +915,43 @@ export function useSessionStore() {
    * Finalize streaming: convert the streaming message to a regular text message.
    * The well-known streaming ID is replaced with a unique text message ID.
    */
-  const finalizeStreaming = useCallback((sessionId: string) => {
+  const finalizeStreaming = useCallback((sessionId: string, blockType: StreamBlockType = 'text') => {
     const slot = storeRef.current.get(sessionId);
     if (!slot) return;
-    const streamId = `__streaming_${sessionId}`;
+    const streamId = streamingRowId(sessionId, blockType);
     const idx = slot.realtimeMessages.findIndex(m => m.id === streamId);
     if (idx >= 0) {
       const stream = slot.realtimeMessages[idx];
       slot.realtimeMessages = [...slot.realtimeMessages];
-      slot.realtimeMessages[idx] = {
-        ...stream,
-        id: `text_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        kind: 'text',
-        role: 'assistant',
-      };
+      slot.realtimeMessages[idx] = blockType === 'thinking'
+        ? {
+          ...stream,
+          id: `thinking_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          streaming: false,
+        }
+        : {
+          ...stream,
+          id: `text_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          kind: 'text',
+          role: 'assistant',
+        };
       recomputeMergedIfNeeded(slot);
       notify(sessionId);
     }
+  }, [notify]);
+
+  /**
+   * Drops a streaming row: the complete block it previewed has arrived and
+   * takes its place, so keeping it would show the reply twice.
+   */
+  const clearStreaming = useCallback((sessionId: string, blockType: StreamBlockType = 'text') => {
+    const slot = storeRef.current.get(sessionId);
+    if (!slot) return;
+    const streamId = streamingRowId(sessionId, blockType);
+    if (!slot.realtimeMessages.some(m => m.id === streamId)) return;
+    slot.realtimeMessages = slot.realtimeMessages.filter(m => m.id !== streamId);
+    recomputeMergedIfNeeded(slot);
+    notify(sessionId);
   }, [notify]);
 
   /**
@@ -938,11 +978,12 @@ export function useSessionStore() {
     isStale,
     updateStreaming,
     finalizeStreaming,
+    clearStreaming,
     getMessages,
     getSessionSlot,
   }), [
     fetchFromServer, fetchMore, appendRealtime, truncateAt, refreshLatestFromServer,
-    setActiveSession, isStale, updateStreaming, finalizeStreaming,
+    setActiveSession, isStale, updateStreaming, finalizeStreaming, clearStreaming,
     getMessages, getSessionSlot,
   ]);
 }

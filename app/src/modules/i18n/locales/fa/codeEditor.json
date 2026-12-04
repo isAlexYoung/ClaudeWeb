@@ -1,0 +1,59 @@
+{
+  "toolbar": {
+    "changes": "تغییر",
+    "previousChange": "تغییر قبلی",
+    "nextChange": "تغییر بعدی",
+    "hideDiff": "پنهان کردن برجسته‌سازی diff",
+    "showDiff": "نمایش برجسته‌سازی diff",
+    "settings": "تنظیمات ویرایشگر",
+    "collapse": "جمع کردن ویرایشگر",
+    "expand": "باز کردن ویرایشگر در تمام عرض"
+  },
+  "loading": "در حال بارگذاری {{fileName}}...",
+  "header": {
+    "showingChanges": "نمایش تغییرات"
+  },
+  "actions": {
+    "copyPath": "کپی مسیر فایل",
+    "pathCopied": "مسیر فایل کپی شد",
+    "download": "دانلود فایل",
+    "save": "ذخیره",
+    "saving": "در حال ذخیره...",
+    "saved": "ذخیره شد!",
+    "exitFullscreen": "خروج از تمام‌صفحه",
+    "fullscreen": "تمام‌صفحه",
+    "close": "بستن",
+    "previewMarkdown": "پیش‌نمایش Markdown",
+    "editMarkdown": "ویرایش Markdown"
+  },
+  "footer": {
+    "lines": "خطوط:",
+    "characters": "نویسه‌ها:",
+    "shortcuts": "برای ذخیره Ctrl+S • برای بستن Esc را بزنید"
+  },
+  "binaryFile": {
+    "title": "فایل دودویی",
+    "message": "فایل «{{fileName}}» دودویی است و در ویرایشگر متن قابل نمایش نیست."
+  },
+  "filePreview": {
+    "loading": "در حال بارگذاری پیش‌نمایش...",
+    "error": "نمایش این فایل ممکن نیست.",
+    "openInNewTab": "باز کردن در زبانهٔ جدید"
+  },
+  "unsavedChanges": {
+    "confirmClose": "تغییرات ذخیره‌نشده دارید. این فایل بسته شود و تغییرات کنار گذاشته شوند؟",
+    "indicator": "تغییرات ذخیره‌نشده"
+  },
+  "generatedPreview": {
+    "missingProject": "این فایل پروژهٔ فضای کاری ندارد.",
+    "error": "خواندن فایل ممکن نشد.",
+    "invalidPdf": "این فایل یک PDF معتبر نیست.",
+    "title": "پیش‌نمایش فایل",
+    "refresh": "تازه‌سازی پیش‌نمایش",
+    "loading": "در حال بارگذاری پیش‌نمایش…",
+    "unsupported": "پیش‌نمایش آنلاین برای این قالب در دسترس نیست. برای مشاهده آن را دانلود کنید.",
+    "download": "دانلود",
+    "source": "مشاهدهٔ منبع",
+    "continue": "ادامهٔ ویرایش"
+  }
+}

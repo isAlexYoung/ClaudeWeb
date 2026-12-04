@@ -1,0 +1,661 @@
+{
+  "turnNavigator": {
+    "label": "د خبرو اترو لارښوونه",
+    "jump": "د کارن {{number}} پیغام ته ورشئ",
+    "loading": "د پیغام مخکتنه پورته کېږي",
+    "attachments": "{{count}} ضمیمه(ې)",
+    "empty": "تش پیغام",
+    "historyUnavailable": "پخواني پیغامونه پورته نه شول. د بیا هڅې لپاره بیا ورباندې ودرېږئ."
+  },
+  "codeBlock": {
+    "copy": "کاپي",
+    "copied": "کاپي شو",
+    "copyCode": "کوډ کاپي کړئ"
+  },
+  "copyMessage": {
+    "copy": "پیغام کاپي کړئ",
+    "copied": "پیغام کاپي شو",
+    "selectFormat": "د کاپي بڼه وټاکئ",
+    "copyAsMarkdown": "د markdown په بڼه کاپي",
+    "copyAsText": "د متن په بڼه کاپي"
+  },
+  "messageTypes": {
+    "user": "ک",
+    "error": "تېروتنه",
+    "tool": "اوزار",
+    "claude": "Claude",
+    "cursor": "Cursor",
+    "codex": "Codex",
+    "opencode": "OpenCode"
+  },
+  "responseProcess": {
+    "label": "فکر او کار",
+    "running": "فکر او کار روان دی…"
+  },
+  "searchNavigation": {
+    "loading": "برابر پیغام پورته کېږي او موندل کېږي…",
+    "failed": "برابر پیغام پورته نه شو. مهرباني وکړئ له لټون څخه بیا هڅه وکړئ.",
+    "notFound": "برابر پیغام نور په دې خبرو اترو کې شتون نه لري."
+  },
+  "tools": {
+    "settings": "د اوزار امستنې",
+    "error": "د اوزار تېروتنه",
+    "result": "د اوزار پایله",
+    "viewParams": "د ننوتو پارامټرونه وګورئ",
+    "viewRawParams": "خام پارامټرونه وګورئ",
+    "viewDiff": "د سمون diff وګورئ د",
+    "creatingFile": "نوی فایل جوړېږي:",
+    "updatingTodo": "د کارونو لیست تازه کېږي",
+    "read": "لوستل",
+    "readFile": "فایل لوستل",
+    "updateTodo": "د کارونو لیست تازه کول",
+    "readTodo": "د کارونو لیست لوستل",
+    "searchResults": "پایلې"
+  },
+  "search": {
+    "found": "{{count}} {{type}} وموندل شول",
+    "file": "فایل",
+    "files": "فایلونه",
+    "pattern": "بېلګه:",
+    "in": "په:"
+  },
+  "fileOperations": {
+    "updated": "فایل په بریالیتوب تازه شو",
+    "created": "فایل په بریالیتوب جوړ شو",
+    "written": "فایل په بریالیتوب ولیکل شو",
+    "diff": "Diff",
+    "newFile": "نوی فایل",
+    "viewContent": "د فایل منځپانګه وګورئ",
+    "viewFullOutput": "بشپړه وتنه وګورئ ({{count}} توري)",
+    "contentDisplayed": "د فایل منځپانګه پورته په diff لید کې ښودل شوې"
+  },
+  "bashEditDiff": {
+    "created": "جوړ شو",
+    "updated": "تازه شو",
+    "deleted": "ړنګ شو",
+    "emptyFile": "تش فایل",
+    "moreLines_one": "… {{count}} نوره کرښه",
+    "moreLines_other": "… {{count}} نورې کرښې",
+    "moreFiles_one": "… {{count}} نور فایل بدل شو",
+    "moreFiles_other": "… {{count}} نور فایلونه بدل شول",
+    "filesNotShown_one": "{{count}} فایل بدل شو (باینري، یوازې د حالت بدلون یا د ښودلو لپاره ډېر لوی)",
+    "filesNotShown_other": "{{count}} فایلونه بدل شول (باینري، یوازې د حالت بدلون یا د ښودلو لپاره ډېر لوی)",
+    "filesUnavailable_one": "{{count}} فایل بدل شو (diff شتون نه لري)",
+    "filesUnavailable_other": "{{count}} فایلونه بدل شول (diff شتون نه لري)",
+    "filesChanged_one": "{{count}} فایل بدل شو",
+    "filesChanged_other": "{{count}} فایلونه بدل شول",
+    "morePaths_one": "+{{count}} نور",
+    "morePaths_other": "+{{count}} نور",
+    "diffUnavailable": "(د دې کمانډ لپاره د فایل diff شتون نه لري)",
+    "partUnavailable": "(د diff یوه برخه شتون نه لري)",
+    "skipped": "(د دې git کمانډ لپاره د فایل diff پرېښودل شو)",
+    "shared": "(په همدې وخت کې په دې زېرمتون کې بل کمانډ هم وچلېد؛ د هر یوه بدلون کېدای شي د هرې پایلې لاندې ښکاره شي)"
+  },
+  "interactive": {
+    "title": "تعاملي پوښتنه",
+    "waiting": "په CLI کې ستاسو ځواب ته انتظار",
+    "instruction": "مهرباني وکړئ په هغه ټرمینل کې چې Claude پکې چلېږي یو انتخاب وټاکئ.",
+    "selectedOption": "✓ Claude {{number}} انتخاب وټاکه",
+    "instructionDetail": "په CLI کې به تاسو دا انتخاب د غشي کیلیو یا د شمېرې په لیکلو سره وټاکئ."
+  },
+  "thinking": {
+    "title": "فکر کوي...",
+    "emoji": "💭 فکر کوي...",
+    "process": "فکر"
+  },
+  "json": {
+    "response": "JSON ځواب"
+  },
+  "agentPrompts": {
+    "needsInput": "{{agent}} ستاسو ځواب ته اړتیا لري",
+    "dismiss": "رد کول",
+    "alwaysAllow": "تل اجازه ورکړئ",
+    "alwaysAllowCovers": "تل اجازه دا پوښي"
+  },
+  "mcpElicitation": {
+    "asks": "{{server}} ستاسو ځواب غواړي",
+    "submit": "سپارل",
+    "decline": "ردول",
+    "openLink": "لینک پرانیستل",
+    "unsafeUrl": "له دې ځایه یوازې http او https لینکونه پرانیستل کېدای شي.",
+    "optional": "اختیاري",
+    "choose": "وټاکئ…",
+    "required": "اړین",
+    "notANumber": "یوه شمېره ولیکئ",
+    "notAnInteger": "یوه بشپړه شمېره ولیکئ",
+    "tooSmall": "لږ تر لږه {{value}}",
+    "tooLarge": "ډېر نه ډېر {{value}}",
+    "tooShort": "لږ تر لږه {{count}} توري",
+    "tooLong": "ډېر نه ډېر {{count}} توري",
+    "tooFew": "لږ تر لږه {{count}} وټاکئ",
+    "tooMany": "ډېر نه ډېر {{count}} وټاکئ",
+    "notAnEmail": "یو برېښنالیک پته ولیکئ",
+    "notAUri": "بشپړه پته ولیکئ، لکه https://example.com",
+    "notADate": "یوه نېټه ولیکئ",
+    "notADateTime": "نېټه او وخت ولیکئ",
+    "notTheFormat": "سم {{format}} نه دی"
+  },
+  "permissions": {
+    "grant": "{{tool}} ته اجازه ورکړئ",
+    "added": "اجازه زیاته شوه",
+    "addTo": "{{entry}} اجازه لرونکو اوزارو ته زیاتوي.",
+    "retry": "اجازه خوندي شوه. د اوزار کارولو لپاره غوښتنه بیا وکړئ.",
+    "error": "اجازې تازه نه شوې. مهرباني وکړئ بیا هڅه وکړئ.",
+    "openSettings": "امستنې پرانیستل"
+  },
+  "todo": {
+    "updated": "د کارونو لیست په بریالیتوب تازه شو",
+    "current": "اوسنی د کارونو لیست"
+  },
+  "plan": {
+    "viewPlan": "📋 د پلي کولو پلان وګورئ",
+    "title": "د پلي کولو پلان"
+  },
+  "usageLimit": {
+    "resetAt": "د Claude د کارونې حد ته ورسېدئ. ستاسو حد به په **{{time}} {{timezone}}** - {{date}} بیا پیل شي",
+    "title": {
+      "fiveHour": "تاسو خپل ۵ ساعته حد ته ورسېدئ",
+      "weekly": "تاسو خپل اونیز حد ته ورسېدئ",
+      "opusWeekly": "تاسو خپل اونیز Opus حد ته ورسېدئ",
+      "sonnetWeekly": "تاسو خپل اونیز Sonnet حد ته ورسېدئ",
+      "opus": "تاسو خپل Opus حد ته ورسېدئ",
+      "named": "تاسو خپل {{label}} حد ته ورسېدئ",
+      "generic": "تاسو د کارونې خپل حد ته ورسېدئ"
+    },
+    "resetsAt": "بیا پیلېږي",
+    "timeLeft": "پاتې وخت",
+    "hasReset": "ستاسو حد بیا پیل شو",
+    "unknownReset": "نامعلوم",
+    "duration": {
+      "days": "{{count}} ورځ",
+      "hours": "{{count}} ساعت",
+      "minutes": "{{count}} دقیقې",
+      "lessThanMinute": "له یوې دقیقې لږ",
+      "separator": "، "
+    },
+    "resume": {
+      "label": "کله چې حد بیا پیل شي، په اتومات ډول دوام ورکړئ",
+      "message": "زما د کارونې حد یوه شېبه مخکې پای ته رسېدلی و او اوس بیا پیل شوی. مهرباني وکړئ پخوانی کار ته دوام ورکړئ.",
+      "sent": "د دوام پیغام په {{time}} ولېږل شو.",
+      "failed": "د دوام پیغام ونه لېږل شو: {{reason}}",
+      "scheduleFailed": "د دوام پیغام مهالوېش نه شو. بیا هڅه وکړئ."
+    }
+  },
+  "codex": {
+    "permissionMode": "د اجازې حالت",
+    "modes": {
+      "default": "ډیفالټ حالت",
+      "auto": "اتومات حالت",
+      "acceptEdits": "سمونونه منل",
+      "bypassPermissions": "له اجازو تېرېدل",
+      "plan": "د پلان حالت"
+    },
+    "descriptions": {
+      "default": "یوازې باوري کمانډونه (ls، cat، grep، git status او نور) په اتومات ډول چلېږي. نور کمانډونه پرېښودل کېږي. په کاري ځای کې لیکلی شي.",
+      "auto": "یو ماډل طبقه بندي کوونکی د هر اوزار غوښتنې لپاره پرېکړه کوي چې ومني یا یې رد کړي. بې لاسوهنې، خو له Bypass څخه خوندي — ردونه لا هم کېږي.",
+      "acceptEdits": "ټول کمانډونه په کاري ځای کې په اتومات ډول چلېږي. بشپړ اتومات حالت په sandbox کې د اجرا سره.",
+      "bypassPermissions": "پرته له محدودیته سیستم ته بشپړ لاسرسی. ټول کمانډونه د ډیسک او شبکې بشپړ لاسرسي سره په اتومات ډول چلېږي. په احتیاط یې وکاروئ.",
+      "plan": "د پلان حالت - هېڅ کمانډ نه اجرا کېږي"
+    },
+    "technicalDetails": "تخنیکي جزییات"
+  },
+  "input": {
+    "dropFiles": "د ضمیمه کولو لپاره فایلونه دلته پرېږدئ",
+    "placeholder": "د کمانډونو لپاره / ، د فایلونو لپاره @ ولیکئ، یا له {{provider}} هر څه وپوښتئ...",
+    "placeholderDefault": "خپل پیغام ولیکئ...",
+    "disabled": "ننوتل غیرفعال دي",
+    "attachFiles": "فایلونه ضمیمه کړئ",
+    "fileTooLarge": "“{{name}}” له 256 MB لوی دی او ضمیمه نه شو.",
+    "uploading": "ضمیمې پورته کېږي…",
+    "cancelUpload": "لغوه",
+    "attachImages": "انځورونه ضمیمه کړئ",
+    "send": "لېږل",
+    "stop": "درول",
+    "stopping": "درېږي…",
+    "stopErrors": {
+      "timeout": "درول تایید شوي نه دي؛ کېدای شي کار لا روان وي. تاسو کولی شئ بیا درول هڅه وکړئ.",
+      "failed": "د درولو غوښتنه تایید نه شوه. ناسته وګورئ او بیا هڅه وکړئ.",
+      "disconnected": "اړیکه پرې شوه؛ درول تایید شوي نه دي. له بیا نښلولو وروسته ناسته وګورئ."
+    },
+    "hintText": {
+      "ctrlEnter": "د لېږلو لپاره Ctrl+Enter • نوې کرښې لپاره Shift+Enter • د حالت بدلولو لپاره Tab • د slash کمانډونو لپاره /",
+      "enter": "د لېږلو لپاره Enter • نوې کرښې لپاره Shift+Enter • د حالت بدلولو لپاره Tab • د slash کمانډونو لپاره /",
+      "queue": "د خپل راتلونکي پیغام کتار ته اچولو لپاره Enter",
+      "appendQueued": "کتار کې پیغام ته د زیاتولو لپاره Enter"
+    },
+    "clickToChangeMode": "د اجازې حالت بدلولو لپاره کلیک وکړئ (یا په ننوتو کې Tab کېکاږئ)",
+    "showAllCommands": "ټول کمانډونه وښایاست",
+    "clearInput": "ننوتل پاک کړئ",
+    "scrollToBottom": "لاندې ته سکرول",
+    "queue": {
+      "sendNext": "راتلونکی پیغام کتار ته واچوئ",
+      "append": "کتار کې پیغام ته زیات کړئ",
+      "notCombinable": "پیغام کتار ته وانه چول شو: slash کمانډ د خپل جلا وار په توګه چلېږي، نو له کتار کې پیغام سره یوځای کېدای نه شي. له دې وروسته یې ولېږئ چې کتار کې پیغام ولاړ شي.",
+      "label": "په کتار کې",
+      "willSend": "د اوسني ځواب له پای ته رسېدو وروسته به ولېږل شي",
+      "edit": "سمول",
+      "delete": "کتار کې پیغام ړنګ کړئ",
+      "cancel": "کتار کې پیغام لغوه کړئ",
+      "sendNow": "مداخله او لېږل",
+      "sendNowDescription": "اوسنی ځواب ودروئ او کتار کې پیغام همدا اوس ولېږئ",
+      "attachments": "{{count}} ضمیمې",
+      "save": "خوندي کول",
+      "discard": "بدلونونه رد کړئ",
+      "editHint": "بدلونونه د خوندي کولو پر مهال پلي کېږي؛ تر هغه پورې اصلي پیغام په کتار کې پاتې کېږي."
+    }
+  },
+  "composer": {
+    "reasoning": "استدلال",
+    "model": "ماډل",
+    "effortDefault": "ډیفالټ",
+    "loadingModels": "ماډلونه پورته کېږي…",
+    "modelMenu": "ماډل او د استدلال کچه وټاکئ",
+    "permissionHeading": "د {{provider}} کړنې باید څنګه تایید شي؟",
+    "permissionCycleHint": "د حالتونو بدلولو لپاره د پیغام په بکس کې Tab کېکاږئ",
+    "permissionTriggerLabel": "{{mode}}: {{heading}}",
+    "editing": {
+      "title": "یو پخوانی پیغام بدلېږي",
+      "filesNotReverted": "هغه فایلونه چې اجنټ دمخه بدل کړي بېرته نه راګرځي",
+      "cancel": "لغوه"
+    }
+  },
+  "providerSelection": {
+    "title": "خپل AI مرستیال وټاکئ",
+    "description": "د نوې خبرې اترې پیلولو لپاره یو برابروونکی وټاکئ",
+    "selectModel": "ماډل وټاکئ",
+    "providerInfo": {
+      "anthropic": "د Anthropic لخوا",
+      "openai": "د OpenAI لخوا",
+      "cursorEditor": "AI کوډ ایډیټر",
+      "google": "د Google لخوا"
+    },
+    "readyPrompt": {
+      "claude": "د {{model}} سره د Claude کارولو ته چمتو. لاندې خپل پیغام لیکل پیل کړئ.",
+      "cursor": "د {{model}} سره د Cursor کارولو ته چمتو. لاندې خپل پیغام لیکل پیل کړئ.",
+      "codex": "د {{model}} سره د Codex کارولو ته چمتو. لاندې خپل پیغام لیکل پیل کړئ.",
+      "opencode": "د {{model}} سره د OpenCode کارولو ته چمتو. لاندې خپل پیغام لیکل پیل کړئ.",
+      "default": "د پیلولو لپاره پورته یو برابروونکی وټاکئ"
+    },
+    "pressToSearch": "د ناستو، فایلونو او commits لټولو لپاره <kbd>{{shortcut}}</kbd> کېکاږئ",
+    "chooseModel": "یو ماډل وټاکئ",
+    "chooseModelDescription": "جوړ شوي او ځانګړي ماډلونه په یوه لیست کې",
+    "chooseModelDescriptionCustomOnly": "د {{providers, list}} لپاره یوازې ستاسو ماډلونه لیست شوي",
+    "addModel": "ماډل زیات کړئ",
+    "searchModels": "ماډلونه ولټوئ...",
+    "manageModels": "ماډلونه اداره کړئ",
+    "noModelsFound": "هېڅ ماډل ونه موندل شو.",
+    "loadingModels": "ماډلونه پورته کېږي…",
+    "clickToChange": "د ماډل بدلولو لپاره کلیک وکړئ"
+  },
+  "session": {
+    "continue": {
+      "title": "خپلې خبرې اترې ته دوام ورکړئ",
+      "description": "د خپل کوډ په اړه پوښتنې وکړئ، بدلونونه وغواړئ، یا د پراختیا په کارونو کې مرسته ترلاسه کړئ"
+    },
+    "loading": {
+      "olderMessages": "پخواني پیغامونه پورته کېږي...",
+      "sessionMessages": "د ناستې پیغامونه پورته کېږي..."
+    },
+    "messages": {
+      "showingOf": "له {{total}} پیغامونو څخه {{shown}} ښودل کېږي",
+      "scrollToLoad": "د نورو پورته کولو لپاره پورته سکرول کړئ",
+      "showingLast": "وروستي {{count}} پیغامونه ښودل کېږي (ټول {{total}})",
+      "loadEarlier": "پخواني پیغامونه پورته کړئ",
+      "loadAll": "ټول پیغامونه پورته کړئ",
+      "loadingAll": "ټول پیغامونه پورته کېږي...",
+      "allLoaded": "ټول پیغامونه پورته شول",
+      "perfWarning": "ټول پیغامونه پورته شول — سکرول کېدای شي ورو شي. د فعالیت بېرته راګرځولو لپاره \"لاندې ته سکرول\" کلیک کړئ."
+    }
+  },
+  "shell": {
+    "selectProject": {
+      "title": "یوه پروژه وټاکئ",
+      "description": "یوه پروژه وټاکئ ترڅو په هغه فولډر کې تعاملي shell پرانیستل شي"
+    },
+    "status": {
+      "newSession": "نوې ناسته",
+      "initializing": "پیلېږي...",
+      "restarting": "بیا پیلېږي...",
+      "themeRestartHint": "په Claude Code کې د نوې بڼې پلي کولو لپاره بیا پیل کړئ"
+    },
+    "actions": {
+      "disconnect": "اړیکه پرې کول",
+      "disconnectTitle": "له shell څخه اړیکه پرې کړئ",
+      "restart": "بیا پیلول",
+      "restartTitle": "Shell بیا پیل کړئ",
+      "connect": "په Shell کې دوام",
+      "connectTitle": "Shell سره ونښلئ",
+      "bypass": "Bypass",
+      "bypassOnTitle": "له اجازو تېرېدل فعال دي — د غیرفعالولو لپاره کلیک وکړئ (CLI بیا پیلوي)",
+      "bypassOffTitle": "له اجازو تېرېدل غیرفعال دي — د فعالولو لپاره کلیک وکړئ (CLI بیا پیلوي)"
+    },
+    "loading": "ټرمینل پورته کېږي...",
+    "connecting": "له shell سره نښلېږي...",
+    "startSession": "د Claude نوې ناسته پیل کړئ",
+    "resumeSession": "ناسته بیا پیلول: {{displayName}}...",
+    "runCommand": "په {{projectName}} کې {{command}} چلول",
+    "startCli": "په {{projectName}} کې Claude CLI پیلېږي",
+    "defaultCommand": "کمانډ"
+  },
+  "claudeStatus": {
+    "actions": {
+      "thinking": "فکر کوي",
+      "processing": "پروسس کوي",
+      "analyzing": "تحلیلوي",
+      "working": "کار کوي",
+      "computing": "محاسبه کوي",
+      "reasoning": "استدلال کوي"
+    },
+    "state": {
+      "live": "ژوندی",
+      "paused": "ودرول شوی"
+    },
+    "elapsed": {
+      "seconds": "{{count}}ث",
+      "minutesSeconds": "{{minutes}}د {{seconds}}ث",
+      "label": "{{time}} تېر شو",
+      "startingNow": "همدا اوس پیلېږي"
+    },
+    "stop": "درول",
+    "backgroundWork": "شاليد کار",
+    "backgroundTask": {
+      "workflow": "کاري بهیر {{name}}",
+      "agent": "اجنټ {{description}}",
+      "command": "کمانډ {{description}}",
+      "count": "{{count}} کارونه"
+    },
+    "controls": {
+      "stopGeneration": "تولید ودروئ",
+      "pressEscToStop": "د درولو لپاره هر وخت Esc کېکاږئ"
+    },
+    "providers": {
+      "assistant": "مرستیال"
+    }
+  },
+  "projectSelection": {
+    "startChatWithProvider": "له {{provider}} سره د چټ پیلولو لپاره یوه پروژه وټاکئ"
+  },
+  "tasks": {
+    "nextTaskPrompt": "راتلونکی کار پیل کړئ"
+  },
+  "message": {
+    "editAndResend": "سمول او بیا لېږل",
+    "forkFromHere": "له دې ځایه Fork",
+    "answeredBy": "ځواب د {{model}} لخوا"
+  },
+  "export": {
+    "trigger": "خبرې اترې صادر کړئ",
+    "heading": "صادرول د",
+    "untitled": "خبرې اترې",
+    "html": {
+      "label": "وېب پاڼه (.html)",
+      "description": "خپلبسیا، د اپ په څېر ښکاري، PDF ته چاپېږي."
+    },
+    "markdown": {
+      "label": "Markdown (.md)",
+      "description": "ساده متن د اوزار غوښتنو او diffs سره."
+    },
+    "json": {
+      "label": "JSON (.json)",
+      "description": "هر پیغام، بې فارمټه، د اوزارو لپاره."
+    }
+  },
+  "schedule": {
+    "trigger": "دا پیغام مهالوېش کړئ",
+    "heading": "وروسته لېږل",
+    "customLabel": "یا یو وخت وټاکئ",
+    "confirm": "مهالوېش",
+    "in": {
+      "15": "په ۱۵ دقیقو کې",
+      "60": "په یو ساعت کې",
+      "480": "په ۸ ساعتونو کې",
+      "1440": "سبا"
+    },
+    "pending": "د {{when}} لپاره مهالوېش شوی",
+    "failed": "ونه لېږل شو — {{reason}}",
+    "cancel": "مهالوېش شوی پیغام لغوه کړئ",
+    "dismiss": "د ناکامۍ خبرتیا رد کړئ",
+    "restoredOverdue": "کله چې بیک اپ بېرته راوستل شو، وخت یې تېر شوی و"
+  },
+  "misc": {
+    "copyToClipboard": "کلیپ بورډ ته کاپي",
+    "copyCommand": "کمانډ کاپي کړئ",
+    "runningTask": "روان کار",
+    "userAskedRevise": "کارن وغوښتل چې پلان بیا وکتل شي",
+    "typeAnswer": "خپل ځواب ولیکئ...",
+    "skipOne": "پرېښودل",
+    "skipAll": "ټول پرېښودل",
+    "exportChat": "چټ صادر کړئ",
+    "closeImagePreview": "د انځور مخکتنه وتړئ",
+    "availableCommands": "شته کمانډونه",
+    "filterCommands": "کمانډونه فلټر کړئ...",
+    "closeModal": "د کمانډ پایلې کړکۍ وتړئ",
+    "noDescription": "هېڅ تشریح شتون نه لري.",
+    "modelChangeFailed": "اوس ماډل نه شي بدلېدای.",
+    "choiceSavedHint": "ستاسو انتخاب د دې ناستې لپاره خوندي شو او د نویو چټونو لپاره ډیفالټ کېږي.",
+    "docsSearchSubtitle": "له چټ څخه پرته له وتلو جوړ شوي کمانډونه، د نحوې بېلګې او د کمانډ کارونه ولټوئ.",
+    "enterModelInfo": "د ماډل نوم او د ماډل ID دواړه ولیکئ.",
+    "modelSaveFailed": "دا ماډل خوندي نه شو.",
+    "modelDeleteFailed": "دا ماډل ړنګ نه شو.",
+    "cancelEditing": "سمون لغوه کړئ",
+    "userDeniedTool": "کارن د اوزار کارول رد کړل",
+    "showTokenUsage": "د Token کارونه وښایاست",
+    "fallbackCommands": {
+      "models": "د فعال برابروونکي شته ماډلونه وګورئ.",
+      "cost": "د فعالې ناستې د Token کارونه وګورئ.",
+      "status": "د runtime، نسخې، برابروونکي او چاپېریال حالت وڅېړئ.",
+      "memory": "د پروژې CLAUDE.md د حافظې فایل پرانیستل.",
+      "config": "امستنې او تنظیمات پرانیستل.",
+      "help": "د کمانډ اسناد او نحوه وښایاست."
+    },
+    "modalMeta": {
+      "helpEyebrow": "د کمانډ مرکز",
+      "helpTitle": "مرسته او لنډلارې",
+      "helpSubtitle": "له چټ څخه پرته له وتلو جوړ شوي کمانډونه، د نحوې بېلګې او د کمانډ کارونه ولټوئ.",
+      "modelsEyebrow": "د ماډل ټاکنه",
+      "modelsTitle": "یو ماډل وټاکئ",
+      "modelsSubtitle": "هغه ماډل وټاکئ چې دا برابروونکی یې باید وکاروي.",
+      "costEyebrow": "د ناستې ټیلیمټري",
+      "costTitle": "د Token کارونه",
+      "costSubtitle": "د دې ناستې د ننوتو، وتو او ټول Token شمېر.",
+      "statusEyebrow": "د runtime روغتیا",
+      "statusTitle": "د سیستم حالت",
+      "statusSubtitle": "نسخه، برابروونکی، runtime او د چاپېریال جزییات په یوه ځای کې.",
+      "commandResult": "د کمانډ پایله"
+    },
+    "choiceSavedSession": "ستاسو انتخاب د دې ناستې لپاره خوندي شو او د نویو چټونو لپاره ډیفالټ کېږي.",
+    "choiceSavedDefault": "ستاسو انتخاب د نویو چټونو لپاره ډیفالټ ماډل کېږي.",
+    "tokensUsed_one": "{{count}} token وکارول شو",
+    "tokensUsed_other": "{{count}} tokens وکارول شول",
+    "compacted": "لنډ شو",
+    "compactionSummary": "بشپړ لنډیز",
+    "expandImage": "{{name}} لوی کړئ",
+    "tokensLabel_one": "token",
+    "tokensLabel_other": "tokens",
+    "escClosesModal": "Esc کړکۍ تړي.",
+    "close": "تړل"
+  },
+  "modelLibrary": {
+    "effortLevels": "د استدلال کچې",
+    "effortLevelsHint": "د استدلال هغه کچې وټاکئ چې دا ماډل یې مني. که هېڅ ونه ټاکل شي، په composer کې د دې ماډل لپاره هېڅ کچه نه شي ټاکل کېدای.",
+    "effortSummary": "استدلال: {{levels}}",
+    "customModelsOnly": "یوازې زما ماډلونه وکاروئ",
+    "customModelsOnlyHint": "د {{provider}} جوړ شوي ماډلونه له ټولو ماډل ټاکونکو پټ کړئ او خپل لومړی ماډل ډیفالټ کړئ. جوړ شوي ماډلونه تر هغه لیست کې پاتې کېږي چې تاسو یو ماډل زیات کړئ.",
+    "builtInModelsHidden": "کله چې “یوازې زما ماډلونه وکاروئ” فعال وي، له ماډل ټاکونکو پټ دي.",
+    "customModelsOnlyFailed": "دا امستنه نه شي بدلېدای."
+  },
+  "workspace": {
+    "greeting": "نن په څه کار وکړو؟",
+    "greetings": {
+      "happyDay": "{{weekday}} مو مبارک، {{name}}",
+      "happyDayAnonymous": "{{weekday}} مو مبارک",
+      "coffee": "د قهوې او Claude وخت؟",
+      "moonlight": "د سپوږمۍ په رڼا کې خبرې",
+      "ideas": "په ذهن کې مو څه دي، {{name}}؟",
+      "ideasAnonymous": "په ذهن کې مو څه دي؟",
+      "thinkThrough": "په څه فکر وکړو؟",
+      "lateNight": "د نیمې شپې د نوښت وخت"
+    },
+    "quotaTitle": "کارونه",
+    "modelMenu": {
+      "modelHeading": "ماډل · دا ناسته",
+      "effort": "هڅه",
+      "effortHint": "لوړه هڅه معمولاً ډېر وخت نیسي او ډېره ونډه کاروي.",
+      "fastModeHeading": "چټک حالت",
+      "fastMode": "چټک حالت فعال کړئ",
+      "fastModeDescription": "چټک ځوابونه؛ اضافي ونډه کاروي او ډېر لګښت لري.",
+      "ultracode": "Ultracode",
+      "ultracodeDescription": "Xhigh هڅه د متحرک کاري بهیر تنظیم سره؛ ستاسو حساب باید کاري بهیرونه ملاتړ کړي.",
+      "ultracodeTrigger": "Xhigh · Ultracode",
+      "bestAvailable": "تر ټولو ښه شته",
+      "defaultModel": "ډیفالټ (وړاندیز شوی)",
+      "fastBadge": "چټک",
+      "levels": {
+        "low": "ټیټ",
+        "medium": "منځنی",
+        "high": "لوړ",
+        "xhigh": "ډېر لوړ",
+        "max": "اعظمي"
+      },
+      "unavailable": {
+        "subscription": "ستاسو په پلان کې شامل نه دی؛ Claude Max ته اړتیا لري",
+        "seat": "په معیاري څوکۍ کې شتون نه لري"
+      }
+    },
+    "permissionModes": {
+      "auto": "اتومات",
+      "default": "لاسي",
+      "acceptEdits": "سمونونه منل",
+      "plan": "پلان",
+      "bypassPermissions": "له اجازو تېرېدل"
+    },
+    "permissionHeading": "د {{provider}} کړنې باید څنګه تایید شي؟",
+    "composer": {
+      "homePlaceholder": "نن څنګه مرسته درسره وکړم؟",
+      "placeholder": "د کمانډونو لپاره / ولیکئ",
+      "add": "زیاتول",
+      "commands": "کمانډونه او Skills",
+      "noCommands": "په دې کاري ځای کې هېڅ کمانډ شتون نه لري",
+      "tasks": "کارونه",
+      "taskBoard": "د کارونو تخته پرانیستل",
+      "nextTask": "په راتلونکي کار کار وکړئ",
+      "noNextTask": "هېڅ پاتې کار نشته",
+      "tasksFromPrd": "له PRD څخه کارونه جوړ کړئ",
+      "loadingPrds": "PRDs پورته کېږي…",
+      "noPrds": "لا هېڅ PRD نشته. د کارونو په تخته یو جوړ کړئ.",
+      "initTaskMaster": "TaskMaster پیل کړئ",
+      "initTaskMasterHint": "د دې پروژې لپاره د کارونو مدیریت جوړ کړئ",
+      "moreModels": "نور ماډلونه",
+      "acceptSuggestion": "وړاندیز منل"
+    }
+  },
+  "toolGroup": {
+    "usedSource": "{{name}} {{count}} ځله وکارول شو",
+    "usedTools": "اوزار {{count}} ځله وکارول شول",
+    "failed": " ({{count}} ناکام)",
+    "callLabel": "{{source}}: {{action}}",
+    "callFailed": "ناکام"
+  },
+  "generatedFiles": {
+    "preview": "د مخکتنې لپاره کلیک وکړئ",
+    "open": "د {{name}} مخکتنه"
+  },
+  "messageTime": {
+    "justNow": "همدا اوس"
+  },
+  "regenerate": {
+    "label": "بیا جوړول"
+  },
+  "changes": {
+    "edited_one": "{{count}} فایل وسمول شو",
+    "edited_other": "{{count}} فایلونه وسمول شول",
+    "showMore_one": "{{count}} نور فایل وښایاست",
+    "showMore_other": "{{count}} نور فایلونه وښایاست",
+    "showLess": "لږ وښایاست",
+    "unmodified_one": "{{count}} نه بدله شوې کرښه",
+    "unmodified_other": "{{count}} نه بدلې شوې کرښې",
+    "laterEdit": "په دې فایل کې وروسته سمون",
+    "created": "نوی فایل"
+  },
+  "visual": {
+    "title": "تعاملي لید",
+    "stop": "لید ودروئ",
+    "run": "لید چلول",
+    "refresh": "لید بیا پیل کړئ",
+    "source": "د لید سرچینه وګورئ",
+    "download": "لید ښکته کړئ",
+    "fullscreen": "لید لوی کړئ",
+    "exitFullscreen": "لوی شوی لید وتړئ",
+    "libraries": "بهرنیو کتابتونونو ته اجازه (Chart.js، Three.js، React)",
+    "paused": "تر هغه چې له لید بهر وي، ودرول شوی",
+    "stopped": "ودرول شو — د بیا پیلولو لپاره یې وچلوئ",
+    "error": "د لید تېروتنه: {{message}}",
+    "usePrompt": "پیغام ته زیات کړئ",
+    "dismiss": "رد کول",
+    "filePreview": "تعاملي مخکتنه: {{name}}",
+    "reloadFile": "فایل بیا پورته کړئ",
+    "tooLarge": "دا فایل یا د هغه سرچینې د مخکتنې له حد څخه زیاتې دي. اصلي فایل پرانیزئ یا یې ښکته کړئ.",
+    "fileError": "لید پورته نه شو: {{message}}",
+    "loading": "لید پورته کېږي…"
+  },
+  "commandUi": {
+    "syntax": "نحوه",
+    "allArgs": "ټول دلیلونه لېږدوي.",
+    "positionalArgs": "ځایي دلیلونه لېږدوي.",
+    "fileContents": "د فایل منځپانګه شاملوي.",
+    "quickTip": "چټکه لارښوونه",
+    "quickTipText": "د کمانډونو پرانیستلو لپاره په composer کې / ولیکئ، بیا د ټاکلو لپاره د غشي کیلي او Enter وکاروئ.",
+    "noCommands": "هېڅ کمانډ له دې فلټر سره برابر نه دی.",
+    "unknown": "نامعلوم",
+    "sessionUses": "دا ناسته اوس {{model}} کاروي.",
+    "defaultUses": "د {{provider}} ډیفالټ ماډل {{model}} ته وټاکل شو.",
+    "activeModel": "فعال ماډل",
+    "next": "راتلونکی",
+    "manageModels": "ماډلونه اداره کړئ",
+    "searchModels": "د {{provider}} ماډلونه ولټوئ…",
+    "selectModel": "ماډل {{model}} وټاکئ",
+    "custom": "ځانګړی",
+    "currentSelection": "اوسنی انتخاب",
+    "sessionModel": "د ناستې ماډل",
+    "noModels": "هېڅ ماډل له دې لټون سره برابر نه دی.",
+    "totalTokens": "ټول کارول شوي Tokens",
+    "inputTokens": "د ننوتو Tokens",
+    "outputTokens": "د وتو Tokens",
+    "breakdown": "وېش",
+    "unavailable": "شتون نه لري",
+    "contextWindow": "د context کړکۍ",
+    "provider": "برابروونکی",
+    "model": "ماډل",
+    "package": "کڅوړه",
+    "version": "نسخه",
+    "uptime": "د چلېدو موده",
+    "platform": "پلاتفورم",
+    "memory": "حافظه",
+    "runtimeOnline": "Runtime آنلاین دی",
+    "processResponding": "پروسه {{pid}} ځواب ورکوي.",
+    "healthy": "روغ",
+    "namespaces": {
+      "builtin": "جوړ شوی",
+      "skill": "Skill",
+      "custom": "ځانګړی",
+      "project": "پروژه",
+      "user": "کارن"
+    }
+  },
+  "sensitiveAccess": {
+    "title": "دا د کارن حساس معلومات دي",
+    "description": "Claude غواړي دا ولولي یا ولېږي:",
+    "kinds": {
+      "claudeCredentials": "د Claude د ننوتو اسناد",
+      "browserData": "د جوړ شوي براوزر cookies او د ننوتو معلومات",
+      "claudewebData": "د ClaudeWeb ډیټابېس",
+      "claudewebSettings": "د ClaudeWeb امستنې او د ننوتو پاسورډ فایل",
+      "signingKey": "د خپرونې د لاسلیک کیلي"
+    },
+    "tool": "اوزار:",
+    "limits": "یوازې هغه غوښتنې نیول کېږي چې د دې فایلونو نوم اخلي؛ په سرور کې چلېدونکی پروګرام لا هم کولی شي هغه ولولي.",
+    "allowOnce": "یو ځل اجازه ورکړئ",
+    "refuse": "ردول",
+    "refused": "کارن خپلو حساسو معلوماتو ته لاسرسی رد کړ."
+  }
+}

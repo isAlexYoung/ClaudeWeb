@@ -162,6 +162,38 @@ export type LoadingProgress = {
 //----------------- SESSION PROCESSING STATE ------------
 
 /**
+ * One job a live session has scheduled for itself — a CronCreate cron, a
+ * ScheduleWakeup wake-up or a /loop tick — as the Claude runtime tracks it.
+ * Such a job runs inside the session's CLI process, so it is listed only
+ * while that process is up to fire it.
+ *
+ * `schedule` is a 5-field cron expression in the server's local time;
+ * `humanSchedule` is the CLI's own wording of it, when it gave one.
+ * `nextFireAt` and `expiresAt` are epoch ms; a recurring job is deleted by
+ * the CLI 30 days after it was made.
+ */
+export type SessionCronSummary = {
+  id: string;
+  schedule: string;
+  humanSchedule?: string;
+  recurring: boolean;
+  /** What is sent to the session when the job fires. */
+  prompt: string;
+  /** ScheduleWakeup's stated reason for waking. */
+  reason?: string;
+  kind: 'cron' | 'wakeup';
+  createdAt: number;
+  nextFireAt?: number;
+  expiresAt?: number;
+  /**
+   * The session's CLI process has ended, so nothing fires the job for now.
+   * The CLI restores it from the transcript when the session is next resumed,
+   * which the next message does.
+   */
+  dormant?: boolean;
+};
+
+/**
  * One background task — a spawned agent, a workflow run or a backgrounded
  * command — that a session still has running after its turn ended. Listed by
  * the running-sessions poll and derived from the transcript between polls;
@@ -564,6 +596,15 @@ export type NormalizedMessage = {
   role?: 'user' | 'assistant';
   content?: string;
   /**
+   * `stream_delta`: which block the streamed text belongs to — the reply
+   * (`text`, the default) or the thinking summary before it.
+   */
+  blockType?: 'text' | 'thinking';
+  /** A client-side `thinking` row still being streamed; the complete row replaces it. */
+  streaming?: boolean;
+  /** `session_crons`: the jobs the session has scheduled for itself. */
+  crons?: SessionCronSummary[];
+  /**
    * The model that answered this turn, as the backend read it off the
    * provider's own record of the row (today: Claude's `message.model`). Never
    * set on a user turn — no provider records which model a request went out
@@ -725,7 +766,8 @@ type MessageKind =
   | 'session_created'
   | 'history_truncated'
   | 'task_notification'
-  | 'task_status';
+  | 'task_status'
+  | 'session_crons';
 
 // ---------------------------
 

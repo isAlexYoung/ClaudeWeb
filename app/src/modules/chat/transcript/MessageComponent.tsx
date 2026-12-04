@@ -124,7 +124,7 @@ const MessageComponent = memo(({ message, prevMessage, createDiff, onFileOpen, s
     >
       {message.type === 'user' ? (
         /* User turn on the right: claude.ai-style attachment cards above the bubble */
-        <div className="flex w-full items-end space-x-0 sm:w-auto sm:max-w-[85%] sm:space-x-3 md:max-w-md lg:max-w-lg xl:max-w-xl">
+        <div className="flex w-full items-end space-x-0 sm:w-auto sm:max-w-[85%] sm:space-x-3 md:max-w-md lg:max-w-lg xl:max-w-xl rtl:space-x-reverse">
           <div className="flex min-w-0 flex-1 flex-col items-end gap-2 sm:flex-initial">
             {message.images && message.images.length > 0 && (
               <ChatMessageImages
@@ -138,7 +138,7 @@ const MessageComponent = memo(({ message, prevMessage, createDiff, onFileOpen, s
             {userQuestion.quotes.length > 0 && <SentQuoteChips quotes={userQuestion.quotes} sessionId={sessionId} isExporting={isExporting} />}
             {userCopyContent.trim().length > 0 || (!message.images?.length && !message.files?.length) ? (
               <>
-              <div className="workspace-user-bubble group max-w-full rounded-2xl rounded-br-md border border-border/60 bg-muted/60 px-3 py-2 text-foreground shadow-sm dark:bg-gray-800/60 sm:px-4">
+              <div className="workspace-user-bubble group max-w-full rounded-2xl rounded-ee-md border border-border/60 bg-muted/60 px-3 py-2 text-foreground shadow-sm dark:bg-gray-800/60 sm:px-4">
                 <div dir="auto" className="break-words font-serif text-sm">
                   <Markdown
                     breaks
@@ -203,7 +203,7 @@ const MessageComponent = memo(({ message, prevMessage, createDiff, onFileOpen, s
             </span>
           </div>
           {message.compactSummary && (
-            <details className="ml-3.5 mt-0.5">
+            <details className="ms-3.5 mt-0.5">
               <summary className="cursor-pointer text-xs text-gray-500 hover:text-foreground dark:text-gray-400">
                 {t('chat:misc.compactionSummary', 'full summary')}
               </summary>
@@ -320,7 +320,8 @@ const MessageComponent = memo(({ message, prevMessage, createDiff, onFileOpen, s
               </>
             ) : message.isThinking ? (
               /* Thinking messages — Reasoning component (ai-elements pattern) */
-              <Reasoning defaultOpen={isExporting || hideAssistantActions}>
+              /* Open while it streams, so the thinking can be read as it is written. */
+              <Reasoning defaultOpen={isExporting || hideAssistantActions || Boolean(message.isStreaming)} isStreaming={Boolean(message.isStreaming)}>
                 <ReasoningTrigger />
                 <ReasoningContent data-quote-kind="thinking">
                   <Markdown className="prose prose-sm prose-gray max-w-none font-serif dark:prose-invert">

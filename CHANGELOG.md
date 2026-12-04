@@ -5,6 +5,16 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.3.20 - 2026-12-04 (stable)
+
+- Replies and thinking summaries stream in as the model writes them, and the complete text takes the preview's place when it lands. Thinking summaries are shown again.
+- Scheduled jobs the model sets up in a session (CronCreate, ScheduleWakeup, `/loop`), such as checking a CI run every few minutes, are listed under Memory in the right sidebar with their name, schedule, next run and a stop button. The Claude process stays up while jobs exist so recurring jobs keep firing; when it ends they show as paused and resume with the session.
+- New interface languages: Arabic, Persian, Dari, Pashto, Burmese and Belarusian. Korean, Russian and Spanish are translated in full. Product terms such as Skills, MCP and Claude stay in English.
+- Arabic, Persian, Dari, Pashto and Hebrew lay the interface out right to left. Code, terminals and diffs stay left to right, and messages follow the direction of their own text.
+- The background tasks strip at the top of the conversation shows the newest task and how many more run; it opens into the full list or folds away to a small button. Agents are named by the task they were launched with instead of the command they are running.
+- Premium Team and Enterprise seats (`team_tier_1` and the other premium tiers) are shown as premium seats in the account menu and Settings → Usage instead of as Team.
+- The interface font follows the choice in Settings → Appearance → Fonts.
+
 ## 2.3.19 - 2026-12-03 (stable)
 
 - Plugins can add fonts to Settings → Appearance → Fonts (`fonts-v1`): a manifest-only font pack or `host.fonts.register()` at runtime. Fonts load on demand, are cached per plugin version, and the choice falls back to the built-in font when the plugin is disabled or removed.

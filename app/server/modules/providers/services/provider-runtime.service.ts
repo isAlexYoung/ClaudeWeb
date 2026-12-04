@@ -102,6 +102,19 @@ export function createProviderRuntimeService(
         (provider.runtime.listBackgroundWork?.() ?? []).some((entry) => entry.sessionId === sessionId));
     },
 
+    /**
+     * Whether a live process holds jobs the session scheduled for itself. Each
+     * firing runs a turn on the session's last run, so that run has to stay
+     * registered and attachable. Kept apart from `hasBackgroundWork`: that
+     * one also holds back queued messages, and a recurring job would hold
+     * them for good — a new turn does not cancel the jobs anyway, since the
+     * CLI restores them on resume.
+     */
+    hasScheduledJobs(sessionId: string): boolean {
+      return dependencies.listProviders().some((provider) =>
+        (provider.runtime.listSessionCrons?.(sessionId) ?? []).some((cron) => !cron.dormant));
+    },
+
     resolveToolApproval(requestId: string, decision: ProviderPermissionDecision): void {
       for (const provider of dependencies.listProviders()) {
         provider.runtime.permissions?.resolve(requestId, decision);

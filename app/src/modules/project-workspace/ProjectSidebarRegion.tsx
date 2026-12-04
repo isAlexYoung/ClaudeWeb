@@ -123,7 +123,7 @@ function ProjectSidebarRegion({
     return (
       <div
         ref={desktopRef}
-        className="workspace-sidebar-region relative h-full flex-shrink-0 border-r border-border/50"
+        className="workspace-sidebar-region relative h-full flex-shrink-0 border-e border-border/50"
         data-collapsed={!sidebarVisible}
         style={{ width: isSidebarResizable ? sidebarWidth : 52 }}
       >
@@ -137,7 +137,7 @@ function ProjectSidebarRegion({
             aria-valuemin={SIDEBAR_WIDTH_MIN}
             aria-valuemax={SIDEBAR_WIDTH_MAX}
             tabIndex={0}
-            className="absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none"
+            className="absolute inset-y-0 end-0 z-10 w-1.5 cursor-col-resize hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none"
             onPointerDown={handleResizeStart}
             onPointerMove={handleResizeMove}
             onPointerUp={handleResizeEnd}
@@ -164,7 +164,7 @@ function ProjectSidebarRegion({
         aria-label={t('versionUpdate.ariaLabels.closeSidebar')}
       />
       <div
-        className="workspace-navigation-drawer relative h-full w-[85vw] max-w-sm border-r border-border/40 bg-card sm:w-80"
+        className="workspace-navigation-drawer relative h-full w-[85vw] max-w-sm border-e border-border/40 bg-card sm:w-80"
         onClick={(event) => event.stopPropagation()}
         onTouchStart={(event) => event.stopPropagation()}
       >

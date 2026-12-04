@@ -239,7 +239,8 @@ export type MessageKind =
   | 'session_created'
   | 'history_truncated'
   | 'task_notification'
-  | 'task_status';
+  | 'task_status'
+  | 'session_crons';
 
 /**
  * Event kinds added by the chat gateway layer on top of provider message kinds.
@@ -398,6 +399,13 @@ export type NormalizedMessage = {
   summary?: string;
   tokenBudget?: unknown;
   /**
+   * `stream_delta`: which block the streamed text belongs to. A live preview
+   * only — the complete `text` or `thinking` row follows and replaces it.
+   */
+  blockType?: 'text' | 'thinking';
+  /** `session_crons`: the jobs the session has scheduled for itself. */
+  crons?: SessionCronSummary[];
+  /**
    * Timeline of everything a subagent did, attached to the `tool_use` that
    * spawned it. Present for Claude `Agent`/`Task` calls and Codex
    * `spawn_agent` calls; absent for every other tool.
@@ -439,6 +447,38 @@ export type TaskUsage = {
   totalTokens: number;
   toolUses: number;
   durationMs: number;
+};
+
+/**
+ * One job a live session has scheduled for itself — a CronCreate cron, a
+ * ScheduleWakeup wake-up or a /loop tick — as the Claude runtime tracks it.
+ * Such a job runs inside the session's CLI process, so it is listed only
+ * while that process is up to fire it.
+ *
+ * `schedule` is a 5-field cron expression in the server's local time;
+ * `humanSchedule` is the CLI's own wording of it, when it gave one.
+ * `nextFireAt` and `expiresAt` are epoch ms; a recurring job is deleted by
+ * the CLI 30 days after it was made.
+ */
+export type SessionCronSummary = {
+  id: string;
+  schedule: string;
+  humanSchedule?: string;
+  recurring: boolean;
+  /** What is sent to the session when the job fires. */
+  prompt: string;
+  /** ScheduleWakeup's stated reason for waking. */
+  reason?: string;
+  kind: 'cron' | 'wakeup';
+  createdAt: number;
+  nextFireAt?: number;
+  expiresAt?: number;
+  /**
+   * The session's CLI process has ended, so nothing fires the job for now.
+   * The CLI restores it from the transcript when the session is next resumed,
+   * which the next message does.
+   */
+  dormant?: boolean;
 };
 
 /**

@@ -398,7 +398,25 @@
       "browser": "浏览器",
       "closeBrowser": "关闭浏览器",
       "changes": "改动",
-      "noChanges": "点击改动汇总卡片里的文件，在这里查看具体改动。"
+      "noChanges": "点击改动汇总卡片里的文件，在这里查看具体改动。",
+      "cron": {
+        "title": "定时任务",
+        "once": "一次性",
+        "wakeup": "定时唤醒",
+        "everyMinutes_one": "每分钟",
+        "everyMinutes_other": "每 {{count}} 分钟",
+        "everyHours_one": "每小时",
+        "everyHours_other": "每 {{count}} 小时",
+        "hourlyAt": "每小时第 {{minute}} 分",
+        "dailyAt": "每天 {{time}}",
+        "weekdaysAt": "工作日 {{time}}",
+        "nextRun": "下次 {{time}}（{{until}}）",
+        "dormant": "已暂停：发下一条消息后恢复",
+        "cancelling": "正在取消…",
+        "cancel": "取消 {{name}}",
+        "busy": "Claude 正在回复，回复结束后再点一次取消。",
+        "cancelPrompt": "请用 CronDelete 取消定时任务 {{id}}（{{name}}），不用做别的。"
+      }
     },
     "home": {
       "chooseProject": "选择一个项目",
@@ -718,7 +736,11 @@
     "backgroundCommand": "命令",
     "stopTask": "停止",
     "taskRowNotLoaded": "此任务启动于较早的消息，点击加载",
-    "taskOfAgent": "由本对话的智能体启动"
+    "taskOfAgent": "由本对话的智能体启动",
+    "showAllTasks": "全部展开（{{total}}）",
+    "showFewerTasks": "收起列表",
+    "hideTasks": "隐藏后台任务",
+    "showTasks": "显示后台任务"
   },
   "cancel": "取消",
   "projectMemory": {

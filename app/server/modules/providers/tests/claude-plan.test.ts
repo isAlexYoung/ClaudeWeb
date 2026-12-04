@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import {
+  claudeSubscriptionLabel,
   fableRestriction,
   isFableModel,
   markPlanUnavailableModels,
@@ -105,4 +106,20 @@ test('every Fable model in the catalog is marked, by alias, id or name, and noth
   // An unrestricted plan leaves the catalog as it was.
   assert.equal(markPlanUnavailableModels(catalog, { subscriptionType: 'max', seatTier: null, organizationType: null }), catalog);
   assert.equal(markPlanUnavailableModels(catalog, null), catalog);
+});
+
+test('the account menu names the seat from every seat tier the CLI knows', () => {
+  const team = (seatTier: string | null) => ({ subscriptionType: 'team', seatTier, organizationType: 'claude_team' });
+  // A premium Team seat is `team_tier_1`, which has no "premium" in it; it read as plain Team.
+  for (const tier of ['team_tier_1', 'enterprise_tier_1', 'premium', 'team_bendep_nonprofit_premium', 'team_labs_premium', 'enterprise_bendep_premium']) {
+    assert.equal(claudeSubscriptionLabel(team(tier)), 'premium', tier);
+    assert.equal(fableRestriction(team(tier)), null, tier);
+  }
+  for (const tier of ['team_standard', 'enterprise_standard', 'team_bendep_nonprofit_standard', 'team_labs_standard']) {
+    assert.equal(claudeSubscriptionLabel(team(tier)), 'standard', tier);
+    assert.equal(fableRestriction(team(tier)), 'seat', tier);
+  }
+  // Usage-based Enterprise has no seat: the plan names it.
+  assert.equal(claudeSubscriptionLabel({ subscriptionType: 'enterprise', seatTier: 'enterprise_usage_based', organizationType: 'claude_enterprise' }), 'enterprise');
+  assert.equal(claudeSubscriptionLabel(team(null)), 'team');
 });

@@ -108,7 +108,7 @@ export default function SudoRequestNotice() {
 
   if (!requests.length) return null;
   return (
-    <div className="pointer-events-none fixed bottom-3 right-3 z-[1001] flex w-[min(26rem,calc(100vw-1.5rem))] flex-col gap-2">
+    <div className="pointer-events-none fixed bottom-3 end-3 z-[1001] flex w-[min(26rem,calc(100vw-1.5rem))] flex-col gap-2">
       {requests.map((request) => <RequestCard key={request.id} request={request} onAnswered={() => void refresh()} />)}
     </div>
   );

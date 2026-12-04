@@ -1,0 +1,218 @@
+{
+  "notConfigured": {
+    "title": "TaskMaster AI نه دی تنظیم شوی",
+    "description": "TaskMaster د AI په مرسته پېچلې پروژې په د اداره کولو وړ دندو وېشي",
+    "whatIsTitle": "🎯 TaskMaster څه دی؟",
+    "features": {
+      "aiPowered": "د AI پر بنسټ د دندو مدیریت: پېچلې پروژې په د اداره کولو وړ فرعي دندو ووېشئ",
+      "prdTemplates": "د PRD کينډۍ: د محصول د اړتیاوو له اسنادو (PRD) دندې جوړې کړئ",
+      "dependencyTracking": "د تړاوونو تعقیب: د دندو اړیکې او د اجرا ترتیب وپېژنئ",
+      "progressVisualization": "د پرمختګ ښودنه: کانبان تختې او د دندو تفصيلي تحلیل",
+      "cliIntegration": "د CLI ادغام: د پرمختللو کاري بهیرونو لپاره د taskmaster کمانډونه وکاروئ"
+    },
+    "initializeButton": "TaskMaster AI پیل کړئ"
+  },
+  "gettingStarted": {
+    "title": "له TaskMaster سره پیل",
+    "subtitle": "TaskMaster پیل شو! وروسته دا وکړئ:",
+    "steps": {
+      "createPRD": {
+        "title": "د محصول د اړتیاوو سند (PRD) جوړ کړئ",
+        "description": "د خپلې پروژې پر نظر خبرې وکړئ او یو PRD جوړ کړئ چې ووايي څه جوړول غواړئ.",
+        "addButton": "PRD زیات کړئ",
+        "existingPRDs": "شته PRDs:"
+      },
+      "generateTasks": {
+        "title": "له PRD څخه دندې جوړې کړئ",
+        "description": "کله چې PRD ولرئ، له خپل AI مرستیال وغواړئ چې تحلیل یې کړي، او TaskMaster به یې په اتومات ډول د پلي کولو له جزئیاتو سره په د اداره کولو وړ دندو ووېشي."
+      },
+      "analyzeTasks": {
+        "title": "دندې تحلیل او پراخې کړئ",
+        "description": "له خپل AI مرستیال وغواړئ چې د دندو پېچلتیا تحلیل کړي او د اسانه پلي کولو لپاره یې په تفصيلي فرعي دندو ووېشي."
+      },
+      "startBuilding": {
+        "title": "جوړول پیل کړئ",
+        "description": "له خپل AI مرستیال وغواړئ چې پر دندو کار پیل کړي، حالت یې تازه کړي، او لکه څنګه چې پروژه وده کوي نوې دندې زیاتې کړي."
+      }
+    },
+    "tip": "💡 لارښوونه: له PRD څخه پیل وکړئ ترڅو د TaskMaster د AI پر بنسټ د دندو له جوړولو ډېره ګټه واخلئ"
+  },
+  "setupModal": {
+    "title": "د TaskMaster تنظیم",
+    "subtitle": "د {{projectName}} لپاره د دندو مدیریت پیل کړئ",
+    "willStart": "د TaskMaster پیل به په اتومات ډول شروع شي",
+    "completed": "د TaskMaster تنظیم بشپړ شو! اوس دا کړکۍ بندولی شئ.",
+    "closeButton": "بندول",
+    "closeContinueButton": "بند کړئ او دوام ورکړئ",
+    "apiDescription": "دا پروژه له نصب شوي TaskMaster سره پیل کړئ او د Claude Code کارولو ته یې تنظیم کړئ. د ماډل جلا API کلي ته اړتیا نشته.",
+    "initializing": "پیلېږي…",
+    "initializeButton": "پیل کړئ",
+    "failed": "پیل ناکام شو. مهرباني وکړئ بیا هڅه وکړئ.",
+    "output": "پایله وښایاست"
+  },
+  "helpGuide": {
+    "title": "له TaskMaster سره پیل",
+    "subtitle": "د دندو د ګټور مدیریت لپاره ستاسو لارښود",
+    "examples": {
+      "parsePRD": "💬 بېلګه:\n\"ما همدا اوس له Claude Task Master سره یوه نوې پروژه پیل کړه. زه په .taskmaster/docs/prd.txt کې یو PRD لرم. ایا د هغه په تحلیل او د لومړنیو دندو په جوړولو کې مرسته کولی شې؟\"",
+      "expandTask": "💬 بېلګه:\n\"پنځمه دنده پېچلې ښکاري. ایا یې په فرعي دندو وېشلی شې؟\"",
+      "addTask": "💬 بېلګه:\n\"مهرباني وکړه د Cloudinary په کارولو د کارن د پروفایل انځور د پورته کولو لپاره یوه نوې دنده زیاته کړه، او غوره لاره وڅېړه.\""
+    },
+    "moreExamples": "نورې بېلګې او د کارونې بڼې وګورئ ←",
+    "proTips": {
+      "title": "💡 مسلکي لارښوونې",
+      "search": "د ځانګړو دندو د چټک موندلو لپاره د لټون پټه وکاروئ",
+      "views": "د ښودنې د تڼیو په مرسته د کانبان، لړلیک او شبکې ښودنو ترمنځ واوړئ",
+      "filters": "پر ځانګړو حالتونو یا لومړیتوبونو د تمرکز لپاره فلټرونه وکاروئ",
+      "details": "د تفصيلي معلوماتو لیدو او د فرعي دندو د مدیریت لپاره پر هره دنده کلیک وکړئ"
+    },
+    "learnMore": {
+      "title": "📚 نور زده کړئ",
+      "description": "TaskMaster AI د پراختیاکوونکو لپاره جوړ شوی یو پرمختللی د دندو مدیریت سیسټم دی. اسناد او بېلګې ترلاسه کړئ او په پروژه کې ونډه واخلئ.",
+      "githubButton": "په GitHub کې یې وګورئ"
+    }
+  },
+  "search": {
+    "placeholder": "دندې ولټوئ..."
+  },
+  "filters": {
+    "button": "فلټرونه",
+    "status": "حالت",
+    "priority": "لومړیتوب",
+    "sortBy": "ترتیب د",
+    "allStatuses": "ټول حالتونه",
+    "allPriorities": "ټول لومړیتوبونه",
+    "showing": "له {{total}} دندو څخه {{filtered}} ښودل کېږي",
+    "clearFilters": "فلټرونه پاک کړئ"
+  },
+  "sort": {
+    "id": "ID",
+    "status": "حالت",
+    "priority": "لومړیتوب",
+    "idAsc": "ID (صعودي)",
+    "idDesc": "ID (نزولي)",
+    "titleAsc": "سرلیک (A-Z)",
+    "titleDesc": "سرلیک (Z-A)",
+    "statusAsc": "حالت (لومړی پاتې)",
+    "statusDesc": "حالت (لومړی بشپړ)",
+    "priorityAsc": "لومړیتوب (لومړی لوړ)",
+    "priorityDesc": "لومړیتوب (لومړی ټیټ)"
+  },
+  "views": {
+    "kanban": "کانبان ښودنه",
+    "list": "لړلیک ښودنه",
+    "grid": "شبکه ښودنه"
+  },
+  "kanban": {
+    "pending": "📋 د ترسره کولو لپاره",
+    "inProgress": "🚀 روانې",
+    "done": "✅ بشپړې",
+    "blocked": "🚫 بندې",
+    "deferred": "⏳ ځنډول شوې",
+    "cancelled": "❌ لغوه شوې",
+    "noTasksYet": "تر اوسه کومه دنده نشته",
+    "tasksWillAppear": "دندې به دلته ښکاره شي",
+    "moveTasksHere": "کله چې دندې پیل شي، دلته یې راولئ",
+    "completedTasksHere": "بشپړې دندې دلته ښکاري",
+    "statusTasksHere": "د دې حالت دندې به دلته ښکاره شي"
+  },
+  "buttons": {
+    "help": "د TaskMaster د پیل لارښود",
+    "prds": "PRDs",
+    "addPRD": "PRD زیات کړئ",
+    "addTask": "دنده زیاته کړئ",
+    "createNewPRD": "نوی PRD جوړ کړئ",
+    "prdsAvailable": "{{count}} PRD شته"
+  },
+  "prd": {
+    "modified": "بدلون: {{date}}"
+  },
+  "statuses": {
+    "pending": "پاتې",
+    "in-progress": "روانه",
+    "done": "بشپړه",
+    "blocked": "بنده",
+    "deferred": "ځنډول شوې",
+    "cancelled": "لغوه شوې"
+  },
+  "priorities": {
+    "high": "لوړ",
+    "medium": "منځنی",
+    "low": "ټیټ",
+    "highTitle": "لوړ لومړیتوب",
+    "mediumTitle": "منځنی لومړیتوب",
+    "lowTitle": "ټیټ لومړیتوب"
+  },
+  "noMatchingTasks": {
+    "title": "هېڅ دنده ستاسو له فلټرونو سره سمون نه خوري",
+    "description": "خپل لټون یا د فلټر معیارونه بدل کړئ."
+  },
+  "banner": {
+    "initialize": "پیل کړئ",
+    "hideDetails": "جزئیات پټ کړئ",
+    "whatIsTaskmaster": "TaskMaster څه دی؟",
+    "detailAiPowered": "- د AI پر بنسټ د دندو مدیریت له تړاوونو او فرعي دندو سره.",
+    "detailPrdDriven": "- د پروژې د چټک پیل لپاره له PRD څخه د دندو جوړول.",
+    "detailKanbanList": "- د ورځني کار لپاره کانبان او لړلیک ښودنې.",
+    "startTask": "دنده پیل کړئ",
+    "viewTaskDetails": "د دندې جزئیات وګورئ",
+    "viewAllTasks": "ټولې دندې وګورئ",
+    "allComplete": "ټولې دندې بشپړې دي",
+    "taskNumber": "دنده {{id}}",
+    "review": "بیاکتنه",
+    "noPending": "هېڅ پاتې دنده نشته"
+  },
+  "composerMenu": {
+    "nextTaskPrompt": "د TaskMaster دنده {{id}} \"{{title}}\" پیل کړه: د جزئیاتو لپاره `task-master show {{id}}` وچلوه، په `task-master set-status --id={{id}} --status=in-progress` سره یې روانه په نښه کړه، او کله چې بشپړه شوه، done ته یې واړوه.",
+    "parsePrdPrompt": "د دې PRD څخه د دندو جوړولو لپاره `task-master parse-prd .taskmaster/docs/{{fileName}}` وچلوه (که پروژه دمخه دندې لري، --append زیات کړه ترڅو وساتل شي)، بیا د جوړو شویو دندو لنډیز ورکړه."
+  },
+  "taskPage": {
+    "retry": "بیا هڅه",
+    "loading": "دندې بارېږي…",
+    "backToChat": "چټ ته بېرته"
+  },
+  "prdEditor": {
+    "title": "د محصول د اړتیاوو سند",
+    "fileNamePlaceholder": "د PRD فایل نوم",
+    "focusFileName": "د فایل نوم سم کړئ",
+    "newBadge": "نوی",
+    "preview": "مخکتنه",
+    "edit": "سمون ته بېرته",
+    "wrapOn": "د کرښې ماتول بند کړئ",
+    "wrapOff": "د کرښې ماتول چالان کړئ",
+    "wrapLabel": "ماتول",
+    "theme": "د ایډیټر رنګونه بدل کړئ",
+    "download": "ښکته کول",
+    "generateTasks": "دندې جوړې کړئ",
+    "generateTasksTitle": "له دې PRD څخه دندې جوړې کړئ",
+    "save": "خوندي کول",
+    "saving": "خوندي کېږي…",
+    "saved": "خوندي شو",
+    "fullscreen": "بشپړه پرده",
+    "exitFullscreen": "له بشپړې پردې وتل",
+    "close": "بندول",
+    "stats": "{{lines}} کرښې · {{words}} کلمې · {{characters}} توري",
+    "shortcuts": "د خوندي کولو لپاره Ctrl+S، د بندولو لپاره Esc",
+    "loading": "PRD بارېږي…",
+    "savedNotice": "PRD خوندي شو",
+    "errors": {
+      "empty": "له خوندي کولو مخکې یو څه منځپانګه زیاته کړئ.",
+      "noFileName": "د فایل نوم ولیکئ.",
+      "noProject": "هېڅ پروژه پرانیستې نه ده. ایډیټر بیا پرانیزئ.",
+      "saveFailed": "خوندي کول ناکام شول: {{reason}}",
+      "unknown": "ناپېژندل شوې تېروتنه"
+    },
+    "overwrite": {
+      "title": "فایل دمخه شته",
+      "message": "د \"{{fileName}}\" په نوم PRD دمخه شته. پر هغه یې ولیکئ؟",
+      "cancel": "لغوه",
+      "confirm": "پرې یې ولیکئ"
+    },
+    "generate": {
+      "title": "له دې PRD څخه دندې جوړې کړئ",
+      "lead": "لومړی PRD خوندي کړئ. بیا د چټ د ننوتو په + مېنو کې \"له PRD څخه دندې جوړې کړئ\" وټاکئ، یا Claude ته داسې یو پرامپټ ولېږئ:",
+      "docs": "د TaskMaster اسناد",
+      "done": "پوه شوم"
+    }
+  }
+}

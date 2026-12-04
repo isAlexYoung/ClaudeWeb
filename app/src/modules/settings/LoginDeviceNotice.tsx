@@ -39,7 +39,7 @@ export default function LoginDeviceNotice() {
   };
 
   return (
-    <div className="pointer-events-none fixed right-3 top-3 z-[1000] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-2">
+    <div className="pointer-events-none fixed end-3 top-3 z-[1000] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-2">
       {fresh.map((login) => (
         <div key={login.ref} role="status" className="pointer-events-auto rounded-xl border border-border bg-popover p-3 text-sm text-popover-foreground shadow-lg">
           <div className="flex items-start gap-2">

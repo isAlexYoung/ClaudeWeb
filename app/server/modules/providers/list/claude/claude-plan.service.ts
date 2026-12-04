@@ -74,10 +74,24 @@ export async function readClaudePlan(home?: string, env?: NodeJS.ProcessEnv): Pr
   return (await readClaudeAccountInfo(home, env))?.plan ?? null;
 }
 
+/**
+ * The seat of a Team or Enterprise member, from the organization's
+ * `seat_tier`. The CLI (2.1.335) knows these tiers: standard seats are
+ * `team_standard`, `enterprise_standard` and the nonprofit/labs `*_standard`
+ * variants; premium seats are `team_tier_1`, `enterprise_tier_1`, `premium`
+ * and the `*_premium` variants. Usage-based Enterprise tiers have no seat.
+ */
+export function claudeSeat(seatTier: string | null | undefined): 'standard' | 'premium' | null {
+  if (!seatTier) return null;
+  if (/standard/.test(seatTier)) return 'standard';
+  if (/premium|(^|_)tier_1$/.test(seatTier)) return 'premium';
+  return null;
+}
+
 /** Used by Claude authentication to report known seat and plan labels to the account menu. */
 export function claudeSubscriptionLabel(plan: ClaudePlan | null | undefined): ProviderAuthStatus['subscription'] {
-  if (plan?.seatTier?.includes('standard')) return 'standard';
-  if (plan?.seatTier?.includes('premium')) return 'premium';
+  const seat = claudeSeat(plan?.seatTier);
+  if (seat) return seat;
   const tier = plan?.subscriptionType ?? plan?.organizationType?.replace(/^claude_/, '');
   switch (tier) {
     case 'free':
@@ -99,7 +113,7 @@ export function claudeSubscriptionLabel(plan: ClaudePlan | null | undefined): Pr
  */
 export function fableRestriction(plan: ClaudePlan | null): ProviderModelUnavailableReason | null {
   if (!plan) return null;
-  if (plan.seatTier && /standard/.test(plan.seatTier)) return 'seat';
+  if (claudeSeat(plan.seatTier) === 'standard') return 'seat';
   if (plan.subscriptionType === 'pro' || plan.subscriptionType === 'free') return 'subscription';
   if (!plan.subscriptionType && (plan.organizationType === 'claude_pro' || plan.organizationType === 'claude_free')) {
     return 'subscription';

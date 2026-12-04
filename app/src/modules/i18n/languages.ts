@@ -6,12 +6,14 @@
  * - value: Language code (e.g., 'en', 'zh-CN')
  * - label: Display name in English
  * - nativeName: Native language name for display
+ * - dir: 'rtl' for languages written right to left; the whole page is mirrored for them
  */
 
 export type Language = {
   value: string;
   label: string;
   nativeName: string;
+  dir?: 'rtl';
 };
 
 export const languages: Language[] = [
@@ -56,6 +58,11 @@ export const languages: Language[] = [
     nativeName: 'Русский',
   },
   {
+    value: 'be',
+    label: 'Belarusian',
+    nativeName: 'Беларуская',
+  },
+  {
     value: 'de',
     label: 'German',
     nativeName: 'Deutsch',
@@ -84,11 +91,41 @@ export const languages: Language[] = [
     value: 'he',
     label: 'Hebrew',
     nativeName: 'עברית',
+    dir: 'rtl',
+  },
+  {
+    value: 'ar',
+    label: 'Arabic',
+    nativeName: 'العربية',
+    dir: 'rtl',
+  },
+  {
+    value: 'fa',
+    label: 'Persian',
+    nativeName: 'فارسی',
+    dir: 'rtl',
+  },
+  {
+    value: 'fa-AF',
+    label: 'Dari',
+    nativeName: 'دری',
+    dir: 'rtl',
+  },
+  {
+    value: 'ps',
+    label: 'Pashto',
+    nativeName: 'پښتو',
+    dir: 'rtl',
   },
   {
     value: 'pt-BR',
     label: 'Portuguese (Brazil)',
     nativeName: 'Português (Brasil)',
+  },
+  {
+    value: 'my',
+    label: 'Burmese',
+    nativeName: 'မြန်မာ',
   },
 ];
 
@@ -105,4 +142,14 @@ export const getLanguageValues = (): string[] => {
 /** Check whether a language code is supported. */
 export const isLanguageSupported = (value: string): boolean => {
   return languages.some(lang => lang.value === value);
+};
+
+/** Base subtags of the scripts written right to left, for codes that are not listed above (e.g. `ar-EG`). */
+const RTL_BASE_LANGUAGES = new Set(['ar', 'fa', 'he', 'ps', 'prs', 'ur', 'ckb', 'sd', 'ug', 'yi', 'dv']);
+
+/** Writing direction of a language code: what `<html dir>` is set to when it is the display language. */
+export const getLanguageDirection = (value: string): 'ltr' | 'rtl' => {
+  const listed = getLanguage(value);
+  if (listed) return listed.dir ?? 'ltr';
+  return RTL_BASE_LANGUAGES.has(value.split('-')[0].toLowerCase()) ? 'rtl' : 'ltr';
 };

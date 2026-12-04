@@ -94,13 +94,13 @@ export default function TaskBoardToolbar({
     <>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative max-w-md flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             value={searchTerm}
             onChange={(event) => onSearchTermChange(event.target.value)}
             placeholder={t('search.placeholder')}
-            className="w-full rounded-lg border border-border bg-card py-2 pl-10 pr-4 text-foreground"
+            className="w-full rounded-lg border border-border bg-card py-2 pe-4 ps-10 text-foreground"
           />
         </div>
 
@@ -187,14 +187,14 @@ export default function TaskBoardToolbar({
                     </button>
 
                     {isPrdDropdownOpen && (
-                      <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-lg border border-border bg-popover shadow-xl">
+                      <div className="absolute end-0 top-full z-30 mt-2 w-56 rounded-lg border border-border bg-popover shadow-xl">
                         <div className="p-2">
                           <button
                             onClick={() => {
                               onCreatePrd();
                               setIsPrdDropdownOpen(false);
                             }}
-                            className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm font-medium text-foreground hover:bg-accent"
+                            className="flex w-full items-center gap-2 rounded px-3 py-2 text-start text-sm font-medium text-foreground hover:bg-accent"
                           >
                             <Plus className="h-4 w-4" />
                             {t('buttons.createNewPRD')}
@@ -209,7 +209,7 @@ export default function TaskBoardToolbar({
                                 onOpenPrd(prd);
                                 setIsPrdDropdownOpen(false);
                               }}
-                              className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-foreground hover:bg-accent"
+                              className="flex w-full items-center gap-2 rounded px-3 py-2 text-start text-sm text-foreground hover:bg-accent"
                             >
                               <FileText className="h-4 w-4" />
                               <span className="truncate">{prd.name}</span>

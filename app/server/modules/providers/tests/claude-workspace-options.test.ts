@@ -44,6 +44,11 @@ test('unsupported fast models are not enabled; Ultracode maps to actual SDK sett
   assert.deepEqual(options.settings, { ultracode: true, enableWorkflows: true, fastMode: false });
 });
 
+test('asks for thinking summaries, since the API omits thinking text by default', async () => {
+  const options = await capture({ mcpEnabled: false, model: 'opus' });
+  assert.deepEqual(options.thinking, { type: 'adaptive', display: 'summarized' });
+});
+
 test('omitting model falls back to the merged catalog default (respecting custom-models-only)', async () => {
   const cwd = await mkdtemp(path.join(os.tmpdir(), 'workspace-sdk-default-'));
   let passed: Record<string, unknown> | null = null;

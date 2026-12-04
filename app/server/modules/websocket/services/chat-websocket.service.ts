@@ -140,6 +140,8 @@ export type ProviderRuntimeGateway = {
   stopBackgroundTask(provider: LLMProvider, sessionId: string, taskId: string): Promise<boolean>;
   /** Whether a provider runtime still holds background work for the session after its turn ended. */
   hasBackgroundWork(sessionId: string): boolean;
+  /** Whether a live process holds jobs the session scheduled for itself, whose firings run on this run. */
+  hasScheduledJobs?(sessionId: string): boolean;
   resolveToolApproval(requestId: string, payload: ProviderPermissionDecision): void;
   getPendingApprovalsForSession(sessionId: string): unknown[];
 };
@@ -640,7 +642,12 @@ function handleChatSubscribe(
     // keeps producing events through the same writer (task progress, the
     // turn the CLI pushes when a task reports), so a tab opened during that
     // work attaches too; the registry keeps the run while the work lasts.
-    if (isProcessing || dependencies.runtime.hasBackgroundWork(sessionId)) {
+    // Likewise a session whose held process has jobs still to fire.
+    if (
+      isProcessing
+      || dependencies.runtime.hasBackgroundWork(sessionId)
+      || dependencies.runtime.hasScheduledJobs?.(sessionId)
+    ) {
       chatRunRegistry.attachConnection(sessionId, ws);
     }
 

@@ -58,7 +58,7 @@ test('live events are remapped to the app session id and sequenced', async () =>
     });
     assert.ok(run);
 
-    run.writer.send({ kind: 'stream_delta', provider: 'claude', sessionId: 'provider-id-9', content: 'hello' });
+    run.writer.send({ kind: 'thinking', provider: 'claude', sessionId: 'provider-id-9', content: 'hello' });
     run.writer.send({ kind: 'text', provider: 'claude', sessionId: 'provider-id-9', content: 'hello world' });
 
     assert.equal(connection.frames.length, 2);
@@ -216,13 +216,37 @@ test('replayEvents returns only events after the requested seq', async () => {
     });
     assert.ok(run);
 
-    run.writer.send({ kind: 'stream_delta', provider: 'claude', sessionId: 'x', content: 'a' });
-    run.writer.send({ kind: 'stream_delta', provider: 'claude', sessionId: 'x', content: 'b' });
-    run.writer.send({ kind: 'stream_delta', provider: 'claude', sessionId: 'x', content: 'c' });
+    run.writer.send({ kind: 'text', provider: 'claude', sessionId: 'x', content: 'a' });
+    run.writer.send({ kind: 'text', provider: 'claude', sessionId: 'x', content: 'b' });
+    run.writer.send({ kind: 'text', provider: 'claude', sessionId: 'x', content: 'c' });
 
     const replayed = chatRunRegistry.replayEvents('app-run-4', 1);
     assert.deepEqual(replayed.map((event) => event.content), ['b', 'c']);
     assert.deepEqual(replayed.map((event) => event.seq), [2, 3]);
+  });
+});
+
+test('streamed text is forwarded live but neither numbered nor kept for replay', async () => {
+  await withIsolatedDatabase(() => {
+    sessionsDb.createAppSession('app-run-4b', 'claude', '/workspace/demo');
+    const connection = new FakeConnection();
+    const run = chatRunRegistry.startRun({
+      appSessionId: 'app-run-4b',
+      provider: 'claude',
+      providerSessionId: null,
+      connection,
+      userId: null,
+    });
+    assert.ok(run);
+
+    run.writer.send({ kind: 'stream_delta', provider: 'claude', sessionId: 'native', content: 'The ans', blockType: 'text' });
+    run.writer.send({ kind: 'text', provider: 'claude', sessionId: 'native', content: 'The answer', role: 'assistant' });
+
+    assert.deepEqual(connection.frames.map((frame) => [frame.kind, frame.sessionId, frame.seq]), [
+      ['stream_delta', 'app-run-4b', undefined],
+      ['text', 'app-run-4b', 1],
+    ]);
+    assert.deepEqual(chatRunRegistry.replayEvents('app-run-4b', 0).map((event) => event.kind), ['text']);
   });
 });
 

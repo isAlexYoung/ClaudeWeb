@@ -54,7 +54,7 @@ function totalDiffStats(
   return counted > 0 ? { added, removed } : null;
 }
 
-const ROW_CLASS = 'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-left text-sm text-muted-foreground transition-colors hover:text-foreground';
+const ROW_CLASS = 'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-start text-sm text-muted-foreground transition-colors hover:text-foreground';
 
 type ToolCallRowProps = {
   message: ChatMessage;
@@ -88,7 +88,7 @@ function ToolCallRow({ message, preview, createDiff, children }: ToolCallRowProp
         <span className="flex-shrink-0">{label}</span>
         {preview && <span className="min-w-0 truncate font-mono text-xs text-muted-foreground/80">{preview}</span>}
         {failed && <span className="flex-shrink-0 text-xs text-destructive">{t('toolGroup.callFailed')}</span>}
-        {diffStats && <DiffStatsBadge stats={diffStats} className="ml-auto pl-2" />}
+        {diffStats && <DiffStatsBadge stats={diffStats} className="ms-auto ps-2" />}
       </button>
       {showDetail && <div className="mb-2 mt-1">{children}</div>}
     </div>
@@ -195,11 +195,11 @@ function ToolGroupContainer({
           {summary}
           {group.failedCount > 0 && t('toolGroup.failed', { count: group.failedCount })}
         </span>
-        {groupDiffStats && <DiffStatsBadge stats={groupDiffStats} className="ml-auto pl-2" />}
+        {groupDiffStats && <DiffStatsBadge stats={groupDiffStats} className="ms-auto ps-2" />}
       </button>
 
       {showChildren && (
-        <div className="ml-[0.6rem] mt-1 space-y-0.5 border-l border-border/60 pl-3">
+        <div className="ms-[0.6rem] mt-1 space-y-0.5 border-s border-border/60 ps-3">
           {group.messages.map(renderRow)}
         </div>
       )}

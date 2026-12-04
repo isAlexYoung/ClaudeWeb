@@ -115,7 +115,10 @@
     "tasks": "Tareas",
     "notifications": "Notificaciones",
     "plugins": "Plugins",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "usage": "Uso",
+    "yourClaude": "Tu Claude",
+    "backup": "Copia de seguridad y restauración"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -127,7 +130,10 @@
       "enabled": "Las notificaciones están activadas en este navegador",
       "loading": "Actualizando...",
       "unsupported": "Las notificaciones push no son compatibles con este navegador.",
-      "denied": "Las notificaciones push están bloqueadas. Permítelas en los ajustes de tu navegador."
+      "denied": "Las notificaciones push están bloqueadas. Permítelas en los ajustes de tu navegador.",
+      "failed": "No se pudieron actualizar las notificaciones: {{message}}",
+      "missingKey": "El servidor no tiene configurada una clave push.",
+      "unsubscribeFailed": "El navegador no pudo cancelar la suscripción. Inténtalo de nuevo."
     },
     "desktop": {
       "title": "Notificar en esta app de escritorio",
@@ -188,6 +194,81 @@
       "fontSize": {
         "label": "Tamaño de fuente",
         "description": "Tamaño de fuente del editor en píxeles"
+      }
+    },
+    "claudeDesktop": {
+      "label": "Mostrar ClaudeDesktop",
+      "ready": "Muestra el icono de ClaudeDesktop en la barra de herramientas del espacio de trabajo.",
+      "checking": "Buscando ClaudeDesktop en el servidor…",
+      "notInstalled": "ClaudeDesktop no está instalado. Ejecuta claudeweb download-claudedesktop como root en el servidor.",
+      "notReady": "ClaudeDesktop está instalado, pero faltan sus dependencias de pantalla. Ejecuta claudeweb download-claudedesktop como root para repararlas.",
+      "checkFailed": "No se pudo comprobar la instalación de ClaudeDesktop."
+    },
+    "fonts": {
+      "title": "Fuentes",
+      "pluginGroup": "Fuentes de plugins",
+      "ui": {
+        "label": "Fuente de la interfaz",
+        "description": "El texto en chino siempre usa la fuente del sistema.",
+        "inter": "Inter",
+        "system": "Fuente del sistema"
+      },
+      "chat": {
+        "label": "Fuente de las respuestas",
+        "description": "Se usa en las respuestas de Claude. El texto en chino siempre usa la fuente del sistema.",
+        "serif": "Serif (Source Serif 4)",
+        "sans": "Sans serif (Inter)",
+        "system": "Fuente del sistema"
+      }
+    },
+    "reading": {
+      "title": "Lectura",
+      "textSize": "Tamaño del texto",
+      "lineSpacing": "Interlineado",
+      "width": "Ancho de la conversación",
+      "options": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "compact": "Compacto",
+        "standard": "Estándar",
+        "relaxed": "Amplio",
+        "narrow": "Estrecho",
+        "wide": "Ancho",
+        "auto": "Un paso más pequeño que el chat principal"
+      },
+      "sideChatTextSize": "Tamaño del texto del chat lateral"
+    },
+    "transcriptView": {
+      "label": "Vista predeterminada de la conversación",
+      "normal": "Normal",
+      "thinking": "Razonamiento",
+      "verbose": "Detallada",
+      "normalDescription": "Respuestas y pasos de herramientas; el razonamiento de Claude queda oculto.",
+      "thinkingDescription": "También muestra el razonamiento de Claude.",
+      "verboseDescription": "También muestra el razonamiento y los parámetros sin procesar de cada llamada a herramienta."
+    },
+    "clawd": {
+      "title": "Clawd",
+      "onHome": {
+        "label": "Mostrar en conversaciones nuevas",
+        "description": "En una conversación nueva de Chat o Code, Clawd te saluda o celebra un día festivo. Haz clic en su burbuja para poner la sugerencia en el cuadro de mensaje."
+      },
+      "aboveComposer": {
+        "label": "Mostrar sobre el cuadro de mensaje",
+        "description": "Clawd representa lo que hace Claude: pensar, escribir código, ejecutar comandos, esperar tu aprobación y celebrar al terminar."
+      },
+      "doubleClick": {
+        "label": "Doble clic para cambiar",
+        "description": "Haz doble clic (o toca dos veces) en Clawd para ver otra animación del mismo estado."
+      },
+      "festivals": {
+        "label": "Saludos festivos",
+        "description": "En las fiestas chinas y occidentales, el Clawd de la conversación nueva te saluda por el día."
+      },
+      "still": {
+        "label": "Imagen fija",
+        "description": "Muestra una imagen fija en lugar de la animación. Clawd también queda fijo cuando el ajuste de reducir movimiento del sistema está activado."
       }
     }
   },
@@ -335,6 +416,19 @@
     "settings": {
       "enableLabel": "Activar integración con TaskMaster",
       "enableDescription": "Muestra tareas, banners e indicadores de TaskMaster en la barra lateral y el resto de la interfaz"
+    },
+    "sectionTitle": "Tareas",
+    "autoArchive": {
+      "label": "Archivar sesiones inactivas",
+      "description": "Las sesiones sin actividad nueva durante este tiempo pasan al archivo de abajo. Se conservan las sesiones en ejecución, las fijadas y las que tienen un mensaje programado pendiente. Se comprueba cada hora.",
+      "never": "Nunca",
+      "days_one": "Después de {{count}} día",
+      "days_many": "Después de {{count}} días",
+      "days_other": "Después de {{count}} días"
+    },
+    "changeSummary": {
+      "label": "Tarjeta de resumen de cambios",
+      "description": "Después de un turno que editó archivos, muestra qué archivos cambiaron y cuántas líneas. Haz clic en un archivo para ver sus cambios en el panel derecho."
     }
   },
   "agents": {
@@ -345,7 +439,8 @@
       "disconnected": "Desconectado",
       "checkingAuth": "Comprobando el estado de autenticación...",
       "loggedInAs": "Sesión iniciada como {{email}}",
-      "authenticatedUser": "usuario autenticado"
+      "authenticatedUser": "usuario autenticado",
+      "loginInTerminal": "No has iniciado sesión. Inicia sesión desde la terminal."
     },
     "account": {
       "claude": {
@@ -413,7 +508,8 @@
     "skipPermissions": {
       "label": "Omitir avisos de permisos (usar con precaución)",
       "claudeDescription": "Equivalente al flag --dangerously-skip-permissions",
-      "cursorDescription": "Equivalente al flag -f en la CLI de Cursor"
+      "cursorDescription": "Equivalente al flag -f en la CLI de Cursor",
+      "globalScope": "Se aplica de forma global."
     },
     "allowedTools": {
       "title": "Herramientas permitidas",
@@ -501,6 +597,12 @@
     },
     "actions": {
       "add": "Añadir"
+    },
+    "skipSensitiveAccess": {
+      "label": "Omitir confirmaciones de privacidad",
+      "description": "Se aplica a todas las sesiones interactivas. ClaudeWeb aprueba la comprobación de privacidad automáticamente. Los ajustes normales de permisos de herramientas se siguen aplicando.",
+      "loadError": "No se pudo cargar el ajuste de confirmación de privacidad. Vuelve a abrir Ajustes para reintentar.",
+      "saveError": "No se pudo guardar el ajuste de confirmación de privacidad. Inténtalo de nuevo."
     }
   },
   "mcpServers": {
@@ -567,7 +669,33 @@
     "installAriaLabel": "URL del repositorio git del plugin",
     "tab": "pestaña",
     "runningStatus": "en ejecución",
-    "customPlugins": "Custom plugins"
+    "customPlugins": "Custom plugins",
+    "openPanel": "Abrir panel",
+    "enableToOpenPanel": "Activa el plugin para abrir su panel",
+    "closePanel": "Cerrar el panel del plugin",
+    "loadingPanel": "Cargando el panel del plugin…",
+    "panelLoadFailed": "No se pudo abrir el panel del plugin",
+    "noSettingsEntry": "Este plugin no exporta un panel mountSettings().",
+    "unsavedPanelTitle": "Cambios de vista previa sin guardar",
+    "unsavedPanelPrompt": "¿Descartar los cambios de vista previa sin guardar y cerrar este panel?",
+    "keepEditing": "Seguir editando",
+    "discardAndClose": "Descartar y cerrar",
+    "activeBackgroundBadge": "Fondo activo",
+    "useAsBackground": "Usar como fondo activo",
+    "useAsBackgroundShort": "Usar fondo",
+    "backgroundConflictMessage": "\"{{current}}\" está proporcionando ahora el fondo del espacio de trabajo. ¿Cambiar el fondo a \"{{next}}\"?",
+    "switchBackground": "Cambiar fondo",
+    "incompatibleBadge": "Incompatible",
+    "incompatible": "Incompatible con esta versión de ClaudeWeb.",
+    "circuitOpenMessage": "El servidor del plugin se reinició varias veces y se pausó.",
+    "bootBlockedMessage": "Omitido tras un fallo en un inicio anterior. Haz clic en Reiniciar para volver a intentarlo.",
+    "retryRestart": "Reiniciar",
+    "restartFailed": "El reinicio falló",
+    "removePluginData": "Eliminar también los datos guardados del plugin (fondos de pantalla y ajustes)",
+    "safeModeBanner": "El modo seguro de plugins está activo: los plugins de terceros están en pausa.",
+    "safeModeTabBlocked": "El modo seguro de plugins está activo. Reanuda los plugins para abrir esta pestaña.",
+    "exitSafeMode": "Reanudar plugins",
+    "fontsBadge": "fuentes"
   },
   "skillsPage": {
     "description": "Gestiona las skills de {{provider}} desde archivos locales, carpetas completas y ubicaciones según el proyecto.",
@@ -629,6 +757,11 @@
       "project": "Proyecto",
       "admin": "Administrador",
       "system": "Sistema"
+    },
+    "link": {
+      "label": "Añadir desde un enlace",
+      "add": "Añadir",
+      "hint": "Admite repositorios públicos de GitHub, carpetas de skills y enlaces a SKILL.md."
     }
   },
   "mcpServersAdd": {
@@ -655,9 +788,374 @@
     "unknownError": "Error desconocido"
   },
   "about": {
-    "licensed": "Con licencia AGPL-3.0"
+    "licensed": "Con licencia AGPL-3.0",
+    "devices": {
+      "title": "Dispositivos con sesión iniciada ({{count}}/{{max}})",
+      "description": "Hasta {{max}} dispositivos pueden tener la sesión iniciada a la vez. El dispositivo principal es el que lleva más tiempo con la sesión iniciada (o el último que tomó el control); solo ese puede actualizar ClaudeWeb. Cuando cierra la sesión, el siguiente más antiguo ocupa su lugar.",
+      "main": "Dispositivo principal",
+      "current": "Este dispositivo",
+      "unknown": "Dispositivo",
+      "kick": "Cerrar sesión",
+      "cancel": "Cancelar",
+      "confirm": "¿Cerrar la sesión en este dispositivo? Necesitará la contraseña para volver a iniciar sesión.",
+      "confirmCmcp": "¿Cerrar la sesión en este dispositivo? Su conexión CMCP también se cierra, así que Claude ya no podrá usar los archivos y herramientas de ese equipo hasta que se vuelva a conectar.",
+      "kickFailed": "No se pudo cerrar la sesión en ese dispositivo. Puede que ya no esté.",
+      "justNow": "justo ahora",
+      "minutesAgo": "hace {{count}} min",
+      "earlier": "antes",
+      "via": {
+        "claudeweb": "Claude web",
+        "cmcp": "CMCP"
+      },
+      "notice": {
+        "title": "Nuevo dispositivo con sesión iniciada: {{device}}",
+        "dismiss": "Aceptar"
+      }
+    },
+    "modifiedVersion": "ClaudeWeb es una versión modificada de CloudCLI UI (https://github.com/siteboon/claudecodeui), basada en el commit 58a28e0 del proyecto original. No es la CloudCLI UI original.",
+    "sourceChanges": "Ver el código fuente de ClaudeWeb",
+    "title": "Acerca de",
+    "basedOn": "ClaudeWeb está basado en el proyecto de código abierto CloudCLI UI (Claude Code UI).",
+    "githubLink": "CloudCLI UI en GitHub",
+    "update": {
+      "notification": "Actualización de ClaudeWeb disponible",
+      "title": "Versión de ClaudeWeb",
+      "installed": "Versión instalada",
+      "builtOnServer": "Esta instalación no tiene registro de versión.",
+      "unknown": "Desconocida",
+      "check": "Buscar actualizaciones",
+      "upToDate": "ClaudeWeb está actualizado.",
+      "available": "La versión {{version}} está disponible (descarga de {{size}} MB).",
+      "notCompatible": "La versión {{version}} no se puede instalar en este servidor.",
+      "install": "Actualizar a {{version}}",
+      "running_one": "Hay {{count}} conversación en ejecución ahora (incluidas las tareas programadas); el reinicio la detiene. Espera a que termine o actualiza de todos modos.",
+      "running_many": "Hay {{count}} conversaciones en ejecución ahora (incluidas las tareas programadas); el reinicio las detiene. Espera a que terminen o actualiza de todos modos.",
+      "running_other": "Hay {{count}} conversaciones en ejecución ahora (incluidas las tareas programadas); el reinicio las detiene. Espera a que terminen o actualiza de todos modos.",
+      "noneRunning": "No hay ninguna conversación en ejecución ahora.",
+      "confirm": "ClaudeWeb se reinicia durante la actualización, así que las conversaciones en ejecución se interrumpen. Tu historial de conversaciones y tus ajustes se conservan, y antes se hace una copia de seguridad de la base de datos.",
+      "confirmButton": "Actualizar a {{version}} ahora",
+      "cancel": "Cancelar",
+      "updated": "ClaudeWeb {{version}} está instalado. Recarga la página para usarlo.",
+      "reload": "Recargar página",
+      "progress": {
+        "queued": "Iniciando la actualización a {{version}}…",
+        "checking": "Comprobando la versión…",
+        "downloading": "Descargando {{version}}…",
+        "installing": "Instalando {{version}}…",
+        "restarting": "Reiniciando ClaudeWeb…",
+        "done": "Actualización terminada. Recargando…",
+        "reloading": "Actualización terminada. Recargando…",
+        "idle": "Esperando al actualizador…",
+        "failed": "La actualización falló."
+      },
+      "errors": {
+        "CLAUDEWEB_DISK_REQUIRED": "No hay suficiente espacio libre en disco para la actualización. Libera espacio e inténtalo de nuevo.",
+        "CLAUDEWEB_UPDATE_TOO_SOON": "Se solicitó una actualización hace un momento. Espera dos minutos e inténtalo de nuevo.",
+        "CLAUDEWEB_UPDATE_RUNNING": "Ya hay una actualización en curso.",
+        "CLAUDEWEB_START_FAILED_ROLLED_BACK": "La nueva versión no arrancó, así que se volvió a iniciar la versión anterior. Tus datos se conservaron.",
+        "CLAUDEWEB_DOWNLOAD_FAILED": "La descarga falló. Comprueba la conexión del servidor con GitHub e inténtalo de nuevo.",
+        "CLAUDEWEB_PLATFORM_INCOMPATIBLE": "Esta actualización no puede ejecutarse en el sistema de este servidor. La versión actual sigue en ejecución y tus datos se conservaron.",
+        "CLAUDEWEB_CATALOGUE_UNAVAILABLE": "No se pudo cargar la lista de versiones. Inténtalo más tarde.",
+        "CLAUDEWEB_UPDATER_UNAVAILABLE": "El actualizador de ClaudeWeb no respondió. Inténtalo más tarde.",
+        "other": "La actualización falló ({{code}}).",
+        "NOT_MAIN_DEVICE": "Solo el dispositivo principal puede actualizar ClaudeWeb. Consulta Dispositivos con sesión iniciada más abajo."
+      }
+    },
+    "openRepository": "Abrir repositorio"
   },
   "profile": {
-    "saveFailed": "Could not save. Please try again."
+    "saveFailed": "Could not save. Please try again.",
+    "title": "Perfil",
+    "description": "Solo se muestra en la esquina inferior izquierda de esta interfaz. No se sincroniza con Claude Desktop ni con tu cuenta de Claude.",
+    "avatar": {
+      "label": "Foto de perfil",
+      "hint": "PNG, JPEG o WebP, hasta 10 MB.",
+      "change": "Subir foto",
+      "remove": "Quitar",
+      "invalidType": "Elige una imagen PNG, JPEG o WebP.",
+      "tooLarge": "La imagen pesa más de 10 MB.",
+      "failed": "No se pudo leer la imagen."
+    },
+    "name": {
+      "label": "Nombre",
+      "placeholder": "Se muestra en la esquina inferior izquierda"
+    }
+  },
+  "workspaceThemes": {
+    "system": "Seguir el sistema",
+    "warm": "Blanco cálido",
+    "light": "Gris claro",
+    "dark": "Oscuro"
+  },
+  "chatMcp": {
+    "label": "MCP en modo Chat",
+    "description": "Desactivado por defecto. Las conversaciones de proyecto conservan la configuración de su proyecto."
+  },
+  "backup": {
+    "export": {
+      "title": "Exportar",
+      "description": "Antes de reinstalar este servidor, descarga todas las conversaciones de Claude en un solo archivo.",
+      "encrypt": "Proteger con contraseña",
+      "encryptDescription": "El archivo contiene todo tu historial de chat. Un archivo protegido solo se puede importar aquí, con la contraseña; una contraseña olvidada no se puede recuperar.",
+      "password_one": "Contraseña (al menos {{count}} carácter)",
+      "password_many": "Contraseña (al menos {{count}} caracteres)",
+      "password_other": "Contraseña (al menos {{count}} caracteres)",
+      "confirm": "Repite la contraseña",
+      "button": "Exportar todas las conversaciones",
+      "preparing": "Preparando…",
+      "started": "Descargando {{fileName}}. Un historial grande puede tardar un rato.",
+      "passwordTooShort_one": "La contraseña necesita al menos {{count}} carácter.",
+      "passwordTooShort_many": "La contraseña necesita al menos {{count}} caracteres.",
+      "passwordTooShort_other": "La contraseña necesita al menos {{count}} caracteres.",
+      "passwordMismatch": "Las dos contraseñas no coinciden.",
+      "includes": "Incluye: transcripciones de Claude, memoria de proyectos, puntos de control del código, listas de tareas, imágenes adjuntas a chats, títulos de chats, archivo, borradores, mensajes programados y preferencias, artefactos (hojas de cálculo, documentos y pizarras) y los ajustes de usuario de Claude (settings.json sin claves, CLAUDE.md, comandos, agentes, skills, estilos de salida).",
+      "excludes": "No incluye: el inicio de sesión de Claude, las cuentas y claves de ClaudeWeb, el código y las claves de los plugins (solo la lista de plugins, para volver a instalarlos) ni las carpetas de proyecto, salvo que las elijas abajo.",
+      "projectFiles": "Incluir carpetas de proyecto",
+      "projectFilesDescription": "Añade las carpetas elegidas tal como están ahora, con su historial de Git. Las carpetas grandes generan una copia de seguridad grande; al importar nunca se reemplazan archivos existentes.",
+      "projectFilesNone": "No hay carpetas de proyecto en la carpeta personal.",
+      "projectFilesCount_one": "{{count}} carpeta elegida",
+      "projectFilesCount_many": "{{count}} carpetas elegidas",
+      "projectFilesCount_other": "{{count}} carpetas elegidas"
+    },
+    "import": {
+      "title": "Importar",
+      "description": "Suelta aquí una copia de seguridad de ClaudeWeb o una carpeta .claude local de Claude Code comprimida (.zip o .tar.gz). Las conversaciones existentes se omiten, nunca se sobrescriben; las subidas grandes interrumpidas se reanudan automáticamente.",
+      "drop": "Suelta aquí el archivo de copia de seguridad o haz clic para elegirlo",
+      "dropActive": "Suelta para subir",
+      "dropHint": "Copia de seguridad de ClaudeWeb (.tar.gz / .tar.gz.enc) o carpeta .claude local comprimida (.zip / .tar.gz)",
+      "uploading": "Subiendo {{sent}} de {{total}}",
+      "resumedUpload": "Reanudando la subida anterior desde donde se detuvo.",
+      "keepOpen": "Mantén esta página abierta hasta que termine la subida. Si se interrumpe, vuelve a soltar el mismo archivo para reanudarla.",
+      "reading": "Leyendo la copia de seguridad…",
+      "passwordTitle": "Esta copia de seguridad está protegida con contraseña",
+      "passwordPlaceholder": "Contraseña de la copia de seguridad",
+      "unlock": "Desbloquear",
+      "createdAt": "Copia creada el {{date}}",
+      "encrypted": "Protegida con contraseña",
+      "empty": "Esta copia de seguridad no contiene conversaciones.",
+      "sessions_one": "{{count}} conversación para importar",
+      "sessions_many": "{{count}} conversaciones para importar",
+      "sessions_other": "{{count}} conversaciones para importar",
+      "existing_one": "{{count}} ya existe aquí, se omite",
+      "existing_many": "{{count}} ya existen aquí, se omiten",
+      "existing_other": "{{count}} ya existen aquí, se omiten",
+      "relocated": "Se creó en un servidor cuya carpeta personal es {{from}}. Las rutas dentro de ella se restauran en {{to}}, para que las conversaciones continúen allí.",
+      "files_one": "{{count}} archivo de proyecto para restaurar ({{size}})",
+      "files_many": "{{count}} archivos de proyecto para restaurar ({{size}})",
+      "files_other": "{{count}} archivos de proyecto para restaurar ({{size}})",
+      "userSettings": "Ajustes de usuario de Claude",
+      "userSettingsFiles_one": "{{count}} archivo para restaurar ({{size}}): settings.json, CLAUDE.md, comandos, agentes, skills, estilos de salida. Los archivos que ya existen aquí se conservan.",
+      "userSettingsFiles_many": "{{count}} archivos para restaurar ({{size}}): settings.json, CLAUDE.md, comandos, agentes, skills, estilos de salida. Los archivos que ya existen aquí se conservan.",
+      "userSettingsFiles_other": "{{count}} archivos para restaurar ({{size}}): settings.json, CLAUDE.md, comandos, agentes, skills, estilos de salida. Los archivos que ya existen aquí se conservan.",
+      "userSettingsExisting": "Todos estos archivos ya existen aquí y se conservan.",
+      "pathMissing": "Esta carpeta no existe en este servidor. Las conversaciones se pueden leer después de importar, pero para continuarlas primero crea la carpeta (o recupera el código).",
+      "pathUnknown": "La copia de seguridad no registra la carpeta original de estos archivos.",
+      "space": "Añade unos {{required}}; hay {{free}} libres en este servidor.",
+      "apply_one": "Importar {{count}} proyecto",
+      "apply_many": "Importar {{count}} proyectos",
+      "apply_other": "Importar {{count}} proyectos",
+      "cancel": "Cancelar",
+      "importing": "Importando…",
+      "importingHint": "Esto continúa en el servidor aunque cierres esta página.",
+      "done_one": "Se importó {{count}} conversación.",
+      "done_many": "Se importaron {{count}} conversaciones.",
+      "done_other": "Se importaron {{count}} conversaciones.",
+      "skipped_one": "Se omitió {{count}} conversación que ya estaba aquí.",
+      "skipped_many": "Se omitieron {{count}} conversaciones que ya estaban aquí.",
+      "skipped_other": "Se omitieron {{count}} conversaciones que ya estaban aquí.",
+      "doneHint": "Ya están en la barra lateral y también se pueden continuar en una terminal con claude --resume.",
+      "plugins": "Plugins de la copia de seguridad",
+      "pluginsHint": "Los plugins no se copian; cada uno se vuelve a instalar desde su origen. Hay que volver a introducir sus claves y ajustes.",
+      "pluginInstall": "Instalar",
+      "pluginInstalling": "Instalando…",
+      "pluginInstalled": "Instalado",
+      "pluginRetry": "Falló, reintentar",
+      "finish": "Listo",
+      "chooseAgain": "Elegir otro archivo",
+      "artefacts": "Artefactos",
+      "artefactsNew_one": "{{count}} artefacto para restaurar ({{size}}). Los artefactos que ya están aquí se quedan como están.",
+      "artefactsNew_many": "{{count}} artefactos para restaurar ({{size}}). Los artefactos que ya están aquí se quedan como están.",
+      "artefactsNew_other": "{{count}} artefactos para restaurar ({{size}}). Los artefactos que ya están aquí se quedan como están.",
+      "artefactsExisting": "Todos estos artefactos ya están aquí y se quedan como están.",
+      "artefactsDone_one": "Se restauró {{count}} artefacto.",
+      "artefactsDone_many": "Se restauraron {{count}} artefactos.",
+      "artefactsDone_other": "Se restauraron {{count}} artefactos.",
+      "localClaudeDetected": "Se detectó una carpeta local de Claude Code (.claude)",
+      "localIgnored_one": "Se ignoró automáticamente {{count}} archivo de caché, credenciales o sistema.",
+      "localIgnored_many": "Se ignoraron automáticamente {{count}} archivos de caché, credenciales y sistema.",
+      "localIgnored_other": "Se ignoraron automáticamente {{count}} archivos de caché, credenciales y sistema.",
+      "useRecommendedTargets": "Usar destinos recomendados",
+      "allToChat": "Importar todo en Chat",
+      "localUserMemory": "Memoria global y extensiones locales de Claude",
+      "localUserMemoryFiles_one": "{{count}} archivo para importar ({{size}}): CLAUDE.md, comandos, agentes, skills, estilos de salida (se omite el settings.json local). Si ya existe un CLAUDE.md, se le añade el contenido al final, nunca se sobrescribe.",
+      "localUserMemoryFiles_many": "{{count}} archivos para importar ({{size}}): CLAUDE.md, comandos, agentes, skills, estilos de salida (se omite el settings.json local). Si ya existe un CLAUDE.md, se le añade el contenido al final, nunca se sobrescribe.",
+      "localUserMemoryFiles_other": "{{count}} archivos para importar ({{size}}): CLAUDE.md, comandos, agentes, skills, estilos de salida (se omite el settings.json local). Si ya existe un CLAUDE.md, se le añade el contenido al final, nunca se sobrescribe.",
+      "localSourcePath": "Desde: {{path}}",
+      "memoryFiles_one": "{{count}} archivo de memoria",
+      "memoryFiles_many": "{{count}} archivos de memoria",
+      "memoryFiles_other": "{{count}} archivos de memoria",
+      "targetPrefix": "Importar en:",
+      "targetLabel": "Destino de {{name}}",
+      "targetChatOption": "Chat ({{path}})",
+      "targetImportedOption": "Nuevo proyecto de archivo ({{path}})",
+      "targetExistingOption": "Proyecto existente: {{name}} ({{path}})",
+      "targetWillCreate": "La carpeta se creará automáticamente al importar.",
+      "partialSaved": "Antes de la interrupción se guardaron correctamente {{sessions}} conversación(es) y {{files}} archivo(s). Si reintentas o vuelves a soltar el mismo archivo, se omitirán y se continuará con el resto.",
+      "retryImport": "Reanudar importación"
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "BACKUP_NETWORK": "Se interrumpió la conexión. Vuelve a soltar el mismo archivo para reanudar.",
+      "BACKUP_REQUEST_FAILED": "El servidor rechazó la solicitud. Inténtalo de nuevo.",
+      "BACKUP_DISK_FULL": "No hay suficiente espacio libre en disco en este servidor.",
+      "BACKUP_SIZE_INVALID": "Este archivo está vacío o es demasiado grande.",
+      "BACKUP_FORMAT_UNKNOWN": "Esto no es una copia de seguridad de ClaudeWeb ni un archivo comprimido de una carpeta .claude local.",
+      "BACKUP_ZIP_ENCRYPTED": "No se admiten archivos ZIP protegidos con contraseña. Comprime .claude como un .zip o .tar.gz normal sin cifrar.",
+      "BACKUP_VERSION_UNSUPPORTED": "Esta copia de seguridad se creó con una versión más reciente. Actualiza primero.",
+      "BACKUP_CORRUPTED": "El archivo de copia de seguridad está dañado o incompleto. Descárgalo de nuevo si puedes.",
+      "BACKUP_UNSAFE_ENTRY": "La copia de seguridad contiene archivos que no se pueden restaurar de forma segura, así que no se importó nada.",
+      "BACKUP_PASSWORD_WRONG": "La contraseña no es correcta.",
+      "BACKUP_PASSWORD_INVALID": "La contraseña debe tener al menos 8 caracteres.",
+      "BACKUP_IMPORT_NOT_FOUND": "Esta subida caducó. Vuelve a elegir el archivo.",
+      "BACKUP_IMPORT_STATE": "Este paso no es posible ahora. Vuelve a elegir el archivo.",
+      "BACKUP_CHUNK_INVALID": "Una parte de la subida se dañó. Vuelve a elegir el archivo.",
+      "BACKUP_CHUNK_OUT_OF_ORDER": "Se perdió una parte de la subida. Vuelve a elegir el archivo.",
+      "BACKUP_IMPORT_FAILED": "La importación falló. Inténtalo de nuevo."
+    }
+  },
+  "archive": {
+    "title": "Sesiones archivadas",
+    "description": "Las sesiones y proyectos archivados no se muestran en la barra lateral. Restaura uno para recuperarlo o elimínalo definitivamente.",
+    "loading": "Cargando el archivo…",
+    "empty": "No hay nada archivado.",
+    "loadFailed": "No se pudo cargar el archivo.",
+    "restoreFailed": "No se pudo restaurar. Inténtalo de nuevo.",
+    "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo.",
+    "restore": "Desarchivar",
+    "delete": "Eliminar",
+    "cancel": "Cancelar",
+    "project": "Proyecto",
+    "untitled": "Sesión sin título",
+    "deleteTitle": "Eliminar sesión",
+    "deleteConfirm": "¿Eliminar \"{{title}}\" definitivamente? Su historial de conversación se borra y no se puede restaurar.",
+    "deleteProjectTitle": "Eliminar proyecto",
+    "deleteProjectConfirm": "¿Eliminar definitivamente el proyecto \"{{title}}\"? Se eliminarán todas sus conversaciones y no se podrán recuperar. La carpeta del proyecto y sus archivos no se tocan."
+  },
+  "promptSuggestions": {
+    "section": "Conversación",
+    "label": "Sugerencias del siguiente prompt",
+    "description": "Muestra una sugerencia atenuada después de una respuesta. Tab o Flecha derecha la acepta; enviarla sigue requiriendo confirmación. Generar sugerencias consume tokens adicionales."
+  },
+  "yourClaude": {
+    "profileTitle": "Perfil",
+    "nameLabel": "¿Cómo debería llamarte Claude?",
+    "namePlaceholder": "Tu nombre",
+    "memoryTitle": "Memoria",
+    "autoMemoryLabel": "Memoria automática",
+    "autoMemoryDescription": "Claude guarda detalles útiles de tus sesiones y los vuelve a leer en las siguientes.",
+    "directoryLabel": "Carpeta de memoria",
+    "directoryDescription": "Déjalo vacío para usar la predeterminada: ~/.claude/projects/<project>/memory/. Usa una ruta absoluta o una que empiece por ~/.",
+    "directoryPlaceholder": "Predeterminada",
+    "autoDreamLabel": "Ordenar la memoria en segundo plano",
+    "autoDreamDescription": "Combina y limpia la memoria guardada mientras no estás. Consume parte del uso de tu plan.",
+    "autoDreamDefault": "Sin definir: Claude decide por defecto.",
+    "useDefault": "Usar predeterminado",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "loading": "Cargando…",
+    "loadFailed": "No se pudieron leer los ajustes de Claude.",
+    "saveFailed": "No se pudo guardar: {{error}}",
+    "settingsInvalid": "{{path}} no es un JSON válido, así que los interruptores de memoria son de solo lectura. Corrige o elimina primero el archivo.",
+    "footnote": "Los interruptores de memoria se guardan en {{path}}, el mismo archivo que usa la pantalla /memory de la CLI. Los cambios se aplican desde el siguiente mensaje.",
+    "responsesTitle": "Respuestas",
+    "outputStyleLabel": "Estilo de salida",
+    "outputStyleNote": "Cómo estructura Claude sus respuestas en todos los chats; se guarda como outputStyle en el settings.json de Claude (el mismo ajuste que /output-style de la CLI). Tus propios estilos van en output-styles/ dentro de la carpeta de Claude. Se aplica desde el siguiente mensaje.",
+    "styleMissing": "Este estilo no está en la lista; puede que la CLI no lo encuentre.",
+    "styles": {
+      "default": {
+        "label": "Predeterminado",
+        "description": "Las respuestas estándar de Claude Code."
+      },
+      "Explanatory": {
+        "label": "Explicativo",
+        "description": "Claude explica sus decisiones de implementación y los patrones del código base."
+      },
+      "Learning": {
+        "label": "Aprendizaje",
+        "description": "Claude hace pausas y te pide escribir pequeñas partes del código para practicar."
+      },
+      "Proactive": {
+        "label": "Proactivo",
+        "description": "Claude actúa de inmediato, reduce al mínimo las interrupciones y prefiere actuar a planificar."
+      }
+    }
+  },
+  "extensions": {
+    "connectorExists": "Ya existe un conector con ese nombre. Elige otro nombre.",
+    "pluginUrl": "URL del repositorio del plugin",
+    "search": "Filtrar tus extensiones",
+    "filter": "Categorías de extensiones",
+    "filters": {
+      "all": "Todas",
+      "mcp": "Conectores",
+      "skill": "Skills"
+    },
+    "types": {
+      "plugin": "Plugin",
+      "mcp": "MCP",
+      "skill": "Skills"
+    },
+    "enabled": "Activada",
+    "disabled": "Desactivada",
+    "add": "Añadir extensión",
+    "back": "Volver a extensiones",
+    "installType": "Tipo de instalación",
+    "refresh": "Actualizar",
+    "remove": "Desinstalar",
+    "enable": "Activar",
+    "edit": "Editar",
+    "removeTitle": "¿Desinstalar “{{name}}”?",
+    "actionFailed": "La operación falló. Inténtalo de nuevo.",
+    "switchBackground": "Cambiar plugin de fondo",
+    "backgroundConflict": "“{{name}}” proporciona ahora el fondo. ¿Cambiar a este plugin?",
+    "localFilesDescription": "Accede a los archivos y herramientas locales de tu equipo",
+    "mcpDescription": "Herramientas y datos adicionales para Claude",
+    "loading": "Cargando extensiones…",
+    "noMatches": "No hay extensiones que coincidan",
+    "empty": "Usa el botón ＋ de arriba para añadir una extensión",
+    "connectorName": "Nombre del conector",
+    "connectorNamePlaceholder": "Por defecto, el nombre del servidor",
+    "connectorUrl": "URL del conector",
+    "advancedConnector": "Añadir con formulario de configuración",
+    "invalidConnectorUrl": "Escribe una URL de conector HTTP o HTTPS.",
+    "yourExtensions": "Tus extensiones",
+    "popular": "Más populares",
+    "connectorBy": "Conector · De {{provider}}",
+    "connectName": "Conectar {{name}}",
+    "recommended": {
+      "drive": "Busca, lee y gestiona archivos en Google Drive.",
+      "gmail": "Busca en tu bandeja de entrada, resume hilos y redacta respuestas.",
+      "calendar": "Gestiona tu agenda y coordina reuniones.",
+      "microsoft": "Busca en Outlook, calendarios y archivos de Microsoft 365."
+    },
+    "accountConnectorIntro": "Usa este conector a través de tu cuenta de Claude. No requiere instalar ningún servicio adicional en tu VPS.",
+    "accountConnectStep": "Abre los conectores de Claude abajo, busca {{name}} y completa la autorización de la cuenta.",
+    "cliLoginStep": "En la terminal web del VPS, inicia claude e inicia sesión con la misma cuenta de Claude:",
+    "cliVerifyStep": "Para Chat, activa MCP en Ajustes → Tareas y sesiones. Inicia una conversación nueva; en la CLI, comprueba el conector con",
+    "accountConnectorLimits": "Requiere iniciar sesión con una suscripción de Claude. Las claves de API, los proveedores de API de terceros y las credenciales de setup-token no heredan los conectores de la cuenta. Esta página no puede confirmar la autorización; los elementos recomendados no cuentan como instalados.",
+    "microsoftAccount": "Microsoft 365 admite cuentas personales y cuentas profesionales o educativas, según tu plan de Claude. Las cuentas de organización pueden requerir la aprobación de un administrador.",
+    "connectionDocs": "Guía de conexión de la CLI de Claude",
+    "openConnectors": "Abrir conectores de Claude",
+    "connectionLink": "Enlace de conexión",
+    "copyConnectionLink": "Copiar enlace",
+    "openWorkspaceBrowser": "Abrir navegador integrado",
+    "linkCopied": "Enlace copiado.",
+    "copyLinkFailed": "Se bloqueó la copia. Selecciona el enlace de arriba y cópialo manualmente.",
+    "manualConnectionHint": "Los enlaces de aquí se abren en el navegador integrado del servidor. Para abrir uno en otro lugar, cópialo con el botón de al lado. Completa la autorización en el sitio oficial; este enlace de acceso no es una URL temporal de OAuth.",
+    "linkCopiedShort": "Enlace copiado",
+    "copyLinkBlocked": "Se bloqueó la copia. El enlace es {{url}}",
+    "opensInBuiltInBrowser": "Se abre en el navegador integrado del servidor: {{url}}",
+    "copyLinkTo": "Copiar enlace: {{url}}"
   }
 }

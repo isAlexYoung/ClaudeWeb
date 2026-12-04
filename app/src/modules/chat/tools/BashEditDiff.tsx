@@ -223,7 +223,7 @@ function toProjectPath(filePath: string, projectRoot?: string): string {
 function BashEditDiffNote({ children }: { children: ReactNode }) {
   return (
     // The transparent border lines the note up with the file blocks' headers.
-    <div className="border-l-2 border-transparent py-0.5 pl-3 text-[11px] text-muted-foreground">
+    <div className="border-s-2 border-transparent py-0.5 ps-3 text-[11px] text-muted-foreground">
       {children}
     </div>
   );

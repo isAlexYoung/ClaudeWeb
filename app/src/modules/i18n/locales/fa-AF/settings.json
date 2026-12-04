@@ -1,0 +1,1140 @@
+{
+  "title": "تنظیمات",
+  "tabs": {
+    "account": "حساب",
+    "permissions": "اجازه‌ها",
+    "mcpServers": "سرورهای MCP",
+    "skills": "Skills",
+    "appearance": "ظاهر"
+  },
+  "account": {
+    "title": "حساب",
+    "language": "زبان",
+    "languageLabel": "زبان نمایش",
+    "languageDescription": "زبان دلخواه خود را برای رابط کاربری انتخاب کنید",
+    "username": "نام کاربری",
+    "email": "ایمیل",
+    "profile": "پروفایل",
+    "changePassword": "تغییر رمز عبور"
+  },
+  "mcp": {
+    "title": "سرورهای MCP",
+    "addServer": "افزودن سرور",
+    "editServer": "ویرایش سرور",
+    "deleteServer": "حذف سرور",
+    "serverName": "نام سرور",
+    "serverType": "نوع سرور",
+    "config": "پیکربندی",
+    "testConnection": "آزمایش اتصال",
+    "status": "وضعیت",
+    "connected": "وصل است",
+    "disconnected": "قطع است",
+    "scope": {
+      "label": "دامنه",
+      "user": "کاربر",
+      "project": "پروژه"
+    }
+  },
+  "appearance": {
+    "title": "ظاهر",
+    "theme": "تم",
+    "codeEditor": "ویرایشگر کد",
+    "editorTheme": "تم ویرایشگر",
+    "wordWrap": "شکستن خط‌ها",
+    "showMinimap": "نمایش نقشهٔ کوچک",
+    "lineNumbers": "نمبر خط‌ها",
+    "fontSize": "اندازهٔ فونت"
+  },
+  "actions": {
+    "saveChanges": "ذخیرهٔ تغییرات",
+    "resetToDefaults": "بازگشت به پیش‌فرض‌ها",
+    "cancelChanges": "لغو تغییرات"
+  },
+  "quickSettings": {
+    "title": "تنظیمات سریع",
+    "sections": {
+      "appearance": "ظاهر",
+      "toolDisplay": "نمایش ابزارها",
+      "inputSettings": "تنظیمات ورودی"
+    },
+    "darkMode": "حالت تاریک",
+    "showRawParameters": "نمایش پارامترهای خام",
+    "showThinking": "نمایش فکر کردن",
+    "sendByCtrlEnter": "ارسال با Ctrl+Enter",
+    "sendByCtrlEnterDescription": "اگر فعال باشد، پیام به‌جای Enter با Ctrl+Enter ارسال می‌شود. این برای کاربران IME مفید است تا پیام اشتباهی ارسال نشود.",
+    "dragHandle": {
+      "dragging": "دستگیره در حال کشیدن",
+      "closePanel": "بستن پنل تنظیمات",
+      "openPanel": "باز کردن پنل تنظیمات",
+      "draggingStatus": "در حال کشیدن...",
+      "toggleAndMove": "برای باز و بسته کردن کلیک کنید، برای جابه‌جایی بکشید"
+    },
+    "tabs": {
+      "settings": "تنظیمات",
+      "commands": "فرمان‌ها"
+    },
+    "pin": "ثابت نگه‌داشتن پنل",
+    "unpin": "برداشتن ثابت پنل",
+    "close": "بستن پنل",
+    "commands": {
+      "searchPlaceholder": "جستجوی فرمان‌ها…",
+      "noProject": "برای دیدن فرمان‌ها یک پروژه انتخاب کنید.",
+      "loading": "در حال بارگیری فرمان‌ها…",
+      "empty": "برای این پروژه هیچ فرمانی موجود نیست.",
+      "noMatches": "هیچ فرمانی با جستجوی شما مطابقت ندارد.",
+      "loadError": "فرمان‌ها بارگیری نشدند.",
+      "groups": {
+        "builtIn": "داخلی",
+        "custom": "سفارشی",
+        "skills": "Skills"
+      },
+      "insertTitle": "درج {{command}} در چت"
+    }
+  },
+  "terminalShortcuts": {
+    "title": "میان‌برهای ترمینال",
+    "sectionKeys": "کلیدها",
+    "sectionNavigation": "پیمایش",
+    "escape": "Escape",
+    "tab": "Tab",
+    "shiftTab": "Shift+Tab",
+    "arrowUp": "کلید بالا",
+    "arrowDown": "کلید پایین",
+    "scrollDown": "رفتن به پایین",
+    "handle": {
+      "closePanel": "بستن پنل میان‌برها",
+      "openPanel": "باز کردن پنل میان‌برها"
+    }
+  },
+  "mainTabs": {
+    "label": "تنظیمات",
+    "agents": "حساب",
+    "appearance": "ظاهر",
+    "usage": "مصرف",
+    "yourClaude": "Claude شما",
+    "apiTokens": "API و توکن‌ها",
+    "tasks": "وظایف و نشست‌ها",
+    "notifications": "اطلاعیه‌ها",
+    "plugins": "پلاگین‌ها",
+    "backup": "پشتیبان‌گیری و بازیابی",
+    "about": "درباره"
+  },
+  "notifications": {
+    "title": "اطلاعیه‌ها",
+    "description": "تعیین کنید کدام رویدادهای اطلاعیه را دریافت کنید.",
+    "webPush": {
+      "title": "اطلاع دادن در این مرورگر",
+      "enable": "فعال کردن اطلاعیه‌ها",
+      "disable": "غیرفعال کردن اطلاعیه‌ها",
+      "enabled": "اطلاعیه‌ها برای این مرورگر فعال است",
+      "loading": "در حال به‌روزرسانی...",
+      "unsupported": "اطلاعیه‌های Push در این مرورگر یا در این آدرس در دسترس نیست. از HTTPS یا localhost استفاده کنید.",
+      "denied": "اطلاعیه‌های Push مسدود شده‌اند. لطفاً در تنظیمات مرورگر خود به آن‌ها اجازه بدهید.",
+      "failed": "به‌روزرسانی اطلاعیه‌ها ممکن نشد: {{message}}",
+      "missingKey": "سرور هیچ کلید Push پیکربندی‌شده ندارد.",
+      "unsubscribeFailed": "مرورگر نتوانست اشتراک را لغو کند. لطفاً دوباره کوشش کنید."
+    },
+    "desktop": {
+      "title": "اطلاع دادن در این برنامهٔ دسکتاپ",
+      "enable": "فعال کردن اطلاعیه‌ها",
+      "disable": "غیرفعال کردن اطلاعیه‌ها",
+      "enabled": "اطلاعیه‌ها برای این برنامهٔ دسکتاپ فعال است",
+      "unsupported": "اطلاعیه‌های دسکتاپ در این سیستم پشتیبانی نمی‌شوند."
+    },
+    "sound": {
+      "title": "صدا",
+      "description": "وقتی اجرای چت تمام شود یا به تأیید ابزار نیاز داشته باشد، یک آهنگ کوتاه پخش شود.",
+      "enabled": "فعال",
+      "test": "آزمایش صدا"
+    },
+    "events": {
+      "title": "انواع رویداد",
+      "actionRequired": "اقدام لازم است",
+      "stop": "اجرا متوقف شد",
+      "error": "اجرا ناکام شد"
+    }
+  },
+  "appearanceSettings": {
+    "claudeDesktop": {
+      "label": "نمایش ClaudeDesktop",
+      "ready": "آیکن ClaudeDesktop را در نوار ابزار فضای کار نشان بده.",
+      "checking": "در حال بررسی سرور برای ClaudeDesktop…",
+      "notInstalled": "ClaudeDesktop نصب نیست. روی سرور به‌عنوان root این را اجرا کنید: claudeweb download-claudedesktop",
+      "notReady": "ClaudeDesktop نصب است، اما وابستگی‌های نمایشی آن موجود نیست. برای ترمیم آن‌ها claudeweb download-claudedesktop را به‌عنوان root اجرا کنید.",
+      "checkFailed": "بررسی نصب ClaudeDesktop ممکن نشد."
+    },
+    "darkMode": {
+      "label": "حالت تاریک",
+      "description": "جابه‌جایی میان تم روشن و تاریک"
+    },
+    "theme": {
+      "label": "تم",
+      "description": "ظاهر روشن یا تاریک را انتخاب کنید، یا از سیستم عامل خود پیروی کنید",
+      "light": "روشن",
+      "dark": "تاریک",
+      "system": "پیروی از ظاهر سیستم"
+    },
+    "projectSorting": {
+      "label": "ترتیب پروژه‌ها",
+      "description": "پروژه‌ها در نوار کناری چگونه مرتب شوند",
+      "alphabetical": "الفبایی",
+      "recentActivity": "فعالیت اخیر"
+    },
+    "codeEditor": {
+      "title": "ویرایشگر کد",
+      "theme": {
+        "label": "تم ویرایشگر",
+        "description": "تم پیش‌فرض ویرایشگر کد"
+      },
+      "wordWrap": {
+        "label": "شکستن خط‌ها",
+        "description": "شکستن خط‌ها به‌صورت پیش‌فرض در ویرایشگر فعال باشد"
+      },
+      "showMinimap": {
+        "label": "نمایش نقشهٔ کوچک",
+        "description": "نمایش نقشهٔ کوچک برای پیمایش آسان‌تر در نمای diff"
+      },
+      "lineNumbers": {
+        "label": "نمایش نمبر خط‌ها",
+        "description": "نمبر خط‌ها در ویرایشگر نمایش داده شود"
+      },
+      "fontSize": {
+        "label": "اندازهٔ فونت",
+        "description": "اندازهٔ فونت ویرایشگر به پیکسل"
+      }
+    },
+    "fonts": {
+      "title": "فونت‌ها",
+      "pluginGroup": "فونت‌های پلاگین",
+      "ui": {
+        "label": "فونت رابط کاربری",
+        "description": "متن چینی همیشه از فونت سیستم استفاده می‌کند.",
+        "inter": "Inter",
+        "system": "فونت سیستم"
+      },
+      "chat": {
+        "label": "فونت پاسخ‌ها",
+        "description": "برای پاسخ‌های Claude استفاده می‌شود. متن چینی همیشه از فونت سیستم استفاده می‌کند.",
+        "serif": "سریف (Source Serif 4)",
+        "sans": "بدون سریف (Inter)",
+        "system": "فونت سیستم"
+      }
+    },
+    "reading": {
+      "title": "خواندن",
+      "textSize": "اندازهٔ متن",
+      "lineSpacing": "فاصلهٔ خط‌ها",
+      "width": "عرض متن گفتگو",
+      "options": {
+        "small": "کوچک",
+        "medium": "متوسط",
+        "large": "بزرگ",
+        "compact": "فشرده",
+        "standard": "معیاری",
+        "relaxed": "باز",
+        "narrow": "باریک",
+        "wide": "پهن",
+        "auto": "یک درجه کوچک‌تر از چت اصلی"
+      },
+      "sideChatTextSize": "اندازهٔ متن چت کناری"
+    },
+    "transcriptView": {
+      "label": "نمای پیش‌فرض متن گفتگو",
+      "normal": "عادی",
+      "thinking": "فکر کردن",
+      "verbose": "مفصل",
+      "normalDescription": "پاسخ‌ها و مراحل ابزار؛ فکر کردن Claude پنهان است.",
+      "thinkingDescription": "فکر کردن Claude را هم نشان می‌دهد.",
+      "verboseDescription": "فکر کردن و پارامترهای خام هر فراخوانی ابزار را هم نشان می‌دهد."
+    },
+    "clawd": {
+      "title": "Clawd",
+      "onHome": {
+        "label": "نمایش در گفتگوهای جدید",
+        "description": "در یک گفتگوی جدید Chat یا Code، Clawd سلام می‌کند یا یک روز رخصتی را یادآوری می‌کند. روی حباب آن کلیک کنید تا پیشنهاد در جعبهٔ پیام قرار بگیرد."
+      },
+      "aboveComposer": {
+        "label": "نمایش بالای جعبهٔ پیام",
+        "description": "Clawd کاری را که Claude انجام می‌دهد نمایش می‌دهد: فکر کردن، نوشتن کد، اجرای فرمان‌ها، انتظار برای تأیید شما، و جشن گرفتن پس از پایان کار."
+      },
+      "doubleClick": {
+        "label": "دوبار کلیک برای تغییر",
+        "description": "روی Clawd دوبار کلیک کنید (یا دوبار ضربه بزنید) تا انیمیشن دیگری از همان حالت را ببینید."
+      },
+      "festivals": {
+        "label": "تبریک رخصتی‌ها",
+        "description": "در رخصتی‌های چینی و غربی، Clawd گفتگوی جدید آن روز را به شما تبریک می‌گوید."
+      },
+      "still": {
+        "label": "تصویر ثابت",
+        "description": "به‌جای انیمیشن، یک تصویر ثابت نشان بده. وقتی تنظیم کاهش حرکت سیستم روشن باشد، Clawd نیز ثابت است."
+      }
+    }
+  },
+  "mcpForm": {
+    "title": {
+      "add": "افزودن سرور MCP",
+      "edit": "ویرایش سرور MCP"
+    },
+    "importMode": {
+      "form": "ورود از طریق فورم",
+      "json": "وارد کردن JSON"
+    },
+    "scope": {
+      "label": "دامنه",
+      "userGlobal": "کاربر (سراسری)",
+      "projectLocal": "پروژه (محلی)",
+      "userDescription": "دامنهٔ کاربر: در همه پروژه‌های دستگاه شما در دسترس است",
+      "projectDescription": "دامنهٔ محلی: فقط در پروژهٔ انتخاب‌شده در دسترس است",
+      "cannotChange": "هنگام ویرایش سرور موجود، دامنه قابل تغییر نیست"
+    },
+    "fields": {
+      "serverName": "نام سرور",
+      "transportType": "نوع انتقال",
+      "command": "فرمان",
+      "arguments": "آرگومان‌ها (هر کدام در یک خط)",
+      "jsonConfig": "پیکربندی JSON",
+      "url": "URL",
+      "envVars": "متغیرهای محیطی (KEY=value، هر کدام در یک خط)",
+      "headers": "هدرها (KEY=value، هر کدام در یک خط)",
+      "selectProject": "یک پروژه انتخاب کنید..."
+    },
+    "placeholders": {
+      "serverName": "my-server"
+    },
+    "validation": {
+      "missingType": "خانهٔ ضروری موجود نیست: type",
+      "stdioRequiresCommand": "نوع stdio به خانهٔ command نیاز دارد",
+      "httpRequiresUrl": "نوع {{type}} به خانهٔ url نیاز دارد",
+      "invalidJson": "فرمت JSON نامعتبر است",
+      "jsonHelp": "پیکربندی سرور MCP خود را به فرمت JSON پیست کنید. نمونه‌ها:",
+      "jsonExampleStdio": "• stdio: {\"type\":\"stdio\",\"command\":\"npx\",\"args\":[\"@upstash/context7-mcp\"]}",
+      "jsonExampleHttp": "• http/sse: {\"type\":\"http\",\"url\":\"https://api.example.com/mcp\"}"
+    },
+    "configDetails": "جزئیات پیکربندی (از {{configFile}})",
+    "projectPath": "مسیر: {{path}}",
+    "actions": {
+      "cancel": "لغو",
+      "saving": "در حال ذخیره...",
+      "addServer": "افزودن سرور",
+      "updateServer": "به‌روزرسانی سرور"
+    },
+    "scopes": {
+      "userGlobal": "کاربر (سراسری)",
+      "userAllProviders": "کاربر (همه ارائه‌دهنده‌ها)",
+      "local": "Claude محلی",
+      "project": "پروژه",
+      "projectAllProviders": "پروژه (همه ارائه‌دهنده‌ها)",
+      "userGlobalDesc": "در همه پروژه‌های دستگاه شما در دسترس است",
+      "userAllProvidersDesc": "در پیکربندی کاربری هر ارائه‌دهنده نوشته می‌شود و در همه پروژه‌های این دستگاه در دسترس است",
+      "localDesc": "برای پروژهٔ انتخاب‌شده در تنظیمات کاربری Claude ذخیره می‌شود",
+      "projectDesc": "در فضای کار پروژهٔ انتخاب‌شده ذخیره می‌شود",
+      "projectAllProvidersDesc": "برای هر ارائه‌دهنده در فضای کار پروژهٔ انتخاب‌شده نوشته می‌شود"
+    },
+    "unsupportedTransport": "«افزودن سرور MCP» برای همه ارائه‌دهنده‌ها فقط از stdio و http پشتیبانی می‌کند، نه از {{transport}}.",
+    "addToProvider": "{{action}} به {{provider}}",
+    "workingDirectory": "فولدر کاری",
+    "envVarNames": "نام‌های متغیر محیطی",
+    "bearerTokenEnvVar": "متغیر محیطی Bearer Token"
+  },
+  "saveStatus": {
+    "success": "تنظیمات با موفقیت ذخیره شد!",
+    "error": "ذخیرهٔ تنظیمات ناکام شد",
+    "saving": "در حال ذخیره..."
+  },
+  "footerActions": {
+    "save": "ذخیرهٔ تنظیمات",
+    "cancel": "لغو"
+  },
+  "apiKeys": {
+    "title": "کلیدهای API",
+    "description": "کلیدهای API بسازید تا از برنامه‌های دیگر به API بیرونی دسترسی داشته باشید.",
+    "newKey": {
+      "alertTitle": "⚠️ کلید API خود را ذخیره کنید",
+      "alertMessage": "این تنها باری است که این کلید را می‌بینید. آن را در جای امن نگه دارید.",
+      "iveSavedIt": "ذخیره کردم"
+    },
+    "form": {
+      "placeholder": "نام کلید API (مثلاً سرور تولید)",
+      "createButton": "ساختن",
+      "cancelButton": "لغو"
+    },
+    "newButton": "کلید API جدید",
+    "empty": "هنوز هیچ کلید API ساخته نشده است.",
+    "list": {
+      "created": "ساخته‌شده:",
+      "lastUsed": "آخرین استفاده:"
+    },
+    "confirmDelete": "آیا مطمئن هستید که می‌خواهید این کلید API را حذف کنید؟",
+    "status": {
+      "active": "فعال",
+      "inactive": "غیرفعال"
+    },
+    "github": {
+      "title": "توکن‌های GitHub",
+      "description": "توکن‌های دسترسی شخصی GitHub را اضافه کنید تا مخزن‌های خصوصی را از طریق API بیرونی کلون کنید.",
+      "descriptionAlt": "توکن‌های دسترسی شخصی GitHub را اضافه کنید تا مخزن‌های خصوصی را کلون کنید. همچنین می‌توانید توکن‌ها را بدون ذخیره کردن، مستقیماً در درخواست‌های API بفرستید.",
+      "addButton": "افزودن توکن",
+      "form": {
+        "namePlaceholder": "نام توکن (مثلاً مخزن‌های شخصی)",
+        "tokenPlaceholder": "توکن دسترسی شخصی GitHub (ghp_...)",
+        "descriptionPlaceholder": "توضیحات (اختیاری)",
+        "addButton": "افزودن توکن",
+        "cancelButton": "لغو",
+        "howToCreate": "چگونه یک توکن دسترسی شخصی GitHub بسازیم ←"
+      },
+      "empty": "هنوز هیچ توکن GitHub اضافه نشده است.",
+      "added": "اضافه‌شده:",
+      "confirmDelete": "آیا مطمئن هستید که می‌خواهید این توکن GitHub را حذف کنید؟"
+    },
+    "apiDocsLink": "مستندات API",
+    "documentation": {
+      "title": "مستندات API بیرونی",
+      "description": "یاد بگیرید چگونه با API بیرونی از برنامه‌های خود نشست‌های Claude/Cursor را راه‌اندازی کنید.",
+      "viewLink": "دیدن مستندات API ←"
+    },
+    "loading": "در حال بارگیری...",
+    "version": {
+      "updateAvailable": "به‌روزرسانی موجود است: v{{version}}"
+    }
+  },
+  "tasks": {
+    "checking": "در حال بررسی نصب TaskMaster...",
+    "notInstalled": {
+      "title": "TaskMaster AI CLI نصب نیست",
+      "description": "برای استفاده از امکانات مدیریت وظایف، TaskMaster CLI لازم است. برای شروع آن را نصب کنید:",
+      "installCommand": "npm install -g task-master-ai",
+      "viewOnGitHub": "دیدن در GitHub",
+      "afterInstallation": "پس از نصب:",
+      "steps": {
+        "restart": "این برنامه را دوباره راه‌اندازی کنید",
+        "autoAvailable": "امکانات TaskMaster به‌طور خودکار در دسترس قرار می‌گیرند",
+        "initCommand": "در فولدر پروژهٔ خود task-master init را اجرا کنید"
+      }
+    },
+    "settings": {
+      "enableLabel": "فعال کردن ادغام TaskMaster",
+      "enableDescription": "وظایف، بنرها و نشانگرهای نوار کناری TaskMaster در سراسر رابط کاربری نشان داده شوند"
+    },
+    "sectionTitle": "وظایف",
+    "autoArchive": {
+      "label": "آرشیف کردن نشست‌های غیرفعال",
+      "description": "نشست‌هایی که در این مدت هیچ فعالیت تازه‌ای نداشته باشند به آرشیف پایین منتقل می‌شوند. نشست‌های در حال اجرا، ثابت‌شده و نشست‌هایی که پیام زمان‌بندی‌شدهٔ منتظر دارند نگه داشته می‌شوند. هر ساعت بررسی می‌شود.",
+      "never": "هرگز",
+      "days_one": "پس از {{count}} روز",
+      "days_other": "پس از {{count}} روز"
+    },
+    "changeSummary": {
+      "label": "کارت خلاصهٔ تغییرات",
+      "description": "پس از نوبتی که فایل‌ها را ویرایش کرده، فهرست فایل‌های تغییرکرده و تعداد خط‌های تغییرکرده نشان داده شود. روی یک فایل کلیک کنید تا تغییرات آن را در پنل راست ببینید."
+    }
+  },
+  "agents": {
+    "authStatus": {
+      "checking": "در حال بررسی...",
+      "connected": "وصل است",
+      "notConnected": "وصل نیست",
+      "disconnected": "قطع است",
+      "checkingAuth": "در حال بررسی وضعیت احراز هویت...",
+      "loggedInAs": "واردشده به‌عنوان {{email}}",
+      "authenticatedUser": "کاربر احراز هویت‌شده",
+      "loginInTerminal": "وارد نشده‌اید. از ترمینال وارد شوید."
+    },
+    "account": {
+      "claude": {
+        "description": "دستیار هوش مصنوعی Anthropic Claude"
+      },
+      "cursor": {
+        "description": "ویرایشگر کد Cursor با هوش مصنوعی"
+      },
+      "codex": {
+        "description": "دستیار هوش مصنوعی OpenAI Codex"
+      },
+      "opencode": {
+        "description": "دستیار OpenCode CLI"
+      }
+    },
+    "connectionStatus": "وضعیت اتصال",
+    "cli": {
+      "title": "نسخهٔ CLI",
+      "checking": "در حال بررسی نسخه…",
+      "installed": "نصب‌شده: v{{version}}",
+      "installedUnknown": "نصب‌شده (نسخه نامعلوم)",
+      "versionUnavailable": "خواندن نسخه ممکن نشد",
+      "updateAvailable": "به‌روزرسانی موجود است: v{{version}}",
+      "upToDate": "به‌روز است",
+      "bundled": "همراه ClaudeWeb ارائه می‌شود و همراه آن به‌روزرسانی می‌شود.",
+      "platform": "توسط پلتفرم میزبانی مدیریت می‌شود.",
+      "updateTo": "به‌روزرسانی به v{{version}}",
+      "runUpdater": "اجرای به‌روزرسان",
+      "updating": "در حال به‌روزرسانی…",
+      "updatingHint": "در حال اجرای {{command}} روی سرور. این کار ممکن است چند دقیقه طول بکشد.",
+      "runsCommand": "{{command}} را روی سرور اجرا می‌کند",
+      "output": "خروجی {{command}}",
+      "result": {
+        "updated": "به v{{version}} به‌روزرسانی شد.",
+        "alreadyUpToDate": "از قبل به‌روز است (v{{version}}).",
+        "unchanged": "به‌روزرسان تمام شد و نسخه هنوز v{{version}} است. خروجی پایین دلیل آن را نشان می‌دهد.",
+        "unchangedUnknown": "به‌روزرسان تمام شد. خروجی آن در پایین است.",
+        "permissionDenied": "کاربر سرور اجازهٔ نوشتن در جایی که این CLI نصب شده را ندارد. {{command}} را روی سرور به‌عنوان مالک آن نصب اجرا کنید (مثلاً با sudo).",
+        "timedOut": "به‌روزرسانی به‌موقع تمام نشد و متوقف شد. برای تکمیل آن، {{command}} را روی سرور اجرا کنید.",
+        "failed": "به‌روزرسانی ناکام شد (کد خروج {{exitCode}}). خروجی آن در پایین است.",
+        "failedQuietly": "به‌روزرسان یک ناکامی گزارش داد. خروجی آن در پایین است.",
+        "notStarted": "به‌روزرسان شروع نشد.",
+        "busy": "این ایجنت در یک نشست مشغول کار است. منتظر بمانید تا تمام شود یا آن را متوقف کنید، سپس به‌روزرسانی کنید.",
+        "requestFailed": "به‌روزرسانی اجرا نشد: {{error}}",
+        "unconfirmed": "هیچ پاسخی از سرور نیامد ({{error}}). شاید به‌روزرسانی با این حال اجرا شده باشد؛ نسخهٔ بالا آخرین نسخه‌ای است که سرور گزارش داده است."
+      }
+    },
+    "subscriptionOverride": {
+      "title": "از ورود اشتراکی شما استفاده نمی‌شود",
+      "description": "{{variable}} در {{source}} تنظیم شده است، بنابراین Claude Code هر درخواست را به‌جای ورود اشتراکی شما، به‌عنوان مصرف API پرداخت به اندازهٔ مصرف به حساب آن کلید می‌گذارد.",
+      "descriptionWithEmail": "{{variable}} در {{source}} تنظیم شده است، بنابراین Claude Code هر درخواست را به‌جای ورود اشتراکی شما ({{email}})، به‌عنوان مصرف API پرداخت به اندازهٔ مصرف به حساب آن کلید می‌گذارد.",
+      "source": {
+        "process_env": "محیط سرور",
+        "settings_file": "~/.claude/settings.json"
+      },
+      "fix": {
+        "process_env": "برای استفاده از اشتراک، {{variable}} را در جایی که سرور شروع می‌شود (.env، پروفایل shell، service unit) حذف کنید و سرور را دوباره راه‌اندازی کنید.",
+        "settings_file": "برای استفاده از اشتراک، {{variable}} را از بخش \"env\" فایل ~/.claude/settings.json حذف کنید."
+      }
+    },
+    "error": "خطا: {{error}}"
+  },
+  "permissions": {
+    "title": "تنظیمات اجازه‌ها",
+    "skipSensitiveAccess": {
+      "label": "رد کردن تأییدهای حریم خصوصی",
+      "description": "بر همه نشست‌های تعاملی اعمال می‌شود. ClaudeWeb بررسی حریم خصوصی را به‌طور خودکار تأیید می‌کند. تنظیمات عادی اجازهٔ ابزارها همچنان اعمال می‌شوند.",
+      "loadError": "بارگیری تنظیم تأیید حریم خصوصی ممکن نشد. برای کوشش دوباره، تنظیمات را دوباره باز کنید.",
+      "saveError": "ذخیرهٔ تنظیم تأیید حریم خصوصی ممکن نشد. دوباره کوشش کنید."
+    },
+    "skipPermissions": {
+      "label": "رد کردن درخواست‌های اجازه (با احتیاط استفاده کنید)",
+      "globalScope": "به‌صورت سراسری اعمال می‌شود.",
+      "claudeDescription": "معادل پرچم --dangerously-skip-permissions",
+      "cursorDescription": "معادل پرچم -f در Cursor CLI"
+    },
+    "allowedTools": {
+      "title": "ابزارهای مجاز",
+      "description": "ابزارهایی که بدون درخواست اجازه به‌طور خودکار مجاز هستند",
+      "placeholder": "مثلاً \"Bash(git log:*)\" یا \"Write\"",
+      "quickAdd": "افزودن سریع ابزارهای رایج:",
+      "empty": "هیچ ابزار مجازی پیکربندی نشده است"
+    },
+    "blockedTools": {
+      "title": "ابزارهای مسدود",
+      "description": "ابزارهایی که بدون درخواست اجازه به‌طور خودکار مسدود می‌شوند",
+      "placeholder": "مثلاً \"Bash(rm:*)\"",
+      "empty": "هیچ ابزار مسدودی پیکربندی نشده است"
+    },
+    "settingsFiles": {
+      "title": "قوانین از فایل‌های تنظیمات Claude",
+      "description": "این قوانین فقط‌خواندنی از فایل‌های تنظیمات Claude CLI می‌آیند. قوانین ابزار ذخیره‌شدهٔ موجود همچنان اعمال می‌شوند؛ اجازه‌های مبتنی بر فایل را مستقیماً در فایل‌های خودشان ویرایش کنید.",
+      "sources": {
+        "user": "تنظیمات شما",
+        "managed": "تنظیمات مدیریت‌شده (مدیر سیستم)"
+      },
+      "groups": {
+        "allow": "اجازه",
+        "ask": "پرسیدن",
+        "deny": "رد"
+      },
+      "missing": "فایل پیدا نشد، بنابراین هیچ قانونی اضافه نمی‌کند.",
+      "invalid": "این فایل خوانده نشد. بررسی کنید که JSON معتبر باشد.",
+      "empty": "در این فایل هیچ قانون اجازه‌ای نیست.",
+      "loading": "در حال بارگیری قوانین…",
+      "loadFailed": "بارگیری قوانین از فایل‌های تنظیمات Claude ممکن نشد.",
+      "projectNote": "فایل‌های .claude/settings.json و .claude/settings.local.json خود پروژه نیز بر چت‌های آن پروژه اعمال می‌شوند. Claude CLI قوانین allow در .claude/settings.json را تا وقتی فولدر مورد اعتماد نباشد نادیده می‌گیرد: یک بار Claude Code را آنجا به‌صورت تعاملی اجرا کنید و پنجرهٔ اعتماد را بپذیرید."
+    },
+    "allowedCommands": {
+      "title": "فرمان‌های Shell مجاز",
+      "description": "فرمان‌های Shell که بدون درخواست به‌طور خودکار مجاز هستند",
+      "placeholder": "مثلاً \"Shell(ls)\" یا \"Shell(git status)\"",
+      "quickAdd": "افزودن سریع فرمان‌های رایج:",
+      "empty": "هیچ فرمان مجازی پیکربندی نشده است"
+    },
+    "blockedCommands": {
+      "title": "فرمان‌های Shell مسدود",
+      "description": "فرمان‌های Shell که به‌طور خودکار مسدود می‌شوند",
+      "placeholder": "مثلاً \"Shell(rm -rf)\" یا \"Shell(sudo)\"",
+      "empty": "هیچ فرمان مسدودی پیکربندی نشده است"
+    },
+    "toolExamples": {
+      "title": "نمونه‌های الگوی ابزار:",
+      "bashGitLog": "- اجازه به همه فرمان‌های git log",
+      "bashGitDiff": "- اجازه به همه فرمان‌های git diff",
+      "write": "- اجازه به هر استفاده از ابزار Write",
+      "bashRm": "- مسدود کردن همه فرمان‌های rm (خطرناک)"
+    },
+    "shellExamples": {
+      "title": "نمونه‌های فرمان Shell:",
+      "ls": "- اجازه به فرمان ls",
+      "gitStatus": "- اجازه به git status",
+      "npmInstall": "- اجازه به npm install",
+      "rmRf": "- مسدود کردن حذف بازگشتی"
+    },
+    "codex": {
+      "permissionMode": "حالت اجازه",
+      "description": "تعیین می‌کند Codex با تغییر فایل‌ها و اجرای فرمان‌ها چگونه رفتار کند",
+      "modes": {
+        "default": {
+          "title": "پیش‌فرض",
+          "description": "فرمان‌ها را در sandbox فضای کار اجرا می‌کند. Codex تصمیم می‌گیرد چه وقت تأیید لازم است؛ در این ادغام غیرتعاملی درخواست‌ها قابل تأیید نیستند."
+        },
+        "acceptEdits": {
+          "title": "پذیرفتن ویرایش‌ها",
+          "description": "همه فرمان‌ها به‌طور خودکار در فضای کار اجرا می‌شوند. حالت کاملاً خودکار با اجرای درون sandbox."
+        },
+        "bypassPermissions": {
+          "title": "دور زدن اجازه‌ها",
+          "description": "دسترسی کامل به سیستم بدون هیچ محدودیت. همه فرمان‌ها با دسترسی کامل به دیسک و شبکه به‌طور خودکار اجرا می‌شوند. با احتیاط استفاده کنید."
+        }
+      },
+      "technicalDetails": "جزئیات فنی",
+      "technicalInfo": {
+        "default": "sandboxMode=workspace-write، approvalPolicy=on-request. فرمان‌ها را در sandbox فضای کار اجرا می‌کند. Codex تصمیم می‌گیرد چه وقت تأیید لازم است؛ در این ادغام غیرتعاملی درخواست‌ها قابل تأیید نیستند.",
+        "acceptEdits": "sandboxMode=workspace-write، approvalPolicy=never. همه فرمان‌ها به‌طور خودکار در فولدر پروژه اجرا می‌شوند.",
+        "bypassPermissions": "sandboxMode=danger-full-access، approvalPolicy=never. دسترسی کامل به سیستم؛ فقط در محیط‌های مورد اعتماد استفاده کنید.",
+        "overrideNote": "می‌توانید این را برای هر نشست با تکمهٔ حالت در رابط چت تغییر دهید."
+      }
+    },
+    "actions": {
+      "add": "افزودن"
+    }
+  },
+  "mcpServers": {
+    "title": "سرورهای MCP",
+    "description": {
+      "claude": "سرورهای Model Context Protocol ابزارها و منابع دادهٔ بیشتری به Claude می‌دهند",
+      "cursor": "سرورهای Model Context Protocol ابزارها و منابع دادهٔ بیشتری به Cursor می‌دهند",
+      "codex": "سرورهای Model Context Protocol ابزارها و منابع دادهٔ بیشتری به Codex می‌دهند",
+      "opencode": "سرورهای Model Context Protocol ابزارها و منابع دادهٔ بیشتری به OpenCode می‌دهند"
+    },
+    "addButton": "افزودن سرور MCP",
+    "empty": "هیچ سرور MCP پیکربندی نشده است",
+    "serverType": "نوع",
+    "scope": {
+      "local": "محلی",
+      "user": "کاربر"
+    },
+    "config": {
+      "command": "فرمان",
+      "url": "URL",
+      "args": "آرگومان‌ها",
+      "environment": "محیط"
+    },
+    "tools": {
+      "title": "ابزارها",
+      "count": "({{count}}):",
+      "more": "+{{count}} دیگر"
+    },
+    "actions": {
+      "edit": "ویرایش سرور",
+      "delete": "حذف سرور"
+    },
+    "managed": {
+      "badge": "مدیریت‌شده",
+      "hint": "توسط ClaudeWeb مدیریت می‌شود."
+    },
+    "help": {
+      "title": "دربارهٔ Codex MCP",
+      "description": "Codex از سرورهای MCP مبتنی بر stdio پشتیبانی می‌کند. می‌توانید سرورهایی اضافه کنید که توانایی‌های Codex را با ابزارها و منابع بیشتر گسترش می‌دهند."
+    }
+  },
+  "pluginSettings": {
+    "title": "پلاگین‌ها",
+    "description": "رابط کاربری را با پلاگین‌های سفارشی گسترش دهید. از git نصب کنید یا یک فولدر را در ~/.claude-code-ui/plugins/ بگذارید",
+    "installPlaceholder": "https://github.com/user/my-plugin",
+    "installButton": "نصب",
+    "installing": "در حال نصب…",
+    "securityWarning": "فقط پلاگین‌هایی را نصب کنید که کد منبع آن‌ها را بررسی کرده‌اید یا از نویسندگان مورد اعتماد شما هستند.",
+    "scanningPlugins": "در حال اسکن پلاگین‌ها…",
+    "noPluginsInstalled": "هیچ پلاگینی نصب نیست",
+    "pullLatest": "گرفتن آخرین نسخه از git",
+    "noGitRemote": "git remote ندارد — به‌روزرسانی در دسترس نیست",
+    "uninstallPlugin": "حذف نصب پلاگین",
+    "confirmUninstall": "برای تأیید دوباره کلیک کنید",
+    "confirmUninstallMessage": "{{name}} حذف شود؟ این کار برگشت‌پذیر نیست.",
+    "cancel": "لغو",
+    "remove": "حذف",
+    "updateFailed": "به‌روزرسانی ناکام شد",
+    "installFailed": "نصب ناکام شد",
+    "uninstallFailed": "حذف نصب ناکام شد",
+    "toggleFailed": "تغییر وضعیت ناکام شد",
+    "enable": "فعال کردن",
+    "disable": "غیرفعال کردن",
+    "installAriaLabel": "URL مخزن git پلاگین",
+    "tab": "تب",
+    "runningStatus": "در حال اجرا",
+    "customPlugins": "پلاگین‌های سفارشی",
+    "openPanel": "باز کردن پنل",
+    "enableToOpenPanel": "برای باز کردن پنل، پلاگین را فعال کنید",
+    "closePanel": "بستن پنل پلاگین",
+    "loadingPanel": "در حال بارگیری پنل پلاگین…",
+    "panelLoadFailed": "باز کردن پنل پلاگین ممکن نشد",
+    "noSettingsEntry": "این پلاگین هیچ پنل mountSettings() صادر نمی‌کند.",
+    "unsavedPanelTitle": "تغییرات پیش‌نمایش ذخیره‌نشده",
+    "unsavedPanelPrompt": "تغییرات پیش‌نمایش ذخیره‌نشده دور انداخته شوند و این پنل بسته شود؟",
+    "keepEditing": "ادامهٔ ویرایش",
+    "discardAndClose": "دور انداختن و بستن",
+    "activeBackgroundBadge": "پس‌زمینهٔ فعال",
+    "useAsBackground": "استفاده به‌عنوان پس‌زمینهٔ فعال",
+    "useAsBackgroundShort": "استفاده به‌عنوان پس‌زمینه",
+    "backgroundConflictMessage": "«{{current}}» حالا پس‌زمینهٔ فضای کار را ارائه می‌کند. پس‌زمینه به «{{next}}» تغییر کند؟",
+    "switchBackground": "تغییر پس‌زمینه",
+    "incompatibleBadge": "ناسازگار",
+    "incompatible": "با این نسخهٔ ClaudeWeb ناسازگار است.",
+    "circuitOpenMessage": "سرور پلاگین چند بار پشت سر هم دوباره راه‌اندازی شد و متوقف گردید.",
+    "bootBlockedMessage": "به دلیل خرابی در راه‌اندازی قبلی رد شد. برای کوشش دوباره روی «راه‌اندازی دوباره» کلیک کنید.",
+    "retryRestart": "راه‌اندازی دوباره",
+    "restartFailed": "راه‌اندازی دوباره ناکام شد",
+    "removePluginData": "دادهٔ ذخیره‌شدهٔ پلاگین (تصاویر پس‌زمینه و تنظیمات) نیز حذف شود",
+    "safeModeBanner": "حالت امن پلاگین فعال است — پلاگین‌های شخص ثالث متوقف شده‌اند.",
+    "safeModeTabBlocked": "حالت امن پلاگین فعال است. برای باز کردن این تب، پلاگین‌ها را از سر بگیرید.",
+    "exitSafeMode": "از سرگیری پلاگین‌ها",
+    "fontsBadge": "فونت‌ها"
+  },
+  "skillsPage": {
+    "description": "Skills {{provider}} را از فایل‌های محلی، فولدرهای کامل و مکان‌های وابسته به پروژه مدیریت کنید.",
+    "searchPlaceholder": "جستجوی Skills...",
+    "searchAriaLabel": "جستجوی Skills",
+    "clearSearch": "پاک کردن جستجوی Skill",
+    "addSkill": "افزودن Skill",
+    "refresh": "تازه‌سازی",
+    "scanningProjectSkills": "در حال اسکن Skills پروژه...",
+    "addDialogTitle": "افزودن Skill برای {{provider}}",
+    "addDialogDescription": "یک فایل SKILL.md یا یک فولدر کامل Skill آپلود کنید.",
+    "closeDialog": "بستن پنجرهٔ افزودن Skill",
+    "savedSuccessfully": "Skills با موفقیت ذخیره شدند.",
+    "footerHint": "آپلود فولدر نام فولدر انتخاب‌شده را نگه می‌دارد؛ فایل‌های تکی از `name` در `SKILL.md` استفاده می‌کنند.",
+    "installWithCount_one": "نصب {{count}} Skill",
+    "installWithCount_other": "نصب {{count}} Skill",
+    "installPlain": "نصب Skill",
+    "loading": "در حال بارگیری Skills {{provider}}…",
+    "emptyTitle": "هنوز هیچ Skill پیدا نشده است",
+    "emptyDescription": "یک Skill سراسری از بالا اضافه کنید یا در فضای کار خود فولدرهای Skill مخصوص پروژه بسازید.",
+    "noMatchTitle": "هیچ Skill مطابقی نیست",
+    "noMatchDescription": "فرمان، نام، دامنه، پروژه یا مسیر منبع دیگری را امتحان کنید.",
+    "count_one": "{{count}} Skill",
+    "count_other": "{{count}} Skill",
+    "noDescription": "در front matter این Skill هیچ توضیحی داده نشده است.",
+    "pluginBadge": "پلاگین: {{name}}",
+    "projectBadge": "پروژه: {{name}}",
+    "source": "منبع",
+    "upload": {
+      "dropTitle": "یک فولدر Skill یا SKILL.md را اینجا رها کنید",
+      "dropHint": "فولدرها می‌توانند اسکریپت‌ها، مراجع و دارایی‌ها داشته باشند.",
+      "chooseFiles": "انتخاب فایل‌ها",
+      "chooseFolder": "انتخاب فولدر",
+      "readyToInstall": "آمادهٔ نصب",
+      "filesCount_one": "{{count}} فایل",
+      "filesCount_other": "{{count}} فایل",
+      "markdownFile": "فایل Markdown",
+      "removeFile": "حذف {{name}}",
+      "hideInstallLocation": "پنهان کردن محل نصب",
+      "whereToInstall": "کجا نصب می‌شود؟"
+    },
+    "errors": {
+      "tooManyFiles": "یک فولدر Skill حداکثر می‌تواند {{max}} فایل داشته باشد.",
+      "tooLarge": "مجموع حجم فولدرهای Skill انتخاب‌شده باید کمتر از 30 MB باشد.",
+      "noSkillMd": "فولدر انتخاب‌شده هیچ فایل SKILL.md ندارد.",
+      "couldNotReadSkillMd": "خواندن SKILL.md از {{folder}} ممکن نشد.",
+      "readFailed": "خواندن فولدر Skill ناکام شد",
+      "dropMarkdown": "یک یا چند فایل Markdown یا فولدری که SKILL.md دارد را رها کنید.",
+      "addFirst": "اول یک یا چند فایل Markdown اضافه کنید.",
+      "importFailed": "وارد کردن Skills ناکام شد"
+    },
+    "scopes": {
+      "user": "کاربر",
+      "plugin": "پلاگین",
+      "repo": "مخزن",
+      "project": "پروژه",
+      "admin": "مدیر",
+      "system": "سیستم"
+    },
+    "link": {
+      "label": "افزودن از لینک",
+      "add": "افزودن",
+      "hint": "از مخزن‌های عمومی GitHub، فولدرهای Skill و لینک‌های SKILL.md پشتیبانی می‌کند."
+    }
+  },
+  "mcpServersAdd": {
+    "menuLabel": "افزودن سرور MCP",
+    "globalButtonLabel": "افزودن سرور MCP سراسری",
+    "providerButtonLabel": "افزودن سرور MCP برای {{provider}}",
+    "globalAddDescription": "«افزودن سرور MCP سراسری» یک سرور مشترک stdio یا HTTP را در Claude، Cursor، Codex و OpenCode می‌نویسد.",
+    "providerAddDescription": "{{button}} فقط {{provider}} را تغییر می‌دهد.",
+    "globalModalDescription": "این سرور MCP را به همه ارائه‌دهنده‌ها اضافه می‌کند: Claude، Cursor، Codex و OpenCode. فقط انتقال‌های stdio و HTTP پشتیبانی می‌شوند، زیرا یک پیکربندی باید در همه ارائه‌دهنده‌ها کار کند.",
+    "refreshingScopes": "در حال تازه‌سازی دامنه‌های پروژه...",
+    "loadingServers": "در حال بارگیری سرورهای MCP...",
+    "configCwd": "Cwd",
+    "configEnvVars": "متغیرهای محیطی"
+  },
+  "mcpServersAddErrors": {
+    "loadFailedProvider": "بارگیری سرورهای MCP {{provider}} ناکام شد",
+    "deleteFailed": "حذف سرور MCP ناکام شد",
+    "saveFailed": "ذخیرهٔ سرور MCP ناکام شد",
+    "saveGlobalFailed": "ذخیرهٔ سرور MCP برای همه ارائه‌دهنده‌ها ناکام شد",
+    "selectProjectRequired": "برای سرورهای MCP با دامنهٔ پروژه، یک پروژه انتخاب کنید",
+    "globalScopeUnsupported": "«افزودن سرور MCP» برای همه ارائه‌دهنده‌ها فقط از دامنهٔ کاربر یا پروژه پشتیبانی می‌کند.",
+    "globalAddFailed": "افزودن سرور MCP به همه ارائه‌دهنده‌ها ناکام شد. {{details}}",
+    "deleteConfirm": "آیا مطمئن هستید که می‌خواهید این سرور MCP را حذف کنید؟",
+    "unknownError": "خطای نامعلوم"
+  },
+  "about": {
+    "devices": {
+      "title": "دستگاه‌های واردشده ({{count}}/{{max}})",
+      "description": "حداکثر {{max}} دستگاه می‌توانند هم‌زمان وارد باشند. دستگاه اصلی دستگاهی است که بیشترین مدت وارد بوده (یا آخرین دستگاهی که تصاحب کرده)؛ فقط آن می‌تواند ClaudeWeb را به‌روزرسانی کند. وقتی خارج شود، قدیمی‌ترین دستگاه بعدی جای آن را می‌گیرد.",
+      "main": "دستگاه اصلی",
+      "current": "این دستگاه",
+      "unknown": "دستگاه",
+      "kick": "خارج کردن",
+      "cancel": "لغو",
+      "confirm": "این دستگاه خارج شود؟ برای ورود دوباره به رمز عبور نیاز خواهد داشت.",
+      "confirmCmcp": "این دستگاه خارج شود؟ اتصال CMCP آن نیز بسته می‌شود، بنابراین Claude تا وصل شدن دوباره نمی‌تواند از فایل‌ها و ابزارهای آن کمپیوتر استفاده کند.",
+      "kickFailed": "خارج کردن آن دستگاه ممکن نشد. شاید از قبل خارج شده باشد.",
+      "justNow": "همین حالا",
+      "minutesAgo": "{{count}} دقیقه پیش",
+      "earlier": "قبلاً",
+      "via": {
+        "claudeweb": "Claude وب",
+        "cmcp": "CMCP"
+      },
+      "notice": {
+        "title": "دستگاه جدید وارد شد: {{device}}",
+        "dismiss": "خوب"
+      }
+    },
+    "licensed": "تحت مجوز AGPL-3.0",
+    "modifiedVersion": "ClaudeWeb نسخهٔ تغییریافتهٔ CloudCLI UI (https://github.com/siteboon/claudecodeui) است که بر پایهٔ کامیت upstream 58a28e0 ساخته شده. این CloudCLI UI اصلی نیست.",
+    "sourceChanges": "دیدن کد منبع ClaudeWeb",
+    "title": "درباره",
+    "basedOn": "ClaudeWeb بر پایهٔ پروژهٔ متن‌باز CloudCLI UI (Claude Code UI) ساخته شده است.",
+    "githubLink": "CloudCLI UI در GitHub",
+    "update": {
+      "notification": "به‌روزرسانی ClaudeWeb موجود است",
+      "title": "نسخهٔ ClaudeWeb",
+      "installed": "نسخهٔ نصب‌شده",
+      "builtOnServer": "این نصب هیچ سابقهٔ نسخه ندارد.",
+      "unknown": "نامعلوم",
+      "check": "بررسی به‌روزرسانی‌ها",
+      "upToDate": "ClaudeWeb به‌روز است.",
+      "available": "نسخهٔ {{version}} موجود است (دانلود {{size}} MB).",
+      "notCompatible": "نسخهٔ {{version}} روی این سرور نصب نمی‌شود.",
+      "install": "به‌روزرسانی به {{version}}",
+      "running_one": "{{count}} گفتگو حالا در حال اجراست (به شمول وظایف زمان‌بندی‌شده)؛ راه‌اندازی دوباره آن را متوقف می‌کند. منتظر بمانید تا تمام شود، یا با این حال به‌روزرسانی کنید.",
+      "running_other": "{{count}} گفتگو حالا در حال اجراست (به شمول وظایف زمان‌بندی‌شده)؛ راه‌اندازی دوباره آن‌ها را متوقف می‌کند. منتظر بمانید تا تمام شوند، یا با این حال به‌روزرسانی کنید.",
+      "noneRunning": "حالا هیچ گفتگویی در حال اجرا نیست.",
+      "confirm": "ClaudeWeb هنگام به‌روزرسانی دوباره راه‌اندازی می‌شود، بنابراین گفتگوهای در حال اجرا قطع می‌شوند. تاریخچهٔ گفتگوها و تنظیمات شما نگه داشته می‌شوند و اول از دیتابیس پشتیبان گرفته می‌شود.",
+      "confirmButton": "همین حالا به {{version}} به‌روزرسانی شود",
+      "cancel": "لغو",
+      "updated": "ClaudeWeb {{version}} نصب شد. برای استفاده، صفحه را دوباره بارگیری کنید.",
+      "reload": "بارگیری دوبارهٔ صفحه",
+      "progress": {
+        "queued": "در حال شروع به‌روزرسانی به {{version}}…",
+        "checking": "در حال بررسی نسخهٔ انتشار…",
+        "downloading": "در حال دانلود {{version}}…",
+        "installing": "در حال نصب {{version}}…",
+        "restarting": "در حال راه‌اندازی دوبارهٔ ClaudeWeb…",
+        "done": "به‌روزرسانی تمام شد. در حال بارگیری دوباره…",
+        "reloading": "به‌روزرسانی تمام شد. در حال بارگیری دوباره…",
+        "idle": "در انتظار به‌روزرسان…",
+        "failed": "به‌روزرسانی ناکام شد."
+      },
+      "errors": {
+        "CLAUDEWEB_DISK_REQUIRED": "فضای خالی دیسک برای به‌روزرسانی کافی نیست. کمی فضا خالی کنید و دوباره کوشش کنید.",
+        "CLAUDEWEB_UPDATE_TOO_SOON": "همین چند لحظه پیش یک به‌روزرسانی درخواست شد. دو دقیقه صبر کنید و دوباره کوشش کنید.",
+        "CLAUDEWEB_UPDATE_RUNNING": "یک به‌روزرسانی از قبل در حال اجراست.",
+        "CLAUDEWEB_START_FAILED_ROLLED_BACK": "نسخهٔ جدید شروع نشد، بنابراین نسخهٔ قبلی دوباره راه‌اندازی شد. دادهٔ شما نگه داشته شد.",
+        "CLAUDEWEB_DOWNLOAD_FAILED": "دانلود ناکام شد. اتصال سرور به GitHub را بررسی کنید و دوباره کوشش کنید.",
+        "CLAUDEWEB_PLATFORM_INCOMPATIBLE": "این به‌روزرسانی روی سیستم این سرور اجرا نمی‌شود. نسخهٔ فعلی همچنان در حال اجراست و دادهٔ شما نگه داشته شد.",
+        "CLAUDEWEB_CATALOGUE_UNAVAILABLE": "فهرست نسخه‌ها بارگیری نشد. بعداً دوباره کوشش کنید.",
+        "CLAUDEWEB_UPDATER_UNAVAILABLE": "به‌روزرسان ClaudeWeb پاسخ نداد. بعداً دوباره کوشش کنید.",
+        "other": "به‌روزرسانی ناکام شد ({{code}}).",
+        "NOT_MAIN_DEVICE": "فقط دستگاه اصلی می‌تواند ClaudeWeb را به‌روزرسانی کند. «دستگاه‌های واردشده» را در پایین ببینید."
+      }
+    },
+    "openRepository": "باز کردن مخزن"
+  },
+  "workspaceThemes": {
+    "system": "پیروی از سیستم",
+    "warm": "سفید گرم",
+    "light": "خاکستری روشن",
+    "dark": "تاریک"
+  },
+  "chatMcp": {
+    "label": "MCP در حالت چت",
+    "description": "به‌صورت پیش‌فرض خاموش است. گفتگوهای پروژه پیکربندی پروژهٔ خود را نگه می‌دارند."
+  },
+  "profile": {
+    "title": "پروفایل",
+    "description": "فقط در گوشهٔ پایین چپ این رابط نشان داده می‌شود. با Claude Desktop یا حساب Claude شما همگام‌سازی نمی‌شود.",
+    "avatar": {
+      "label": "عکس پروفایل",
+      "hint": "PNG، JPEG یا WebP، حداکثر 10 MB.",
+      "change": "آپلود عکس",
+      "remove": "حذف",
+      "invalidType": "یک تصویر PNG، JPEG یا WebP انتخاب کنید.",
+      "tooLarge": "تصویر بزرگ‌تر از 10 MB است.",
+      "failed": "تصویر خوانده نشد."
+    },
+    "name": {
+      "label": "نام",
+      "placeholder": "در گوشهٔ پایین چپ نشان داده می‌شود"
+    },
+    "saveFailed": "ذخیره ممکن نشد. لطفاً دوباره کوشش کنید."
+  },
+  "backup": {
+    "export": {
+      "title": "صادر کردن",
+      "description": "پیش از نصب دوبارهٔ این سرور، همه گفتگوهای Claude را در یک فایل دانلود کنید.",
+      "encrypt": "محافظت با رمز عبور",
+      "encryptDescription": "این فایل تاریخچهٔ کامل چت شما را دارد. فایل محافظت‌شده فقط همین‌جا و با رمز عبور قابل وارد کردن است؛ رمز عبور فراموش‌شده قابل بازیابی نیست.",
+      "password_one": "رمز عبور (حداقل {{count}} حرف)",
+      "password_other": "رمز عبور (حداقل {{count}} حرف)",
+      "confirm": "تکرار رمز عبور",
+      "button": "صادر کردن همه گفتگوها",
+      "preparing": "در حال آماده‌سازی…",
+      "started": "در حال دانلود {{fileName}}. تاریخچهٔ بزرگ ممکن است مدتی طول بکشد.",
+      "passwordTooShort_one": "رمز عبور باید حداقل {{count}} حرف داشته باشد.",
+      "passwordTooShort_other": "رمز عبور باید حداقل {{count}} حرف داشته باشد.",
+      "passwordMismatch": "دو رمز عبور با هم مطابقت ندارند.",
+      "includes": "شامل: متن گفتگوهای Claude، حافظهٔ پروژه، نقاط بازگشت کد، فهرست‌های وظایف، تصاویر پیوست‌شده به چت‌ها، عنوان‌های چت، آرشیف، مسوده‌ها، پیام‌های زمان‌بندی‌شده و ترجیحات، آرتیفکت‌ها (جدول‌ها، اسناد و تخته‌های سفید)، و تنظیمات کاربری Claude (settings.json بدون کلیدها، CLAUDE.md، فرمان‌ها، ایجنت‌ها، Skills، سبک‌های خروجی).",
+      "excludes": "شامل نیست: ورود Claude، حساب‌ها و کلیدهای ClaudeWeb، کد و کلیدهای پلاگین‌ها (فقط فهرست پلاگین‌ها برای نصب دوباره)، و فولدرهای پروژه مگر آن‌که آن‌ها را در پایین انتخاب کنید.",
+      "projectFiles": "شامل کردن فولدرهای پروژه",
+      "projectFilesDescription": "فولدرهای انتخاب‌شده را همان‌طور که حالا هستند، همراه با تاریخچهٔ Git آن‌ها اضافه می‌کند. فولدرهای بزرگ پشتیبان بزرگ می‌سازند؛ هنگام وارد کردن، فایل‌های موجود هرگز جایگزین نمی‌شوند.",
+      "projectFilesNone": "در فولدر home هیچ فولدر پروژه‌ای نیست.",
+      "projectFilesCount_one": "{{count}} فولدر انتخاب شد",
+      "projectFilesCount_other": "{{count}} فولدر انتخاب شد"
+    },
+    "import": {
+      "title": "وارد کردن",
+      "description": "یک پشتیبان ClaudeWeb یا فولدر فشرده‌شدهٔ محلی .claude از Claude Code (.zip یا .tar.gz) را اینجا رها کنید. گفتگوهای موجود رد می‌شوند و هرگز بازنویسی نمی‌شوند؛ آپلودهای بزرگ قطع‌شده به‌طور خودکار ادامه پیدا می‌کنند.",
+      "drop": "فایل پشتیبان را اینجا رها کنید، یا برای انتخاب کلیک کنید",
+      "dropActive": "برای آپلود رها کنید",
+      "dropHint": "پشتیبان ClaudeWeb (.tar.gz / .tar.gz.enc) یا فولدر فشرده‌شدهٔ محلی .claude (.zip / .tar.gz)",
+      "uploading": "در حال آپلود {{sent}} از {{total}}",
+      "resumedUpload": "آپلود قبلی از همان جایی که متوقف شده بود ادامه پیدا می‌کند.",
+      "keepOpen": "تا پایان آپلود این صفحه را باز نگه دارید. اگر قطع شد، همان فایل را دوباره رها کنید تا ادامه پیدا کند.",
+      "reading": "در حال خواندن پشتیبان…",
+      "passwordTitle": "این پشتیبان با رمز عبور محافظت شده است",
+      "passwordPlaceholder": "رمز عبور پشتیبان",
+      "unlock": "باز کردن قفل",
+      "createdAt": "پشتیبان‌گیری‌شده در {{date}}",
+      "encrypted": "محافظت‌شده با رمز عبور",
+      "empty": "این پشتیبان هیچ گفتگویی ندارد.",
+      "sessions_one": "{{count}} گفتگو برای وارد کردن",
+      "sessions_other": "{{count}} گفتگو برای وارد کردن",
+      "existing_one": "{{count}} مورد از قبل اینجا هست، رد شد",
+      "existing_other": "{{count}} مورد از قبل اینجا هستند، رد شدند",
+      "relocated": "روی سروری ساخته شده که فولدر home آن {{from}} است. مسیرهای زیر آن در {{to}} بازیابی می‌شوند تا گفتگوها آنجا ادامه پیدا کنند.",
+      "files_one": "{{count}} فایل پروژه برای بازیابی ({{size}})",
+      "files_other": "{{count}} فایل پروژه برای بازیابی ({{size}})",
+      "userSettings": "تنظیمات کاربری Claude",
+      "userSettingsFiles_one": "{{count}} فایل برای بازیابی ({{size}}): settings.json، CLAUDE.md، فرمان‌ها، ایجنت‌ها، Skills، سبک‌های خروجی. فایل‌هایی که اینجا موجودند نگه داشته می‌شوند.",
+      "userSettingsFiles_other": "{{count}} فایل برای بازیابی ({{size}}): settings.json، CLAUDE.md، فرمان‌ها، ایجنت‌ها، Skills، سبک‌های خروجی. فایل‌هایی که اینجا موجودند نگه داشته می‌شوند.",
+      "userSettingsExisting": "همه این فایل‌ها از قبل اینجا موجودند و نگه داشته می‌شوند.",
+      "pathMissing": "این فولدر روی این سرور وجود ندارد. گفتگوها پس از وارد کردن قابل خواندن هستند، اما برای ادامهٔ آن‌ها اول فولدر را بسازید (یا کد را دوباره به دست آورید).",
+      "pathUnknown": "فولدر اصلی این فایل‌ها در پشتیبان ثبت نشده است.",
+      "space": "حدود {{required}} اضافه می‌کند؛ {{free}} فضای خالی روی این سرور.",
+      "apply_one": "وارد کردن {{count}} پروژه",
+      "apply_other": "وارد کردن {{count}} پروژه",
+      "cancel": "لغو",
+      "importing": "در حال وارد کردن…",
+      "importingHint": "حتی اگر این صفحه را ببندید، این کار روی سرور ادامه پیدا می‌کند.",
+      "done_one": "{{count}} گفتگو وارد شد.",
+      "done_other": "{{count}} گفتگو وارد شد.",
+      "skipped_one": "{{count}} گفتگو که از قبل اینجا بود رد شد.",
+      "skipped_other": "{{count}} گفتگو که از قبل اینجا بودند رد شدند.",
+      "doneHint": "حالا در نوار کناری هستند و می‌توان آن‌ها را در ترمینال با claude --resume نیز ادامه داد.",
+      "plugins": "پلاگین‌های پشتیبان",
+      "pluginsHint": "پلاگین‌ها کاپی نمی‌شوند؛ هر کدام دوباره از منبع خود نصب می‌شود. کلیدها و تنظیمات آن باید دوباره وارد شوند.",
+      "pluginInstall": "نصب",
+      "pluginInstalling": "در حال نصب…",
+      "pluginInstalled": "نصب شد",
+      "pluginRetry": "ناکام شد، دوباره کوشش کنید",
+      "finish": "تمام",
+      "chooseAgain": "انتخاب دوبارهٔ فایل",
+      "artefacts": "آرتیفکت‌ها",
+      "artefactsNew_one": "{{count}} آرتیفکت برای بازیابی ({{size}}). آرتیفکت‌هایی که اینجا هستند همان‌طور باقی می‌مانند.",
+      "artefactsNew_other": "{{count}} آرتیفکت برای بازیابی ({{size}}). آرتیفکت‌هایی که اینجا هستند همان‌طور باقی می‌مانند.",
+      "artefactsExisting": "همه این آرتیفکت‌ها از قبل اینجا هستند و همان‌طور باقی می‌مانند.",
+      "artefactsDone_one": "{{count}} آرتیفکت بازیابی شد.",
+      "artefactsDone_other": "{{count}} آرتیفکت بازیابی شد.",
+      "localClaudeDetected": "فولدر محلی Claude Code (.claude) شناسایی شد",
+      "localIgnored_one": "{{count}} فایل کش، اعتبارنامه یا سیستمی به‌طور خودکار نادیده گرفته شد.",
+      "localIgnored_other": "{{count}} فایل کش، اعتبارنامه و سیستمی به‌طور خودکار نادیده گرفته شد.",
+      "useRecommendedTargets": "استفاده از مقصدهای پیشنهادی",
+      "allToChat": "وارد کردن همه در Chat",
+      "localUserMemory": "حافظهٔ سراسری و افزونه‌های Claude محلی",
+      "localUserMemoryFiles_one": "{{count}} فایل برای وارد کردن ({{size}}): CLAUDE.md، فرمان‌ها، ایجنت‌ها، Skills، سبک‌های خروجی (settings.json محلی رد می‌شود). به CLAUDE.md موجود اضافه می‌شود و هرگز بازنویسی نمی‌شود.",
+      "localUserMemoryFiles_other": "{{count}} فایل برای وارد کردن ({{size}}): CLAUDE.md، فرمان‌ها، ایجنت‌ها، Skills، سبک‌های خروجی (settings.json محلی رد می‌شود). به CLAUDE.md موجود اضافه می‌شود و هرگز بازنویسی نمی‌شود.",
+      "localSourcePath": "از: {{path}}",
+      "memoryFiles_one": "{{count}} فایل حافظه",
+      "memoryFiles_other": "{{count}} فایل حافظه",
+      "targetPrefix": "وارد کردن به:",
+      "targetLabel": "مقصد برای {{name}}",
+      "targetChatOption": "Chat ({{path}})",
+      "targetImportedOption": "پروژهٔ آرشیف جدید ({{path}})",
+      "targetExistingOption": "پروژهٔ موجود: {{name}} ({{path}})",
+      "targetWillCreate": "فولدر هنگام وارد کردن به‌طور خودکار ساخته می‌شود.",
+      "partialSaved": "پیش از قطع شدن، {{sessions}} گفتگو و {{files}} فایل به‌طور امن ذخیره شدند. کوشش دوباره یا رها کردن دوبارهٔ همان آرشیف آن‌ها را رد می‌کند و بقیه را ادامه می‌دهد.",
+      "retryImport": "ادامهٔ وارد کردن"
+    },
+    "errors": {
+      "generic": "مشکلی پیش آمد. دوباره کوشش کنید.",
+      "BACKUP_NETWORK": "اتصال قطع شد. برای ادامه، همان فایل را دوباره رها کنید.",
+      "BACKUP_REQUEST_FAILED": "سرور درخواست را رد کرد. دوباره کوشش کنید.",
+      "BACKUP_DISK_FULL": "فضای خالی دیسک روی این سرور کافی نیست.",
+      "BACKUP_SIZE_INVALID": "این فایل خالی یا بیش از حد بزرگ است.",
+      "BACKUP_FORMAT_UNKNOWN": "این فایل نه پشتیبان ClaudeWeb است و نه آرشیف فولدر محلی .claude.",
+      "BACKUP_ZIP_ENCRYPTED": "فایل‌های ZIP محافظت‌شده با رمز عبور پشتیبانی نمی‌شوند. .claude را به‌صورت یک .zip یا .tar.gz عادی و بدون رمزگذاری فشرده کنید.",
+      "BACKUP_VERSION_UNSUPPORTED": "این پشتیبان با نسخهٔ جدیدتری ساخته شده است. اول به‌روزرسانی کنید.",
+      "BACKUP_CORRUPTED": "فایل پشتیبان خراب یا ناقص است. اگر می‌توانید دوباره دانلود کنید.",
+      "BACKUP_UNSAFE_ENTRY": "پشتیبان فایل‌هایی دارد که به‌طور امن بازیابی نمی‌شوند، بنابراین هیچ چیزی وارد نشد.",
+      "BACKUP_PASSWORD_WRONG": "رمز عبور درست نیست.",
+      "BACKUP_PASSWORD_INVALID": "رمز عبور باید حداقل 8 حرف داشته باشد.",
+      "BACKUP_IMPORT_NOT_FOUND": "این آپلود منقضی شده است. فایل را دوباره انتخاب کنید.",
+      "BACKUP_IMPORT_STATE": "این مرحله حالا ممکن نیست. فایل را دوباره انتخاب کنید.",
+      "BACKUP_CHUNK_INVALID": "بخشی از آپلود خراب شد. فایل را دوباره انتخاب کنید.",
+      "BACKUP_CHUNK_OUT_OF_ORDER": "بخشی از آپلود گم شد. فایل را دوباره انتخاب کنید.",
+      "BACKUP_IMPORT_FAILED": "وارد کردن ناکام شد. دوباره کوشش کنید."
+    }
+  },
+  "archive": {
+    "title": "نشست‌های آرشیف‌شده",
+    "description": "نشست‌ها و پروژه‌های آرشیف‌شده در نوار کناری نشان داده نمی‌شوند. برای برگرداندن یکی آن را بازیابی کنید، یا برای همیشه حذفش کنید.",
+    "loading": "در حال بارگیری آرشیف…",
+    "empty": "هیچ چیزی آرشیف نشده است.",
+    "loadFailed": "بارگیری آرشیف ممکن نشد.",
+    "restoreFailed": "بازیابی ممکن نشد. دوباره کوشش کنید.",
+    "deleteFailed": "حذف ممکن نشد. دوباره کوشش کنید.",
+    "restore": "خارج کردن از آرشیف",
+    "delete": "حذف",
+    "cancel": "لغو",
+    "project": "پروژه",
+    "untitled": "نشست بی‌عنوان",
+    "deleteTitle": "حذف نشست",
+    "deleteConfirm": "«{{title}}» برای همیشه حذف شود؟ تاریخچهٔ گفتگوی آن پاک می‌شود و قابل بازیابی نیست.",
+    "deleteProjectTitle": "حذف پروژه",
+    "deleteProjectConfirm": "پروژهٔ «{{title}}» برای همیشه حذف شود؟ همه گفتگوهای آن حذف می‌شوند و قابل بازیابی نیستند. به فولدر پروژه و فایل‌های آن دست زده نمی‌شود."
+  },
+  "promptSuggestions": {
+    "section": "گفتگو",
+    "label": "پیشنهاد پرامپت بعدی",
+    "description": "پس از هر پاسخ یک پیشنهاد کم‌رنگ نشان داده شود. Tab یا کلید راست آن را می‌پذیرد؛ ارسال همچنان به تأیید نیاز دارد. ساختن پیشنهادها Token اضافی مصرف می‌کند."
+  },
+  "yourClaude": {
+    "profileTitle": "پروفایل",
+    "nameLabel": "Claude شما را چه صدا کند؟",
+    "namePlaceholder": "نام شما",
+    "memoryTitle": "حافظه",
+    "autoMemoryLabel": "حافظهٔ خودکار",
+    "autoMemoryDescription": "Claude جزئیات مفید نشست‌های شما را ذخیره می‌کند و در نشست‌های بعدی دوباره می‌خواند.",
+    "directoryLabel": "فولدر حافظه",
+    "directoryDescription": "برای پیش‌فرض خالی بگذارید: ~/.claude/projects/<project>/memory/. از یک مسیر مطلق یا مسیری که با ~/ شروع می‌شود استفاده کنید.",
+    "directoryPlaceholder": "پیش‌فرض",
+    "autoDreamLabel": "مرتب کردن حافظه در پس‌زمینه",
+    "autoDreamDescription": "وقتی شما نیستید، حافظهٔ ذخیره‌شده را ادغام و پاک‌سازی می‌کند. بخشی از مصرف پلان شما را استفاده می‌کند.",
+    "autoDreamDefault": "تنظیم نشده: Claude به‌صورت پیش‌فرض تصمیم می‌گیرد.",
+    "useDefault": "استفاده از پیش‌فرض",
+    "save": "ذخیره",
+    "saving": "در حال ذخیره…",
+    "saved": "ذخیره شد",
+    "loading": "در حال بارگیری…",
+    "loadFailed": "خواندن تنظیمات Claude ممکن نشد.",
+    "saveFailed": "ذخیره ممکن نشد: {{error}}",
+    "settingsInvalid": "{{path}} یک JSON معتبر نیست، بنابراین کلیدهای حافظه فقط‌خواندنی هستند. اول فایل را اصلاح یا حذف کنید.",
+    "footnote": "کلیدهای حافظه در {{path}} ذخیره می‌شوند، همان فایلی که صفحهٔ /memory در CLI استفاده می‌کند. تغییرات از پیام بعدی اعمال می‌شوند.",
+    "responsesTitle": "پاسخ‌ها",
+    "outputStyleLabel": "سبک خروجی",
+    "outputStyleNote": "اینکه Claude پاسخ‌های خود را در هر چت چگونه ساختار بدهد؛ به‌صورت outputStyle در settings.json مربوط به Claude ذخیره می‌شود (همان تنظیم /output-style در CLI). سبک‌های خودتان را در output-styles/ در فولدر Claude بگذارید. از پیام بعدی اعمال می‌شود.",
+    "styleMissing": "این سبک در فهرست نیست؛ شاید CLI آن را پیدا نکند.",
+    "styles": {
+      "default": {
+        "label": "پیش‌فرض",
+        "description": "پاسخ‌های معیاری Claude Code."
+      },
+      "Explanatory": {
+        "label": "توضیحی",
+        "description": "Claude انتخاب‌های پیاده‌سازی و الگوهای کدبیس را توضیح می‌دهد."
+      },
+      "Learning": {
+        "label": "آموزشی",
+        "description": "Claude مکث می‌کند و از شما می‌خواهد برای تمرین عملی، قطعه‌های کوچک کد بنویسید."
+      },
+      "Proactive": {
+        "label": "پیش‌قدم",
+        "description": "Claude فوراً عمل می‌کند، وقفه‌ها را به حداقل می‌رساند و عمل را بر برنامه‌ریزی ترجیح می‌دهد."
+      }
+    }
+  },
+  "extensions": {
+    "connectorExists": "اتصال‌دهنده‌ای با این نام از قبل وجود دارد. نام دیگری انتخاب کنید.",
+    "pluginUrl": "URL مخزن پلاگین",
+    "search": "فیلتر افزونه‌های شما",
+    "filter": "دسته‌های افزونه",
+    "filters": {
+      "all": "همه",
+      "mcp": "اتصال‌دهنده‌ها",
+      "skill": "Skills"
+    },
+    "types": {
+      "plugin": "پلاگین",
+      "mcp": "MCP",
+      "skill": "Skills"
+    },
+    "enabled": "فعال",
+    "disabled": "غیرفعال",
+    "add": "افزودن افزونه",
+    "back": "بازگشت به افزونه‌ها",
+    "installType": "نوع نصب",
+    "refresh": "تازه‌سازی",
+    "remove": "حذف نصب",
+    "enable": "فعال کردن",
+    "edit": "ویرایش",
+    "removeTitle": "«{{name}}» حذف نصب شود؟",
+    "actionFailed": "عملیات ناکام شد. لطفاً دوباره کوشش کنید.",
+    "switchBackground": "تغییر پلاگین پس‌زمینه",
+    "backgroundConflict": "«{{name}}» حالا پس‌زمینه را ارائه می‌کند. به این پلاگین تغییر کند؟",
+    "localFilesDescription": "دسترسی به فایل‌های کمپیوتر و ابزارهای محلی شما",
+    "mcpDescription": "ابزارها و دادهٔ بیشتر برای Claude",
+    "loading": "در حال بارگیری افزونه‌ها…",
+    "noMatches": "هیچ افزونهٔ مطابقی نیست",
+    "empty": "برای افزودن افزونه از تکمهٔ ＋ در بالا استفاده کنید",
+    "connectorName": "نام اتصال‌دهنده",
+    "connectorNamePlaceholder": "به‌صورت پیش‌فرض نام سرور",
+    "connectorUrl": "URL اتصال‌دهنده",
+    "advancedConnector": "افزودن با فورم پیکربندی",
+    "invalidConnectorUrl": "یک URL اتصال‌دهندهٔ HTTP یا HTTPS وارد کنید.",
+    "yourExtensions": "افزونه‌های شما",
+    "popular": "محبوب‌ترین‌ها",
+    "connectorBy": "اتصال‌دهنده · از {{provider}}",
+    "connectName": "وصل کردن {{name}}",
+    "recommended": {
+      "drive": "جستجو، خواندن و مدیریت فایل‌ها در Google Drive.",
+      "gmail": "جستجو در صندوق ورودی، خلاصه کردن رشته‌های ایمیل و نوشتن مسودهٔ پاسخ.",
+      "calendar": "مدیریت تقسیم اوقات و هماهنگ کردن جلسه‌ها.",
+      "microsoft": "جستجو در Outlook، تقویم‌ها و فایل‌های Microsoft 365."
+    },
+    "accountConnectorIntro": "از این اتصال‌دهنده از طریق حساب Claude خود استفاده کنید. به نصب سرویس اضافی روی VPS شما نیاز ندارد.",
+    "accountConnectStep": "اتصال‌دهنده‌های Claude را در پایین باز کنید، {{name}} را پیدا کنید و اجازهٔ حساب را تکمیل کنید.",
+    "cliLoginStep": "در ترمینال وب VPS، claude را اجرا کنید و به همان حساب Claude وارد شوید:",
+    "cliVerifyStep": "برای Chat، MCP را در تنظیمات → وظایف و نشست‌ها فعال کنید. یک گفتگوی جدید شروع کنید؛ در CLI، اتصال‌دهنده را با این بررسی کنید",
+    "accountConnectorLimits": "به ورود اشتراکی Claude نیاز دارد. کلیدهای API، ارائه‌دهنده‌های API شخص ثالث و اعتبارنامه‌های setup-token اتصال‌دهنده‌های حساب را به ارث نمی‌برند. این صفحه نمی‌تواند اجازه را تأیید کند؛ موارد پیشنهادی نصب‌شده شمرده نمی‌شوند.",
+    "microsoftAccount": "Microsoft 365 بسته به پلان Claude شما از حساب‌های شخصی و حساب‌های کاری یا مکتب پشتیبانی می‌کند. حساب‌های سازمانی ممکن است به تأیید مدیر سیستم نیاز داشته باشند.",
+    "connectionDocs": "رهنمای اتصال Claude CLI",
+    "openConnectors": "باز کردن اتصال‌دهنده‌های Claude",
+    "connectionLink": "لینک اتصال",
+    "copyConnectionLink": "کاپی لینک",
+    "openWorkspaceBrowser": "باز کردن مرورگر داخلی",
+    "linkCopied": "لینک کاپی شد.",
+    "copyLinkFailed": "کاپی مسدود شد. لینک بالا را انتخاب کنید و دستی کاپی کنید.",
+    "manualConnectionHint": "لینک‌های اینجا در مرورگر داخلی روی سرور باز می‌شوند. برای باز کردن در جای دیگر، آن را با تکمهٔ کنارش کاپی کنید. اجازه را در سایت رسمی تکمیل کنید؛ این لینک ورودی یک URL موقت OAuth نیست.",
+    "linkCopiedShort": "لینک کاپی شد",
+    "copyLinkBlocked": "کاپی مسدود شد. لینک این است: {{url}}",
+    "opensInBuiltInBrowser": "در مرورگر داخلی روی سرور باز می‌شود: {{url}}",
+    "copyLinkTo": "کاپی لینک: {{url}}"
+  }
+}

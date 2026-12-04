@@ -269,7 +269,7 @@ export default function ChatComposer({
 
   return (
     <div className="chat-composer-shell relative flex-shrink-0 px-2 pb-2 pt-0 sm:px-4 sm:pb-4 md:px-4 md:pb-6">
-      {isStopping && <p role="status" className="workspace-stop-status mx-auto mb-2 w-full max-w-[54.25rem] text-right text-xs text-muted-foreground">{t('input.stopping')}</p>}
+      {isStopping && <p role="status" className="workspace-stop-status mx-auto mb-2 w-full max-w-[54.25rem] text-end text-xs text-muted-foreground">{t('input.stopping')}</p>}
       {stopError && <p role="alert" className="mx-auto mb-2 max-w-[54.25rem] text-xs text-destructive">{t(`input.stopErrors.${stopError}`)}</p>}
       {hasPendingPermissions && (
         <div className="mx-auto mb-3 max-w-[54.25rem]">
@@ -324,7 +324,7 @@ export default function ChatComposer({
         {showFileDropdown && filteredFiles.length > 0 && (
           <div
             ref={fileDropdownRef}
-            className="absolute bottom-full left-0 right-0 z-50 mb-2 max-h-48 overflow-y-auto rounded-xl border border-border/50 bg-card/95 shadow-lg backdrop-blur-md"
+            className="absolute bottom-full end-0 start-0 z-50 mb-2 max-h-48 overflow-y-auto rounded-xl border border-border/50 bg-card/95 shadow-lg backdrop-blur-md"
           >
             {filteredFiles.map((file, index) => (
               <div

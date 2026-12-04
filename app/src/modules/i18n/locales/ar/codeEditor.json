@@ -1,0 +1,59 @@
+{
+  "toolbar": {
+    "changes": "تغييرات",
+    "previousChange": "التغيير السابق",
+    "nextChange": "التغيير التالي",
+    "hideDiff": "إخفاء تمييز الفروقات",
+    "showDiff": "إظهار تمييز الفروقات",
+    "settings": "إعدادات المحرر",
+    "collapse": "طيّ المحرر",
+    "expand": "توسيع المحرر إلى العرض الكامل"
+  },
+  "loading": "جارٍ تحميل {{fileName}}...",
+  "header": {
+    "showingChanges": "عرض التغييرات"
+  },
+  "actions": {
+    "copyPath": "نسخ مسار الملف",
+    "pathCopied": "تم نسخ مسار الملف",
+    "download": "تنزيل الملف",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ...",
+    "saved": "تم الحفظ!",
+    "exitFullscreen": "الخروج من ملء الشاشة",
+    "fullscreen": "ملء الشاشة",
+    "close": "إغلاق",
+    "previewMarkdown": "معاينة Markdown",
+    "editMarkdown": "تحرير Markdown"
+  },
+  "footer": {
+    "lines": "الأسطر:",
+    "characters": "الأحرف:",
+    "shortcuts": "اضغط Ctrl+S للحفظ • Esc للإغلاق"
+  },
+  "binaryFile": {
+    "title": "ملف ثنائي",
+    "message": "لا يمكن عرض الملف \"{{fileName}}\" في محرر النصوص لأنه ملف ثنائي."
+  },
+  "filePreview": {
+    "loading": "جارٍ تحميل المعاينة...",
+    "error": "تعذّر عرض هذا الملف.",
+    "openInNewTab": "فتح في علامة تبويب جديدة"
+  },
+  "unsavedChanges": {
+    "confirmClose": "لديك تغييرات غير محفوظة. هل تريد إغلاق هذا الملف وتجاهلها؟",
+    "indicator": "تغييرات غير محفوظة"
+  },
+  "generatedPreview": {
+    "missingProject": "ليس لهذا الملف مشروع في مساحة العمل.",
+    "error": "تعذّرت قراءة الملف.",
+    "invalidPdf": "هذا الملف ليس PDF صالحًا.",
+    "title": "معاينة الملف",
+    "refresh": "تحديث المعاينة",
+    "loading": "جارٍ تحميل المعاينة…",
+    "unsupported": "المعاينة عبر الإنترنت غير متاحة لهذا التنسيق. نزّله لعرضه.",
+    "download": "تنزيل",
+    "source": "عرض المصدر",
+    "continue": "متابعة التحرير"
+  }
+}

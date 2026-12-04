@@ -138,7 +138,7 @@ export default function EditorSidebar({
       <div
         className={'workspace-editor-surface ' + (isFloating
           ? (editingFile.view === 'preview' ? 'fixed inset-0 z-[9999] overflow-hidden' : 'contents')
-          : `h-full overflow-hidden border-l border-gray-200 dark:border-gray-700 ${useFlexLayout ? 'min-w-0 flex-1' : ''}`)}
+          : `h-full overflow-hidden border-s border-gray-200 dark:border-gray-700 ${useFlexLayout ? 'min-w-0 flex-1' : ''}`)}
         style={isFloating || useFlexLayout ? undefined : { width: `${effectiveWidth}px`, minWidth: `${MIN_EDITOR_WIDTH}px` }}
       >
         {editingFile.view === 'preview' ? (

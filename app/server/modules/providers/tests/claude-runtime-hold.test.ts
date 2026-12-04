@@ -9,6 +9,7 @@ import { CLAUDE_PREDEFINED_MODELS } from '@/modules/providers/list/claude/claude
 import {
   abortClaudeSDKSession,
   listClaudeSDKBackgroundWork,
+  listClaudeSDKSessionCrons,
   queryClaudeSDK,
   stopClaudeSDKTask,
 } from '@/modules/providers/list/claude/claude-runtime.provider.js';
@@ -575,6 +576,110 @@ test('a real CLI process that outlives its close is killed, and the stop waits f
     // Never leave the test's own child running, whatever happened above.
     (child as { kill: (signal: NodeJS.Signals) => boolean } | null)?.kill('SIGKILL');
     process.env.CLAUDE_PROCESS_EXIT_WAIT_MS = previous;
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+/**
+ * A cron job the session scheduled fires only while its CLI is up, so the
+ * process stays held through each firing turn and is let go once the job is
+ * gone. The Stop hook's `session_crons` is what the runtime trusts for the
+ * list; the scripted stream cannot run hooks, so the test calls it.
+ */
+test('a session with a cron job stays held through its firings until the job is deleted', async () => {
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'claude-runtime-cron-'));
+  const { createQuery, script } = createScriptedQuery();
+  let stopHook: ((input: Record<string, unknown>) => Promise<unknown>) | null = null;
+  const sent: NormalizedMessage[] = [];
+  const writer = { send: (message: NormalizedMessage) => { sent.push(message); }, userId: null };
+  const sessions = new ClaudeSessionsProvider({ getLiveRunStartTime: () => null });
+  const context: ProviderRuntimeContext = {
+    resolveProviderSessionId: () => null,
+    resolveResumeModel: async () => undefined,
+    getProviderModels: async () => CLAUDE_PREDEFINED_MODELS as never,
+    normalizeMessage: (raw, sessionId) => sessions.normalizeMessage(raw, sessionId),
+    isProviderInstalled: async () => true,
+    createQuery: (args) => {
+      const hooks = (args.options as { hooks?: Record<string, Array<{ hooks: Array<typeof stopHook> }>> }).hooks;
+      stopHook = hooks?.Stop?.[0]?.hooks?.[0] ?? null;
+      return createQuery(args);
+    },
+  };
+  const sessionId = 'app-cron-session';
+  const job = { id: 'c1', schedule: '*/10 * * * *', recurring: true, prompt: 'Check CI' };
+  const cronEvents = () => sent.filter((message) => message.kind === 'session_crons');
+  const completes = () => sent.filter((message) => message.kind === 'complete').length;
+
+  try {
+    const done = queryClaudeSDK('watch CI', { sessionId, cwd }, writer as never, context);
+    await waitFor(script.created);
+    script.emit(init());
+    script.emit(toolUse('toolu_cron', 'CronCreate', { cron: job.schedule, prompt: job.prompt }));
+    script.emit(ack('toolu_cron', 'Scheduled recurring job c1', { id: 'c1', humanSchedule: 'Every 10 minutes', recurring: true, nextFireAt: Date.now() + 600_000 }));
+    await waitFor(() => cronEvents().length === 1);
+    assert.deepEqual(listClaudeSDKSessionCrons(sessionId).map((cron) => [cron.id, cron.humanSchedule]), [['c1', 'Every 10 minutes']]);
+    await stopHook!({ hook_event_name: 'Stop', session_crons: [job] });
+    script.emit(result());
+    await waitFor(() => completes() === 1);
+    assert.equal(script.released(), false, 'held so the job can fire');
+
+    // The job fires: a turn of its own, which used to end the hold.
+    script.emit({ type: 'assistant', session_id: NATIVE_ID, parent_tool_use_id: null, message: { role: 'assistant', content: [{ type: 'text', text: 'CI is green' }] } });
+    await stopHook!({ hook_event_name: 'Stop', session_crons: [job] });
+    script.emit(result());
+    await settle();
+    assert.equal(script.released(), false, 'still held after a firing while the job remains');
+
+    // Deleted: the list empties and the process is let go at the turn's end.
+    script.emit(toolUse('toolu_del', 'CronDelete', { id: 'c1' }));
+    script.emit(ack('toolu_del', 'Cancelled job c1.', { id: 'c1' }));
+    await waitFor(() => listClaudeSDKSessionCrons(sessionId).length === 0);
+    await stopHook!({ hook_event_name: 'Stop', session_crons: [] });
+    script.emit(result());
+    await waitFor(script.released);
+    assert.deepEqual((cronEvents().at(-1) as { crons?: unknown } | undefined)?.crons, []);
+
+    script.end();
+    await done;
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test('a session\'s jobs are kept as dormant when its process ends', async () => {
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'claude-runtime-cron-'));
+  const { createQuery, script } = createScriptedQuery();
+  const sent: NormalizedMessage[] = [];
+  const writer = { send: (message: NormalizedMessage) => { sent.push(message); }, userId: null };
+  const sessions = new ClaudeSessionsProvider({ getLiveRunStartTime: () => null });
+  const context: ProviderRuntimeContext = {
+    resolveProviderSessionId: () => null,
+    resolveResumeModel: async () => undefined,
+    getProviderModels: async () => CLAUDE_PREDEFINED_MODELS as never,
+    normalizeMessage: (raw, sessionId) => sessions.normalizeMessage(raw, sessionId),
+    isProviderInstalled: async () => true,
+    createQuery,
+  };
+  const sessionId = 'app-cron-dormant-session';
+  try {
+    const done = queryClaudeSDK('remind me', { sessionId, cwd }, writer as never, context);
+    await waitFor(script.created);
+    script.emit(init());
+    script.emit(toolUse('toolu_cron', 'CronCreate', { cron: '7 * * * *', prompt: 'Hourly check' }));
+    script.emit(ack('toolu_cron', 'Scheduled recurring job h1', { id: 'h1', recurring: true }));
+    script.emit(result());
+    await waitFor(() => sent.some((message) => message.kind === 'complete'));
+    assert.equal(listClaudeSDKSessionCrons(sessionId)[0]?.dormant, undefined);
+
+    // The process goes away (here: the stream ends); the CLI restores the job on resume.
+    script.end();
+    await done;
+    const [job] = listClaudeSDKSessionCrons(sessionId);
+    assert.equal(job?.id, 'h1');
+    assert.equal(job?.dormant, true);
+    const last = sent.filter((message) => message.kind === 'session_crons').at(-1) as { crons?: Array<{ dormant?: boolean }> } | undefined;
+    assert.equal(last?.crons?.[0]?.dormant, true);
+  } finally {
     await rm(cwd, { recursive: true, force: true });
   }
 });

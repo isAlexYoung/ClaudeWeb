@@ -43,7 +43,12 @@
     "willStart": "Инициализация TaskMaster начнется автоматически",
     "completed": "Настройка TaskMaster завершена! Теперь вы можете закрыть это окно.",
     "closeButton": "Закрыть",
-    "closeContinueButton": "Закрыть и продолжить"
+    "closeContinueButton": "Закрыть и продолжить",
+    "apiDescription": "Инициализировать этот проект с помощью установленного TaskMaster и настроить его на работу с Claude Code. Отдельный API-ключ модели не нужен.",
+    "initializing": "Инициализация…",
+    "initializeButton": "Инициализировать",
+    "failed": "Инициализация не удалась. Повторите попытку.",
+    "output": "Показать вывод"
   },
   "helpGuide": {
     "title": "Начало работы с TaskMaster",
@@ -133,10 +138,81 @@
   "priorities": {
     "high": "Высокий",
     "medium": "Средний",
-    "low": "Низкий"
+    "low": "Низкий",
+    "highTitle": "Высокий приоритет",
+    "mediumTitle": "Средний приоритет",
+    "lowTitle": "Низкий приоритет"
   },
   "noMatchingTasks": {
     "title": "Нет задач, соответствующих вашим фильтрам",
     "description": "Попробуйте изменить критерии поиска или фильтрации."
+  },
+  "banner": {
+    "initialize": "Инициализировать",
+    "hideDetails": "Скрыть подробности",
+    "whatIsTaskmaster": "Что такое TaskMaster?",
+    "detailAiPowered": "- Управление задачами с AI, зависимостями и подзадачами.",
+    "detailPrdDriven": "- Генерация задач из PRD для быстрого старта проекта.",
+    "detailKanbanList": "- Канбан и список для повседневной работы.",
+    "startTask": "Начать задачу",
+    "viewTaskDetails": "Подробности задачи",
+    "viewAllTasks": "Все задачи",
+    "allComplete": "Все задачи выполнены",
+    "taskNumber": "Задача {{id}}",
+    "review": "Проверить",
+    "noPending": "Нет ожидающих задач"
+  },
+  "composerMenu": {
+    "nextTaskPrompt": "Начни задачу TaskMaster {{id}} «{{title}}»: выполни `task-master show {{id}}`, чтобы получить подробности, отметь её как выполняемую с помощью `task-master set-status --id={{id}} --status=in-progress` и переведи в статус done по завершении.",
+    "parsePrdPrompt": "Выполни `task-master parse-prd .taskmaster/docs/{{fileName}}`, чтобы создать задачи из этого PRD (добавь --append, если в проекте уже есть задачи, чтобы они сохранились), затем кратко опиши созданные задачи."
+  },
+  "taskPage": {
+    "retry": "Повторить",
+    "loading": "Загрузка задач…",
+    "backToChat": "Назад к чату"
+  },
+  "prdEditor": {
+    "title": "Документ требований к продукту",
+    "fileNamePlaceholder": "Имя файла PRD",
+    "focusFileName": "Изменить имя файла",
+    "newBadge": "Новый",
+    "preview": "Предпросмотр",
+    "edit": "Вернуться к редактированию",
+    "wrapOn": "Выключить перенос слов",
+    "wrapOff": "Включить перенос слов",
+    "wrapLabel": "Перенос",
+    "theme": "Сменить цвета редактора",
+    "download": "Скачать",
+    "generateTasks": "Сгенерировать задачи",
+    "generateTasksTitle": "Сгенерировать задачи из этого PRD",
+    "save": "Сохранить",
+    "saving": "Сохранение…",
+    "saved": "Сохранено",
+    "fullscreen": "Полноэкранный режим",
+    "exitFullscreen": "Выйти из полноэкранного режима",
+    "close": "Закрыть",
+    "stats": "Строк: {{lines}} · слов: {{words}} · символов: {{characters}}",
+    "shortcuts": "Ctrl+S — сохранить, Esc — закрыть",
+    "loading": "Загрузка PRD…",
+    "savedNotice": "PRD сохранён",
+    "errors": {
+      "empty": "Добавьте содержимое перед сохранением.",
+      "noFileName": "Введите имя файла.",
+      "noProject": "Проект не открыт. Откройте редактор заново.",
+      "saveFailed": "Не удалось сохранить: {{reason}}",
+      "unknown": "неизвестная ошибка"
+    },
+    "overwrite": {
+      "title": "Файл уже существует",
+      "message": "PRD с именем «{{fileName}}» уже существует. Перезаписать его?",
+      "cancel": "Отмена",
+      "confirm": "Перезаписать"
+    },
+    "generate": {
+      "title": "Сгенерировать задачи из этого PRD",
+      "lead": "Сначала сохраните PRD. Затем выберите «Создать задачи из PRD» в меню + поля ввода чата или отправьте Claude такой запрос:",
+      "docs": "Документация TaskMaster",
+      "done": "Понятно"
+    }
   }
 }

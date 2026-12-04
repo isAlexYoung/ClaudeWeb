@@ -1,0 +1,1021 @@
+{
+  "usageDashboard": {
+    "title": "د Code کارونه",
+    "greeting": "وروسته پر څه کار وکړو؟",
+    "greetingNamed": "{{name}}، وروسته پر څه کار وکړو؟",
+    "overview": "لنډه کتنه",
+    "models": "ماډلونه",
+    "quota": "حدونه",
+    "period": "د تاریخچې موده",
+    "rangeall": "ټول وخت",
+    "range30": "30 ورځې",
+    "range7": "7 ورځې",
+    "sessions": "ناستې",
+    "messages": "د ماډل پیغامونه",
+    "total": "ټول Tokens",
+    "activeDays": "فعالې ورځې",
+    "peakHour": "تر ټولو بوخت ساعت",
+    "topModel": "مخکښ ماډل",
+    "activity": "د Tokens ورځنی فعالیت",
+    "activityWindow": "فعالیت · تر وروستیو 26 اونیو پورې",
+    "less": "لږ",
+    "more": "ډېر",
+    "dayUsage": "{{date}}: {{tokens}} Tokens، {{count}} د ماډل پیغامونه",
+    "modelChart": "Tokens د نېټې او ماډل له مخې",
+    "modelBreakdown": "د ماډل له مخې د Tokens وېش",
+    "inputOutput": "{{input}} ننوتنه · {{output}} وتنه",
+    "cacheCounts": "Cache: {{read}} لوستل شوي · {{write}} لیکل شوي",
+    "tokenCounts": "{{input}} ننوتنه · {{output}} وتنه · {{cache}} د cache Tokens",
+    "groupedDays": "هره میله تر {{count}} ورځو پورې یوځای کوي؛ د ماډل برخې د cache Tokens هم لري.",
+    "scope": "د Code سیمه‌ییزه تاریخچه · {{timeZone}}. د Chat کاري ځای پکې نه دی شامل. یوازې هغه د ماډل پیغامونه چې کارونه لري؛ ټولټال د cache لوستل او لیکل هم لري.",
+    "quotaNote": "د حساب ژوندي حدونه ستاسو د ټولو وسیلو ترمنځ شریک دي او د تاریخچې له ټاکل شوې مودې سره تړاو نه لري.",
+    "loading": "د کارونې تاریخچه بارېږي",
+    "loadingQuota": "د حساب حدونه بارېږي…",
+    "error": "د کارونې تاریخچه لنډمهاله نشته. بیا هم کولی شئ پروژه وټاکئ او کار پیل کړئ.",
+    "empty": "په دې موده کې د Code کومه کارونه نه ده ثبت شوې. د فعالیت لیدو لپاره د پروژې یوه خبرې اترې پیل کړئ.",
+    "folders": "د پروژې فولډرونه",
+    "hideUsage": "د پروژې فولډرونو ته راټول کړئ",
+    "showUsage": "کارونه وښایاست",
+    "showMoreFolders_one": "{{count}} نور فولډر وښایاست",
+    "showMoreFolders_other": "{{count}} نور فولډرونه وښایاست",
+    "showFewerFolders": "لږ وښایاست",
+    "filterFolders": "فولډرونه فلټر کړئ",
+    "noFolders": "هېڅ ورته فولډر نشته"
+  },
+  "buttons": {
+    "save": "خوندي کول",
+    "cancel": "لغوه",
+    "delete": "ړنګول",
+    "create": "جوړول",
+    "edit": "سمول",
+    "close": "بندول",
+    "confirm": "تایید",
+    "submit": "سپارل",
+    "retry": "بیا هڅه",
+    "refresh": "تازه کول",
+    "search": "لټون",
+    "clear": "پاکول",
+    "copy": "کاپي",
+    "download": "ښکته کول",
+    "upload": "پورته کول",
+    "browse": "لټول"
+  },
+  "tabs": {
+    "chat": "چټ",
+    "shell": "Shell",
+    "files": "فایلونه",
+    "git": "د سرچینې کنټرول",
+    "tasks": "دندې",
+    "computer": "کمپیوټر"
+  },
+  "status": {
+    "loading": "بارېږي...",
+    "success": "بریالی",
+    "error": "تېروتنه",
+    "failed": "ناکام",
+    "pending": "پاتې",
+    "completed": "بشپړ",
+    "inProgress": "روان",
+    "reconnecting": "بیا نښلېږي...",
+    "chatConnectionLost": "د چټ اړیکه پرې شوه. بیا نښلېږي..."
+  },
+  "messages": {
+    "savedSuccessfully": "په بریالیتوب خوندي شو",
+    "deletedSuccessfully": "په بریالیتوب ړنګ شو",
+    "updatedSuccessfully": "په بریالیتوب تازه شو",
+    "operationFailed": "عملیه ناکامه شوه",
+    "networkError": "د شبکې تېروتنه. مهرباني وکړئ خپله اړیکه وګورئ.",
+    "unauthorized": "اجازه نشته. مهرباني وکړئ ننوځئ.",
+    "notFound": "ونه موندل شو",
+    "invalidInput": "ناسمه ننوتنه",
+    "requiredField": "دا ډګر اړین دی",
+    "unknownError": "یوه ناپېژندل شوې تېروتنه رامنځته شوه"
+  },
+  "navigation": {
+    "settings": "امستنې",
+    "home": "کور",
+    "back": "شاته",
+    "next": "بل",
+    "previous": "مخکینی",
+    "logout": "وتل"
+  },
+  "common": {
+    "language": "ژبه",
+    "theme": "بڼه",
+    "darkMode": "تیاره بڼه",
+    "lightMode": "روښانه بڼه",
+    "name": "نوم",
+    "description": "تشریح",
+    "enabled": "فعال",
+    "disabled": "غیرفعال",
+    "optional": "اختیاري",
+    "version": "نسخه",
+    "select": "ټاکل",
+    "selectAll": "ټول وټاکئ",
+    "deselectAll": "ټول ناټاکلي کړئ"
+  },
+  "time": {
+    "justNow": "همدا اوس",
+    "minutesAgo": "{{count}} دقیقې وړاندې",
+    "hoursAgo": "{{count}} ساعته وړاندې",
+    "daysAgo": "{{count}} ورځې وړاندې",
+    "yesterday": "پرون"
+  },
+  "fileOperations": {
+    "newFile": "نوی فایل",
+    "newFolder": "نوی فولډر",
+    "rename": "نوم بدلول",
+    "move": "لېږدول",
+    "copyPath": "مسیر کاپي کړئ",
+    "openInEditor": "په ایډیټر کې پرانیزئ"
+  },
+  "mainContent": {
+    "loading": "ClaudeWeb بارېږي",
+    "settingUpWorkspace": "ستاسو کاري ځای تنظیمېږي...",
+    "chooseProject": "خپله پروژه وټاکئ",
+    "selectProjectDescription": "له Claude سره د کوډ لیکلو پیلولو لپاره له څنګ پټې څخه یوه پروژه وټاکئ. هره پروژه ستاسو د چټ ناستې او د فایلونو تاریخچه لري.",
+    "tip": "لارښوونه",
+    "createProjectMobile": "پروژو ته د رسېدو لپاره پورته د مېنو تڼۍ وټکوئ",
+    "createProjectDesktop": "په څنګ پټه کې د فولډر پر نښه کلیک سره نوې پروژه جوړه کړئ",
+    "newSession": "نوې ناسته",
+    "untitledSession": "بې‌نومه ناسته",
+    "projectFiles": "د پروژې فایلونه",
+    "renameSessionHint": "{{title}} (د نوم بدلولو لپاره دوه ځله کلیک وکړئ)",
+    "renameSessionLabel": "د ناستې سرلیک"
+  },
+  "fileTree": {
+    "loading": "فایلونه بارېږي...",
+    "files": "فایلونه",
+    "simpleView": "ساده ښودنه",
+    "compactView": "لنډه ښودنه",
+    "detailedView": "تفصيلي ښودنه",
+    "searchPlaceholder": "فایلونه او فولډرونه ولټوئ...",
+    "clearSearch": "لټون پاک کړئ",
+    "name": "نوم",
+    "size": "اندازه",
+    "modified": "بدلون",
+    "permissions": "اجازې",
+    "noFilesFound": "هېڅ فایل ونه موندل شو",
+    "checkProjectPath": "وګورئ چې د پروژې مسیر د لاسرسي وړ دی که نه",
+    "loadFailed": "فایلونه بار نه شول",
+    "noMatchesFound": "هېڅ سمون ونه موندل شو",
+    "tryDifferentSearch": "بله د لټون کلمه وازمویئ یا لټون پاک کړئ",
+    "justNow": "همدا اوس",
+    "minAgo": "{{count}} دقیقې وړاندې",
+    "hoursAgo": "{{count}} ساعته وړاندې",
+    "daysAgo": "{{count}} ورځې وړاندې",
+    "newFile": "نوی فایل (Cmd+N)",
+    "newFolder": "نوی فولډر (Cmd+Shift+N)",
+    "refresh": "تازه کول",
+    "collapseAll": "ټول پرانیستي فولډرونه راټول کړئ",
+    "parentDirectory": "مور فولډر ته لاړ شئ",
+    "folderLoadFailed": "\"{{folder}}\" پرانیستل نه شو",
+    "backToProject": "د پروژې فولډر ته بېرته",
+    "outsideProjectReadOnly": "له دې پروژې بهر: دلته فایلونه کتلی او ښکته کولی شئ؛ د فایلونو د جوړولو یا بدلولو لپاره پروژې ته ستانه شئ.",
+    "uploadFiles": "فایلونه پورته کړئ (هر یو تر {{size}} پورې)",
+    "uploadingFiles": "فایلونه پورته کېږي",
+    "uploadComplete": "پورته کول بشپړ شول",
+    "uploadFailed": "پورته کول ناکام شول",
+    "uploadedCount": "له {{total}} فایلونو څخه {{uploaded}} پورته شول",
+    "dropToUpload": "د پورته کولو لپاره فایلونه دلته پرېږدئ",
+    "dropToUploadTo": "\"{{folder}}\" ته د پورته کولو لپاره فایلونه دلته پرېږدئ",
+    "uploadToFolder": "\"{{folder}}\" ته فایلونه پورته کړئ",
+    "validation": {
+      "emptyName": "د فایل نوم تش کېدای نه شي",
+      "invalidChars": "د فایل په نوم کې ناسم توري دي",
+      "reserved": "د فایل نوم یو خوندي (ریزرو) نوم دی",
+      "dotsOnly": "د فایل نوم یوازې له ټکو جوړ کېدای نه شي"
+    },
+    "errors": {
+      "alreadyExists": "په دې فولډر کې دمخه په دې نوم فایل یا فولډر شته",
+      "createFailed": "توکی جوړ نه شو. د فولډر اجازې وګورئ او بیا هڅه وکړئ.",
+      "downloadFailed": "فایل ښکته یا خوندي نه شو. اجازې وګورئ او بیا هڅه وکړئ."
+    },
+    "toast": {
+      "fileCreated": "فایل په بریالیتوب جوړ شو",
+      "folderCreated": "فولډر په بریالیتوب جوړ شو",
+      "fileDeleted": "فایل ړنګ شو",
+      "folderDeleted": "فولډر ړنګ شو",
+      "renamed": "نوم په بریالیتوب بدل شو",
+      "pathCopied": "مسیر کلیپ‌بورډ ته کاپي شو",
+      "copyFailed": "د مسیر کاپي کول ناکام شول",
+      "fileDownloaded": "فایل خوندي شو",
+      "folderDownloaded": "فولډر د ZIP په توګه خوندي شو",
+      "browserDownloadSettings": "دا براوزر د خوندي کولو فولډر نه شي ټاکلی. د براوزر د ښکته کولو امستنې وکارول شوې؛ د خپل براوزر په امستنو کې د هر ښکته کولو لپاره د ځای پوښتل فعال کړئ."
+    },
+    "context": {
+      "rename": "نوم بدلول",
+      "delete": "ړنګول",
+      "copyPath": "مسیر کاپي کړئ",
+      "download": "ښکته کول",
+      "newFile": "نوی فایل",
+      "newFolder": "نوی فولډر",
+      "upload": "فایلونه پورته کړئ",
+      "refresh": "تازه کول",
+      "menuLabel": "د فایل د شرایطو مېنو",
+      "loading": "بارېږي..."
+    }
+  },
+  "projectWizard": {
+    "title": "نوې پروژه جوړه کړئ",
+    "steps": {
+      "type": "ډول",
+      "configure": "تنظیم",
+      "confirm": "تایید"
+    },
+    "step1": {
+      "question": "ایا دمخه کاري ځای لرئ، که غواړئ نوی جوړ کړئ؟",
+      "existing": {
+        "title": "شته کاري ځای",
+        "description": "زه دمخه پر خپل سرور کاري ځای لرم او یوازې غواړم د پروژو لړلیک ته یې زیات کړم"
+      },
+      "new": {
+        "title": "نوی کاري ځای",
+        "description": "نوی کاري ځای جوړ کړئ، او په اختیاري ډول یې له GitHub ریپازیټوري څخه کلون کړئ"
+      }
+    },
+    "step2": {
+      "existingPath": "د کاري ځای مسیر",
+      "newPath": "د کاري ځای مسیر",
+      "existingPlaceholder": "/path/to/existing/workspace",
+      "newPlaceholder": "/path/to/new/workspace",
+      "existingHelp": "ستاسو د شته کاري ځای ډایرکټري بشپړ مسیر",
+      "newHelp": "ستاسو د کاري ځای ډایرکټري بشپړ مسیر",
+      "githubUrl": "د GitHub URL (اختیاري)",
+      "githubPlaceholder": "https://github.com/username/repository",
+      "githubHelp": "اختیاري: د ریپازیټوري د کلون کولو لپاره د GitHub URL ورکړئ",
+      "githubAuth": "د GitHub تصدیق (اختیاري)",
+      "githubAuthHelp": "یوازې د خصوصي ریپازیټوریو لپاره اړین دی. عامې ریپازیټورۍ بې له تصدیق کلون کېدای شي.",
+      "loadingTokens": "خوندي شوي Tokens بارېږي...",
+      "storedToken": "خوندي شوی Token",
+      "newToken": "نوی Token",
+      "nonePublic": "هېڅ (عامه)",
+      "selectToken": "Token وټاکئ",
+      "selectTokenPlaceholder": "-- یو Token وټاکئ --",
+      "tokenPlaceholder": "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tokenHelp": "دا Token به یوازې د همدې عملیې لپاره وکارول شي",
+      "publicRepoInfo": "عامې ریپازیټورۍ تصدیق ته اړتیا نه لري. که عامه ریپازیټوري کلون کوئ، د Token ورکول پرېښودلی شئ.",
+      "noTokensHelp": "هېڅ خوندي شوی Token نشته. د اسانه بیاکارونې لپاره کولی شئ په امستنې ← API کلي کې Tokens زیات کړئ.",
+      "optionalTokenPublic": "د GitHub Token (د عامو ریپازیټوریو لپاره اختیاري)",
+      "tokenPublicPlaceholder": "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (د عامو ریپازیټوریو لپاره تش یې پرېږدئ)"
+    },
+    "step3": {
+      "reviewConfig": "خپل تنظیمات بیا وګورئ",
+      "existingWorkspace": "شته کاري ځای",
+      "newWorkspace": "نوی کاري ځای",
+      "path": "مسیر:",
+      "cloneFrom": "کلون له:",
+      "authentication": "تصدیق:",
+      "usingStoredToken": "خوندي شوی Token کارول کېږي:",
+      "usingProvidedToken": "ورکړل شوی Token کارول کېږي",
+      "noAuthentication": "بې له تصدیق",
+      "sshKey": "SSH کلی",
+      "existingInfo": "کاري ځای به ستاسو د پروژو لړلیک ته زیات شي او د Claude/Cursor ناستو لپاره به شتون ولري.",
+      "newWithClone": "ریپازیټوري به له دې فولډر څخه کلون شي.",
+      "newEmpty": "کاري ځای به ستاسو د پروژو لړلیک ته زیات شي او د Claude/Cursor ناستو لپاره به شتون ولري.",
+      "cloningRepository": "ریپازیټوري کلون کېږي..."
+    },
+    "buttons": {
+      "cancel": "لغوه",
+      "back": "شاته",
+      "next": "بل",
+      "createProject": "پروژه جوړه کړئ",
+      "creating": "جوړېږي...",
+      "cloning": "کلون کېږي..."
+    },
+    "errors": {
+      "selectType": "مهرباني وکړئ وټاکئ چې ایا شته کاري ځای لرئ که غواړئ نوی جوړ کړئ",
+      "providePath": "مهرباني وکړئ د کاري ځای مسیر ورکړئ",
+      "failedToCreate": "د کاري ځای جوړول ناکام شول",
+      "failedToCreateFolder": "د فولډر جوړول ناکام شول"
+    }
+  },
+  "notifications": {
+    "genericTool": "یوه وسیله",
+    "codes": {
+      "generic": {
+        "info": {
+          "title": "خبرتیا"
+        }
+      },
+      "permission": {
+        "required": {
+          "title": "اقدام ته اړتیا ده",
+          "body": "{{toolName}} ستاسو پرېکړې ته انتظار باسي."
+        }
+      },
+      "run": {
+        "stopped": {
+          "title": "اجرا ودرېده",
+          "body": "لامل: {{reason}}"
+        },
+        "failed": {
+          "title": "اجرا ناکامه شوه"
+        }
+      },
+      "agent": {
+        "notification": {
+          "title": "د اجنټ خبرتیا"
+        }
+      }
+    }
+  },
+  "versionUpdate": {
+    "ariaLabels": {
+      "closeSidebar": "څنګ پټه بنده کړئ",
+      "resizeSidebar": "د څنګ پټې اندازه بدله کړئ"
+    }
+  },
+  "commandPalette": {
+    "title": "د کمانډونو تخته",
+    "pages": {
+      "actions": "کړنې",
+      "files": "فایلونه",
+      "sessions": "ناستې",
+      "commits": "Commits",
+      "branches": "Branches"
+    },
+    "backToAll": "ټولو ته بېرته",
+    "backspaceHint": "د بېرته تګ لپاره Backspace",
+    "searchPage": "په {{page}} کې لټون…",
+    "searchAnything": "د هر څه د لټون لپاره ولیکئ…",
+    "noResults": "هېڅ پایله نشته.",
+    "groupActions": "کړنې",
+    "groupNavigate": "تګ",
+    "groupGit": "Git",
+    "groupSettings": "امستنې",
+    "groupSessions": "ناستې",
+    "groupFiles": "فایلونه",
+    "groupCommits": "Commits",
+    "groupBranches": "Branches",
+    "startNewChat": "نوی چټ پیل کړئ",
+    "selectProjectFirst": "لومړی یوه پروژه وټاکئ",
+    "openSettings": "امستنې پرانیزئ",
+    "toggleTheme": "بڼه بدله کړئ",
+    "navChat": "چټ ته لاړ شئ",
+    "navFiles": "فایلونو ته لاړ شئ",
+    "navShell": "Shell ته لاړ شئ",
+    "navGit": "Git ته لاړ شئ",
+    "navTasks": "دندو ته لاړ شئ",
+    "gitFetch": "Git: Fetch",
+    "gitPull": "Git: Pull",
+    "gitPush": "Git: Push",
+    "settingsItem": "امستنې: {{label}}",
+    "browseAllSessions": "ټولې ناستې وګورئ ({{count}})",
+    "browseAllFiles": "ټول فایلونه وګورئ ({{count}})",
+    "browseAllCommits": "ټول commits وګورئ ({{count}})",
+    "browseAllBranches": "ټول branches وګورئ ({{count}})",
+    "switchTo": "واوړئ: {{name}}"
+  },
+  "folderBrowser": {
+    "title": "فولډر وټاکئ",
+    "hideHidden": "پټ فولډرونه پټ کړئ",
+    "showHidden": "پټ فولډرونه وښایاست",
+    "createNew": "نوی فولډر جوړ کړئ",
+    "newFolderPlaceholder": "د نوي فولډر نوم",
+    "create": "جوړول",
+    "loadFailed": "د فولډرونو بارول ناکام شول",
+    "createFailed": "د فولډر جوړول ناکام شول",
+    "noSubfolders": "هېڅ فرعي فولډر ونه موندل شو",
+    "select": "ټاکل",
+    "pathLabel": "مسیر:",
+    "useThisFolder": "دا فولډر وکاروئ"
+  },
+  "misc": {
+    "errorTitle": "یو څه غلط شول",
+    "errorDescription": "د چټ د انټرفېس د بارولو پر مهال تېروتنه رامنځته شوه.",
+    "errorDetails": "د تېروتنې جزئیات",
+    "tryAgain": "بیا هڅه وکړئ",
+    "projectFallback": "پروژه",
+    "openMenu": "مېنو پرانیزئ",
+    "noProjectSelected": "هېڅ پروژه نه ده ټاکل شوې",
+    "projectRequiredForShell": "د shell پرانیستلو لپاره پروژه اړینه ده",
+    "completedBadge": "(بشپړ)",
+    "close": "بندول",
+    "hideToken": "Token پټ کړئ",
+    "showToken": "Token وښایاست",
+    "unknownProvider": "ناپېژندل شوی",
+    "browseFolders": "فولډرونه وګورئ",
+    "closeLoginModal": "د ننوتو کړکۍ بنده کړئ",
+    "pluginLoadFailed": "پلګ‌ان بار نه شو: {{error}}"
+  },
+  "workflow": {
+    "title": "کاري بهیر",
+    "status": {
+      "running": "روان",
+      "completed": "بشپړ",
+      "failed": "ناکام",
+      "stopped": "پایله نشته"
+    },
+    "stoppedHint": "اجرا مخکې له دې پای ته ورسېده چې دې کاري بهیر راپور ورکړی وای",
+    "phases": "پړاوونه",
+    "agents": "اجنټان",
+    "agentsFinished_one": "له {{count}} اجنټ څخه {{finished}} بشپړ شو",
+    "agentsFinished_other": "له {{count}} اجنټانو څخه {{finished}} بشپړ شول",
+    "agentsFailed": "{{count}} ناکام",
+    "agentsProgress_one": "{{finished}}/{{count}} اجنټ",
+    "agentsProgress_other": "{{finished}}/{{count}} اجنټان",
+    "agentStatus": {
+      "queued": "په کتار کې",
+      "running": "روان",
+      "completed": "بشپړ",
+      "failed": "ناکام",
+      "stopped": "پایله نشته"
+    },
+    "agentTokens": "{{tokens}} Tokens",
+    "agentToolCalls_one": "{{count}} د وسیلې غوښتنه",
+    "agentToolCalls_other": "{{count}} د وسیلو غوښتنې",
+    "agentTimelineLoading": "د اجنټ ګامونه لوستل کېږي…",
+    "agentTimelineEmpty": "تر اوسه هېڅ نه دي ثبت شوي",
+    "agentTimelineUnavailable": "ګامونه نشته: {{reason}}",
+    "usage": "{{toolUses}} د وسیلو کارونې · {{elapsed}}",
+    "currentAgent": "اوسنی: {{label}}",
+    "result": "پایله",
+    "script": "سکرېپټ",
+    "backgroundTasks": "شاليد دندې",
+    "backgroundAgent": "اجنټ",
+    "backgroundCommand": "کمانډ",
+    "stopTask": "درول",
+    "taskRowNotLoaded": "په دې خبرو اترو کې مخکې پیل شوې؛ د بارولو لپاره کلیک وکړئ",
+    "taskOfAgent": "د دې ناستې د یوه اجنټ له خوا پیل شوې",
+    "showAllTasks": "ټول وښایاست ({{total}})",
+    "showFewerTasks": "لږ وښایاست",
+    "hideTasks": "شاليد دندې پټې کړئ",
+    "showTasks": "شاليد دندې وښایاست"
+  },
+  "cancel": "لغوه",
+  "workspace": {
+    "codeHome": {
+      "preparing": "د Code ډیفالټ فولډر چمتو کېږي…",
+      "unavailable": "ډیفالټ فولډر چمتو نه شو. بیا هڅه وکړئ یا یوه پروژه وټاکئ.",
+      "chooseFolder": "فولډر وټاکئ",
+      "defaultFolder": "ډیفالټ فولډر"
+    },
+    "header": {
+      "newChat": "نوی چټ",
+      "openNavigation": "څنګ پټه وښایاست",
+      "terminal": "ټرمینل",
+      "files": "فایلونه",
+      "more": "نورې کړنې",
+      "tasks": "دندې",
+      "context": "څنګ پټه",
+      "copyConversation": "خبرې اترې کاپي کړئ",
+      "export": {
+        "html": "د وېب پاڼې په توګه صادر کړئ",
+        "markdown": "د Markdown په توګه صادر کړئ",
+        "json": "د JSON په توګه صادر کړئ"
+      },
+      "copied": "خبرې اترې کاپي شوې",
+      "exported": "صادر شوی فایل ښکته شو",
+      "actionFailed": "دا کار ونه شو. بیا هڅه وکړئ.",
+      "hideInspector": "ښی پینل پټ کړئ",
+      "showInspector": "ښی پینل وښایاست",
+      "browser": "براوزر",
+      "renameHint": "د نوم بدلولو لپاره کلیک وکړئ",
+      "renameLabel": "د خبرو اترو سرلیک",
+      "desktop": "ClaudeDesktop پرانیزئ"
+    },
+    "inspector": {
+      "runningTasks": "روانې دندې",
+      "stopTask": "{{name}} ودروئ",
+      "terminal": "ټرمینل",
+      "files": "فایلونه",
+      "back": "کانټکسټ او نښلوونکو ته بېرته",
+      "chooseProject": "لومړی یوه پروژه وټاکئ.",
+      "context": "کانټکسټ",
+      "contextWindow": "کانټکسټ",
+      "noUsage": "تر اوسه کارونه نشته",
+      "inputTokens": "د ننوتنې Tokens",
+      "outputTokens": "د وتنې Tokens",
+      "connectors": "نښلوونکي",
+      "chatMcpOff": "MCP د چټونو لپاره بند دی",
+      "connectorsUnavailable": "د نښلوونکو امستنې نشته",
+      "noConnectors": "هېڅ نښلوونکی نه دی تنظیم شوی",
+      "configured": "تنظیم شوی",
+      "connected": "نښلول شوی",
+      "disconnected": "پرې شوی",
+      "connecting": "نښلېږي",
+      "idle": "نه دی پیل شوی",
+      "detailsUnavailable": "د کټګورۍ جزئیات به هغه وخت ښکاره شي چې روان Claude CLI یې راپور ورکړي.",
+      "resize": "د ښي څنګ پټې اندازه بدله کړئ",
+      "categories": {
+        "messages": "پیغامونه",
+        "systemTools": "د سیسټم وسیلې",
+        "mcpTools": "MCP وسیلې",
+        "systemPrompt": "د سیسټم پرامپټ",
+        "skills": "Skills",
+        "memoryFiles": "د حافظې فایلونه",
+        "mcpInstructions": "د MCP سرور لارښوونې",
+        "buffer": "د اتومات لنډولو زېرمه",
+        "free": "تش ځای",
+        "mcpDeferred": "MCP وسیلې (ځنډول شوې)",
+        "systemDeferred": "د سیسټم وسیلې (ځنډول شوې)"
+      },
+      "terminalIn": "ټرمینل · {{name}}",
+      "closeTerminal": "ټرمینل بند کړئ",
+      "browser": "براوزر",
+      "closeBrowser": "براوزر بند کړئ",
+      "changes": "بدلونونه",
+      "noChanges": "د بدلونونو په لنډیز کې پر یوه فایل کلیک وکړئ ترڅو یې بدلونونه دلته ووینئ.",
+      "cron": {
+        "title": "مهالوېش شوې",
+        "once": "یو ځل",
+        "wakeup": "راویښول",
+        "everyMinutes_one": "هره دقیقه",
+        "everyMinutes_other": "هر {{count}} دقیقې",
+        "everyHours_one": "هر ساعت",
+        "everyHours_other": "هر {{count}} ساعته",
+        "hourlyAt": "هر ساعت په :{{minute}}",
+        "dailyAt": "هره ورځ په {{time}}",
+        "weekdaysAt": "د کار په ورځو کې په {{time}}",
+        "nextRun": "بل ځل {{time}} ({{until}})",
+        "dormant": "ځنډول شوی: له بل پیغام سره بیا پیلېږي",
+        "cancelling": "لغوه کېږي…",
+        "cancel": "{{name}} لغوه کړئ",
+        "busy": "Claude ځواب ورکوي. کله چې ځواب پای ته ورسي، بیا یې لغوه کړئ.",
+        "cancelPrompt": "مهالوېش شوې دنده {{id}} ({{name}}) د CronDelete په مرسته لغوه کړه. بل هېڅ مه کوه."
+      }
+    },
+    "home": {
+      "chooseProject": "یوه پروژه وټاکئ",
+      "chooseProjectHint": "په یوه شته پروژه کې دوام ورکړئ یا نوی کاري ځای جوړ کړئ.",
+      "createProject": "پروژه جوړه کړئ",
+      "preparingChat": "د چټ کاري ځای چمتو کېږي…",
+      "chatWorkspaceUnavailable": "د چټ کاري ځای چمتو نه شو.",
+      "retry": "بیا هڅه"
+    },
+    "quota": {
+      "loading": "سهمیه لوستل کېږي",
+      "unavailable": "سهمیه نشته",
+      "ring": "{{window}}: {{percent}}%",
+      "ringStale": "{{window}}: {{percent}}% (وروستۍ لوستنه)",
+      "resetsAt": "بیا پیلېږي {{time}}",
+      "noData": "تر اوسه د ګډون د سهمیې معلومات نشته",
+      "staleNote": "وروستۍ لوستنه ښودل کېږي تر هغه چې د سهمیې خدمت د تازه کولو اجازه ورکړي.",
+      "refresh": "تازه کول",
+      "session": "د 5 ساعتونو حد",
+      "weekly": "اونیز · ټول ماډلونه",
+      "modelWeekly": "اونیز · {{model}}",
+      "planTitle": "د پلان د کارونې حدونه",
+      "seeAll": "ټول وګورئ ←",
+      "resetsToday": "په {{time}} بیا پیلېږي",
+      "resetsOn": "بیا پیلېږي {{time}}",
+      "refreshNote": "هر 5 دقیقې تازه کېږي. کله چې د کارونې خدمت غوښتنې محدودې کړي، بل تازه کېدل ډېر انتظار کوي (تر یو ساعت پورې)."
+    },
+    "files": {
+      "continuePrompt": "مهرباني وکړه د `{{path}}` سمون ته دوام ورکړه: "
+    },
+    "browser": {
+      "stages": {
+        "request": "غوښتنه لېږل کېږي",
+        "authenticated": "ننوتل شو، ګرافیکي ناسته چمتو کېږي",
+        "resources": "د سرور سرچینې کتل کېږي",
+        "service": "ګرافیکي خدمت پیلېږي",
+        "environment": "ګرافیکي ناسته چمتو کېږي",
+        "desktop": "د ډیسکټاپ برخې پیلېږي",
+        "ime": "د لیکلو طریقه پیلېږي",
+        "windowManager": "د کړکیو مدیر پیلېږي",
+        "connecting": "پردې ته نښلېږي",
+        "ready": "ګرافیکي ناسته چمتو ده",
+        "appService": "د براوزر خدمت پیلېږي",
+        "appStarting": "براوزر پیلېږي",
+        "appWindow": "د براوزر کړکۍ ته انتظار",
+        "appShown": "براوزر پیل شو، پردې ته نښلېږي",
+        "appIme": "د لیکلو طریقې ته انتظار",
+        "firstFrame": "لومړي چوکاټ ته انتظار",
+        "connected": "ونښلېد، لومړي چوکاټ ته انتظار",
+        "waitingResources": "د سرور سرچینو ته انتظار؛ هغه اپونه بند کړئ چې نه یې کاروئ او بیا هڅه وکړئ",
+        "stopping": "ګرافیکي ناسته بندېږي؛ لږ وروسته بیا هڅه وکړئ"
+      },
+      "waiting": "{{stage}} ({{seconds}} ثانیې)",
+      "reconnecting": "اړیکه پرې شوه، بیا نښلېږي… براوزر لا هم روان دی ({{seconds}} ثانیې)",
+      "ended": "له براوزر سره اړیکه پای ته ورسېده. بیا یې پرانیزئ، یا له مدیر وغواړئ چې لاګونه وګوري.",
+      "unavailable": "د براوزر پینل تر اوسه پر دې سرور شتون نه لري.",
+      "reopen": "بیا پرانیستل",
+      "clipboardInput": "د لرې کلیپ‌بورډ ننوتنه",
+      "closeNotice": "بندول",
+      "copyText": "کاپي شوی متن",
+      "copyImage": "کاپي شوی انځور",
+      "refusals": {
+        "gui_capacity": "سرور د خپلو سرچینو تر حده ګرافیکي اپونه چلوي. پر ډیسکټاپ یو یې بند کړئ او بیا هڅه وکړئ.",
+        "browser_running": "براوزر دمخه د ClaudeWeb په بله ټب یا کړکۍ کې پرانیستی دی.",
+        "resource_budget": "د براوزر لپاره کافي حافظه نشته. نور ګرافیکي اپونه بند کړئ او بیا هڅه وکړئ.",
+        "resource_pressure": "اوس مهال د سرور د حافظې کارونه لوړه ده. هغه اپونه بند کړئ چې نه یې کاروئ او بیا هڅه وکړئ.",
+        "telemetry_unavailable": "د سرچینو حالت نشته. لږ وروسته بیا هڅه وکړئ."
+      },
+      "failures": {
+        "lease_start_timeout": "ګرافیکي خدمت په پیلېدو کې ډېر وخت ونیو. لږ وروسته بیا هڅه وکړئ.",
+        "display_start_timeout": "ډیسپلې په پیلېدو کې ډېر وخت ونیو. لږ وروسته بیا هڅه وکړئ.",
+        "application_start_timeout": "براوزر په وخت کړکۍ ونه ښوده. لږ وروسته بیا هڅه وکړئ.",
+        "display_exited": "د ډیسپلې خدمت د پیلېدو پر مهال ووت. له مدیر وغواړئ چې د خدمت لاګونه وګوري.",
+        "application_exited": "د براوزر پروسه ووته. له مدیر وغواړئ چې لاګونه وګوري.",
+        "browser_closed": "براوزر بند شو. بیا یې پرانیزئ؛ که دا تکرارېږي، له مدیر وغواړئ چې حافظه او لاګونه وګوري.",
+        "display_closed": "له ډیسپلې سره اړیکه پای ته ورسېده. براوزر بیا پرانیزئ.",
+        "lease_closed": "ګرافیکي ناسته پای ته ورسېده. براوزر بیا پرانیزئ.",
+        "disconnected_timeout": "اړیکه ډېر وخت پرې وه او براوزر بند شو. بیا یې پرانیزئ.",
+        "authentication_revoked": "ستاسو ننوتنه پای ته رسېدلې. بیا ننوځئ.",
+        "browser_moved": "براوزر پر ډیسکټاپ پرانیستل شو. دلته د دوام لپاره یې بیا پرانیزئ (د ډیسکټاپ د براوزر کړکۍ به پرې شي).",
+        "websocket_attach_timeout": "نښلول وخت ته ونه رسېدل. شبکه وګورئ او بیا یې پرانیزئ.",
+        "upgrade_aborted": "د پرانیستلو پر مهال اړیکه پرې شوه. شبکه وګورئ او بیا یې پرانیزئ.",
+        "initialization_failed": "ګرافیکي ناسته پیل نه شوه. له مدیر وغواړئ چې د ګرافیکي خدمت لاګونه وګوري."
+      },
+      "clip": {
+        "EMPTY": "لرې کلیپ‌بورډ تش دی یا د لګولو لپاره متن نه لري.",
+        "NON_TEXT": "لرې کلیپ‌بورډ ساده متن یا PNG انځور نه دی، نو کاپي نه شو.",
+        "TOO_LARGE": "متن له 16 KiB حد څخه زیات دی او رد شو (لنډ نه شو).",
+        "INVALID_UTF8": "د متن کوډبندي ناسمه ده او رد شو.",
+        "CONTROL_CHARACTERS": "متن نامنل شوي کنټرولي توري لري او رد شو.",
+        "BUSY": "د کلیپ‌بورډ مخکینۍ کړنه لا نه ده بشپړه شوې. لږ وروسته بیا هڅه وکړئ.",
+        "RATE_LIMITED": "د کلیپ‌بورډ ډېرې کړنې. لږ وروسته بیا هڅه وکړئ.",
+        "GUI_INACTIVE": "د براوزر ناسته پای ته ورسېده یا نور اوسنۍ نه ده.",
+        "UNAUTHORIZED": "ستاسو ننوتنه پای ته رسېدلې. بیا ننوځئ.",
+        "TIMEOUT": "د لرې کلیپ‌بورډ وخت پای ته ورسېد. بیا هڅه وکړئ.",
+        "UNAVAILABLE": "لرې کلیپ‌بورډ اوس مهال شتون نه لري.",
+        "INVALID_REQUEST": "ناسمه غوښتنه.",
+        "LOCAL_DENIED": "دې براوزر ستاسو کمپیوټر ته د کاپي کولو اجازه ورنه کړه. که د متن بکس ښکاره شي، په هغه کې Ctrl+C ووهئ؛ یا HTTPS وکاروئ او کلیپ‌بورډ ته لاسرسی اجازه کړئ.",
+        "LOCAL_IMAGE_DENIED": "دې براوزر د انځور د کاپي کولو اجازه ورنه کړه. پر انځور ښی کلیک وکړئ او کاپي یې کړئ، یا HTTPS وکاروئ او کلیپ‌بورډ ته لاسرسی اجازه کړئ.",
+        "NON_IMAGE": "په کلیپ‌بورډ کې انځور نشته.",
+        "UNSUPPORTED_FORMAT": "یوازې ثابت PNG انځورونه منل کېږي؛ نورې بڼې، متحرک PNG او فایلونه نه منل کېږي.",
+        "INVALID_IMAGE": "د انځور معلومات ناسم یا خراب دي او رد شول.",
+        "IMAGE_EMPTY": "کلیپ‌بورډ تش دی.",
+        "IMAGE_TOO_LARGE": "انځور له حد څخه زیات دی (PNG تر 1000 KiB پورې، په هر اړخ کې تر 4096 پکسلو او ټولټال تر 3840×2160 پورې) او رد شو.",
+        "IMAGE_RATE_LIMITED": "د انځور ډېرې کړنې. لږ وروسته بیا هڅه وکړئ (په یوه دقیقه کې تر 6 پورې).",
+        "FILES_UNSUPPORTED": "فایلونه دلته نه شي لګېدلی. یوازې متن او یو PNG انځور منل کېږي؛ د فایلونو لپاره د ډیسکټاپ د فایلونو مدیر وکاروئ.",
+        "PASTE_TIMEOUT": "هېڅ ونه لګول شو. لومړی د براوزر پر ښودنه کلیک وکړئ، بیا Ctrl+V ووهئ، یا په ښکته ښي اړخ کې «متن ولګوئ» وکاروئ."
+      },
+      "pasteButton": "متن ولګوئ",
+      "pasteTitle": "متن لاندې ولګوئ، بیا یې جوړ شوي براوزر ته ولېږئ. هغه ځای ته ځي چې براوزر پکې لیکي، لکه د پتې پټه.",
+      "pastePlaceholder": "دلته Ctrl+V ووهئ، یا د لګولو لپاره ښی کلیک یا اوږد ټک وکړئ",
+      "pasteSend": "براوزر ته یې ولېږئ",
+      "pasteCancel": "لغوه",
+      "pasted": "جوړ شوي براوزر ته ولګول شو ({{count}} توري)",
+      "pastedImage": "انځور جوړ شوي براوزر ته ولګول شو"
+    },
+    "desktop": {
+      "stages": {
+        "request": "غوښتنه لېږل کېږي",
+        "authenticated": "ننوتل شو، ګرافیکي ناسته چمتو کېږي",
+        "resources": "د سرور سرچینې کتل کېږي",
+        "service": "ګرافیکي خدمت پیلېږي",
+        "environment": "ګرافیکي ناسته چمتو کېږي",
+        "desktop": "د ډیسکټاپ برخې پیلېږي",
+        "ime": "د لیکلو طریقه پیلېږي",
+        "windowManager": "د کړکیو مدیر پیلېږي",
+        "connecting": "پردې ته نښلېږي",
+        "ready": "ګرافیکي ناسته چمتو ده",
+        "appService": "د ClaudeDesktop خدمت پیلېږي",
+        "appStarting": "ClaudeDesktop پیلېږي",
+        "appWindow": "د ClaudeDesktop کړکۍ ته انتظار",
+        "appShown": "براوزر پیل شو، پردې ته نښلېږي",
+        "appIme": "د لیکلو طریقې ته انتظار",
+        "firstFrame": "لومړي چوکاټ ته انتظار",
+        "connected": "ونښلېد، لومړي چوکاټ ته انتظار",
+        "waitingResources": "د سرور سرچینو ته انتظار؛ هغه اپونه بند کړئ چې نه یې کاروئ او بیا هڅه وکړئ",
+        "stopping": "ګرافیکي ناسته بندېږي؛ لږ وروسته بیا هڅه وکړئ"
+      },
+      "waiting": "{{stage}} ({{seconds}} ثانیې)",
+      "reconnecting": "اړیکه پرې شوه، بیا نښلېږي… ClaudeDesktop لا هم روان دی ({{seconds}} ثانیې)",
+      "ended": "له ClaudeDesktop سره اړیکه پای ته ورسېده. بیا یې پرانیزئ، یا له مدیر وغواړئ چې لاګونه وګوري.",
+      "unavailable": "ClaudeDesktop یا د هغه د ښودنې تړلي توکي نشته. پر سرور sudo claudeweb download-claudedesktop وچلوئ.",
+      "reopen": "بیا پرانیستل",
+      "clipboardInput": "د لرې کلیپ‌بورډ ننوتنه",
+      "closeNotice": "بندول",
+      "copyText": "کاپي شوی متن",
+      "copyImage": "کاپي شوی انځور",
+      "refusals": {
+        "gui_capacity": "سرور د خپلو سرچینو تر حده ګرافیکي اپونه چلوي. پر ډیسکټاپ یو یې بند کړئ او بیا هڅه وکړئ.",
+        "browser_running": "ClaudeDesktop دمخه د ClaudeWeb په بله ټب یا کړکۍ کې پرانیستی دی.",
+        "resource_budget": "د ClaudeDesktop لپاره کافي حافظه نشته. نور ګرافیکي اپونه بند کړئ او بیا هڅه وکړئ.",
+        "resource_pressure": "اوس مهال د سرور د حافظې کارونه لوړه ده. هغه اپونه بند کړئ چې نه یې کاروئ او بیا هڅه وکړئ.",
+        "telemetry_unavailable": "د سرچینو حالت نشته. لږ وروسته بیا هڅه وکړئ."
+      },
+      "failures": {
+        "lease_start_timeout": "ګرافیکي خدمت په پیلېدو کې ډېر وخت ونیو. لږ وروسته بیا هڅه وکړئ.",
+        "display_start_timeout": "ډیسپلې په پیلېدو کې ډېر وخت ونیو. لږ وروسته بیا هڅه وکړئ.",
+        "application_start_timeout": "ClaudeDesktop په وخت کړکۍ ونه ښوده. لږ وروسته بیا هڅه وکړئ.",
+        "display_exited": "د ډیسپلې خدمت د پیلېدو پر مهال ووت. له مدیر وغواړئ چې د خدمت لاګونه وګوري.",
+        "application_exited": "د ClaudeDesktop پروسه ووته. له مدیر وغواړئ چې لاګونه وګوري.",
+        "browser_closed": "ClaudeDesktop بند شو. بیا یې پرانیزئ؛ که دا تکرارېږي، له مدیر وغواړئ چې حافظه او لاګونه وګوري.",
+        "display_closed": "له ډیسپلې سره اړیکه پای ته ورسېده. ClaudeDesktop بیا پرانیزئ.",
+        "lease_closed": "ګرافیکي ناسته پای ته ورسېده. ClaudeDesktop بیا پرانیزئ.",
+        "disconnected_timeout": "اړیکه ډېر وخت پرې وه او ClaudeDesktop بند شو. بیا یې پرانیزئ.",
+        "authentication_revoked": "ستاسو ننوتنه پای ته رسېدلې. بیا ننوځئ.",
+        "browser_moved": "ClaudeDesktop پر ډیسکټاپ پرانیستل شو. دلته د دوام لپاره یې بیا پرانیزئ (پر ډیسکټاپ د ClaudeDesktop کړکۍ به پرې شي).",
+        "websocket_attach_timeout": "نښلول وخت ته ونه رسېدل. شبکه وګورئ او بیا یې پرانیزئ.",
+        "upgrade_aborted": "د پرانیستلو پر مهال اړیکه پرې شوه. شبکه وګورئ او بیا یې پرانیزئ.",
+        "initialization_failed": "ګرافیکي ناسته پیل نه شوه. له مدیر وغواړئ چې د ګرافیکي خدمت لاګونه وګوري."
+      },
+      "clip": {
+        "EMPTY": "لرې کلیپ‌بورډ تش دی یا د لګولو لپاره متن نه لري.",
+        "NON_TEXT": "لرې کلیپ‌بورډ ساده متن یا PNG انځور نه دی، نو کاپي نه شو.",
+        "TOO_LARGE": "متن له 16 KiB حد څخه زیات دی او رد شو (لنډ نه شو).",
+        "INVALID_UTF8": "د متن کوډبندي ناسمه ده او رد شو.",
+        "CONTROL_CHARACTERS": "متن نامنل شوي کنټرولي توري لري او رد شو.",
+        "BUSY": "د کلیپ‌بورډ مخکینۍ کړنه لا نه ده بشپړه شوې. لږ وروسته بیا هڅه وکړئ.",
+        "RATE_LIMITED": "د کلیپ‌بورډ ډېرې کړنې. لږ وروسته بیا هڅه وکړئ.",
+        "GUI_INACTIVE": "د براوزر ناسته پای ته ورسېده یا نور اوسنۍ نه ده.",
+        "UNAUTHORIZED": "ستاسو ننوتنه پای ته رسېدلې. بیا ننوځئ.",
+        "TIMEOUT": "د لرې کلیپ‌بورډ وخت پای ته ورسېد. بیا هڅه وکړئ.",
+        "UNAVAILABLE": "لرې کلیپ‌بورډ اوس مهال شتون نه لري.",
+        "INVALID_REQUEST": "ناسمه غوښتنه.",
+        "LOCAL_DENIED": "دې براوزر ستاسو کمپیوټر ته د کاپي کولو اجازه ورنه کړه. که د متن بکس ښکاره شي، په هغه کې Ctrl+C ووهئ؛ یا HTTPS وکاروئ او کلیپ‌بورډ ته لاسرسی اجازه کړئ.",
+        "LOCAL_IMAGE_DENIED": "دې براوزر د انځور د کاپي کولو اجازه ورنه کړه. پر انځور ښی کلیک وکړئ او کاپي یې کړئ، یا HTTPS وکاروئ او کلیپ‌بورډ ته لاسرسی اجازه کړئ.",
+        "NON_IMAGE": "په کلیپ‌بورډ کې انځور نشته.",
+        "UNSUPPORTED_FORMAT": "یوازې ثابت PNG انځورونه منل کېږي؛ نورې بڼې، متحرک PNG او فایلونه نه منل کېږي.",
+        "INVALID_IMAGE": "د انځور معلومات ناسم یا خراب دي او رد شول.",
+        "IMAGE_EMPTY": "کلیپ‌بورډ تش دی.",
+        "IMAGE_TOO_LARGE": "انځور له حد څخه زیات دی (PNG تر 1000 KiB پورې، په هر اړخ کې تر 4096 پکسلو او ټولټال تر 3840×2160 پورې) او رد شو.",
+        "IMAGE_RATE_LIMITED": "د انځور ډېرې کړنې. لږ وروسته بیا هڅه وکړئ (په یوه دقیقه کې تر 6 پورې).",
+        "FILES_UNSUPPORTED": "فایلونه دلته نه شي لګېدلی. یوازې متن او یو PNG انځور منل کېږي؛ د فایلونو لپاره د ډیسکټاپ د فایلونو مدیر وکاروئ.",
+        "PASTE_TIMEOUT": "هېڅ ونه لګول شو. لومړی د براوزر پر ښودنه کلیک وکړئ، بیا Ctrl+V ووهئ، یا په ښکته ښي اړخ کې «متن ولګوئ» وکاروئ."
+      },
+      "title": "ClaudeDesktop",
+      "maximize": "بشپړه پرده",
+      "restore": "له بشپړې پردې وتل",
+      "minimize": "کوچني کول",
+      "close": "ClaudeDesktop بند کړئ",
+      "pasteButton": "متن ولګوئ",
+      "pasteTitle": "متن لاندې ولګوئ، بیا یې جوړ شوي براوزر ته ولېږئ. هغه ځای ته ځي چې براوزر پکې لیکي، لکه د پتې پټه.",
+      "pastePlaceholder": "دلته Ctrl+V ووهئ، یا د لګولو لپاره ښی کلیک یا اوږد ټک وکړئ",
+      "pasteSend": "براوزر ته یې ولېږئ",
+      "pasteCancel": "لغوه",
+      "pasted": "جوړ شوي براوزر ته ولګول شو ({{count}} توري)",
+      "pastedImage": "انځور جوړ شوي براوزر ته ولګول شو"
+    }
+  },
+  "projectMemory": {
+    "title": "حافظه",
+    "write": "د پروژې حافظې ته یې خوندي کړئ",
+    "edit": "حافظه سمه کړئ",
+    "delete": "حافظه ړنګه کړئ",
+    "content": "د حافظې منځپانګه",
+    "project": "پروژه: {{name}}",
+    "close": "د حافظې ایډیټر بند کړئ",
+    "activation": "په دې پروژه کې راتلونکو خبرو اترو ته شتون لري؛ هغه ځواب نه بدلوي چې لا جوړېږي.",
+    "scope": "د دې پروژې د ټولو خبرو اترو ترمنځ شریکه ده. یوازې هغه توکي ښودل کېږي چې د ClaudeWeb له لارې خوندي شوي.",
+    "saved": "د پروژې حافظې ته خوندي شو",
+    "deleted": "د پروژې حافظه ړنګه شوه",
+    "cancel": "لغوه",
+    "save": "حافظه خوندي کړئ",
+    "saving": "خوندي کېږي…",
+    "loading": "د پروژې حافظه بارېږي…",
+    "empty": "د پروژې هېڅ حافظه نشته. د پیغام متن وټاکئ، بیا «د پروژې حافظې ته یې خوندي کړئ» وټاکئ.",
+    "chooseProject": "د پروژې د حافظې د خوندي کولو یا لیدو لپاره د Code یوه پروژه پرانیزئ.",
+    "original": "اصلي اقتباس",
+    "jump": "سرچینې پیغام ته لاړ شئ",
+    "reload": "بیا بارول",
+    "openFile": "CLAUDE.md پرانیزئ",
+    "confirmDelete": "دا د پروژې حافظه ړنګه شي؟",
+    "currentFileText": "د فایل اوسنۍ منځپانګه (ستاسو مسوده پورته ساتل شوې)",
+    "entryRemoved": "دا حافظه ړنګه شوې ده.",
+    "errors": {
+      "default": "عملیه ناکامه شوه. ستاسو مسوده ساتل شوې؛ مهرباني وکړئ بیا هڅه وکړئ.",
+      "MEMORY_VERSION_CONFLICT": "بلې وسیلې یا ایډیټر فایل بدل کړ. له خوندي کولو مخکې یې بیا بار کړئ او وګورئ.",
+      "MEMORY_BUSY": "بله وسیله د پروژې حافظه خوندي کوي. یوه شېبه وروسته یې بیا بار کړئ.",
+      "MEMORY_FORMAT_CONFLICT": "په CLAUDE.md کې اداره شوې برخه په لاس سمه شوې. له خوندي کولو مخکې فایل پرانیزئ او وګورئ.",
+      "MEMORY_INDEX_CONFLICT": "د حافظې سرچینه نه شي لوستل کېدای. .claude/claudeweb-memory-sources.json وګورئ.",
+      "MEMORY_UNSAFE_PATH": "د حافظې فایل یا .claude ډایرکټري سمبولیک لینک دی یا ناڅاپي ډول فایل لري.",
+      "MEMORY_FILE_TOO_LARGE": "د حافظې فایل ډېر لوی دی. لومړی یې وګورئ او لنډ یې کړئ.",
+      "INVALID_MEMORY_TEXT": "له 1 تر 20000 توري وکاروئ، د ClaudeWeb د حافظې له داخلي نښو پرته.",
+      "MEMORY_NOT_FOUND": "دا حافظه ړنګه شوې. لړلیک بیا بار کړئ.",
+      "MEMORY_DUPLICATE": "همدا ډول د پروژې حافظه دمخه شته.",
+      "MEMORY_LIMIT_REACHED": "دې پروژې د 200 حافظو حد ته رسېدلې. لومړی شته توکي وګورئ.",
+      "MEMORY_PROJECT_NOT_FOUND": "پروژه ونه موندل شوه. بیا یې وټاکئ."
+    }
+  },
+  "sideChat": {
+    "quoteOriginMissing": "اصلي متن بدل، ړنګ یا نه موندل کېږي. اقتباس شوی متن لا هم شته.",
+    "title": "اړخیز چټ",
+    "quote": "اقتباس",
+    "quotes": "اقتباس شوې برخې",
+    "quoteNumber": "اقتباس {{number}}",
+    "ordinals": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "removeQuote": "اقتباس لرې کړئ",
+    "fromThinking": "له ښکاره فکر څخه (د ټاکنې انځور)",
+    "fromAssistant": "د مرستیال له یوه مخکیني ځواب څخه",
+    "fromUser": "د کارن له یوه پیغام څخه",
+    "loading": "اړخیز چټونه بارېږي…",
+    "loadFailed": "اړخیز چټونه بار نه شول.",
+    "retry": "بیا هڅه",
+    "empty": "تر اوسه اړخیز چټ نشته. د پیلولو لپاره د پیغام متن وټاکئ.",
+    "jump": "دې ځای ته لاړ شئ",
+    "more": "نورې کړنې",
+    "expand": "اړخیز چټ پراخ کړئ",
+    "copyQuote": "اصلي برخه کاپي کړئ",
+    "export": "چټ صادر کړئ",
+    "questions": "ستاسو د اړخیز چټ پیغامونه",
+    "user": "کارن",
+    "delete": "اړخیز چټ ړنګ کړئ",
+    "confirmDelete": "دا اړخیز چټ ړنګ شي؟",
+    "deleteDescription": "دا کار اړخیزې خبرې اترې ړنګوي او روان ځواب یې دروي. اصلي چټ ساتل کېږي.",
+    "yes": "هو",
+    "no": "نه",
+    "minimize": "کوچني کول",
+    "resize": "د اړخیز چټ اندازه بدله کړئ",
+    "input": "د ټاکل شوي متن په اړه وپوښتئ…",
+    "send": "لېږل",
+    "stop": "جوړول ودروئ",
+    "generating": "فکر کوي…",
+    "startHint": "ټاکل شوې منځپانګه دلته وڅېړئ، له اصلي خبرو اترو جلا.",
+    "selectionActions": "د ټاکل شوي متن کړنې",
+    "originMissing": "سرچینه سمه، ړنګه یا راټوله شوې او ونه موندل شوه. ستاسو اړخیز چټ ساتل شوی.",
+    "createFailed": "اړخیز چټ جوړ نه شو. مهرباني وکړئ بیا هڅه وکړئ.",
+    "saveFailed": "اړخیز چټ خوندي نه شو. مهرباني وکړئ بیا هڅه وکړئ.",
+    "sendFailed": "پیغام ونه لېږل شو. مهرباني وکړئ بیا هڅه وکړئ.",
+    "deleteFailed": "ړنګ نه شو. مهرباني وکړئ بیا هڅه وکړئ.",
+    "restarted": "سرور بیا پیل شو او مخکینی ځواب یې ودراوه. کولی شئ بله پوښتنه وکړئ.",
+    "unsupported": "اړخیز چټونه اوس مهال د Claude ماډلونه ملاتړ کوي.",
+    "actionFailed": "کړنه ناکامه شوه. مهرباني وکړئ بیا هڅه وکړئ."
+  },
+  "sudo": {
+    "title": "Claude غواړي یو کمانډ د مدیر په توګه وچلوي",
+    "where": "په {{cwd}} کې · {{seconds}} ثانیې انتظار کوي",
+    "passwordPlaceholder": "د sudo پټنوم",
+    "passwordRequired": "د اجازې لپاره د sudo پټنوم ولیکئ.",
+    "allow": "اجازه",
+    "deny": "ردول",
+    "gone": "دا غوښتنه نور انتظار نه باسي.",
+    "failed": "ځواب ClaudeWeb ته ونه رسېد. بیا هڅه وکړئ.",
+    "note": "پټنوم یوازې د همدې کمانډ لپاره sudo ته ځي. Claude ته نه ښودل کېږي او نه خوندي کېږي. د root په توګه، `claudeweb sudo-password` یې ښيي."
+  },
+  "clawd": {
+    "bubbleHint": "د پیغام بکس ته د اچولو لپاره کلیک وکړئ",
+    "greetings": {
+      "newYear": {
+        "text": "نوی کال مو مبارک! ایا د کال لپاره څو موخې وټاکو؟",
+        "prompt": "د دې کال لپاره د څو موخو په ټاکلو کې مرسته وکړه او هره یوه په کوچنیو ګامونو ووېشه چې سمدلاسه یې پیلولی شم."
+      },
+      "valentine": {
+        "text": "د مینې ورځ مو مبارک! غواړئ یو کوچنی حیرانونکی پلان په ګډه جوړ کړو؟",
+        "prompt": "د مینې د ورځې لپاره څو ارزانه او زړه‌ورې حیرانونکې مفکورې راکړه."
+      },
+      "aprilFools": {
+        "text": "د اپرېل د ټوکو ورځ مبارک! ایا یوه بې‌ضرره ټوکه فکر کړو؟",
+        "prompt": "د اپرېل د ټوکو ورځې لپاره څو بې‌ضرره ټوکې وړاندیز کړه چې له ملګرو یا همکارانو سره یې وکړم."
+      },
+      "easter": {
+        "text": "ایسټر مو مبارک! راځئ هګۍ ولټوو.",
+        "prompt": "راته ووایه چې د ایسټر هګۍ له کومه راغلې، او د هګیو د لټون څو مفکورې راکړه."
+      },
+      "mothersDay": {
+        "text": "د مور ورځ مو مبارک! غواړئ په ګډه خپلې مور ته یو څه ولیکو؟",
+        "prompt": "د مور د ورځې لپاره زما مور ته د یو پیغام په لیکلو کې مرسته وکړه: زړه‌ور، خو ډېر احساساتي نه."
+      },
+      "fathersDay": {
+        "text": "د پلار ورځ مو مبارک! غواړئ په ګډه خپل پلار ته یو څه ولیکو؟",
+        "prompt": "د پلار د ورځې لپاره زما پلار ته د یو پیغام په لیکلو کې مرسته وکړه: زړه‌ور، خو ډېر احساساتي نه."
+      },
+      "halloween": {
+        "text": "هالووین مو مبارک! د جامو مفکورې ته اړتیا لرئ؟",
+        "prompt": "د هالووین لپاره څو تخلیقي جامې وړاندیز کړه چې په اسانۍ جوړې شي."
+      },
+      "thanksgiving": {
+        "text": "د مننې ورځ مو مبارک! ایا څوک شته چې مننه ترې وکړئ؟",
+        "prompt": "د مننې د ورځې لپاره د هغه چا لپاره د مننې یادښت په لیکلو کې مرسته وکړه چې تل یې مرسته کړې."
+      },
+      "christmasEve": {
+        "text": "د کرسمس شپه مو مبارک! ډالۍ مو چمتو دي؟",
+        "prompt": "د کرسمس لپاره د ډالیو څو مفکورې راکړه، د بودیجې له مخې ډله‌بندي شوې."
+      },
+      "christmas": {
+        "text": "کرسمس مو مبارک! راځئ ډالۍ پرانیزو!",
+        "prompt": "د کرسمس څو مبارکۍ ولیکه چې ملګرو او همکارانو ته یې ولېږم."
+      },
+      "newYearsEve": {
+        "text": "د کال وروستۍ ورځ! ایا په ګډه پرې بیاکتنه وکړو؟",
+        "prompt": "د دې کال په بیاکتنه کې مرسته وکړه: د کال د بیاکتنې لنډیز د مهمو پېښو، افسوسونو او د راتلونکي کال د پلانونو سره جوړ کړه."
+      },
+      "laborDay": {
+        "text": "د کارګر ورځ مو مبارک! نن ارام وکړئ.",
+        "prompt": "زما لپاره یوه ارامه رخصتي پلان کړه، ډېره ډکه نه."
+      },
+      "childrensDay": {
+        "text": "د ماشومانو ورځ مو مبارک! نن بیا ماشوم شئ.",
+        "prompt": "یوه ګرمه او خندونکې کیسه راته ووایه."
+      },
+      "nationalDay": {
+        "text": "ملي ورځ مو مبارک! په دې رخصتۍ کې چېرته ځئ؟",
+        "prompt": "د ملي ورځې د رخصتۍ لپاره د سفر په پلان کې مرسته وکړه، او تر کومه چې کېږي له ګڼې ګوڼې ډډه وکړه."
+      },
+      "programmersDay": {
+        "text": "د 1024 پروګرامرانو ورځ مبارک! نن هېڅ bug نشته.",
+        "prompt": "څو داسې ټوکې راته ووایه چې یوازې پروګرامران یې پوهېږي."
+      },
+      "chuxi": {
+        "text": "د قمري نوي کال شپه مو مبارک! راځئ د نوي کال هرکلي ته ویښ پاتې شو.",
+        "prompt": "کورنۍ او ملګرو ته د نوي کال څو هیلې ولیکه، هره یوه په بېله بڼه."
+      },
+      "springFestival": {
+        "text": "قمري نوی کال مو مبارک! زما سور لفافه چېرته ده؟",
+        "prompt": "د قمري نوي کال څو مبارکۍ ولیکه، ځینې رسمي او ځینې ټوکمارې."
+      },
+      "lantern": {
+        "text": "د لالټین جشن مو مبارک! راځئ د لالټین څو معماوې حل کړو.",
+        "prompt": "د حل لپاره د لالټین څو معماوې راکړه. ځوابونه یې لا مه وایه."
+      },
+      "dragonBoat": {
+        "text": "د اژدها د کښتۍ جشن مو مبارک! خوږ که مالګین زونګزي؟",
+        "prompt": "د اژدها د کښتۍ د جشن کیسه راته ووایه او دا چې په بېلابېلو ځایونو کې څنګه لمانځل کېږي."
+      },
+      "qixi": {
+        "text": "د چيشي جشن مو مبارک! له یاده مه باسئ چې خپل ځان هم خوښ کړئ.",
+        "prompt": "زما لپاره د چيشي یو نرم د مینې یادښت ولیکه، ډېر مبالغه‌یي نه."
+      },
+      "midAutumn": {
+        "text": "د منځني منی جشن مو مبارک! نن شپه به سپوږمۍ بشپړه وي.",
+        "prompt": "زما کورنۍ او ملګرو ته د منځني منی څو مبارکۍ ولیکه."
+      },
+      "chongyang": {
+        "text": "نن د دوه ځله نهمې جشن دی. خپلو مشرانو ته زنګ ووهئ.",
+        "prompt": "د دوه ځله نهمې په جشن کې زما د کورنۍ د مشرانو لپاره د څو کارونو وړاندیز وکړه."
+      },
+      "laba": {
+        "text": "د لابا جشن مو مبارک! یو ګرم کاسه لابا شوله وخورئ.",
+        "prompt": "راته ووایه چې لابا شوله له هغو توکو څنګه جوړه کړم چې شاید په کور کې یې لرم."
+      },
+      "chatMorning": {
+        "text": "سهار مو پخیر! نن لومړی کار څه دی؟ ایا یو پلان جوړ کړو؟",
+        "prompt": "د نن ورځې کارونه د لومړیتوب له مخې په یوه پلان بدل کړه."
+      },
+      "chatAfternoon": {
+        "text": "ماسپښین مو پخیر! یوه پیاله چای واخلئ. ایا څه شته چې فکر پرې وکړئ؟",
+        "prompt": "غواړم پر یو څه فکر وکړم: "
+      },
+      "chatEvening": {
+        "text": "ماښام مو پخیر! ایا پر نن ورځ بیاکتنه وکړو؟",
+        "prompt": "د نن ورځې په بیاکتنه کې مرسته وکړه: څه مې وکړل، څه مې زده کړل او سبا څه کول غواړم."
+      },
+      "chatNight": {
+        "text": "ناوخته ده. لا ویښ یاست؟ ووایاست چې په ذهن کې مو څه دي.",
+        "prompt": "زه لا ویده کېدو ته چمتو نه یم. راځه خبرې وکړو د "
+      },
+      "chatIdea": {
+        "text": "کومه مفکوره لرئ؟ راته یې ووایاست.",
+        "prompt": "زه یوه مفکوره لرم. مرسته وکړه چې وګورم کار کوي که نه: "
+      },
+      "chatLearn": {
+        "text": "غواړئ یو نوی شی زده کړئ؟ زه به یې درته تشریح کړم.",
+        "prompt": "دا راته په ساده ژبه تشریح کړه: "
+      },
+      "chatWrite": {
+        "text": "ایا په ګډه یو څه ولیکو؟",
+        "prompt": "د دې په اړه په لیکلو کې مرسته وکړه: "
+      },
+      "chatHello": {
+        "text": "سلام! نن د څه په اړه خبرې وکړو؟",
+        "prompt": "راځه خبرې وکړو د "
+      },
+      "codeMorning": {
+        "text": "سهار مو پخیر! نن پر کومه ځانګړنه کار کوو؟",
+        "prompt": "راځه د نن ورځې د ځانګړنو کار پلان کړو. لومړی وګوره چې پروژه په کوم حال کې ده."
+      },
+      "codeAfternoon": {
+        "text": "ماسپښین مو پخیر! ایا په ګډه یو څه کوډ ولیکو؟",
+        "prompt": "غواړم یوه نوې ځانګړنه جوړه کړم: "
+      },
+      "codeEvening": {
+        "text": "ماښام مو پخیر! د نن ورځې څو کارونه پاتې دي؟",
+        "prompt": "په دې پروژه کې نابشپړ کارونه د لومړیتوب له مخې لړلیک کړه."
+      },
+      "codeNight": {
+        "text": "دومره ناوخته کوډ لیکئ؟ راځئ دا پای ته ورسوو او ارام وکړو.",
+        "prompt": "د پای ته رسولو کې مرسته وکړه: د نن ورځې د بدلونونو لنډیز ورکړه او پاتې کارونه لړلیک کړه."
+      },
+      "codeBug": {
+        "text": "کوم bug نیول غواړئ؟ راځئ پسې یې وګرځو.",
+        "prompt": "د دې bug په موندلو کې مرسته وکړه: "
+      },
+      "codeReview": {
+        "text": "ایا په ګډه کوډ بیا وګورو؟",
+        "prompt": "په دې پروژه کې وروستي بدلونونه وګوره او ستونزې او ښه والي یې په ګوته کړه."
+      },
+      "codeTests": {
+        "text": "ټولې ازموینې شنې دي؟ ایا څو نورې زیاتې کړو؟",
+        "prompt": "وګوره چې دا پروژه کومې ازموینې نه لري او لومړی تر ټولو مهمې زیاتې کړه."
+      },
+      "codeRefactor": {
+        "text": "کوم کوډ مو ځوروي؟ راځئ سم یې کړو.",
+        "prompt": "د دې پروژې هغه برخې ومومه چې د refactor تر ټولو ډېر ارزښت لري او ووایه چې څنګه به یې بدلې کړې."
+      },
+      "codeExplore": {
+        "text": "دې پروژې ته نوي یاست؟ راځئ درته یې وښیم.",
+        "prompt": "د دې پروژې جوړښت او اصلي ماډیولونه راته تشریح کړه."
+      },
+      "codeHello": {
+        "text": "Hello, world! نن څه جوړوو؟",
+        "prompt": "غواړم یوه نوې ځانګړنه جوړه کړم: "
+      }
+    }
+  }
+}

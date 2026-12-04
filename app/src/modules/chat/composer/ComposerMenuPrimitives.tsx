@@ -89,7 +89,7 @@ export function ComposerMenuItem({
       title={title}
       onClick={disabled ? undefined : onSelect}
       className={cn(
-        'flex w-full items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors',
+        'flex w-full items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-sm transition-colors',
         disabled
           ? 'cursor-not-allowed text-foreground/40'
           : cn('hover:bg-accent focus-visible:bg-accent focus-visible:outline-none', isSelected ? 'text-foreground' : 'text-foreground/90'),

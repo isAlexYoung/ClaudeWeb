@@ -45,7 +45,7 @@ export default function QueuedMessageCard({ content, attachmentCount = 0, onEdit
         </button>
         {onSendNow && !editing && <button type="button" disabled={sending} onClick={onSendNow}
           title={t('input.queue.sendNowDescription')}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-primary-foreground disabled:opacity-50">
+          className="ms-auto inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-primary-foreground disabled:opacity-50">
           {sending ? <Loader2 size={14} className="animate-spin" /> : <ArrowUp size={14} />}
           {t('input.queue.sendNow')}
         </button>}

@@ -1357,6 +1357,24 @@ export class ClaudeSessionsProvider implements IProviderSessions {
       return [];
     }
 
+    // With partial messages on, the SDK streams each block as it is written.
+    // Only the main thread's text and thinking are previewed; the complete
+    // block follows as an ordinary assistant row and the client swaps it in.
+    if (raw.type === 'stream_event') {
+      const event = readObjectRecord(raw.event);
+      if (raw.parent_tool_use_id || event?.type !== 'content_block_delta') {
+        return [];
+      }
+      const delta = readObjectRecord(event.delta);
+      if (delta?.type === 'text_delta' && typeof delta.text === 'string' && delta.text) {
+        return [createNormalizedMessage({ kind: 'stream_delta', blockType: 'text', content: delta.text, sessionId, provider: PROVIDER })];
+      }
+      if (delta?.type === 'thinking_delta' && typeof delta.thinking === 'string' && delta.thinking) {
+        return [createNormalizedMessage({ kind: 'stream_delta', blockType: 'thinking', content: delta.thinking, sessionId, provider: PROVIDER })];
+      }
+      return [];
+    }
+
     if (raw.type === 'content_block_delta' && raw.delta?.text) {
       return [createNormalizedMessage({ kind: 'stream_delta', content: raw.delta.text, sessionId, provider: PROVIDER })];
     }

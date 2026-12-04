@@ -43,7 +43,12 @@
     "willStart": "La inicialización de TaskMaster comenzará automáticamente",
     "completed": "¡Configuración de TaskMaster completada! Ya puedes cerrar esta ventana.",
     "closeButton": "Cerrar",
-    "closeContinueButton": "Cerrar y continuar"
+    "closeContinueButton": "Cerrar y continuar",
+    "apiDescription": "Inicializa este proyecto con el TaskMaster instalado y configúralo para usar Claude Code. No necesitas una clave de API de modelo aparte.",
+    "initializing": "Inicializando…",
+    "initializeButton": "Inicializar",
+    "failed": "La inicialización falló. Inténtalo de nuevo.",
+    "output": "Mostrar salida"
   },
   "helpGuide": {
     "title": "Primeros pasos con TaskMaster",
@@ -156,6 +161,61 @@
     "viewTaskDetails": "Ver detalles de la tarea",
     "viewAllTasks": "Ver todas las tareas",
     "allComplete": "Todas las tareas completadas",
-    "noPending": "No hay tareas pendientes"
+    "noPending": "No hay tareas pendientes",
+    "taskNumber": "Tarea {{id}}",
+    "review": "Revisar"
+  },
+  "composerMenu": {
+    "nextTaskPrompt": "Empieza la tarea {{id}} de TaskMaster \"{{title}}\": ejecuta `task-master show {{id}}` para ver los detalles, márcala como en curso con `task-master set-status --id={{id}} --status=in-progress` y márcala como hecha al terminar.",
+    "parsePrdPrompt": "Ejecuta `task-master parse-prd .taskmaster/docs/{{fileName}}` para crear tareas a partir de este PRD (añade --append si el proyecto ya tiene tareas, para conservarlas) y luego resume las tareas que creó."
+  },
+  "taskPage": {
+    "retry": "Reintentar",
+    "loading": "Cargando tareas…",
+    "backToChat": "Volver al chat"
+  },
+  "prdEditor": {
+    "title": "Documento de Requisitos de Producto",
+    "fileNamePlaceholder": "Nombre del archivo PRD",
+    "focusFileName": "Editar nombre del archivo",
+    "newBadge": "Nuevo",
+    "preview": "Vista previa",
+    "edit": "Volver a editar",
+    "wrapOn": "Desactivar ajuste de línea",
+    "wrapOff": "Activar ajuste de línea",
+    "wrapLabel": "Ajuste",
+    "theme": "Cambiar colores del editor",
+    "download": "Descargar",
+    "generateTasks": "Generar tareas",
+    "generateTasksTitle": "Generar tareas a partir de este PRD",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa",
+    "close": "Cerrar",
+    "stats": "{{lines}} líneas · {{words}} palabras · {{characters}} caracteres",
+    "shortcuts": "Ctrl+S para guardar, Esc para cerrar",
+    "loading": "Cargando PRD…",
+    "savedNotice": "PRD guardado",
+    "errors": {
+      "empty": "Añade algo de contenido antes de guardar.",
+      "noFileName": "Escribe un nombre de archivo.",
+      "noProject": "No hay ningún proyecto abierto. Vuelve a abrir el editor.",
+      "saveFailed": "Error al guardar: {{reason}}",
+      "unknown": "error desconocido"
+    },
+    "overwrite": {
+      "title": "El archivo ya existe",
+      "message": "Ya existe un PRD llamado \"{{fileName}}\". ¿Quieres sobrescribirlo?",
+      "cancel": "Cancelar",
+      "confirm": "Sobrescribir"
+    },
+    "generate": {
+      "title": "Generar tareas a partir de este PRD",
+      "lead": "Primero guarda el PRD. Luego elige \"Generar tareas a partir de un PRD\" en el menú + del campo de entrada del chat, o envíale a Claude una instrucción como esta:",
+      "docs": "Documentación de TaskMaster",
+      "done": "Entendido"
+    }
   }
 }

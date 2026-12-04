@@ -96,7 +96,7 @@ export default function TaskMasterPanel({ isVisible, onBack }: TaskMasterPanelPr
           )}
           {error && <div role="alert" className="m-4 rounded-lg border border-destructive/30 p-3 text-sm text-destructive">
             {error.message}
-            <button type="button" onClick={() => { void refreshTasks(); }} className="ml-3 underline">{t('taskPage.retry')}</button>
+            <button type="button" onClick={() => { void refreshTasks(); }} className="ms-3 underline">{t('taskPage.retry')}</button>
           </div>}
           {isLoadingTasks && <p role="status" className="p-4 text-sm text-muted-foreground">{t('taskPage.loading')}</p>}
           <TaskBoard
@@ -155,7 +155,7 @@ export default function TaskMasterPanel({ isVisible, onBack }: TaskMasterPanelPr
       )}
 
       {prdNotification && (
-        <div className="animate-in slide-in-from-bottom-2 fixed bottom-4 right-4 z-50 duration-300">
+        <div className="animate-in slide-in-from-bottom-2 fixed bottom-4 end-4 z-50 duration-300">
           <div className="flex items-center gap-3 rounded-lg bg-green-600 px-4 py-3 text-white shadow-lg">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />

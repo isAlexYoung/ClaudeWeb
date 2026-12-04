@@ -362,7 +362,11 @@
     "backgroundCommand": "Comando",
     "stopTask": "Parar",
     "taskRowNotLoaded": "Iniciado anteriormente nesta conversa; clique para carregar",
-    "taskOfAgent": "Iniciado por um dos agentes desta sessão"
+    "taskOfAgent": "Iniciado por um dos agentes desta sessão",
+    "showAllTasks": "Mostrar tudo ({{total}})",
+    "showFewerTasks": "Mostrar menos",
+    "hideTasks": "Ocultar tarefas em segundo plano",
+    "showTasks": "Mostrar tarefas em segundo plano"
   },
   "cancel": "Cancelar"
 }

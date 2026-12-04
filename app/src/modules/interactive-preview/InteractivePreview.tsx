@@ -105,7 +105,7 @@ export function InteractivePreview({ source, title, filename = 'visual.html', on
     <div ref={container} className={`not-prose flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground ${expanded ? 'fixed inset-3 z-[10000] shadow-2xl sm:inset-6' : 'my-3 w-full'}`}
       role={expanded ? 'dialog' : 'region'} aria-modal={expanded || undefined} aria-label={title}>
       <div className="flex flex-wrap items-center gap-1 border-b border-border px-3 py-2">
-        <span className="mr-auto max-w-[60%] truncate text-sm font-medium" title={title}>{title}</span>
+        <span className="me-auto max-w-[60%] truncate text-sm font-medium" title={title}>{title}</span>
         <button type="button" className={buttonClass} onClick={() => { setRunning(value => !value); setShowSource(false); }} aria-label={t(running ? 'visual.stop' : 'visual.run')} title={t(running ? 'visual.stop' : 'visual.run')}>{running ? <Square size={15} /> : <Play size={15} />}</button>
         <button type="button" className={buttonClass} onClick={restart} aria-label={t('visual.refresh')} title={t('visual.refresh')}><RefreshCw size={15} /></button>
         <button type="button" className={buttonClass} onClick={() => setShowSource(value => !value)} aria-pressed={showSource} aria-label={t('visual.source')} title={t('visual.source')}><Code2 size={15} /></button>

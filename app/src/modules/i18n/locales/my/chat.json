@@ -1,0 +1,650 @@
+{
+  "turnNavigator": {
+    "label": "စကားဝိုင်း လမ်းညွှန်",
+    "jump": "အသုံးပြုသူ မက်ဆေ့ချ် {{number}} သို့ သွားရန်",
+    "loading": "မက်ဆေ့ချ် အစမ်းကြည့်ရှုမှု ဖွင့်နေသည်",
+    "attachments": "ပူးတွဲဖိုင် {{count}} ခု",
+    "empty": "မက်ဆေ့ချ် အလွတ်",
+    "historyUnavailable": "အစောပိုင်း မက်ဆေ့ချ်များကို ဖွင့်၍ မရပါ။ ထပ်ကြိုးစားရန် mouse ကို ပြန်တင်ပါ။"
+  },
+  "codeBlock": {
+    "copy": "ကူးယူရန်",
+    "copied": "ကူးယူပြီး",
+    "copyCode": "ကုဒ် ကူးယူရန်"
+  },
+  "copyMessage": {
+    "copy": "မက်ဆေ့ချ် ကူးယူရန်",
+    "copied": "မက်ဆေ့ချ် ကူးယူပြီး",
+    "selectFormat": "ကူးယူမည့် ပုံစံ ရွေးရန်",
+    "copyAsMarkdown": "Markdown အဖြစ် ကူးယူရန်",
+    "copyAsText": "စာသားအဖြစ် ကူးယူရန်"
+  },
+  "messageTypes": {
+    "user": "U",
+    "error": "အမှား",
+    "tool": "Tool",
+    "claude": "Claude",
+    "cursor": "Cursor",
+    "codex": "Codex",
+    "opencode": "OpenCode"
+  },
+  "responseProcess": {
+    "label": "စဉ်းစားမှုနှင့် လုပ်ဆောင်မှု",
+    "running": "စဉ်းစားပြီး လုပ်ဆောင်နေသည်…"
+  },
+  "searchNavigation": {
+    "loading": "ကိုက်ညီသော မက်ဆေ့ချ်ကို ဖွင့်ပြီး ရှာဖွေနေသည်…",
+    "failed": "ကိုက်ညီသော မက်ဆေ့ချ်ကို ဖွင့်၍ မရပါ။ ရှာဖွေမှုမှ ထပ်ကြိုးစားပါ။",
+    "notFound": "ကိုက်ညီသော မက်ဆေ့ချ်သည် ဤစကားဝိုင်းတွင် မရှိတော့ပါ။"
+  },
+  "tools": {
+    "settings": "Tool ဆက်တင်များ",
+    "error": "Tool အမှား",
+    "result": "Tool ရလဒ်",
+    "viewParams": "Input parameter များ ကြည့်ရန်",
+    "viewRawParams": "မူရင်း parameter များ ကြည့်ရန်",
+    "viewDiff": "တည်းဖြတ်မှု diff ကြည့်ရန်",
+    "creatingFile": "ဖိုင်အသစ် ဖန်တီးနေသည်:",
+    "updatingTodo": "Todo စာရင်း အပ်ဒိတ်လုပ်နေသည်",
+    "read": "ဖတ်ရန်",
+    "readFile": "ဖိုင် ဖတ်ရန်",
+    "updateTodo": "Todo စာရင်း အပ်ဒိတ်လုပ်ရန်",
+    "readTodo": "Todo စာရင်း ဖတ်ရန်",
+    "searchResults": "ရလဒ်များ"
+  },
+  "search": {
+    "found": "{{type}} {{count}} ခု တွေ့သည်",
+    "file": "ဖိုင်",
+    "files": "ဖိုင်",
+    "pattern": "pattern:",
+    "in": "တွင်:"
+  },
+  "fileOperations": {
+    "updated": "ဖိုင်ကို အောင်မြင်စွာ အပ်ဒိတ်လုပ်ပြီး",
+    "created": "ဖိုင်ကို အောင်မြင်စွာ ဖန်တီးပြီး",
+    "written": "ဖိုင်ကို အောင်မြင်စွာ ရေးပြီး",
+    "diff": "Diff",
+    "newFile": "ဖိုင်အသစ်",
+    "viewContent": "ဖိုင် အကြောင်းအရာ ကြည့်ရန်",
+    "viewFullOutput": "Output အပြည့်အစုံ ကြည့်ရန် (စာလုံး {{count}} လုံး)",
+    "contentDisplayed": "ဖိုင် အကြောင်းအရာကို အထက်ပါ diff မြင်ကွင်းတွင် ပြသထားသည်"
+  },
+  "bashEditDiff": {
+    "created": "ဖန်တီးပြီး",
+    "updated": "အပ်ဒိတ်လုပ်ပြီး",
+    "deleted": "ဖျက်ပြီး",
+    "emptyFile": "ဖိုင် အလွတ်",
+    "moreLines_other": "… နောက်ထပ် စာကြောင်း {{count}} ကြောင်း",
+    "moreFiles_other": "… နောက်ထပ် ဖိုင် {{count}} ခု ပြောင်းလဲထားသည်",
+    "filesNotShown_other": "ဖိုင် {{count}} ခု ပြောင်းလဲထားသည် (binary၊ mode သာ ပြောင်းထားသည် သို့မဟုတ် ပြသရန် အလွန်ကြီးသည်)",
+    "filesUnavailable_other": "ဖိုင် {{count}} ခု ပြောင်းလဲထားသည် (diff မရနိုင်ပါ)",
+    "filesChanged_other": "ဖိုင် {{count}} ခု ပြောင်းလဲထားသည်",
+    "morePaths_other": "+နောက်ထပ် {{count}} ခု",
+    "diffUnavailable": "(ဤ command အတွက် ဖိုင် diff မရနိုင်ပါ)",
+    "partUnavailable": "(diff ၏ တစ်စိတ်တစ်ပိုင်း မရနိုင်ပါ)",
+    "skipped": "(ဤ git command အတွက် ဖိုင် diff ကို ကျော်ထားသည်)",
+    "shared": "(ဤ repository တွင် အခြား command တစ်ခု တစ်ပြိုင်နက် run ခဲ့သည်၊ မည်သည့် command က ပြုလုပ်သော အပြောင်းအလဲမဆို ရလဒ်နှစ်ခုစလုံးအောက်တွင် ပေါ်နိုင်သည်)"
+  },
+  "interactive": {
+    "title": "အပြန်အလှန် Prompt",
+    "waiting": "CLI တွင် သင်၏ တုံ့ပြန်မှုကို စောင့်နေသည်",
+    "instruction": "Claude run နေသော terminal တွင် ရွေးချယ်စရာတစ်ခု ရွေးပါ။",
+    "selectedOption": "✓ Claude သည် ရွေးချယ်စရာ {{number}} ကို ရွေးခဲ့သည်",
+    "instructionDetail": "CLI တွင် ဤရွေးချယ်စရာကို arrow key များ သို့မဟုတ် နံပါတ်ရိုက်ခြင်းဖြင့် ရွေးနိုင်ပါသည်။"
+  },
+  "thinking": {
+    "title": "စဉ်းစားနေသည်...",
+    "emoji": "💭 စဉ်းစားနေသည်...",
+    "process": "စဉ်းစားမှု"
+  },
+  "json": {
+    "response": "JSON တုံ့ပြန်မှု"
+  },
+  "agentPrompts": {
+    "needsInput": "{{agent}} သည် သင်၏ ထည့်သွင်းမှု လိုအပ်နေသည်",
+    "dismiss": "ပိတ်ရန်",
+    "alwaysAllow": "အမြဲ ခွင့်ပြုရန်",
+    "alwaysAllowCovers": "အမြဲ ခွင့်ပြုမှုတွင် ပါဝင်သည်"
+  },
+  "mcpElicitation": {
+    "asks": "{{server}} သည် သင်၏ ထည့်သွင်းမှုကို တောင်းနေသည်",
+    "submit": "တင်သွင်းရန်",
+    "decline": "ငြင်းပယ်ရန်",
+    "openLink": "Link ဖွင့်ရန်",
+    "unsafeUrl": "ဤနေရာမှ http နှင့် https link များကိုသာ ဖွင့်နိုင်ပါသည်။",
+    "optional": "မဖြစ်မနေ မလို",
+    "choose": "ရွေးပါ…",
+    "required": "လိုအပ်သည်",
+    "notANumber": "နံပါတ်တစ်ခု ထည့်ပါ",
+    "notAnInteger": "ကိန်းပြည့်တစ်ခု ထည့်ပါ",
+    "tooSmall": "အနည်းဆုံး {{value}}",
+    "tooLarge": "အများဆုံး {{value}}",
+    "tooShort": "အနည်းဆုံး စာလုံး {{count}} လုံး",
+    "tooLong": "အများဆုံး စာလုံး {{count}} လုံး",
+    "tooFew": "အနည်းဆုံး {{count}} ခု ရွေးပါ",
+    "tooMany": "အများဆုံး {{count}} ခု ရွေးပါ",
+    "notAnEmail": "Email လိပ်စာတစ်ခု ထည့်ပါ",
+    "notAUri": "https://example.com ကဲ့သို့ လိပ်စာအပြည့်အစုံ ထည့်ပါ",
+    "notADate": "ရက်စွဲတစ်ခု ထည့်ပါ",
+    "notADateTime": "ရက်စွဲနှင့် အချိန် ထည့်ပါ",
+    "notTheFormat": "မှန်ကန်သော {{format}} မဟုတ်ပါ"
+  },
+  "permissions": {
+    "grant": "{{tool}} အတွက် ခွင့်ပြုချက် ပေးရန်",
+    "added": "ခွင့်ပြုချက် ထည့်ပြီး",
+    "addTo": "{{entry}} ကို ခွင့်ပြုထားသော Tool များထဲသို့ ထည့်ပါမည်။",
+    "retry": "ခွင့်ပြုချက် သိမ်းပြီး။ Tool ကို သုံးရန် တောင်းဆိုမှုကို ထပ်ကြိုးစားပါ။",
+    "error": "ခွင့်ပြုချက်များကို အပ်ဒိတ်လုပ်၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    "openSettings": "ဆက်တင်များ ဖွင့်ရန်"
+  },
+  "todo": {
+    "updated": "Todo စာရင်းကို အောင်မြင်စွာ အပ်ဒိတ်လုပ်ပြီး",
+    "current": "လက်ရှိ Todo စာရင်း"
+  },
+  "plan": {
+    "viewPlan": "📋 အကောင်အထည်ဖော်မည့် အစီအစဉ် ကြည့်ရန်",
+    "title": "အကောင်အထည်ဖော်မည့် အစီအစဉ်"
+  },
+  "usageLimit": {
+    "resetAt": "Claude အသုံးပြုမှု ကန့်သတ်ချက် ပြည့်သွားပါပြီ။ သင်၏ ကန့်သတ်ချက်ကို **{{time}} {{timezone}}** - {{date}} တွင် ပြန်လည်သတ်မှတ်ပါမည်",
+    "title": {
+      "fiveHour": "သင်၏ ၅ နာရီ ကန့်သတ်ချက် ပြည့်သွားပါပြီ",
+      "weekly": "သင်၏ အပတ်စဉ် ကန့်သတ်ချက် ပြည့်သွားပါပြီ",
+      "opusWeekly": "သင်၏ အပတ်စဉ် Opus ကန့်သတ်ချက် ပြည့်သွားပါပြီ",
+      "sonnetWeekly": "သင်၏ အပတ်စဉ် Sonnet ကန့်သတ်ချက် ပြည့်သွားပါပြီ",
+      "opus": "သင်၏ Opus ကန့်သတ်ချက် ပြည့်သွားပါပြီ",
+      "named": "သင်၏ {{label}} ကန့်သတ်ချက် ပြည့်သွားပါပြီ",
+      "generic": "သင်၏ အသုံးပြုမှု ကန့်သတ်ချက် ပြည့်သွားပါပြီ"
+    },
+    "resetsAt": "ပြန်လည်သတ်မှတ်ချိန်",
+    "timeLeft": "ကျန်ရှိချိန်",
+    "hasReset": "သင်၏ ကန့်သတ်ချက်ကို ပြန်လည်သတ်မှတ်ပြီးပါပြီ",
+    "unknownReset": "မသိရ",
+    "duration": {
+      "days": "{{count}} ရက်",
+      "hours": "{{count}} နာရီ",
+      "minutes": "{{count}} မိနစ်",
+      "lessThanMinute": "တစ်မိနစ်အောက်",
+      "separator": "၊ "
+    },
+    "resume": {
+      "label": "ကန့်သတ်ချက် ပြန်လည်သတ်မှတ်သောအခါ အလိုအလျောက် ဆက်လုပ်ရန်",
+      "message": "ကျွန်ုပ်၏ အသုံးပြုမှု ကန့်သတ်ချက် ခဏက ကုန်သွားခဲ့ပြီး ယခု ပြန်လည်သတ်မှတ်ပြီးပါပြီ။ ယခင် လုပ်ငန်းကို ဆက်လုပ်ပါ။",
+      "sent": "ဆက်လုပ်ရန် မက်ဆေ့ချ်ကို {{time}} တွင် ပို့ခဲ့သည်။",
+      "failed": "ဆက်လုပ်ရန် မက်ဆေ့ချ်ကို မပို့ရပါ: {{reason}}",
+      "scheduleFailed": "ဆက်လုပ်ရန် မက်ဆေ့ချ်ကို အချိန်ဇယား သတ်မှတ်၍ မရပါ။ ထပ်ကြိုးစားပါ။"
+    }
+  },
+  "codex": {
+    "permissionMode": "ခွင့်ပြုချက် Mode",
+    "modes": {
+      "default": "ပုံသေ Mode",
+      "auto": "Auto Mode",
+      "acceptEdits": "တည်းဖြတ်မှုများ လက်ခံရန်",
+      "bypassPermissions": "ခွင့်ပြုချက်များ ကျော်ရန်",
+      "plan": "Plan Mode"
+    },
+    "descriptions": {
+      "default": "ယုံကြည်ရသော command များ (ls, cat, grep, git status စသည်) သာ အလိုအလျောက် run သည်။ အခြား command များကို ကျော်သည်။ Workspace သို့ ရေးနိုင်သည်။",
+      "auto": "Model classifier တစ်ခုက tool call တစ်ခုချင်းစီအတွက် ခွင့်ပြုမလား ငြင်းမလား ဆုံးဖြတ်သည်။ ကိုယ်တိုင် ဝင်စရာမလိုသော်လည်း Bypass ထက် ပိုလုံခြုံသည် — ငြင်းပယ်မှုများ ရှိနေဆဲ ဖြစ်သည်။",
+      "acceptEdits": "Command အားလုံး workspace အတွင်း အလိုအလျောက် run သည်။ Sandbox ဖြင့် လုပ်ဆောင်သော အပြည့်အဝ auto mode ဖြစ်သည်။",
+      "bypassPermissions": "ကန့်သတ်ချက်မရှိ စနစ်တစ်ခုလုံးကို ဝင်ရောက်ခွင့်။ Command အားလုံး disk နှင့် network ကို အပြည့်အဝ ဝင်ရောက်ခွင့်ဖြင့် အလိုအလျောက် run သည်။ သတိထား၍ သုံးပါ။",
+      "plan": "အစီအစဉ်ရေးဆွဲသည့် mode - command များ မ run ပါ"
+    },
+    "technicalDetails": "နည်းပညာ အသေးစိတ်"
+  },
+  "input": {
+    "dropFiles": "ပူးတွဲရန် ဖိုင်များကို ဤနေရာသို့ ချပါ",
+    "placeholder": "Command များအတွက် /၊ ဖိုင်များအတွက် @ ရိုက်ပါ သို့မဟုတ် {{provider}} ကို ဘာမဆို မေးပါ...",
+    "placeholderDefault": "သင်၏ မက်ဆေ့ချ်ကို ရိုက်ပါ...",
+    "disabled": "ထည့်သွင်းမှု ပိတ်ထားသည်",
+    "attachFiles": "ဖိုင်များ ပူးတွဲရန်",
+    "fileTooLarge": "“{{name}}” သည် 256 MB ထက် ကြီးသဖြင့် ပူးတွဲမထားပါ။",
+    "uploading": "ပူးတွဲဖိုင်များ upload လုပ်နေသည်…",
+    "cancelUpload": "ပယ်ဖျက်ရန်",
+    "attachImages": "ပုံများ ပူးတွဲရန်",
+    "send": "ပို့ရန်",
+    "stop": "ရပ်ရန်",
+    "stopping": "ရပ်နေသည်…",
+    "stopErrors": {
+      "timeout": "ရပ်တန့်မှုကို အတည်မပြုရသေးပါ၊ လုပ်ငန်း run နေဆဲ ဖြစ်နိုင်သည်။ ရပ်ရန် ထပ်ကြိုးစားနိုင်ပါသည်။",
+      "failed": "ရပ်တန့်ရန် တောင်းဆိုမှုကို အတည်မပြုနိုင်ပါ။ Session ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",
+      "disconnected": "ချိတ်ဆက်မှု ပြတ်သွားသည်၊ ရပ်တန့်မှုကို အတည်မပြုရသေးပါ။ ပြန်ချိတ်ဆက်ပြီးနောက် session ကို စစ်ဆေးပါ။"
+    },
+    "hintText": {
+      "ctrlEnter": "ပို့ရန် Ctrl+Enter • စာကြောင်းအသစ်အတွက် Shift+Enter • Mode ပြောင်းရန် Tab • Slash command များအတွက် /",
+      "enter": "ပို့ရန် Enter • စာကြောင်းအသစ်အတွက် Shift+Enter • Mode ပြောင်းရန် Tab • Slash command များအတွက် /",
+      "queue": "နောက်မက်ဆေ့ချ်ကို တန်းစီရန် Enter",
+      "appendQueued": "တန်းစီထားသော မက်ဆေ့ချ်ထဲ ထည့်ရန် Enter"
+    },
+    "clickToChangeMode": "ခွင့်ပြုချက် mode ပြောင်းရန် နှိပ်ပါ (သို့မဟုတ် input တွင် Tab နှိပ်ပါ)",
+    "showAllCommands": "Command အားလုံး ပြရန်",
+    "clearInput": "ထည့်သွင်းမှု ရှင်းရန်",
+    "scrollToBottom": "အောက်ဆုံးသို့ scroll လုပ်ရန်",
+    "queue": {
+      "sendNext": "နောက်မက်ဆေ့ချ်ကို တန်းစီရန်",
+      "append": "တန်းစီထားသော မက်ဆေ့ချ်ထဲ ထည့်ရန်",
+      "notCombinable": "မက်ဆေ့ချ်ကို တန်းစီ၍ မရပါ: Slash command သည် ၎င်း၏ ကိုယ်ပိုင် turn အဖြစ် run သဖြင့် တန်းစီထားသော မက်ဆေ့ချ်နှင့် ပေါင်း၍ မရပါ။ တန်းစီထားသော မက်ဆေ့ချ် ပို့ပြီးမှ ပို့ပါ။",
+      "label": "တန်းစီထားသည်",
+      "willSend": "လက်ရှိ ပြန်ကြားချက် ပြီးဆုံးပြီးနောက် ပို့ပါမည်",
+      "edit": "တည်းဖြတ်ရန်",
+      "delete": "တန်းစီထားသော မက်ဆေ့ချ်ကို ဖျက်ရန်",
+      "cancel": "တန်းစီထားသော မက်ဆေ့ချ်ကို ပယ်ဖျက်ရန်",
+      "sendNow": "ကြားဖြတ်ပြီး ပို့ရန်",
+      "sendNowDescription": "လက်ရှိ ပြန်ကြားချက်ကို ရပ်ပြီး တန်းစီထားသော မက်ဆေ့ချ်ကို ယခုပို့ရန်",
+      "attachments": "ပူးတွဲဖိုင် {{count}} ခု",
+      "save": "သိမ်းရန်",
+      "discard": "အပြောင်းအလဲများ ပယ်ရန်",
+      "editHint": "သိမ်းသောအခါ အပြောင်းအလဲများ သက်ရောက်မည်၊ ထိုအချိန်အထိ မူရင်း မက်ဆေ့ချ်သည် တန်းစီထားဆဲ ဖြစ်သည်။"
+    }
+  },
+  "composer": {
+    "reasoning": "Reasoning",
+    "model": "Model",
+    "effortDefault": "ပုံသေ",
+    "loadingModels": "Model များ ဖွင့်နေသည်…",
+    "modelMenu": "Model နှင့် reasoning effort ရွေးရန်",
+    "permissionHeading": "{{provider}} ၏ လုပ်ဆောင်ချက်များကို မည်သို့ ခွင့်ပြုမလဲ။",
+    "permissionCycleHint": "Mode ပြောင်းရန် မက်ဆေ့ချ်အကွက်တွင် Tab နှိပ်ပါ",
+    "permissionTriggerLabel": "{{mode}}: {{heading}}",
+    "editing": {
+      "title": "အစောပိုင်း မက်ဆေ့ချ်တစ်ခုကို အစားထိုးနေသည်",
+      "filesNotReverted": "Agent က ပြောင်းလဲပြီးသော ဖိုင်များကို ပြန်မပြင်ပါ",
+      "cancel": "ပယ်ဖျက်ရန်"
+    }
+  },
+  "providerSelection": {
+    "title": "သင်၏ AI Assistant ကို ရွေးပါ",
+    "description": "စကားဝိုင်းအသစ် စတင်ရန် provider တစ်ခု ရွေးပါ",
+    "selectModel": "Model ရွေးရန်",
+    "providerInfo": {
+      "anthropic": "Anthropic မှ",
+      "openai": "OpenAI မှ",
+      "cursorEditor": "AI Code Editor",
+      "google": "Google မှ"
+    },
+    "readyPrompt": {
+      "claude": "Claude ကို {{model}} ဖြင့် သုံးရန် အဆင်သင့်ဖြစ်ပါပြီ။ အောက်တွင် သင်၏ မက်ဆေ့ချ်ကို စတင်ရိုက်ပါ။",
+      "cursor": "Cursor ကို {{model}} ဖြင့် သုံးရန် အဆင်သင့်ဖြစ်ပါပြီ။ အောက်တွင် သင်၏ မက်ဆေ့ချ်ကို စတင်ရိုက်ပါ။",
+      "codex": "Codex ကို {{model}} ဖြင့် သုံးရန် အဆင်သင့်ဖြစ်ပါပြီ။ အောက်တွင် သင်၏ မက်ဆေ့ချ်ကို စတင်ရိုက်ပါ။",
+      "opencode": "OpenCode ကို {{model}} ဖြင့် သုံးရန် အဆင်သင့်ဖြစ်ပါပြီ။ အောက်တွင် သင်၏ မက်ဆေ့ချ်ကို စတင်ရိုက်ပါ။",
+      "default": "စတင်ရန် အထက်တွင် provider တစ်ခု ရွေးပါ"
+    },
+    "pressToSearch": "Session၊ ဖိုင်နှင့် commit များကို ရှာရန် <kbd>{{shortcut}}</kbd> ကို နှိပ်ပါ",
+    "chooseModel": "Model တစ်ခု ရွေးပါ",
+    "chooseModelDescription": "Built-in နှင့် စိတ်ကြိုက် model များ စာရင်းတစ်ခုတည်းတွင်",
+    "chooseModelDescriptionCustomOnly": "{{providers, list}} အတွက် သင်၏ model များကိုသာ ပြထားသည်",
+    "addModel": "Model ထည့်ရန်",
+    "searchModels": "Model များ ရှာရန်...",
+    "manageModels": "Model များ စီမံရန်",
+    "noModelsFound": "Model မတွေ့ပါ။",
+    "loadingModels": "Model များ ဖွင့်နေသည်…",
+    "clickToChange": "Model ပြောင်းရန် နှိပ်ပါ"
+  },
+  "session": {
+    "continue": {
+      "title": "သင်၏ စကားဝိုင်းကို ဆက်ပါ",
+      "description": "သင်၏ ကုဒ်အကြောင်း မေးခွန်းမေးပါ၊ အပြောင်းအလဲ တောင်းဆိုပါ သို့မဟုတ် development လုပ်ငန်းများအတွက် အကူအညီ ရယူပါ"
+    },
+    "loading": {
+      "olderMessages": "ယခင် မက်ဆေ့ချ်များ ဖွင့်နေသည်...",
+      "sessionMessages": "Session မက်ဆေ့ချ်များ ဖွင့်နေသည်..."
+    },
+    "messages": {
+      "showingOf": "မက်ဆေ့ချ် {{total}} ခုအနက် {{shown}} ခု ပြထားသည်",
+      "scrollToLoad": "ထပ်ဖွင့်ရန် အပေါ်သို့ scroll လုပ်ပါ",
+      "showingLast": "နောက်ဆုံး မက်ဆေ့ချ် {{count}} ခု ပြထားသည် (စုစုပေါင်း {{total}} ခု)",
+      "loadEarlier": "အစောပိုင်း မက်ဆေ့ချ်များ ဖွင့်ရန်",
+      "loadAll": "မက်ဆေ့ချ်အားလုံး ဖွင့်ရန်",
+      "loadingAll": "မက်ဆေ့ချ်အားလုံး ဖွင့်နေသည်...",
+      "allLoaded": "မက်ဆေ့ချ်အားလုံး ဖွင့်ပြီး",
+      "perfWarning": "မက်ဆေ့ချ်အားလုံး ဖွင့်ပြီး — scroll လုပ်ခြင်း နှေးနိုင်သည်။ စွမ်းဆောင်ရည် ပြန်ကောင်းစေရန် \"အောက်ဆုံးသို့ scroll လုပ်ရန်\" ကို နှိပ်ပါ။"
+    }
+  },
+  "shell": {
+    "selectProject": {
+      "title": "Project တစ်ခု ရွေးပါ",
+      "description": "ထို directory တွင် interactive shell ဖွင့်ရန် project တစ်ခု ရွေးပါ"
+    },
+    "status": {
+      "newSession": "Session အသစ်",
+      "initializing": "စတင်နေသည်...",
+      "restarting": "ပြန်စတင်နေသည်...",
+      "themeRestartHint": "Theme အသစ်ကို Claude Code တွင် အသုံးချရန် ပြန်စတင်ပါ"
+    },
+    "actions": {
+      "disconnect": "ချိတ်ဆက်မှု ဖြုတ်ရန်",
+      "disconnectTitle": "Shell မှ ချိတ်ဆက်မှု ဖြုတ်ရန်",
+      "restart": "ပြန်စတင်ရန်",
+      "restartTitle": "Shell ပြန်စတင်ရန်",
+      "connect": "Shell တွင် ဆက်လုပ်ရန်",
+      "connectTitle": "Shell သို့ ချိတ်ဆက်ရန်",
+      "bypass": "Bypass",
+      "bypassOnTitle": "ခွင့်ပြုချက် ကျော်ခြင်း ဖွင့်ထားသည် — ပိတ်ရန် နှိပ်ပါ (CLI ကို ပြန်စတင်မည်)",
+      "bypassOffTitle": "ခွင့်ပြုချက် ကျော်ခြင်း ပိတ်ထားသည် — ဖွင့်ရန် နှိပ်ပါ (CLI ကို ပြန်စတင်မည်)"
+    },
+    "loading": "Terminal ဖွင့်နေသည်...",
+    "connecting": "Shell သို့ ချိတ်ဆက်နေသည်...",
+    "startSession": "Claude session အသစ် စတင်ရန်",
+    "resumeSession": "Session ပြန်ဆက်ရန်: {{displayName}}...",
+    "runCommand": "{{projectName}} တွင် {{command}} ကို run ရန်",
+    "startCli": "{{projectName}} တွင် Claude CLI စတင်နေသည်",
+    "defaultCommand": "command"
+  },
+  "claudeStatus": {
+    "actions": {
+      "thinking": "စဉ်းစားနေသည်",
+      "processing": "လုပ်ဆောင်နေသည်",
+      "analyzing": "ခွဲခြမ်းစိတ်ဖြာနေသည်",
+      "working": "အလုပ်လုပ်နေသည်",
+      "computing": "တွက်ချက်နေသည်",
+      "reasoning": "ဆင်ခြင်နေသည်"
+    },
+    "state": {
+      "live": "တိုက်ရိုက်",
+      "paused": "ခေတ္တရပ်ထားသည်"
+    },
+    "elapsed": {
+      "seconds": "{{count}} စက္ကန့်",
+      "minutesSeconds": "{{minutes}} မိနစ် {{seconds}} စက္ကန့်",
+      "label": "{{time}} ကြာပြီ",
+      "startingNow": "ယခု စတင်နေသည်"
+    },
+    "stop": "ရပ်ရန်",
+    "backgroundWork": "နောက်ခံ လုပ်ငန်း",
+    "backgroundTask": {
+      "workflow": "Workflow {{name}}",
+      "agent": "Agent {{description}}",
+      "command": "Command {{description}}",
+      "count": "လုပ်ငန်း {{count}} ခု"
+    },
+    "controls": {
+      "stopGeneration": "ထုတ်လုပ်မှု ရပ်ရန်",
+      "pressEscToStop": "ရပ်ရန် အချိန်မရွေး Esc နှိပ်ပါ"
+    },
+    "providers": {
+      "assistant": "Assistant"
+    }
+  },
+  "projectSelection": {
+    "startChatWithProvider": "{{provider}} နှင့် စကားပြောရန် project တစ်ခု ရွေးပါ"
+  },
+  "tasks": {
+    "nextTaskPrompt": "နောက်လုပ်ငန်းကို စတင်ပါ"
+  },
+  "message": {
+    "editAndResend": "တည်းဖြတ်ပြီး ပြန်ပို့ရန်",
+    "forkFromHere": "ဤနေရာမှ fork လုပ်ရန်",
+    "answeredBy": "{{model}} မှ ဖြေကြားသည်"
+  },
+  "export": {
+    "trigger": "စကားဝိုင်း export လုပ်ရန်",
+    "heading": "Export ပုံစံ",
+    "untitled": "စကားဝိုင်း",
+    "html": {
+      "label": "ဝဘ်စာမျက်နှာ (.html)",
+      "description": "ကိုယ်တိုင်ပြည့်စုံသည်၊ app ကဲ့သို့ ပုံပေါ်ပြီး PDF အဖြစ် print ထုတ်နိုင်သည်။"
+    },
+    "markdown": {
+      "label": "Markdown (.md)",
+      "description": "Tool call များနှင့် diff များပါဝင်သော ရိုးရိုးစာသား။"
+    },
+    "json": {
+      "label": "JSON (.json)",
+      "description": "Tool များအတွက် ပုံစံမချထားသော မက်ဆေ့ချ်အားလုံး။"
+    }
+  },
+  "schedule": {
+    "trigger": "ဤမက်ဆေ့ချ်ကို အချိန်သတ်မှတ်ရန်",
+    "heading": "နောက်မှ ပို့ရန်",
+    "customLabel": "သို့မဟုတ် အချိန်ရွေးပါ",
+    "confirm": "အချိန်သတ်မှတ်ရန်",
+    "in": {
+      "15": "၁၅ မိနစ်အတွင်း",
+      "60": "တစ်နာရီအတွင်း",
+      "480": "၈ နာရီအတွင်း",
+      "1440": "မနက်ဖြန်"
+    },
+    "pending": "{{when}} အတွက် အချိန်သတ်မှတ်ထားသည်",
+    "failed": "မပို့ရပါ — {{reason}}",
+    "cancel": "အချိန်သတ်မှတ်ထားသော မက်ဆေ့ချ်ကို ပယ်ဖျက်ရန်",
+    "dismiss": "မအောင်မြင်မှု အသိပေးချက်ကို ပိတ်ရန်",
+    "restoredOverdue": "backup ကို ပြန်ယူချိန်တွင် ၎င်း၏ အချိန် ကျော်လွန်သွားပြီ ဖြစ်သည်"
+  },
+  "misc": {
+    "copyToClipboard": "Clipboard သို့ ကူးယူရန်",
+    "copyCommand": "Command ကူးယူရန်",
+    "runningTask": "လုပ်ငန်း run နေသည်",
+    "userAskedRevise": "အသုံးပြုသူက အစီအစဉ်ကို ပြန်ပြင်ရန် တောင်းဆိုခဲ့သည်",
+    "typeAnswer": "သင်၏ အဖြေကို ရိုက်ပါ...",
+    "skipOne": "ကျော်ရန်",
+    "skipAll": "အားလုံး ကျော်ရန်",
+    "exportChat": "Chat export လုပ်ရန်",
+    "closeImagePreview": "ပုံ အစမ်းကြည့်ရှုမှု ပိတ်ရန်",
+    "availableCommands": "အသုံးပြုနိုင်သော command များ",
+    "filterCommands": "Command များ စစ်ထုတ်ရန်...",
+    "closeModal": "Command ရလဒ် modal ပိတ်ရန်",
+    "noDescription": "ဖော်ပြချက် မရှိပါ။",
+    "modelChangeFailed": "ယခု model ကို ပြောင်း၍ မရပါ။",
+    "choiceSavedHint": "သင်၏ ရွေးချယ်မှုကို ဤ session အတွက် သိမ်းထားပြီး chat အသစ်များအတွက် ပုံသေ ဖြစ်လာပါမည်။",
+    "docsSearchSubtitle": "Chat မှ မထွက်ဘဲ built-in များ၊ syntax ပုံစံများနှင့် command အသုံးပြုပုံကို ရှာပါ။",
+    "enterModelInfo": "Model အမည်နှင့် model ID နှစ်ခုလုံး ထည့်ပါ။",
+    "modelSaveFailed": "ဤ model ကို သိမ်း၍ မရပါ။",
+    "modelDeleteFailed": "ဤ model ကို ဖျက်၍ မရပါ။",
+    "cancelEditing": "တည်းဖြတ်ခြင်း ပယ်ဖျက်ရန်",
+    "userDeniedTool": "အသုံးပြုသူက tool အသုံးပြုမှုကို ငြင်းပယ်ခဲ့သည်",
+    "showTokenUsage": "Token အသုံးပြုမှု ပြရန်",
+    "fallbackCommands": {
+      "models": "လက်ရှိ provider အတွက် အသုံးပြုနိုင်သော model များကို ကြည့်ရန်။",
+      "cost": "လက်ရှိ session ၏ token အသုံးပြုမှုကို ပြန်ကြည့်ရန်။",
+      "status": "Runtime၊ version၊ provider နှင့် environment အခြေအနေကို စစ်ဆေးရန်။",
+      "memory": "Project ၏ CLAUDE.md memory ဖိုင်ကို ဖွင့်ရန်။",
+      "config": "ဆက်တင်များနှင့် configuration ကို ဖွင့်ရန်။",
+      "help": "Command စာတမ်းနှင့် syntax ကို ပြရန်။"
+    },
+    "modalMeta": {
+      "helpEyebrow": "Command စင်တာ",
+      "helpTitle": "အကူအညီနှင့် Shortcut များ",
+      "helpSubtitle": "Chat မှ မထွက်ဘဲ built-in များ၊ syntax ပုံစံများနှင့် command အသုံးပြုပုံကို ရှာပါ။",
+      "modelsEyebrow": "Model ရွေးချယ်မှု",
+      "modelsTitle": "Model တစ်ခု ရွေးပါ",
+      "modelsSubtitle": "ဤ provider သုံးရမည့် model ကို ရွေးပါ။",
+      "costEyebrow": "Session telemetry",
+      "costTitle": "Token အသုံးပြုမှု",
+      "costSubtitle": "ဤ session အတွက် input၊ output နှင့် စုစုပေါင်း token အရေအတွက်။",
+      "statusEyebrow": "Runtime ကျန်းမာရေး",
+      "statusTitle": "စနစ် အခြေအနေ",
+      "statusSubtitle": "Version၊ provider၊ runtime နှင့် environment အသေးစိတ်များ တစ်နေရာတည်းတွင်။",
+      "commandResult": "Command ရလဒ်"
+    },
+    "choiceSavedSession": "သင်၏ ရွေးချယ်မှုကို ဤ session အတွက် သိမ်းထားပြီး chat အသစ်များအတွက် ပုံသေ ဖြစ်လာပါမည်။",
+    "choiceSavedDefault": "သင်၏ ရွေးချယ်မှုသည် chat အသစ်များအတွက် ပုံသေ model ဖြစ်လာပါမည်။",
+    "tokensUsed_other": "Token {{count}} ခု သုံးထားသည်",
+    "compacted": "ချုံ့ထားသည်",
+    "compactionSummary": "အနှစ်ချုပ် အပြည့်အစုံ",
+    "expandImage": "{{name}} ကို ချဲ့ရန်",
+    "tokensLabel_other": "token",
+    "escClosesModal": "Esc ဖြင့် modal ကို ပိတ်နိုင်သည်။",
+    "close": "ပိတ်ရန်"
+  },
+  "modelLibrary": {
+    "effortLevels": "Reasoning အဆင့်များ",
+    "effortLevelsHint": "ဤ model လက်ခံသော reasoning effort အဆင့်များကို ရွေးပါ။ တစ်ခုမျှ မရွေးပါက composer တွင် ဤ model အတွက် effort အဆင့် ရွေး၍ မရပါ။",
+    "effortSummary": "Reasoning: {{levels}}",
+    "customModelsOnly": "ကျွန်ုပ်၏ model များကိုသာ သုံးရန်",
+    "customModelsOnlyHint": "Built-in {{provider}} model များကို model ရွေးချယ်ကိရိယာအားလုံးမှ ဖျောက်ပြီး သင်၏ ပထမ model ကို ပုံသေ ပြုလုပ်ပါ။ Model တစ်ခု မထည့်မချင်း built-in model များ စာရင်းတွင် ရှိနေပါမည်။",
+    "builtInModelsHidden": "“ကျွန်ုပ်၏ model များကိုသာ သုံးရန်” ဖွင့်ထားစဉ် model ရွေးချယ်ကိရိယာများမှ ဖျောက်ထားသည်။",
+    "customModelsOnlyFailed": "ဤဆက်တင်ကို ပြောင်း၍ မရပါ။"
+  },
+  "workspace": {
+    "greeting": "ယနေ့ ဘာလုပ်ကြမလဲ။",
+    "greetings": {
+      "happyDay": "ပျော်ရွှင်ဖွယ် {{weekday}} ဖြစ်ပါစေ၊ {{name}}",
+      "happyDayAnonymous": "ပျော်ရွှင်ဖွယ် {{weekday}} ဖြစ်ပါစေ",
+      "coffee": "ကော်ဖီနှင့် Claude အချိန်လား။",
+      "moonlight": "လရောင်အောက်က စကားဝိုင်း",
+      "ideas": "{{name}}၊ ဘာတွေ စဉ်းစားနေလဲ။",
+      "ideasAnonymous": "ဘာတွေ စဉ်းစားနေလဲ။",
+      "thinkThrough": "ဘာကို အတူ စဉ်းစားကြမလဲ။",
+      "lateNight": "ညနက်ပိုင်း တီထွင်ချိန်"
+    },
+    "quotaTitle": "အသုံးပြုမှု",
+    "modelMenu": {
+      "modelHeading": "Model · ဤ session",
+      "effort": "Effort",
+      "effortHint": "Effort မြင့်လေ ပုံမှန်အားဖြင့် ပိုကြာပြီး quota ပိုသုံးလေ ဖြစ်သည်။",
+      "fastModeHeading": "Fast mode",
+      "fastMode": "Fast mode ဖွင့်ရန်",
+      "fastModeDescription": "ပိုမြန်သော တုံ့ပြန်မှုများ၊ quota ပိုသုံးပြီး ကုန်ကျစရိတ် ပိုများသည်။",
+      "ultracode": "Ultracode",
+      "ultracodeDescription": "Dynamic workflow orchestration ပါသော Xhigh effort၊ သင်၏ account က workflow များကို ပံ့ပိုးရမည်။",
+      "ultracodeTrigger": "Xhigh · Ultracode",
+      "bestAvailable": "ရနိုင်သမျှ အကောင်းဆုံး",
+      "defaultModel": "ပုံသေ (အကြံပြုထားသည်)",
+      "fastBadge": "မြန်",
+      "levels": {
+        "low": "နိမ့်",
+        "medium": "အလယ်အလတ်",
+        "high": "မြင့်",
+        "xhigh": "အလွန်မြင့်",
+        "max": "အမြင့်ဆုံး"
+      },
+      "unavailable": {
+        "subscription": "သင်၏ plan တွင် မပါဝင်ပါ၊ Claude Max လိုအပ်သည်",
+        "seat": "Standard seat တွင် မရနိုင်ပါ"
+      }
+    },
+    "permissionModes": {
+      "auto": "Auto",
+      "default": "ကိုယ်တိုင်",
+      "acceptEdits": "တည်းဖြတ်မှုများ လက်ခံရန်",
+      "plan": "Plan",
+      "bypassPermissions": "ခွင့်ပြုချက်များ ကျော်ရန်"
+    },
+    "permissionHeading": "{{provider}} ၏ လုပ်ဆောင်ချက်များကို မည်သို့ ခွင့်ပြုမလဲ။",
+    "composer": {
+      "homePlaceholder": "ယနေ့ ဘာကူညီပေးရမလဲ။",
+      "placeholder": "Command များအတွက် / ရိုက်ပါ",
+      "add": "ထည့်ရန်",
+      "commands": "Command များနှင့် Skills",
+      "noCommands": "ဤ workspace တွင် အသုံးပြုနိုင်သော command မရှိပါ",
+      "tasks": "လုပ်ငန်းများ",
+      "taskBoard": "လုပ်ငန်းဘုတ် ဖွင့်ရန်",
+      "nextTask": "နောက်လုပ်ငန်းကို လုပ်ဆောင်ရန်",
+      "noNextTask": "ဆိုင်းငံ့ထားသော လုပ်ငန်း မရှိပါ",
+      "tasksFromPrd": "PRD မှ လုပ်ငန်းများ ထုတ်ရန်",
+      "loadingPrds": "PRD များ ဖွင့်နေသည်…",
+      "noPrds": "PRD မရှိသေးပါ။ လုပ်ငန်းဘုတ်တွင် တစ်ခု ဖန်တီးပါ။",
+      "initTaskMaster": "TaskMaster စတင်ရန်",
+      "initTaskMasterHint": "ဤ project အတွက် လုပ်ငန်းစီမံခန့်ခွဲမှု သတ်မှတ်ရန်",
+      "moreModels": "နောက်ထပ် model များ",
+      "acceptSuggestion": "အကြံပြုချက် လက်ခံရန်"
+    }
+  },
+  "toolGroup": {
+    "usedSource": "{{name}} ကို {{count}} ကြိမ် သုံးခဲ့သည်",
+    "usedTools": "Tool များကို {{count}} ကြိမ် သုံးခဲ့သည်",
+    "failed": " ({{count}} ခု မအောင်မြင်)",
+    "callLabel": "{{source}}: {{action}}",
+    "callFailed": "မအောင်မြင်ပါ"
+  },
+  "generatedFiles": {
+    "preview": "အစမ်းကြည့်ရန် နှိပ်ပါ",
+    "open": "{{name}} ကို အစမ်းကြည့်ရန်"
+  },
+  "messageTime": {
+    "justNow": "ယခုလေးတင်"
+  },
+  "regenerate": {
+    "label": "ပြန်ထုတ်ရန်"
+  },
+  "changes": {
+    "edited_other": "ဖိုင် {{count}} ခု တည်းဖြတ်ခဲ့သည်",
+    "showMore_other": "နောက်ထပ် ဖိုင် {{count}} ခု ပြရန်",
+    "showLess": "လျှော့ပြရန်",
+    "unmodified_other": "မပြောင်းလဲသော စာကြောင်း {{count}} ကြောင်း",
+    "laterEdit": "ဤဖိုင်ကို နောက်ပိုင်း တည်းဖြတ်မှု",
+    "created": "ဖိုင်အသစ်"
+  },
+  "visual": {
+    "title": "အပြန်အလှန် visual",
+    "stop": "Visual ရပ်ရန်",
+    "run": "Visual run ရန်",
+    "refresh": "Visual ပြန်စတင်ရန်",
+    "source": "Visual source ကြည့်ရန်",
+    "download": "Visual ဒေါင်းလုဒ်လုပ်ရန်",
+    "fullscreen": "Visual ချဲ့ရန်",
+    "exitFullscreen": "ချဲ့ထားသော visual ပိတ်ရန်",
+    "libraries": "ပြင်ပ library များ ခွင့်ပြုရန် (Chart.js, Three.js, React)",
+    "paused": "မြင်ကွင်းပြင်ပ ရောက်နေစဉ် ခေတ္တရပ်ထားသည်",
+    "stopped": "ရပ်ထားသည် — ပြန်စတင်ရန် run ပါ",
+    "error": "Visual အမှား: {{message}}",
+    "usePrompt": "မက်ဆေ့ချ်ထဲ ထည့်ရန်",
+    "dismiss": "ပိတ်ရန်",
+    "filePreview": "အပြန်အလှန် အစမ်းကြည့်ရှုမှု: {{name}}",
+    "reloadFile": "ဖိုင် ပြန်ဖွင့်ရန်",
+    "tooLarge": "ဤဖိုင် သို့မဟုတ် ၎င်း၏ resource များသည် အစမ်းကြည့်ရှုမှု ကန့်သတ်ချက်ကို ကျော်လွန်နေသည်။ မူရင်းဖိုင်ကို ဖွင့်ပါ သို့မဟုတ် ဒေါင်းလုဒ်လုပ်ပါ။",
+    "fileError": "Visual ကို ဖွင့်၍ မရပါ: {{message}}",
+    "loading": "Visual ဖွင့်နေသည်…"
+  },
+  "commandUi": {
+    "syntax": "Syntax",
+    "allArgs": "argument အားလုံးကို ပေးပို့သည်။",
+    "positionalArgs": "positional argument များကို ပေးပို့သည်။",
+    "fileContents": "ဖိုင် အကြောင်းအရာများ ပါဝင်သည်။",
+    "quickTip": "အမြန် အကြံပြုချက်",
+    "quickTipText": "Command များ ဖွင့်ရန် composer တွင် / ရိုက်ပြီး arrow key များနှင့် Enter ဖြင့် ရွေးပါ။",
+    "noCommands": "ထို filter နှင့် ကိုက်ညီသော command မရှိပါ။",
+    "unknown": "မသိရ",
+    "sessionUses": "ဤ session သည် ယခု {{model}} ကို သုံးနေသည်။",
+    "defaultUses": "ပုံသေ {{provider}} model ကို {{model}} အဖြစ် သတ်မှတ်ပြီး။",
+    "activeModel": "လက်ရှိ model",
+    "next": "နောက်တစ်ခု",
+    "manageModels": "Model များ စီမံရန်",
+    "searchModels": "{{provider}} model များ ရှာရန်…",
+    "selectModel": "Model {{model}} ကို ရွေးရန်",
+    "custom": "စိတ်ကြိုက်",
+    "currentSelection": "လက်ရှိ ရွေးချယ်မှု",
+    "sessionModel": "Session model",
+    "noModels": "ထိုရှာဖွေမှုနှင့် ကိုက်ညီသော model မရှိပါ။",
+    "totalTokens": "စုစုပေါင်း သုံးထားသော token",
+    "inputTokens": "Input token",
+    "outputTokens": "Output token",
+    "breakdown": "အသေးစိတ် ခွဲခြမ်းချက်",
+    "unavailable": "မရနိုင်ပါ",
+    "contextWindow": "Context window",
+    "provider": "Provider",
+    "model": "Model",
+    "package": "Package",
+    "version": "Version",
+    "uptime": "အလုပ်လုပ်ချိန်",
+    "platform": "Platform",
+    "memory": "Memory",
+    "runtimeOnline": "Runtime အွန်လိုင်း ဖြစ်နေသည်",
+    "processResponding": "Process {{pid}} တုံ့ပြန်နေသည်။",
+    "healthy": "ကောင်းမွန်သည်",
+    "namespaces": {
+      "builtin": "Built-in",
+      "skill": "Skill",
+      "custom": "စိတ်ကြိုက်",
+      "project": "Project",
+      "user": "အသုံးပြုသူ"
+    }
+  },
+  "sensitiveAccess": {
+    "title": "ဤအရာသည် အသုံးပြုသူ၏ အရေးကြီး အချက်အလက် ဖြစ်သည်",
+    "description": "Claude က ဖတ်ရန် သို့မဟုတ် ပို့ရန် လိုလားသည်:",
+    "kinds": {
+      "claudeCredentials": "Claude ၏ login အထောက်အထားများ",
+      "browserData": "Built-in browser ၏ cookie များနှင့် sign-in ဒေတာ",
+      "claudewebData": "ClaudeWeb ၏ database",
+      "claudewebSettings": "ClaudeWeb ၏ ဆက်တင်များနှင့် login စကားဝှက် ဖိုင်",
+      "signingKey": "Release signing key"
+    },
+    "tool": "Tool:",
+    "limits": "ဤဖိုင်များကို အမည်ဖော်ပြသော call များကိုသာ ဖမ်းမိသည်၊ server ပေါ်တွင် run သော program တစ်ခုက ၎င်းတို့ကို ဖတ်နိုင်ဆဲ ဖြစ်သည်။",
+    "allowOnce": "ဤတစ်ကြိမ် ခွင့်ပြုရန်",
+    "refuse": "ငြင်းပယ်ရန်",
+    "refused": "အသုံးပြုသူက ၎င်း၏ အရေးကြီး အချက်အလက်များကို ဝင်ရောက်ခွင့် ငြင်းပယ်ခဲ့သည်။"
+  }
+}

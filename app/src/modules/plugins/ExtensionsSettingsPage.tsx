@@ -158,8 +158,8 @@ export default function ExtensionsSettingsPage({ currentProjects = EMPTY_PROJECT
       {view === 'list' ? <>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[140px] flex-1 basis-full sm:basis-0">
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input aria-label={t('extensions.search')} placeholder={t('extensions.search')} value={query} onChange={event => setQuery(event.target.value)} className="h-10 rounded-xl border-transparent bg-muted/50 pl-9 shadow-none" />
+            <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input aria-label={t('extensions.search')} placeholder={t('extensions.search')} value={query} onChange={event => setQuery(event.target.value)} className="h-10 rounded-xl border-transparent bg-muted/50 ps-9 shadow-none" />
           </div>
           <div className="flex items-center rounded-xl bg-muted/50 p-1" role="group" aria-label={t('extensions.filter')}>
             {(['all', 'mcp', 'skill'] as const).map(key => <button type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)} className={`rounded-lg px-3 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring ${filter === key ? 'bg-background font-medium text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>{t(`extensions.filters.${key}`)}</button>)}

@@ -175,7 +175,7 @@ function CommandPalette({
                   type="button"
                   onClick={popPage}
                   aria-label={t('commandPalette.backToAll')}
-                  className="ml-0.5 rounded-sm opacity-70 hover:opacity-100"
+                  className="ms-0.5 rounded-sm opacity-70 hover:opacity-100"
                 >
                   <X className="h-3 w-3" />
                 </button>

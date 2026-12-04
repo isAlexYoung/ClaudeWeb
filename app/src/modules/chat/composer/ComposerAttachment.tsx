@@ -58,7 +58,7 @@ const ComposerAttachment = ({ file, onRemove, error, uploadPercent, uploading = 
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <FileIcon className="h-5 w-5" aria-hidden />
           </div>
-          <div className={`min-w-0 ${uploadPercent !== undefined ? 'pr-10' : ''}`}>
+          <div className={`min-w-0 ${uploadPercent !== undefined ? 'pe-10' : ''}`}>
             <p className="truncate text-sm font-medium text-foreground" title={file.name}>{file.name}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
           </div>
@@ -66,7 +66,7 @@ const ComposerAttachment = ({ file, onRemove, error, uploadPercent, uploading = 
       )}
       </div>
       {uploadPercent !== undefined && (
-        <span className="absolute bottom-3 right-3 rounded bg-background/90 px-1 text-xs tabular-nums text-muted-foreground" aria-label={t('input.uploading')}>
+        <span className="absolute bottom-3 end-3 rounded bg-background/90 px-1 text-xs tabular-nums text-muted-foreground" aria-label={t('input.uploading')}>
           {Math.max(0, Math.min(100, uploadPercent))}%
         </span>
       )}
@@ -80,7 +80,7 @@ const ComposerAttachment = ({ file, onRemove, error, uploadPercent, uploading = 
       <button
         type="button"
         onClick={onRemove}
-        className={`absolute -right-1.5 -top-1.5 rounded-full border border-border/40 bg-background/90 p-1 text-foreground shadow-sm backdrop-blur transition-opacity hover:bg-background focus:opacity-100 ${uploadPercent === undefined ? 'sm:opacity-0 sm:group-hover:opacity-100' : ''}`}
+        className={`absolute -end-1.5 -top-1.5 rounded-full border border-border/40 bg-background/90 p-1 text-foreground shadow-sm backdrop-blur transition-opacity hover:bg-background focus:opacity-100 ${uploadPercent === undefined ? 'sm:opacity-0 sm:group-hover:opacity-100' : ''}`}
         aria-label={uploadPercent !== undefined ? `${t('input.cancelUpload')} ${file.name}` : `Remove ${file.name}`}
       >
         <XIcon className="h-3 w-3" aria-hidden />

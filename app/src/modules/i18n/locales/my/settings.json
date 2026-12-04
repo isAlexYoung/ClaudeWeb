@@ -1,0 +1,1120 @@
+{
+  "title": "ဆက်တင်များ",
+  "tabs": {
+    "account": "အကောင့်",
+    "permissions": "ခွင့်ပြုချက်များ",
+    "mcpServers": "MCP ဆာဗာများ",
+    "skills": "Skills",
+    "appearance": "အသွင်အပြင်"
+  },
+  "account": {
+    "title": "အကောင့်",
+    "language": "ဘာသာစကား",
+    "languageLabel": "ပြသမည့် ဘာသာစကား",
+    "languageDescription": "မျက်နှာပြင်အတွက် နှစ်သက်ရာ ဘာသာစကားကို ရွေးပါ",
+    "username": "အသုံးပြုသူအမည်",
+    "email": "အီးမေးလ်",
+    "profile": "ပရိုဖိုင်",
+    "changePassword": "စကားဝှက် ပြောင်းရန်"
+  },
+  "mcp": {
+    "title": "MCP ဆာဗာများ",
+    "addServer": "ဆာဗာ ထည့်ရန်",
+    "editServer": "ဆာဗာ ပြင်ရန်",
+    "deleteServer": "ဆာဗာ ဖျက်ရန်",
+    "serverName": "ဆာဗာ အမည်",
+    "serverType": "ဆာဗာ အမျိုးအစား",
+    "config": "ဖွဲ့စည်းပုံ",
+    "testConnection": "ချိတ်ဆက်မှု စမ်းသပ်ရန်",
+    "status": "အခြေအနေ",
+    "connected": "ချိတ်ဆက်ထားသည်",
+    "disconnected": "ချိတ်ဆက်မှု ပြတ်နေသည်",
+    "scope": {
+      "label": "နယ်ပယ်",
+      "user": "အသုံးပြုသူ",
+      "project": "ပရောဂျက်"
+    }
+  },
+  "appearance": {
+    "title": "အသွင်အပြင်",
+    "theme": "အပြင်အဆင်",
+    "codeEditor": "ကုဒ် Editor",
+    "editorTheme": "Editor အပြင်အဆင်",
+    "wordWrap": "စာကြောင်း အလိုအလျောက်ခေါက်ခြင်း",
+    "showMinimap": "Minimap ပြရန်",
+    "lineNumbers": "စာကြောင်းနံပါတ်များ",
+    "fontSize": "ဖောင့်အရွယ်အစား"
+  },
+  "actions": {
+    "saveChanges": "ပြောင်းလဲမှုများ သိမ်းရန်",
+    "resetToDefaults": "မူလအတိုင်း ပြန်ထားရန်",
+    "cancelChanges": "ပြောင်းလဲမှုများ ပယ်ဖျက်ရန်"
+  },
+  "quickSettings": {
+    "title": "အမြန် ဆက်တင်များ",
+    "sections": {
+      "appearance": "အသွင်အပြင်",
+      "toolDisplay": "Tool ပြသမှု",
+      "inputSettings": "ထည့်သွင်းမှု ဆက်တင်များ"
+    },
+    "darkMode": "အမှောင် မုဒ်",
+    "showRawParameters": "မူရင်း parameter များ ပြရန်",
+    "showThinking": "စဉ်းစားမှုကို ပြရန်",
+    "sendByCtrlEnter": "Ctrl+Enter ဖြင့် ပို့ရန်",
+    "sendByCtrlEnterDescription": "ဖွင့်ထားလျှင် Enter တစ်ခုတည်းအစား Ctrl+Enter နှိပ်မှ မက်ဆေ့ချ် ပို့မည်။ IME အသုံးပြုသူများ မတော်တဆ ပို့မိခြင်းကို ရှောင်ရန် အသုံးဝင်သည်။",
+    "dragHandle": {
+      "dragging": "လက်ကိုင်ကို ဆွဲနေသည်",
+      "closePanel": "ဆက်တင် panel ကို ပိတ်ရန်",
+      "openPanel": "ဆက်တင် panel ကို ဖွင့်ရန်",
+      "draggingStatus": "ဆွဲနေသည်...",
+      "toggleAndMove": "ဖွင့်/ပိတ်ရန် နှိပ်ပါ၊ ရွှေ့ရန် ဆွဲပါ"
+    },
+    "tabs": {
+      "settings": "ဆက်တင်များ",
+      "commands": "အမိန့်များ"
+    },
+    "pin": "Panel ကို ဖွင့်လျက် ပင်ထိုးရန်",
+    "unpin": "Panel ပင်ဖြုတ်ရန်",
+    "close": "Panel ပိတ်ရန်",
+    "commands": {
+      "searchPlaceholder": "အမိန့်များ ရှာရန်…",
+      "noProject": "အမိန့်များကို ကြည့်ရန် ပရောဂျက်တစ်ခု ရွေးပါ။",
+      "loading": "အမိန့်များကို ဖွင့်နေသည်…",
+      "empty": "ဤပရောဂျက်အတွက် အမိန့် မရှိပါ။",
+      "noMatches": "ရှာဖွေမှုနှင့် ကိုက်ညီသော အမိန့် မရှိပါ။",
+      "loadError": "အမိန့်များကို ဖွင့်၍ မရပါ။",
+      "groups": {
+        "builtIn": "မူလပါဝင်",
+        "custom": "စိတ်ကြိုက်",
+        "skills": "Skills"
+      },
+      "insertTitle": "{{command}} ကို ချတ်ထဲ ထည့်ရန်"
+    }
+  },
+  "terminalShortcuts": {
+    "title": "Terminal ဖြတ်လမ်းများ",
+    "sectionKeys": "ခလုတ်များ",
+    "sectionNavigation": "လမ်းညွှန်",
+    "escape": "Esc",
+    "tab": "Tab",
+    "shiftTab": "Shift+Tab",
+    "arrowUp": "အပေါ်မြှား",
+    "arrowDown": "အောက်မြှား",
+    "scrollDown": "အောက်သို့ ရွှေ့ရန်",
+    "handle": {
+      "closePanel": "ဖြတ်လမ်း panel ကို ပိတ်ရန်",
+      "openPanel": "ဖြတ်လမ်း panel ကို ဖွင့်ရန်"
+    }
+  },
+  "mainTabs": {
+    "label": "ဆက်တင်များ",
+    "agents": "အကောင့်",
+    "appearance": "အသွင်အပြင်",
+    "usage": "အသုံးပြုမှု",
+    "yourClaude": "သင့် Claude",
+    "apiTokens": "API နှင့် Token များ",
+    "tasks": "လုပ်ငန်းများနှင့် ဆက်ရှင်များ",
+    "notifications": "အသိပေးချက်များ",
+    "plugins": "ပလပ်ဂင်များ",
+    "backup": "အရန်သိမ်းခြင်းနှင့် ပြန်ယူခြင်း",
+    "about": "အကြောင်း"
+  },
+  "notifications": {
+    "title": "အသိပေးချက်များ",
+    "description": "မည်သည့် အသိပေးချက် ဖြစ်ရပ်များကို လက်ခံမည်ကို ထိန်းချုပ်ပါ။",
+    "webPush": {
+      "title": "ဤဘရောက်ဇာသို့ အသိပေးရန်",
+      "enable": "အသိပေးချက်များ ဖွင့်ရန်",
+      "disable": "အသိပေးချက်များ ပိတ်ရန်",
+      "enabled": "ဤဘရောက်ဇာအတွက် အသိပေးချက်များ ဖွင့်ထားသည်",
+      "loading": "အပ်ဒိတ်လုပ်နေသည်...",
+      "unsupported": "ဤဘရောက်ဇာ သို့မဟုတ် ဤလိပ်စာတွင် Push အသိပေးချက်များ မရနိုင်ပါ။ HTTPS သို့မဟုတ် localhost ကို သုံးပါ။",
+      "denied": "Push အသိပေးချက်များကို ပိတ်ဆို့ထားသည်။ ဘရောက်ဇာ ဆက်တင်တွင် ခွင့်ပြုပါ။",
+      "failed": "အသိပေးချက်များကို အပ်ဒိတ်လုပ်၍ မရပါ: {{message}}",
+      "missingKey": "ဆာဗာတွင် push key သတ်မှတ်မထားပါ။",
+      "unsubscribeFailed": "ဘရောက်ဇာက စာရင်းပေးသွင်းမှုကို ဖျက်၍ မရပါ။ ထပ်စမ်းပါ။"
+    },
+    "desktop": {
+      "title": "ဤ desktop app သို့ အသိပေးရန်",
+      "enable": "အသိပေးချက်များ ဖွင့်ရန်",
+      "disable": "အသိပေးချက်များ ပိတ်ရန်",
+      "enabled": "ဤ desktop app အတွက် အသိပေးချက်များ ဖွင့်ထားသည်",
+      "unsupported": "ဤစနစ်တွင် desktop အသိပေးချက်များကို မပံ့ပိုးပါ။"
+    },
+    "sound": {
+      "title": "အသံ",
+      "description": "ချတ် လုပ်ဆောင်မှု ပြီးဆုံးချိန် သို့မဟုတ် tool ခွင့်ပြုချက် လိုအပ်ချိန်တွင် အသံတို တစ်ခု မြည်စေရန်။",
+      "enabled": "ဖွင့်ထားသည်",
+      "test": "အသံ စမ်းရန်"
+    },
+    "events": {
+      "title": "ဖြစ်ရပ် အမျိုးအစားများ",
+      "actionRequired": "လုပ်ဆောင်ရန် လိုအပ်သည်",
+      "stop": "လုပ်ဆောင်မှု ရပ်သွားသည်",
+      "error": "လုပ်ဆောင်မှု မအောင်မြင်ပါ"
+    }
+  },
+  "appearanceSettings": {
+    "claudeDesktop": {
+      "label": "ClaudeDesktop ပြရန်",
+      "ready": "workspace toolbar တွင် ClaudeDesktop အိုင်ကွန်ကို ပြရန်။",
+      "checking": "ဆာဗာတွင် ClaudeDesktop ကို စစ်ဆေးနေသည်…",
+      "notInstalled": "ClaudeDesktop ကို ထည့်သွင်းမထားပါ။ ဆာဗာပေါ်တွင် root အဖြစ် claudeweb download-claudedesktop ကို run ပါ။",
+      "notReady": "ClaudeDesktop ကို ထည့်သွင်းထားသော်လည်း ၎င်း၏ display dependency များ ပျောက်နေသည်။ ပြင်ဆင်ရန် root အဖြစ် claudeweb download-claudedesktop ကို run ပါ။",
+      "checkFailed": "ClaudeDesktop ထည့်သွင်းမှုကို စစ်ဆေး၍ မရပါ။"
+    },
+    "darkMode": {
+      "label": "အမှောင် မုဒ်",
+      "description": "အလင်း နှင့် အမှောင် အပြင်အဆင်ကြား ပြောင်းရန်"
+    },
+    "theme": {
+      "label": "အပြင်အဆင်",
+      "description": "အလင်း သို့မဟုတ် အမှောင် အသွင်ကို ရွေးပါ၊ သို့မဟုတ် သင့် operating system အတိုင်း လိုက်ပါ",
+      "light": "အလင်း",
+      "dark": "အမှောင်",
+      "system": "စနစ်၏ အသွင်အပြင်အတိုင်း လိုက်ရန်"
+    },
+    "projectSorting": {
+      "label": "ပရောဂျက် စီစဉ်ပုံ",
+      "description": "ဘေးဘားတွင် ပရောဂျက်များကို စီစဉ်ပုံ",
+      "alphabetical": "အက္ခရာစဉ်",
+      "recentActivity": "မကြာသေးမီ လှုပ်ရှားမှု"
+    },
+    "codeEditor": {
+      "title": "ကုဒ် Editor",
+      "theme": {
+        "label": "Editor အပြင်အဆင်",
+        "description": "ကုဒ် editor အတွက် မူလ အပြင်အဆင်"
+      },
+      "wordWrap": {
+        "label": "စာကြောင်း အလိုအလျောက်ခေါက်ခြင်း",
+        "description": "editor တွင် စာကြောင်း အလိုအလျောက်ခေါက်ခြင်းကို မူလအတိုင်း ဖွင့်ထားရန်"
+      },
+      "showMinimap": {
+        "label": "Minimap ပြရန်",
+        "description": "diff မြင်ကွင်းတွင် လွယ်ကူစွာ သွားလာနိုင်ရန် minimap ပြရန်"
+      },
+      "lineNumbers": {
+        "label": "စာကြောင်းနံပါတ်များ ပြရန်",
+        "description": "editor တွင် စာကြောင်းနံပါတ်များ ပြရန်"
+      },
+      "fontSize": {
+        "label": "ဖောင့်အရွယ်အစား",
+        "description": "Editor ဖောင့်အရွယ်အစား (pixel)"
+      }
+    },
+    "fonts": {
+      "title": "ဖောင့်များ",
+      "pluginGroup": "ပလပ်ဂင် ဖောင့်များ",
+      "ui": {
+        "label": "မျက်နှာပြင် ဖောင့်",
+        "description": "တရုတ်စာသားသည် စနစ်ဖောင့်ကို အမြဲ သုံးသည်။",
+        "inter": "Inter",
+        "system": "စနစ် ဖောင့်"
+      },
+      "chat": {
+        "label": "အဖြေ ဖောင့်",
+        "description": "Claude ၏ အဖြေများအတွက် သုံးသည်။ တရုတ်စာသားသည် စနစ်ဖောင့်ကို အမြဲ သုံးသည်။",
+        "serif": "Serif (Source Serif 4)",
+        "sans": "Sans serif (Inter)",
+        "system": "စနစ် ဖောင့်"
+      }
+    },
+    "reading": {
+      "title": "ဖတ်ရှုခြင်း",
+      "textSize": "စာလုံးအရွယ်အစား",
+      "lineSpacing": "စာကြောင်းကြား အကွာအဝေး",
+      "width": "စကားဝိုင်း မှတ်တမ်း အကျယ်",
+      "options": {
+        "small": "သေး",
+        "medium": "အလယ်အလတ်",
+        "large": "ကြီး",
+        "compact": "ကျစ်လစ်",
+        "standard": "စံ",
+        "relaxed": "ချောင်ချောင်",
+        "narrow": "ကျဉ်း",
+        "wide": "ကျယ်",
+        "auto": "ပင်မ ချတ်ထက် တစ်ဆင့် သေးသည်"
+      },
+      "sideChatTextSize": "ဘေး ချတ် စာလုံးအရွယ်အစား"
+    },
+    "transcriptView": {
+      "label": "မူလ မှတ်တမ်း မြင်ကွင်း",
+      "normal": "ပုံမှန်",
+      "thinking": "စဉ်းစားမှု",
+      "verbose": "အသေးစိတ်",
+      "normalDescription": "အဖြေများနှင့် tool အဆင့်များ၊ Claude ၏ စဉ်းစားမှုကို ဖျောက်ထားသည်။",
+      "thinkingDescription": "Claude ၏ စဉ်းစားမှုကိုပါ ပြသည်။",
+      "verboseDescription": "စဉ်းစားမှုနှင့် tool ခေါ်ဆိုမှုတိုင်း၏ မူရင်း parameter များကိုပါ ပြသည်။"
+    },
+    "clawd": {
+      "title": "Clawd",
+      "onHome": {
+        "label": "စကားဝိုင်းအသစ်များတွင် ပြရန်",
+        "description": "Chat သို့မဟုတ် Code စကားဝိုင်းအသစ်တွင် Clawd က နှုတ်ဆက်သည် သို့မဟုတ် အားလပ်ရက်ကို အမှတ်ရစေသည်။ အကြံပြုချက်ကို မက်ဆေ့ချ်အကွက်ထဲ ထည့်ရန် ၎င်း၏ bubble ကို နှိပ်ပါ။"
+      },
+      "aboveComposer": {
+        "label": "မက်ဆေ့ချ်အကွက် အပေါ်တွင် ပြရန်",
+        "description": "Claude လုပ်နေသည့်အရာကို Clawd က သရုပ်ဆောင်ပြသည်- စဉ်းစားခြင်း၊ ကုဒ်ရေးခြင်း၊ အမိန့် run ခြင်း၊ သင့်ခွင့်ပြုချက်ကို စောင့်ခြင်း၊ ပြီးဆုံးလျှင် ဂုဏ်ပြုခြင်း။"
+      },
+      "doubleClick": {
+        "label": "ပြောင်းရန် နှစ်ချက်နှိပ်ပါ",
+        "description": "အခြေအနေတူ အခြား animation အတွက် Clawd ကို နှစ်ချက်နှိပ်ပါ (သို့မဟုတ် နှစ်ချက်တို့ပါ)။"
+      },
+      "festivals": {
+        "label": "အားလပ်ရက် နှုတ်ခွန်းဆက်စကား",
+        "description": "တရုတ် နှင့် အနောက်တိုင်း အားလပ်ရက်များတွင် စကားဝိုင်းအသစ်ရှိ Clawd က ထိုနေ့အတွက် နှုတ်ဆက်သည်။"
+      },
+      "still": {
+        "label": "ငြိမ်သောပုံ",
+        "description": "animation အစား ငြိမ်သောပုံကို ပြရန်။ စနစ်၏ reduce-motion ဆက်တင် ဖွင့်ထားလျှင်လည်း Clawd ငြိမ်နေမည်။"
+      }
+    }
+  },
+  "mcpForm": {
+    "title": {
+      "add": "MCP ဆာဗာ ထည့်ရန်",
+      "edit": "MCP ဆာဗာ ပြင်ရန်"
+    },
+    "importMode": {
+      "form": "ဖောင်ဖြင့် ထည့်ရန်",
+      "json": "JSON တင်သွင်းရန်"
+    },
+    "scope": {
+      "label": "နယ်ပယ်",
+      "userGlobal": "အသုံးပြုသူ (Global)",
+      "projectLocal": "ပရောဂျက် (Local)",
+      "userDescription": "အသုံးပြုသူ နယ်ပယ်- သင့်စက်ပေါ်ရှိ ပရောဂျက်အားလုံးတွင် သုံးနိုင်သည်",
+      "projectDescription": "Local နယ်ပယ်- ရွေးထားသော ပရောဂျက်တွင်သာ သုံးနိုင်သည်",
+      "cannotChange": "ရှိပြီးသား ဆာဗာကို ပြင်နေစဉ် နယ်ပယ်ကို ပြောင်း၍ မရပါ"
+    },
+    "fields": {
+      "serverName": "ဆာဗာ အမည်",
+      "transportType": "Transport အမျိုးအစား",
+      "command": "အမိန့်",
+      "arguments": "Argument များ (တစ်ကြောင်းလျှင် တစ်ခု)",
+      "jsonConfig": "JSON ဖွဲ့စည်းပုံ",
+      "url": "URL",
+      "envVars": "Environment variable များ (KEY=value၊ တစ်ကြောင်းလျှင် တစ်ခု)",
+      "headers": "Header များ (KEY=value၊ တစ်ကြောင်းလျှင် တစ်ခု)",
+      "selectProject": "ပရောဂျက်တစ်ခု ရွေးပါ..."
+    },
+    "placeholders": {
+      "serverName": "my-server"
+    },
+    "validation": {
+      "missingType": "လိုအပ်သော အကွက် ပျောက်နေသည်: type",
+      "stdioRequiresCommand": "stdio အမျိုးအစားတွင် command အကွက် လိုအပ်သည်",
+      "httpRequiresUrl": "{{type}} အမျိုးအစားတွင် url အကွက် လိုအပ်သည်",
+      "invalidJson": "JSON ဖော်မတ် မမှန်ကန်ပါ",
+      "jsonHelp": "သင့် MCP ဆာဗာ ဖွဲ့စည်းပုံကို JSON ဖော်မတ်ဖြင့် ကူးထည့်ပါ။ ဥပမာ ဖော်မတ်များ:",
+      "jsonExampleStdio": "• stdio: {\"type\":\"stdio\",\"command\":\"npx\",\"args\":[\"@upstash/context7-mcp\"]}",
+      "jsonExampleHttp": "• http/sse: {\"type\":\"http\",\"url\":\"https://api.example.com/mcp\"}"
+    },
+    "configDetails": "ဖွဲ့စည်းပုံ အသေးစိတ် ({{configFile}} မှ)",
+    "projectPath": "လမ်းကြောင်း: {{path}}",
+    "actions": {
+      "cancel": "မလုပ်တော့ပါ",
+      "saving": "သိမ်းနေသည်...",
+      "addServer": "ဆာဗာ ထည့်ရန်",
+      "updateServer": "ဆာဗာ အပ်ဒိတ်လုပ်ရန်"
+    },
+    "scopes": {
+      "userGlobal": "အသုံးပြုသူ (Global)",
+      "userAllProviders": "အသုံးပြုသူ (Provider အားလုံး)",
+      "local": "Claude Local",
+      "project": "ပရောဂျက်",
+      "projectAllProviders": "ပရောဂျက် (Provider အားလုံး)",
+      "userGlobalDesc": "သင့်စက်ပေါ်ရှိ ပရောဂျက်အားလုံးတွင် သုံးနိုင်သည်",
+      "userAllProvidersDesc": "provider တစ်ခုစီ၏ အသုံးပြုသူ config သို့ ရေးပြီး ဤစက်ပေါ်ရှိ ပရောဂျက်အားလုံးတွင် သုံးနိုင်သည်",
+      "localDesc": "ရွေးထားသော ပရောဂျက်အတွက် Claude အသုံးပြုသူ ဆက်တင်တွင် သိမ်းသည်",
+      "projectDesc": "ရွေးထားသော ပရောဂျက် workspace တွင် သိမ်းသည်",
+      "projectAllProvidersDesc": "provider တိုင်းအတွက် ရွေးထားသော ပရောဂျက် workspace သို့ ရေးသည်"
+    },
+    "unsupportedTransport": "MCP ဆာဗာ ထည့်ခြင်းသည် provider အားလုံးတွင် stdio နှင့် http ကိုသာ ပံ့ပိုးသည်၊ {{transport}} ကို မပံ့ပိုးပါ။",
+    "addToProvider": "{{provider}} သို့ {{action}}",
+    "workingDirectory": "အလုပ်လုပ်သည့် ဖိုင်တွဲ",
+    "envVarNames": "Environment variable အမည်များ",
+    "bearerTokenEnvVar": "Bearer Token environment variable"
+  },
+  "saveStatus": {
+    "success": "ဆက်တင်များ သိမ်းပြီးပါပြီ!",
+    "error": "ဆက်တင်များကို သိမ်း၍ မရပါ",
+    "saving": "သိမ်းနေသည်..."
+  },
+  "footerActions": {
+    "save": "ဆက်တင်များ သိမ်းရန်",
+    "cancel": "မလုပ်တော့ပါ"
+  },
+  "apiKeys": {
+    "title": "API Key များ",
+    "description": "အခြား application များမှ ပြင်ပ API ကို အသုံးပြုရန် API key များ ဖန်တီးပါ။",
+    "newKey": {
+      "alertTitle": "⚠️ သင့် API Key ကို သိမ်းထားပါ",
+      "alertMessage": "ဤ key ကို ယခုတစ်ကြိမ်သာ မြင်ရမည်။ လုံခြုံစွာ သိမ်းထားပါ။",
+      "iveSavedIt": "သိမ်းပြီးပါပြီ"
+    },
+    "form": {
+      "placeholder": "API Key အမည် (ဥပမာ Production Server)",
+      "createButton": "ဖန်တီးရန်",
+      "cancelButton": "မလုပ်တော့ပါ"
+    },
+    "newButton": "API Key အသစ်",
+    "empty": "API key မဖန်တီးရသေးပါ။",
+    "list": {
+      "created": "ဖန်တီးချိန်:",
+      "lastUsed": "နောက်ဆုံး သုံးချိန်:"
+    },
+    "confirmDelete": "ဤ API key ကို ဖျက်ရန် သေချာပါသလား။",
+    "status": {
+      "active": "အသက်ဝင်",
+      "inactive": "အသက်မဝင်"
+    },
+    "github": {
+      "title": "GitHub Token များ",
+      "description": "ပြင်ပ API မှတစ်ဆင့် private repository များကို clone လုပ်ရန် GitHub Personal Access Token များ ထည့်ပါ။",
+      "descriptionAlt": "private repository များကို clone လုပ်ရန် GitHub Personal Access Token များ ထည့်ပါ။ token များကို မသိမ်းဘဲ API request များတွင် တိုက်ရိုက် ပေးပို့နိုင်သည်။",
+      "addButton": "Token ထည့်ရန်",
+      "form": {
+        "namePlaceholder": "Token အမည် (ဥပမာ Personal Repos)",
+        "tokenPlaceholder": "GitHub Personal Access Token (ghp_...)",
+        "descriptionPlaceholder": "ဖော်ပြချက် (ရွေးချယ်နိုင်)",
+        "addButton": "Token ထည့်ရန်",
+        "cancelButton": "မလုပ်တော့ပါ",
+        "howToCreate": "GitHub Personal Access Token ဖန်တီးနည်း →"
+      },
+      "empty": "GitHub token မထည့်ရသေးပါ။",
+      "added": "ထည့်ချိန်:",
+      "confirmDelete": "ဤ GitHub token ကို ဖျက်ရန် သေချာပါသလား။"
+    },
+    "apiDocsLink": "API စာရွက်စာတမ်း",
+    "documentation": {
+      "title": "ပြင်ပ API စာရွက်စာတမ်း",
+      "description": "သင့် application များမှ Claude/Cursor ဆက်ရှင်များကို စတင်ရန် ပြင်ပ API အသုံးပြုနည်းကို လေ့လာပါ။",
+      "viewLink": "API စာရွက်စာတမ်း ကြည့်ရန် →"
+    },
+    "loading": "ဖွင့်နေသည်...",
+    "version": {
+      "updateAvailable": "အပ်ဒိတ် ရနိုင်သည်: v{{version}}"
+    }
+  },
+  "tasks": {
+    "checking": "TaskMaster ထည့်သွင်းမှုကို စစ်ဆေးနေသည်...",
+    "notInstalled": {
+      "title": "TaskMaster AI CLI ကို ထည့်သွင်းမထားပါ",
+      "description": "လုပ်ငန်း စီမံခန့်ခွဲမှု လုပ်ဆောင်ချက်များကို သုံးရန် TaskMaster CLI လိုအပ်သည်။ စတင်ရန် ထည့်သွင်းပါ:",
+      "installCommand": "npm install -g task-master-ai",
+      "viewOnGitHub": "GitHub တွင် ကြည့်ရန်",
+      "afterInstallation": "ထည့်သွင်းပြီးနောက်:",
+      "steps": {
+        "restart": "ဤ application ကို ပြန်စတင်ပါ",
+        "autoAvailable": "TaskMaster လုပ်ဆောင်ချက်များ အလိုအလျောက် ရရှိလာမည်",
+        "initCommand": "သင့်ပရောဂျက် ဖိုင်တွဲတွင် task-master init ကို သုံးပါ"
+      }
+    },
+    "settings": {
+      "enableLabel": "TaskMaster ပေါင်းစပ်မှုကို ဖွင့်ရန်",
+      "enableDescription": "မျက်နှာပြင်တစ်ခုလုံးတွင် TaskMaster လုပ်ငန်းများ၊ banner များနှင့် ဘေးဘား အညွှန်းများကို ပြရန်"
+    },
+    "sectionTitle": "လုပ်ငန်းများ",
+    "autoArchive": {
+      "label": "အသုံးမပြုသော ဆက်ရှင်များကို မှတ်တမ်းတိုက်သို့ ပို့ရန်",
+      "description": "ဤကာလအတွင်း လှုပ်ရှားမှုအသစ် မရှိသော ဆက်ရှင်များကို အောက်ပါ မှတ်တမ်းတိုက်သို့ ရွှေ့မည်။ လုပ်ဆောင်နေသော၊ ပင်ထိုးထားသော ဆက်ရှင်များနှင့် အချိန်ဇယားဆွဲထားသော မက်ဆေ့ချ် စောင့်နေသည့် ဆက်ရှင်များကို ထားရှိမည်။ တစ်နာရီတစ်ကြိမ် စစ်ဆေးသည်။",
+      "never": "ဘယ်တော့မှ",
+      "days_other": "{{count}} ရက် ကြာပြီးနောက်"
+    },
+    "changeSummary": {
+      "label": "ပြောင်းလဲမှု အနှစ်ချုပ် ကတ်",
+      "description": "ဖိုင်များကို ပြင်ဆင်ခဲ့သော အလှည့်တစ်ခုပြီးနောက် မည်သည့်ဖိုင်များ စာကြောင်းမည်မျှ ပြောင်းသွားသည်ကို ပြရန်။ ညာဘက် panel တွင် ပြောင်းလဲမှုများ ကြည့်ရန် ဖိုင်ကို နှိပ်ပါ။"
+    }
+  },
+  "agents": {
+    "authStatus": {
+      "checking": "စစ်ဆေးနေသည်...",
+      "connected": "ချိတ်ဆက်ထားသည်",
+      "notConnected": "ချိတ်ဆက်မထားပါ",
+      "disconnected": "ချိတ်ဆက်မှု ပြတ်နေသည်",
+      "checkingAuth": "အထောက်အထားစိစစ်မှု အခြေအနေကို စစ်ဆေးနေသည်...",
+      "loggedInAs": "{{email}} အဖြစ် ဝင်ရောက်ထားသည်",
+      "authenticatedUser": "အထောက်အထား စိစစ်ပြီး အသုံးပြုသူ",
+      "loginInTerminal": "ဝင်ရောက်မထားပါ။ terminal မှ ဝင်ရောက်ပါ။"
+    },
+    "account": {
+      "claude": {
+        "description": "Anthropic Claude AI လက်ထောက်"
+      },
+      "cursor": {
+        "description": "Cursor AI စွမ်းအားသုံး ကုဒ် editor"
+      },
+      "codex": {
+        "description": "OpenAI Codex AI လက်ထောက်"
+      },
+      "opencode": {
+        "description": "OpenCode CLI လက်ထောက်"
+      }
+    },
+    "connectionStatus": "ချိတ်ဆက်မှု အခြေအနေ",
+    "cli": {
+      "title": "CLI ဗားရှင်း",
+      "checking": "ဗားရှင်းကို စစ်ဆေးနေသည်…",
+      "installed": "ထည့်သွင်းထားသည်: v{{version}}",
+      "installedUnknown": "ထည့်သွင်းထားသည် (ဗားရှင်း မသိ)",
+      "versionUnavailable": "ဗားရှင်းကို ဖတ်၍ မရပါ",
+      "updateAvailable": "အပ်ဒိတ် ရနိုင်သည်: v{{version}}",
+      "upToDate": "နောက်ဆုံးဗားရှင်း ဖြစ်သည်",
+      "bundled": "ClaudeWeb နှင့်အတူ ပါဝင်လာပြီး ၎င်းနှင့်အတူ အပ်ဒိတ်လုပ်သည်။",
+      "platform": "hosting platform က စီမံသည်။",
+      "updateTo": "v{{version}} သို့ အပ်ဒိတ်လုပ်ရန်",
+      "runUpdater": "Updater ကို run ရန်",
+      "updating": "အပ်ဒိတ်လုပ်နေသည်…",
+      "updatingHint": "ဆာဗာပေါ်တွင် {{command}} ကို run နေသည်။ မိနစ်အနည်းငယ် ကြာနိုင်သည်။",
+      "runsCommand": "ဆာဗာပေါ်တွင် {{command}} ကို run သည်",
+      "output": "{{command}} ၏ output",
+      "result": {
+        "updated": "v{{version}} သို့ အပ်ဒိတ်လုပ်ပြီး။",
+        "alreadyUpToDate": "နောက်ဆုံးဗားရှင်း ဖြစ်ပြီးသား (v{{version}})။",
+        "unchanged": "Updater ပြီးဆုံးသော်လည်း ဗားရှင်းသည် v{{version}} အတိုင်း ရှိနေဆဲ။ အကြောင်းရင်းကို အောက်ပါ output တွင် ကြည့်ပါ။",
+        "unchangedUnknown": "Updater ပြီးဆုံးပြီ။ ၎င်း၏ output ကို အောက်တွင် ကြည့်ပါ။",
+        "permissionDenied": "ဆာဗာ၏ အသုံးပြုသူသည် ဤ CLI ထည့်သွင်းထားရာ နေရာတွင် ရေးခွင့် မရှိပါ။ ထိုထည့်သွင်းမှု၏ ပိုင်ရှင်အဖြစ် (ဥပမာ sudo ဖြင့်) ဆာဗာပေါ်တွင် {{command}} ကို run ပါ။",
+        "timedOut": "အပ်ဒိတ်သည် အချိန်မီ မပြီးသဖြင့် ရပ်လိုက်သည်။ ပြီးဆုံးစေရန် ဆာဗာပေါ်တွင် {{command}} ကို run ပါ။",
+        "failed": "အပ်ဒိတ် မအောင်မြင်ပါ (exit code {{exitCode}})။ ၎င်း၏ output ကို အောက်တွင် ကြည့်ပါ။",
+        "failedQuietly": "Updater က မအောင်မြင်ကြောင်း အစီရင်ခံသည်။ ၎င်း၏ output ကို အောက်တွင် ကြည့်ပါ။",
+        "notStarted": "Updater ကို စတင်၍ မရပါ။",
+        "busy": "ဤ agent သည် ဆက်ရှင်တစ်ခုတွင် အလုပ်လုပ်နေသည်။ ပြီးဆုံးသည်အထိ စောင့်ပါ သို့မဟုတ် ရပ်ပါ၊ ထို့နောက် အပ်ဒိတ်လုပ်ပါ။",
+        "requestFailed": "အပ်ဒိတ် မလုပ်ဆောင်ခဲ့ပါ: {{error}}",
+        "unconfirmed": "ဆာဗာမှ အဖြေ ပြန်မလာပါ ({{error}})။ အပ်ဒိတ် လုပ်ဆောင်သွားပြီး ဖြစ်နိုင်သည်၊ အထက်ပါ ဗားရှင်းသည် ဆာဗာ နောက်ဆုံး အစီရင်ခံခဲ့သော ဗားရှင်း ဖြစ်သည်။"
+      }
+    },
+    "subscriptionOverride": {
+      "title": "သင့် subscription ဝင်ရောက်မှုကို အသုံးမပြုပါ",
+      "description": "{{source}} တွင် {{variable}} ကို သတ်မှတ်ထားသောကြောင့် Claude Code သည် သင့် subscription ဝင်ရောက်မှုကို မသုံးဘဲ request တိုင်းကို ထို key သို့ သုံးသလောက်ပေးရသော API အသုံးပြုမှုအဖြစ် ငွေတောင်းခံသည်။",
+      "descriptionWithEmail": "{{source}} တွင် {{variable}} ကို သတ်မှတ်ထားသောကြောင့် Claude Code သည် သင့် subscription ဝင်ရောက်မှု ({{email}}) ကို မသုံးဘဲ request တိုင်းကို ထို key သို့ သုံးသလောက်ပေးရသော API အသုံးပြုမှုအဖြစ် ငွေတောင်းခံသည်။",
+      "source": {
+        "process_env": "ဆာဗာ environment",
+        "settings_file": "~/.claude/settings.json"
+      },
+      "fix": {
+        "process_env": "subscription ကို သုံးရန် ဆာဗာ စတင်သည့်နေရာ (.env၊ shell profile၊ service unit) တွင် {{variable}} ကို ဖယ်ရှားပြီး ဆာဗာကို ပြန်စတင်ပါ။",
+        "settings_file": "subscription ကို သုံးရန် ~/.claude/settings.json ၏ \"env\" အပိုင်းမှ {{variable}} ကို ဖယ်ရှားပါ။"
+      }
+    },
+    "error": "အမှား: {{error}}"
+  },
+  "permissions": {
+    "title": "ခွင့်ပြုချက် ဆက်တင်များ",
+    "skipSensitiveAccess": {
+      "label": "ကိုယ်ရေးလုံခြုံမှု အတည်ပြုချက်များကို ကျော်ရန်",
+      "description": "အပြန်အလှန် ဆက်ရှင်အားလုံးတွင် သက်ရောက်သည်။ ClaudeWeb သည် ကိုယ်ရေးလုံခြုံမှု စစ်ဆေးချက်ကို အလိုအလျောက် ကျော်ဖြတ်ပေးသည်။ ပုံမှန် tool ခွင့်ပြုချက် ဆက်တင်များ ဆက်လက် သက်ရောက်သည်။",
+      "loadError": "ကိုယ်ရေးလုံခြုံမှု အတည်ပြုချက် ဆက်တင်ကို ဖွင့်၍ မရပါ။ ထပ်စမ်းရန် ဆက်တင်များကို ပြန်ဖွင့်ပါ။",
+      "saveError": "ကိုယ်ရေးလုံခြုံမှု အတည်ပြုချက် ဆက်တင်ကို သိမ်း၍ မရပါ။ ထပ်စမ်းပါ။"
+    },
+    "skipPermissions": {
+      "label": "ခွင့်ပြုချက် မေးမြန်းမှုများကို ကျော်ရန် (သတိထား သုံးပါ)",
+      "globalScope": "နေရာတိုင်းတွင် သက်ရောက်သည်။",
+      "claudeDescription": "--dangerously-skip-permissions flag နှင့် တူညီသည်",
+      "cursorDescription": "Cursor CLI ရှိ -f flag နှင့် တူညီသည်"
+    },
+    "allowedTools": {
+      "title": "ခွင့်ပြုထားသော Tool များ",
+      "description": "ခွင့်ပြုချက် မမေးဘဲ အလိုအလျောက် ခွင့်ပြုသော tool များ",
+      "placeholder": "ဥပမာ \"Bash(git log:*)\" သို့မဟုတ် \"Write\"",
+      "quickAdd": "အသုံးများသော tool များကို အမြန်ထည့်ရန်:",
+      "empty": "ခွင့်ပြုထားသော tool မသတ်မှတ်ရသေးပါ"
+    },
+    "blockedTools": {
+      "title": "ပိတ်ဆို့ထားသော Tool များ",
+      "description": "ခွင့်ပြုချက် မမေးဘဲ အလိုအလျောက် ပိတ်ဆို့သော tool များ",
+      "placeholder": "ဥပမာ \"Bash(rm:*)\"",
+      "empty": "ပိတ်ဆို့ထားသော tool မသတ်မှတ်ရသေးပါ"
+    },
+    "settingsFiles": {
+      "title": "Claude ဆက်တင်ဖိုင်များမှ စည်းမျဉ်းများ",
+      "description": "ဤဖတ်ရန်သာ စည်းမျဉ်းများသည် Claude CLI ဆက်တင်ဖိုင်များမှ လာသည်။ သိမ်းထားပြီးသား tool စည်းမျဉ်းများ ဆက်လက် သက်ရောက်သည်၊ ဖိုင်အခြေပြု ခွင့်ပြုချက်များကို ၎င်းတို့၏ ဖိုင်များတွင် တိုက်ရိုက် ပြင်ပါ။",
+      "sources": {
+        "user": "သင့် ဆက်တင်များ",
+        "managed": "စီမံထားသော ဆက်တင်များ (စီမံခန့်ခွဲသူ)"
+      },
+      "groups": {
+        "allow": "ခွင့်ပြု",
+        "ask": "မေးရန်",
+        "deny": "ငြင်းပယ်"
+      },
+      "missing": "ဖိုင် မတွေ့ပါ၊ ထို့ကြောင့် စည်းမျဉ်း မထည့်ပါ။",
+      "invalid": "ဤဖိုင်ကို ဖတ်၍ မရပါ။ မှန်ကန်သော JSON ဖြစ်မဖြစ် စစ်ဆေးပါ။",
+      "empty": "ဤဖိုင်တွင် ခွင့်ပြုချက် စည်းမျဉ်း မရှိပါ။",
+      "loading": "စည်းမျဉ်းများကို ဖွင့်နေသည်…",
+      "loadFailed": "Claude ဆက်တင်ဖိုင်များမှ စည်းမျဉ်းများကို ဖွင့်၍ မရပါ။",
+      "projectNote": "ပရောဂျက်တစ်ခု၏ ကိုယ်ပိုင် .claude/settings.json နှင့် .claude/settings.local.json တို့သည် ထိုပရောဂျက်ရှိ ချတ်များတွင်လည်း သက်ရောက်သည်။ ဖိုင်တွဲကို ယုံကြည်ကြောင်း မသတ်မှတ်မချင်း Claude CLI သည် .claude/settings.json ရှိ allow စည်းမျဉ်းများကို လျစ်လျူရှုသည်- ထိုနေရာတွင် Claude Code ကို အပြန်အလှန်ပုံစံဖြင့် တစ်ကြိမ် run ပြီး trust dialog ကို လက်ခံပါ။"
+    },
+    "allowedCommands": {
+      "title": "ခွင့်ပြုထားသော Shell အမိန့်များ",
+      "description": "မမေးဘဲ အလိုအလျောက် ခွင့်ပြုသော shell အမိန့်များ",
+      "placeholder": "ဥပမာ \"Shell(ls)\" သို့မဟုတ် \"Shell(git status)\"",
+      "quickAdd": "အသုံးများသော အမိန့်များကို အမြန်ထည့်ရန်:",
+      "empty": "ခွင့်ပြုထားသော အမိန့် မသတ်မှတ်ရသေးပါ"
+    },
+    "blockedCommands": {
+      "title": "ပိတ်ဆို့ထားသော Shell အမိန့်များ",
+      "description": "အလိုအလျောက် ပိတ်ဆို့သော shell အမိန့်များ",
+      "placeholder": "ဥပမာ \"Shell(rm -rf)\" သို့မဟုတ် \"Shell(sudo)\"",
+      "empty": "ပိတ်ဆို့ထားသော အမိန့် မသတ်မှတ်ရသေးပါ"
+    },
+    "toolExamples": {
+      "title": "Tool ပုံစံ ဥပမာများ:",
+      "bashGitLog": "- git log အမိန့်အားလုံးကို ခွင့်ပြုရန်",
+      "bashGitDiff": "- git diff အမိန့်အားလုံးကို ခွင့်ပြုရန်",
+      "write": "- Write tool အသုံးပြုမှုအားလုံးကို ခွင့်ပြုရန်",
+      "bashRm": "- rm အမိန့်အားလုံးကို ပိတ်ဆို့ရန် (အန္တရာယ်ရှိ)"
+    },
+    "shellExamples": {
+      "title": "Shell အမိန့် ဥပမာများ:",
+      "ls": "- ls အမိန့်ကို ခွင့်ပြုရန်",
+      "gitStatus": "- git status ကို ခွင့်ပြုရန်",
+      "npmInstall": "- npm install ကို ခွင့်ပြုရန်",
+      "rmRf": "- recursive ဖျက်ခြင်းကို ပိတ်ဆို့ရန်"
+    },
+    "codex": {
+      "permissionMode": "ခွင့်ပြုချက် မုဒ်",
+      "description": "Codex က ဖိုင်ပြင်ဆင်မှုနှင့် အမိန့် လုပ်ဆောင်မှုကို ကိုင်တွယ်ပုံကို ထိန်းချုပ်သည်",
+      "modes": {
+        "default": {
+          "title": "မူလ",
+          "description": "workspace sandbox အတွင်း အမိန့်များကို run သည်။ ခွင့်ပြုချက် လိုအပ်ချိန်ကို Codex က ဆုံးဖြတ်သည်၊ ဤ non-interactive ပေါင်းစပ်မှုတွင် request များကို ခွင့်ပြု၍ မရပါ။"
+        },
+        "acceptEdits": {
+          "title": "ပြင်ဆင်မှုများ လက်ခံရန်",
+          "description": "အမိန့်အားလုံး workspace အတွင်း အလိုအလျောက် run သည်။ sandbox ဖြင့် လုပ်ဆောင်သော အပြည့်အဝ အလိုအလျောက် မုဒ်။"
+        },
+        "bypassPermissions": {
+          "title": "ခွင့်ပြုချက်များကို ကျော်ရန်",
+          "description": "ကန့်သတ်ချက်မရှိ စနစ်တစ်ခုလုံးကို အသုံးပြုခွင့်။ အမိန့်အားလုံး disk နှင့် ကွန်ရက်ကို အပြည့်အဝ အသုံးပြုခွင့်ဖြင့် အလိုအလျောက် run သည်။ သတိထား သုံးပါ။"
+        }
+      },
+      "technicalDetails": "နည်းပညာ အသေးစိတ်",
+      "technicalInfo": {
+        "default": "sandboxMode=workspace-write, approvalPolicy=on-request။ workspace sandbox အတွင်း အမိန့်များကို run သည်။ ခွင့်ပြုချက် လိုအပ်ချိန်ကို Codex က ဆုံးဖြတ်သည်၊ ဤ non-interactive ပေါင်းစပ်မှုတွင် request များကို ခွင့်ပြု၍ မရပါ။",
+        "acceptEdits": "sandboxMode=workspace-write, approvalPolicy=never။ အမိန့်အားလုံး ပရောဂျက် ဖိုင်တွဲအတွင်း အလိုအလျောက် လုပ်ဆောင်သည်။",
+        "bypassPermissions": "sandboxMode=danger-full-access, approvalPolicy=never။ စနစ်တစ်ခုလုံးကို အပြည့်အဝ အသုံးပြုခွင့်၊ ယုံကြည်ရသော ပတ်ဝန်းကျင်တွင်သာ သုံးပါ။",
+        "overrideNote": "ချတ် မျက်နှာပြင်ရှိ မုဒ်ခလုတ်ဖြင့် ဆက်ရှင်တစ်ခုချင်းအလိုက် ပြောင်းလဲနိုင်သည်။"
+      }
+    },
+    "actions": {
+      "add": "ထည့်ရန်"
+    }
+  },
+  "mcpServers": {
+    "title": "MCP ဆာဗာများ",
+    "description": {
+      "claude": "Model Context Protocol ဆာဗာများသည် Claude အား နောက်ထပ် tool များနှင့် ဒေတာရင်းမြစ်များ ပေးသည်",
+      "cursor": "Model Context Protocol ဆာဗာများသည် Cursor အား နောက်ထပ် tool များနှင့် ဒေတာရင်းမြစ်များ ပေးသည်",
+      "codex": "Model Context Protocol ဆာဗာများသည် Codex အား နောက်ထပ် tool များနှင့် ဒေတာရင်းမြစ်များ ပေးသည်",
+      "opencode": "Model Context Protocol ဆာဗာများသည် OpenCode အား နောက်ထပ် tool များနှင့် ဒေတာရင်းမြစ်များ ပေးသည်"
+    },
+    "addButton": "MCP ဆာဗာ ထည့်ရန်",
+    "empty": "MCP ဆာဗာ မသတ်မှတ်ရသေးပါ",
+    "serverType": "အမျိုးအစား",
+    "scope": {
+      "local": "local",
+      "user": "အသုံးပြုသူ"
+    },
+    "config": {
+      "command": "အမိန့်",
+      "url": "URL",
+      "args": "Argument များ",
+      "environment": "Environment"
+    },
+    "tools": {
+      "title": "Tool များ",
+      "count": "({{count}}):",
+      "more": "နောက်ထပ် +{{count}} ခု"
+    },
+    "actions": {
+      "edit": "ဆာဗာ ပြင်ရန်",
+      "delete": "ဆာဗာ ဖျက်ရန်"
+    },
+    "managed": {
+      "badge": "စီမံထားသည်",
+      "hint": "ClaudeWeb က စီမံသည်။"
+    },
+    "help": {
+      "title": "Codex MCP အကြောင်း",
+      "description": "Codex သည် stdio အခြေပြု MCP ဆာဗာများကို ပံ့ပိုးသည်။ နောက်ထပ် tool များနှင့် အရင်းအမြစ်များဖြင့် Codex ၏ စွမ်းရည်ကို တိုးချဲ့သော ဆာဗာများကို ထည့်နိုင်သည်။"
+    }
+  },
+  "pluginSettings": {
+    "title": "ပလပ်ဂင်များ",
+    "description": "စိတ်ကြိုက် ပလပ်ဂင်များဖြင့် မျက်နှာပြင်ကို တိုးချဲ့ပါ။ git မှ ထည့်သွင်းပါ သို့မဟုတ် ~/.claude-code-ui/plugins/ ထဲသို့ ဖိုင်တွဲတစ်ခု ထည့်ပါ",
+    "installPlaceholder": "https://github.com/user/my-plugin",
+    "installButton": "ထည့်သွင်းရန်",
+    "installing": "ထည့်သွင်းနေသည်…",
+    "securityWarning": "source code ကို သင် စစ်ဆေးပြီးသော သို့မဟုတ် ယုံကြည်ရသော ရေးသားသူများထံမှ ပလပ်ဂင်များကိုသာ ထည့်သွင်းပါ။",
+    "scanningPlugins": "ပလပ်ဂင်များကို စစ်ဆေးနေသည်…",
+    "noPluginsInstalled": "ထည့်သွင်းထားသော ပလပ်ဂင် မရှိပါ",
+    "pullLatest": "git မှ နောက်ဆုံးဗားရှင်းကို pull လုပ်ရန်",
+    "noGitRemote": "git remote မရှိပါ — အပ်ဒိတ် မရနိုင်ပါ",
+    "uninstallPlugin": "ပလပ်ဂင်ကို ဖြုတ်ရန်",
+    "confirmUninstall": "အတည်ပြုရန် ထပ်နှိပ်ပါ",
+    "confirmUninstallMessage": "{{name}} ကို ဖယ်ရှားမလား။ ပြန်ပြင်၍ မရပါ။",
+    "cancel": "မလုပ်တော့ပါ",
+    "remove": "ဖယ်ရှားရန်",
+    "updateFailed": "အပ်ဒိတ် မအောင်မြင်ပါ",
+    "installFailed": "ထည့်သွင်းမှု မအောင်မြင်ပါ",
+    "uninstallFailed": "ဖြုတ်ခြင်း မအောင်မြင်ပါ",
+    "toggleFailed": "ဖွင့်/ပိတ် မအောင်မြင်ပါ",
+    "enable": "ဖွင့်ရန်",
+    "disable": "ပိတ်ရန်",
+    "installAriaLabel": "ပလပ်ဂင် git repository URL",
+    "tab": "တက်ဘ်",
+    "runningStatus": "လုပ်ဆောင်နေသည်",
+    "customPlugins": "စိတ်ကြိုက် ပလပ်ဂင်များ",
+    "openPanel": "Panel ဖွင့်ရန်",
+    "enableToOpenPanel": "panel ကို ဖွင့်ရန် ပလပ်ဂင်ကို ဖွင့်ပါ",
+    "closePanel": "ပလပ်ဂင် panel ကို ပိတ်ရန်",
+    "loadingPanel": "ပလပ်ဂင် panel ကို ဖွင့်နေသည်…",
+    "panelLoadFailed": "ပလပ်ဂင် panel ကို ဖွင့်၍ မရပါ",
+    "noSettingsEntry": "ဤပလပ်ဂင်သည် mountSettings() panel ကို export မလုပ်ပါ။",
+    "unsavedPanelTitle": "မသိမ်းရသေးသော အစမ်းကြည့် ပြောင်းလဲမှုများ",
+    "unsavedPanelPrompt": "မသိမ်းရသေးသော အစမ်းကြည့် ပြောင်းလဲမှုများကို စွန့်ပစ်ပြီး ဤ panel ကို ပိတ်မလား။",
+    "keepEditing": "ဆက်ပြင်ရန်",
+    "discardAndClose": "စွန့်ပစ်ပြီး ပိတ်ရန်",
+    "activeBackgroundBadge": "လက်ရှိ နောက်ခံ",
+    "useAsBackground": "လက်ရှိ နောက်ခံအဖြစ် သုံးရန်",
+    "useAsBackgroundShort": "နောက်ခံ သုံးရန်",
+    "backgroundConflictMessage": "\"{{current}}\" သည် လက်ရှိ workspace နောက်ခံကို ပေးနေသည်။ နောက်ခံကို \"{{next}}\" သို့ ပြောင်းမလား။",
+    "switchBackground": "နောက်ခံ ပြောင်းရန်",
+    "incompatibleBadge": "မကိုက်ညီပါ",
+    "incompatible": "ဤ ClaudeWeb ဗားရှင်းနှင့် မကိုက်ညီပါ။",
+    "circuitOpenMessage": "ပလပ်ဂင် ဆာဗာ အကြိမ်ကြိမ် ပြန်စတင်နေသဖြင့် ခေတ္တ ရပ်ထားသည်။",
+    "bootBlockedMessage": "ယခင် စတင်ချိန် crash ဖြစ်ခဲ့သဖြင့် ကျော်ခဲ့သည်။ ထပ်စမ်းရန် ပြန်စတင်ရန် ကို နှိပ်ပါ။",
+    "retryRestart": "ပြန်စတင်ရန်",
+    "restartFailed": "ပြန်စတင်ခြင်း မအောင်မြင်ပါ",
+    "removePluginData": "သိမ်းထားသော ပလပ်ဂင် ဒေတာ (နောက်ခံပုံများနှင့် ဆက်တင်များ) ကိုပါ ဖျက်ရန်",
+    "safeModeBanner": "ပလပ်ဂင် Safe Mode ဖွင့်ထားသည် — ပြင်ပ ပလပ်ဂင်များကို ခေတ္တ ရပ်ထားသည်။",
+    "safeModeTabBlocked": "ပလပ်ဂင် Safe Mode ဖွင့်ထားသည်။ ဤတက်ဘ်ကို ဖွင့်ရန် ပလပ်ဂင်များကို ပြန်စပါ။",
+    "exitSafeMode": "ပလပ်ဂင်များကို ပြန်စရန်",
+    "fontsBadge": "ဖောင့်များ"
+  },
+  "skillsPage": {
+    "description": "local ဖိုင်များ၊ ဖိုင်တွဲအပြည့်အစုံနှင့် ပရောဂျက်အလိုက် နေရာများမှ {{provider}} skills များကို စီမံပါ။",
+    "searchPlaceholder": "Skills ရှာရန်...",
+    "searchAriaLabel": "Skills ရှာရန်",
+    "clearSearch": "Skill ရှာဖွေမှုကို ရှင်းရန်",
+    "addSkill": "Skill ထည့်ရန်",
+    "refresh": "ပြန်လည်ဆန်းသစ်ရန်",
+    "scanningProjectSkills": "ပရောဂျက် skills များကို စစ်ဆေးနေသည်...",
+    "addDialogTitle": "{{provider}} Skill ထည့်ရန်",
+    "addDialogDescription": "SKILL.md ဖိုင် သို့မဟုတ် skill ဖိုင်တွဲအပြည့်အစုံကို upload လုပ်ပါ။",
+    "closeDialog": "Skill ထည့်ရန် dialog ကို ပိတ်ရန်",
+    "savedSuccessfully": "Skills များ သိမ်းပြီးပါပြီ။",
+    "footerHint": "ဖိုင်တွဲ upload များသည် ရွေးထားသော ဖိုင်တွဲအမည်ကို ထိန်းထားသည်၊ သီးခြားဖိုင်များသည် `SKILL.md` ရှိ `name` ကို သုံးသည်။",
+    "installWithCount_other": "Skill {{count}} ခု ထည့်သွင်းရန်",
+    "installPlain": "Skill ထည့်သွင်းရန်",
+    "loading": "{{provider}} skills များကို ဖွင့်နေသည်…",
+    "emptyTitle": "Skill မတွေ့ရသေးပါ",
+    "emptyDescription": "အထက်တွင် global skill ထည့်ပါ သို့မဟုတ် သင့် workspace တွင် ပရောဂျက်သီးသန့် skill ဖိုင်တွဲများ ဖန်တီးပါ။",
+    "noMatchTitle": "ကိုက်ညီသော skill မရှိပါ",
+    "noMatchDescription": "အခြား အမိန့်၊ အမည်၊ နယ်ပယ်၊ ပရောဂျက် သို့မဟုတ် ရင်းမြစ် လမ်းကြောင်းဖြင့် စမ်းကြည့်ပါ။",
+    "count_other": "Skill {{count}} ခု",
+    "noDescription": "skill front matter တွင် ဖော်ပြချက် မပါပါ။",
+    "pluginBadge": "ပလပ်ဂင်: {{name}}",
+    "projectBadge": "ပရောဂျက်: {{name}}",
+    "source": "ရင်းမြစ်",
+    "upload": {
+      "dropTitle": "skill ဖိုင်တွဲ သို့မဟုတ် SKILL.md ကို ဤနေရာသို့ ဆွဲချပါ",
+      "dropHint": "ဖိုင်တွဲများတွင် script များ၊ ကိုးကားချက်များနှင့် asset များ ပါဝင်နိုင်သည်။",
+      "chooseFiles": "ဖိုင်များ ရွေးရန်",
+      "chooseFolder": "ဖိုင်တွဲ ရွေးရန်",
+      "readyToInstall": "ထည့်သွင်းရန် အသင့်",
+      "filesCount_other": "ဖိုင် {{count}} ခု",
+      "markdownFile": "Markdown ဖိုင်",
+      "removeFile": "{{name}} ကို ဖယ်ရှားရန်",
+      "hideInstallLocation": "ထည့်သွင်းမည့်နေရာကို ဖျောက်ရန်",
+      "whereToInstall": "မည်သည့်နေရာတွင် ထည့်သွင်းမည်နည်း။"
+    },
+    "errors": {
+      "tooManyFiles": "skill ဖိုင်တွဲတစ်ခုတွင် ဖိုင် အများဆုံး {{max}} ခု ပါဝင်နိုင်သည်။",
+      "tooLarge": "ရွေးထားသော skill ဖိုင်တွဲများ စုစုပေါင်း 30 MB ထက် သေးရမည်။",
+      "noSkillMd": "ရွေးထားသော ဖိုင်တွဲတွင် SKILL.md ဖိုင် မပါပါ။",
+      "couldNotReadSkillMd": "{{folder}} မှ SKILL.md ကို ဖတ်၍ မရပါ။",
+      "readFailed": "skill ဖိုင်တွဲကို ဖတ်၍ မရပါ",
+      "dropMarkdown": "markdown ဖိုင် တစ်ခု သို့မဟုတ် တစ်ခုထက်ပို သို့မဟုတ် SKILL.md ပါသော ဖိုင်တွဲကို ဆွဲချပါ။",
+      "addFirst": "markdown ဖိုင် တစ်ခု သို့မဟုတ် တစ်ခုထက်ပိုကို အရင် ထည့်ပါ။",
+      "importFailed": "skills များကို တင်သွင်း၍ မရပါ"
+    },
+    "scopes": {
+      "user": "အသုံးပြုသူ",
+      "plugin": "ပလပ်ဂင်",
+      "repo": "Repo",
+      "project": "ပရောဂျက်",
+      "admin": "စီမံခန့်ခွဲသူ",
+      "system": "စနစ်"
+    },
+    "link": {
+      "label": "လင့်ခ်မှ ထည့်ရန်",
+      "add": "ထည့်ရန်",
+      "hint": "public GitHub repository များ၊ skill ဖိုင်တွဲများနှင့် SKILL.md လင့်ခ်များကို ပံ့ပိုးသည်။"
+    }
+  },
+  "mcpServersAdd": {
+    "menuLabel": "MCP ဆာဗာ ထည့်ရန်",
+    "globalButtonLabel": "Global MCP ဆာဗာ ထည့်ရန်",
+    "providerButtonLabel": "{{provider}} MCP ဆာဗာ ထည့်ရန်",
+    "globalAddDescription": "Global MCP ဆာဗာ ထည့်ရန် သည် ဘုံ stdio သို့မဟုတ် HTTP ဆာဗာ တစ်ခုကို Claude၊ Cursor၊ Codex နှင့် OpenCode တို့သို့ ရေးသည်။",
+    "providerAddDescription": "{{button}} သည် {{provider}} ကိုသာ ပြောင်းလဲသည်။",
+    "globalModalDescription": "ဤ MCP ဆာဗာကို provider တိုင်း (Claude၊ Cursor၊ Codex နှင့် OpenCode) သို့ ထည့်သည်။ config တစ်ခုတည်းသည် provider အားလုံးတွင် အလုပ်လုပ်ရမည် ဖြစ်သောကြောင့် stdio နှင့် HTTP transport များကိုသာ ပံ့ပိုးသည်။",
+    "refreshingScopes": "ပရောဂျက် နယ်ပယ်များကို ပြန်လည်ဆန်းသစ်နေသည်...",
+    "loadingServers": "MCP ဆာဗာများကို ဖွင့်နေသည်...",
+    "configCwd": "Cwd",
+    "configEnvVars": "Env Vars"
+  },
+  "mcpServersAddErrors": {
+    "loadFailedProvider": "{{provider}} MCP ဆာဗာများကို ဖွင့်၍ မရပါ",
+    "deleteFailed": "MCP ဆာဗာကို ဖျက်၍ မရပါ",
+    "saveFailed": "MCP ဆာဗာကို သိမ်း၍ မရပါ",
+    "saveGlobalFailed": "MCP ဆာဗာကို provider အားလုံးသို့ သိမ်း၍ မရပါ",
+    "selectProjectRequired": "ပရောဂျက် နယ်ပယ် MCP ဆာဗာများအတွက် ပရောဂျက်တစ်ခု ရွေးပါ",
+    "globalScopeUnsupported": "MCP ဆာဗာ ထည့်ခြင်းသည် provider အားလုံးတွင် အသုံးပြုသူ သို့မဟုတ် ပရောဂျက် နယ်ပယ်ကိုသာ ပံ့ပိုးသည်။",
+    "globalAddFailed": "MCP ဆာဗာကို provider အားလုံးသို့ ထည့်၍ မရပါ။ {{details}}",
+    "deleteConfirm": "ဤ MCP ဆာဗာကို ဖျက်ရန် သေချာပါသလား။",
+    "unknownError": "အမည်မသိ အမှား"
+  },
+  "about": {
+    "devices": {
+      "title": "ဝင်ရောက်ထားသော စက်များ ({{count}}/{{max}})",
+      "description": "စက် အများဆုံး {{max}} လုံး တစ်ပြိုင်နက် ဝင်ရောက်နိုင်သည်။ ပင်မစက်သည် အကြာဆုံး ဝင်ရောက်ထားသော (သို့မဟုတ် နောက်ဆုံး လွှဲယူခဲ့သော) စက် ဖြစ်ပြီး ၎င်းတစ်လုံးသာ ClaudeWeb ကို အပ်ဒိတ်လုပ်နိုင်သည်။ ၎င်း ထွက်သွားလျှင် နောက်ထပ် အဟောင်းဆုံးစက်က နေရာယူသည်။",
+      "main": "ပင်မစက်",
+      "current": "ဤစက်",
+      "unknown": "စက်",
+      "kick": "ထွက်စေရန်",
+      "cancel": "မလုပ်တော့ပါ",
+      "confirm": "ဤစက်ကို ထွက်စေမလား။ ထပ်မံ ဝင်ရောက်ရန် စကားဝှက် လိုအပ်မည်။",
+      "confirmCmcp": "ဤစက်ကို ထွက်စေမလား။ ၎င်း၏ CMCP ချိတ်ဆက်မှုလည်း ပိတ်သွားမည်ဖြစ်ရာ ပြန်ချိတ်ဆက်သည်အထိ Claude သည် ထိုကွန်ပျူတာ၏ ဖိုင်များနှင့် tool များကို မသုံးနိုင်တော့ပါ။",
+      "kickFailed": "ထိုစက်ကို ထွက်စေ၍ မရပါ။ ထွက်သွားပြီး ဖြစ်နိုင်သည်။",
+      "justNow": "ယခုလေးတင်",
+      "minutesAgo": "{{count}} မိနစ်က",
+      "earlier": "အရင်က",
+      "via": {
+        "claudeweb": "Claude web",
+        "cmcp": "CMCP"
+      },
+      "notice": {
+        "title": "စက်အသစ် ဝင်ရောက်လာသည်: {{device}}",
+        "dismiss": "OK"
+      }
+    },
+    "licensed": "AGPL-3.0 လိုင်စင်ဖြင့် ထုတ်ဝေသည်",
+    "modifiedVersion": "ClaudeWeb သည် upstream commit 58a28e0 ကို အခြေခံထားသော CloudCLI UI (https://github.com/siteboon/claudecodeui) ၏ ပြုပြင်ထားသော ဗားရှင်း ဖြစ်သည်။ ၎င်းသည် မူရင်း CloudCLI UI မဟုတ်ပါ။",
+    "sourceChanges": "ClaudeWeb source ကို ကြည့်ရန်",
+    "title": "အကြောင်း",
+    "basedOn": "ClaudeWeb ကို open-source ပရောဂျက် CloudCLI UI (Claude Code UI) ပေါ်တွင် တည်ဆောက်ထားသည်။",
+    "githubLink": "GitHub ပေါ်ရှိ CloudCLI UI",
+    "update": {
+      "notification": "ClaudeWeb အပ်ဒိတ် ရနိုင်သည်",
+      "title": "ClaudeWeb ဗားရှင်း",
+      "installed": "ထည့်သွင်းထားသော ဗားရှင်း",
+      "builtOnServer": "ဤထည့်သွင်းမှုတွင် ဗားရှင်းမှတ်တမ်း မရှိပါ။",
+      "unknown": "မသိ",
+      "check": "အပ်ဒိတ်များ စစ်ဆေးရန်",
+      "upToDate": "ClaudeWeb သည် နောက်ဆုံးဗားရှင်း ဖြစ်သည်။",
+      "available": "ဗားရှင်း {{version}} ရနိုင်သည် (ဒေါင်းလုဒ် {{size}} MB)။",
+      "notCompatible": "ဗားရှင်း {{version}} ကို ဤဆာဗာတွင် ထည့်သွင်း၍ မရပါ။",
+      "install": "{{version}} သို့ အပ်ဒိတ်လုပ်ရန်",
+      "running_other": "ယခု စကားဝိုင်း {{count}} ခု လုပ်ဆောင်နေသည် (အချိန်ဇယား လုပ်ငန်းများ အပါအဝင်)၊ ပြန်စတင်ခြင်းက ၎င်းတို့ကို ရပ်စေမည်။ ပြီးဆုံးသည်အထိ စောင့်ပါ သို့မဟုတ် မည်သို့ပင်ဖြစ်စေ အပ်ဒိတ်လုပ်ပါ။",
+      "noneRunning": "ယခု လုပ်ဆောင်နေသော စကားဝိုင်း မရှိပါ။",
+      "confirm": "အပ်ဒိတ်လုပ်စဉ် ClaudeWeb ပြန်စတင်မည်ဖြစ်ရာ ယခု လုပ်ဆောင်နေသော စကားဝိုင်းများ ပြတ်တောက်သွားမည်။ သင့် စကားဝိုင်းမှတ်တမ်းနှင့် ဆက်တင်များကို ထိန်းသိမ်းထားမည်ဖြစ်ပြီး ဒေတာဘေ့စ်ကို အရင် အရန်သိမ်းမည်။",
+      "confirmButton": "ယခု {{version}} သို့ အပ်ဒိတ်လုပ်ရန်",
+      "cancel": "မလုပ်တော့ပါ",
+      "updated": "ClaudeWeb {{version}} ကို ထည့်သွင်းပြီးပါပြီ။ အသုံးပြုရန် စာမျက်နှာကို ပြန်ဖွင့်ပါ။",
+      "reload": "စာမျက်နှာ ပြန်ဖွင့်ရန်",
+      "progress": {
+        "queued": "{{version}} သို့ အပ်ဒိတ်ကို စတင်နေသည်…",
+        "checking": "ထုတ်ဝေမှုကို စစ်ဆေးနေသည်…",
+        "downloading": "{{version}} ကို ဒေါင်းလုဒ်လုပ်နေသည်…",
+        "installing": "{{version}} ကို ထည့်သွင်းနေသည်…",
+        "restarting": "ClaudeWeb ကို ပြန်စတင်နေသည်…",
+        "done": "အပ်ဒိတ် ပြီးဆုံးပြီ။ ပြန်ဖွင့်နေသည်…",
+        "reloading": "အပ်ဒိတ် ပြီးဆုံးပြီ။ ပြန်ဖွင့်နေသည်…",
+        "idle": "Updater ကို စောင့်နေသည်…",
+        "failed": "အပ်ဒိတ် မအောင်မြင်ပါ။"
+      },
+      "errors": {
+        "CLAUDEWEB_DISK_REQUIRED": "အပ်ဒိတ်အတွက် disk နေရာလွတ် မလုံလောက်ပါ။ နေရာလွတ်အချို့ ရှင်းပြီး ထပ်စမ်းပါ။",
+        "CLAUDEWEB_UPDATE_TOO_SOON": "ခုနကပင် အပ်ဒိတ် တောင်းဆိုခဲ့သည်။ နှစ်မိနစ် စောင့်ပြီး ထပ်စမ်းပါ။",
+        "CLAUDEWEB_UPDATE_RUNNING": "အပ်ဒိတ်တစ်ခု လုပ်ဆောင်နေပြီ ဖြစ်သည်။",
+        "CLAUDEWEB_START_FAILED_ROLLED_BACK": "ဗားရှင်းအသစ် မစတင်နိုင်သဖြင့် ယခင်ဗားရှင်းကို ပြန်စတင်ခဲ့သည်။ သင့်ဒေတာကို ထိန်းသိမ်းထားသည်။",
+        "CLAUDEWEB_DOWNLOAD_FAILED": "ဒေါင်းလုဒ် မအောင်မြင်ပါ။ ဆာဗာ၏ GitHub ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။",
+        "CLAUDEWEB_PLATFORM_INCOMPATIBLE": "ဤအပ်ဒိတ်သည် ဤဆာဗာ၏ စနစ်တွင် မလုပ်ဆောင်နိုင်ပါ။ လက်ရှိဗားရှင်း ဆက်လက် လုပ်ဆောင်နေပြီး သင့်ဒေတာကို ထိန်းသိမ်းထားသည်။",
+        "CLAUDEWEB_CATALOGUE_UNAVAILABLE": "ဗားရှင်းစာရင်းကို ဖွင့်၍ မရပါ။ နောက်မှ ထပ်စမ်းပါ။",
+        "CLAUDEWEB_UPDATER_UNAVAILABLE": "ClaudeWeb updater က တုံ့ပြန်မှု မရှိပါ။ နောက်မှ ထပ်စမ်းပါ။",
+        "other": "အပ်ဒိတ် မအောင်မြင်ပါ ({{code}})။",
+        "NOT_MAIN_DEVICE": "ပင်မစက်သာ ClaudeWeb ကို အပ်ဒိတ်လုပ်နိုင်သည်။ အောက်ပါ ဝင်ရောက်ထားသော စက်များ ကို ကြည့်ပါ။"
+      }
+    },
+    "openRepository": "Repository ဖွင့်ရန်"
+  },
+  "workspaceThemes": {
+    "system": "စနစ်အတိုင်း",
+    "warm": "နွေးထွေးသော အဖြူ",
+    "light": "မီးခိုးဖျော့",
+    "dark": "အမှောင်"
+  },
+  "chatMcp": {
+    "label": "Chat မုဒ်တွင် MCP",
+    "description": "မူလအားဖြင့် ပိတ်ထားသည်။ ပရောဂျက် စကားဝိုင်းများသည် ၎င်းတို့၏ ပရောဂျက် ဖွဲ့စည်းပုံကို ဆက်ထားသည်။"
+  },
+  "profile": {
+    "title": "ပရိုဖိုင်",
+    "description": "ဤမျက်နှာပြင်၏ ဘယ်ဘက်အောက်ထောင့်တွင်သာ ပြသည်။ Claude Desktop သို့မဟုတ် သင့် Claude အကောင့်နှင့် ထပ်တူမပြုပါ။",
+    "avatar": {
+      "label": "ပရိုဖိုင် ဓာတ်ပုံ",
+      "hint": "PNG၊ JPEG သို့မဟုတ် WebP၊ အများဆုံး 10 MB။",
+      "change": "ဓာတ်ပုံ upload လုပ်ရန်",
+      "remove": "ဖယ်ရှားရန်",
+      "invalidType": "PNG၊ JPEG သို့မဟုတ် WebP ပုံကို ရွေးပါ။",
+      "tooLarge": "ပုံသည် 10 MB ထက် ကြီးနေသည်။",
+      "failed": "ပုံကို ဖတ်၍ မရပါ။"
+    },
+    "name": {
+      "label": "အမည်",
+      "placeholder": "ဘယ်ဘက်အောက်ထောင့်တွင် ပြမည်"
+    },
+    "saveFailed": "သိမ်း၍ မရပါ။ ထပ်စမ်းပါ။"
+  },
+  "backup": {
+    "export": {
+      "title": "ထုတ်ယူရန်",
+      "description": "ဤဆာဗာကို ပြန်မထည့်သွင်းမီ Claude စကားဝိုင်းအားလုံးကို ဖိုင်တစ်ခုအဖြစ် ဒေါင်းလုဒ်လုပ်ပါ။",
+      "encrypt": "စကားဝှက်ဖြင့် ကာကွယ်ရန်",
+      "encryptDescription": "ဤဖိုင်တွင် သင့် ချတ်မှတ်တမ်း အပြည့်အစုံ ပါဝင်သည်။ ကာကွယ်ထားသော ဖိုင်ကို ဤနေရာတွင် စကားဝှက်ဖြင့်သာ တင်သွင်းနိုင်သည်၊ မေ့သွားသော စကားဝှက်ကို ပြန်ယူ၍ မရပါ။",
+      "password_other": "စကားဝှက် (အနည်းဆုံး စာလုံး {{count}} လုံး)",
+      "confirm": "စကားဝှက်ကို ထပ်ရိုက်ပါ",
+      "button": "စကားဝိုင်းအားလုံးကို ထုတ်ယူရန်",
+      "preparing": "ပြင်ဆင်နေသည်…",
+      "started": "{{fileName}} ကို ဒေါင်းလုဒ်လုပ်နေသည်။ မှတ်တမ်း များပြားလျှင် အချိန်ကြာနိုင်သည်။",
+      "passwordTooShort_other": "စကားဝှက်တွင် အနည်းဆုံး စာလုံး {{count}} လုံး လိုအပ်သည်။",
+      "passwordMismatch": "စကားဝှက် နှစ်ခု မတူညီပါ။",
+      "includes": "ပါဝင်သည်: Claude မှတ်တမ်းများ၊ ပရောဂျက် memory၊ ကုဒ် checkpoint များ၊ လုပ်ငန်းစာရင်းများ၊ ချတ်တွင် ပူးတွဲထားသော ပုံများ၊ ချတ် ခေါင်းစဉ်များ၊ မှတ်တမ်းတိုက်၊ မူကြမ်းများ၊ အချိန်ဇယား မက်ဆေ့ချ်များနှင့် စိတ်ကြိုက်ရွေးချယ်မှုများ၊ artefact များ (spreadsheet၊ စာရွက်စာတမ်းနှင့် whiteboard များ) နှင့် Claude ၏ အသုံးပြုသူ ဆက်တင်များ (key မပါသော settings.json၊ CLAUDE.md၊ commands၊ agents၊ skills၊ output styles)။",
+      "excludes": "မပါဝင်ပါ: Claude ဝင်ရောက်မှု၊ ClaudeWeb အကောင့်များနှင့် key များ၊ ပလပ်ဂင် ကုဒ်နှင့် key များ (ပြန်ထည့်သွင်းရန် ပလပ်ဂင်စာရင်းသာ ပါသည်) နှင့် အောက်တွင် မရွေးလျှင် ပရောဂျက် ဖိုင်တွဲများ။",
+      "projectFiles": "ပရောဂျက် ဖိုင်တွဲများ ထည့်ရန်",
+      "projectFilesDescription": "ရွေးထားသော ဖိုင်တွဲများကို လက်ရှိအတိုင်း ၎င်းတို့၏ Git မှတ်တမ်းနှင့်တကွ ထည့်သည်။ ဖိုင်တွဲကြီးလျှင် အရန်ဖိုင်လည်း ကြီးမည်၊ တင်သွင်းချိန်တွင် ရှိပြီးသား ဖိုင်များကို ဘယ်တော့မှ အစားမထိုးပါ။",
+      "projectFilesNone": "home ဖိုင်တွဲတွင် ပရောဂျက် ဖိုင်တွဲ မရှိပါ။",
+      "projectFilesCount_other": "ဖိုင်တွဲ {{count}} ခု ရွေးထားသည်"
+    },
+    "import": {
+      "title": "တင်သွင်းရန်",
+      "description": "ClaudeWeb အရန်ဖိုင် သို့မဟုတ် ချုံ့ထားသော local Claude Code .claude ဖိုင်တွဲ (.zip သို့မဟုတ် .tar.gz) ကို ဤနေရာသို့ ဆွဲချပါ။ ရှိပြီးသား စကားဝိုင်းများကို ကျော်မည်ဖြစ်ပြီး ဘယ်တော့မှ ထပ်မရေးပါ၊ ပြတ်တောက်သွားသော upload ကြီးများ အလိုအလျောက် ဆက်လုပ်မည်။",
+      "drop": "အရန်ဖိုင်ကို ဤနေရာသို့ ဆွဲချပါ သို့မဟုတ် ရွေးရန် နှိပ်ပါ",
+      "dropActive": "upload လုပ်ရန် လွှတ်လိုက်ပါ",
+      "dropHint": "ClaudeWeb အရန်ဖိုင် (.tar.gz / .tar.gz.enc) သို့မဟုတ် ချုံ့ထားသော local .claude ဖိုင်တွဲ (.zip / .tar.gz)",
+      "uploading": "{{total}} အနက် {{sent}} ကို upload လုပ်နေသည်",
+      "resumedUpload": "ယခင် upload ကို ရပ်ခဲ့သည့်နေရာမှ ဆက်လုပ်နေသည်။",
+      "keepOpen": "upload ပြီးဆုံးသည်အထိ ဤစာမျက်နှာကို ဖွင့်ထားပါ။ ပြတ်တောက်သွားလျှင် ဆက်လုပ်ရန် ဖိုင်တူကို ထပ်ဆွဲချပါ။",
+      "reading": "အရန်ဖိုင်ကို ဖတ်နေသည်…",
+      "passwordTitle": "ဤအရန်ဖိုင်ကို စကားဝှက်ဖြင့် ကာကွယ်ထားသည်",
+      "passwordPlaceholder": "အရန်ဖိုင် စကားဝှက်",
+      "unlock": "သော့ဖွင့်ရန်",
+      "createdAt": "{{date}} တွင် အရန်သိမ်းခဲ့သည်",
+      "encrypted": "စကားဝှက်ဖြင့် ကာကွယ်ထားသည်",
+      "empty": "ဤအရန်ဖိုင်တွင် စကားဝိုင်း မပါပါ။",
+      "sessions_other": "တင်သွင်းမည့် စကားဝိုင်း {{count}} ခု",
+      "existing_other": "{{count}} ခု ရှိပြီးသား၊ ကျော်ထားသည်",
+      "relocated": "home ဖိုင်တွဲ {{from}} ဖြစ်သော ဆာဗာတွင် ပြုလုပ်ခဲ့သည်။ ၎င်းအောက်ရှိ လမ်းကြောင်းများကို {{to}} အောက်သို့ ပြန်ထားမည်ဖြစ်ရာ စကားဝိုင်းများကို ထိုနေရာတွင် ဆက်လုပ်နိုင်သည်။",
+      "files_other": "ပြန်ထားမည့် ပရောဂျက်ဖိုင် {{count}} ခု ({{size}})",
+      "userSettings": "Claude အသုံးပြုသူ ဆက်တင်များ",
+      "userSettingsFiles_other": "ပြန်ထားမည့် ဖိုင် {{count}} ခု ({{size}}): settings.json၊ CLAUDE.md၊ commands၊ agents၊ skills၊ output styles။ ဤနေရာတွင် ရှိပြီးသား ဖိုင်များကို ထိန်းထားမည်။",
+      "userSettingsExisting": "ဤဖိုင်အားလုံး ဤနေရာတွင် ရှိပြီးသားဖြစ်၍ ထိန်းထားမည်။",
+      "pathMissing": "ဤဖိုင်တွဲ ဤဆာဗာတွင် မရှိပါ။ တင်သွင်းပြီးနောက် စကားဝိုင်းများကို ဖတ်နိုင်သော်လည်း ဆက်လုပ်ရန် ဖိုင်တွဲကို (သို့မဟုတ် ကုဒ်ကို ပြန်ရယူ၍) အရင် ဖန်တီးပါ။",
+      "pathUnknown": "ဤဖိုင်များ၏ မူရင်း ဖိုင်တွဲကို အရန်ဖိုင်တွင် မှတ်တမ်းမတင်ထားပါ။",
+      "space": "ခန့်မှန်း {{required}} ထပ်ယူမည်၊ ဤဆာဗာတွင် {{free}} လွတ်သည်။",
+      "apply_other": "ပရောဂျက် {{count}} ခု တင်သွင်းရန်",
+      "cancel": "မလုပ်တော့ပါ",
+      "importing": "တင်သွင်းနေသည်…",
+      "importingHint": "ဤစာမျက်နှာကို ပိတ်လိုက်သော်လည်း ဆာဗာပေါ်တွင် ဆက်လုပ်နေမည်။",
+      "done_other": "စကားဝိုင်း {{count}} ခု တင်သွင်းပြီးပါပြီ။",
+      "skipped_other": "ရှိပြီးသား စကားဝိုင်း {{count}} ခုကို ကျော်ခဲ့သည်။",
+      "doneHint": "၎င်းတို့ ယခု ဘေးဘားတွင် ရှိပြီး terminal တွင် claude --resume ဖြင့်လည်း ဆက်လုပ်နိုင်သည်။",
+      "plugins": "အရန်ဖိုင်မှ ပလပ်ဂင်များ",
+      "pluginsHint": "ပလပ်ဂင်များကို ကူးယူခြင်း မပြုပါ၊ တစ်ခုစီကို ၎င်း၏ ရင်းမြစ်မှ ပြန်ထည့်သွင်းသည်။ ၎င်း၏ key များနှင့် ဆက်တင်များကို ထပ်ထည့်ရန် လိုအပ်သည်။",
+      "pluginInstall": "ထည့်သွင်းရန်",
+      "pluginInstalling": "ထည့်သွင်းနေသည်…",
+      "pluginInstalled": "ထည့်သွင်းပြီး",
+      "pluginRetry": "မအောင်မြင်ပါ၊ ထပ်စမ်းရန်",
+      "finish": "ပြီးပါပြီ",
+      "chooseAgain": "ဖိုင်ကို ထပ်ရွေးရန်",
+      "artefacts": "Artefact များ",
+      "artefactsNew_other": "ပြန်ထားမည့် artefact {{count}} ခု ({{size}})။ ဤနေရာတွင် ရှိပြီးသား artefact များကို မူလအတိုင်း ထားမည်။",
+      "artefactsExisting": "ဤ artefact အားလုံး ဤနေရာတွင် ရှိပြီးသားဖြစ်၍ မူလအတိုင်း ထားမည်။",
+      "artefactsDone_other": "artefact {{count}} ခု ပြန်ထားပြီးပါပြီ။",
+      "localClaudeDetected": "local Claude Code (.claude) ဖိုင်တွဲကို တွေ့ရှိသည်",
+      "localIgnored_other": "cache၊ အထောက်အထားနှင့် စနစ်ဖိုင် {{count}} ခုကို အလိုအလျောက် လျစ်လျူရှုခဲ့သည်။",
+      "useRecommendedTargets": "အကြံပြုထားသော ဦးတည်ရာများကို သုံးရန်",
+      "allToChat": "အားလုံးကို Chat ထဲ တင်သွင်းရန်",
+      "localUserMemory": "Local Claude global memory နှင့် extension များ",
+      "localUserMemoryFiles_other": "တင်သွင်းမည့် ဖိုင် {{count}} ခု ({{size}}): CLAUDE.md၊ commands၊ agents၊ skills၊ output styles (local settings.json ကို ကျော်သည်)။ ရှိပြီးသား CLAUDE.md တွင် နောက်က ဆက်ထည့်မည်ဖြစ်ပြီး ဘယ်တော့မှ ထပ်မရေးပါ။",
+      "localSourcePath": "မှ: {{path}}",
+      "memoryFiles_other": "memory ဖိုင် {{count}} ခု",
+      "targetPrefix": "တင်သွင်းမည့်နေရာ:",
+      "targetLabel": "{{name}} အတွက် ဦးတည်ရာ",
+      "targetChatOption": "Chat ({{path}})",
+      "targetImportedOption": "မှတ်တမ်းတိုက် ပရောဂျက်အသစ် ({{path}})",
+      "targetExistingOption": "ရှိပြီးသား ပရောဂျက်: {{name}} ({{path}})",
+      "targetWillCreate": "တင်သွင်းချိန်တွင် ဖိုင်တွဲကို အလိုအလျောက် ဖန်တီးမည်။",
+      "partialSaved": "ပြတ်တောက်မှု မတိုင်မီ စကားဝိုင်း {{sessions}} ခုနှင့် ဖိုင် {{files}} ခုကို လုံခြုံစွာ သိမ်းပြီး ဖြစ်သည်။ ထပ်စမ်းလျှင် သို့မဟုတ် archive တူကို ထပ်ဆွဲချလျှင် ၎င်းတို့ကို ကျော်ပြီး ကျန်သည်များကို ဆက်လုပ်မည်။",
+      "retryImport": "တင်သွင်းမှုကို ဆက်လုပ်ရန်"
+    },
+    "errors": {
+      "generic": "တစ်ခုခု မှားသွားသည်။ ထပ်စမ်းပါ။",
+      "BACKUP_NETWORK": "ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ဆက်လုပ်ရန် ဖိုင်တူကို ထပ်ဆွဲချပါ။",
+      "BACKUP_REQUEST_FAILED": "ဆာဗာက request ကို ငြင်းပယ်သည်။ ထပ်စမ်းပါ။",
+      "BACKUP_DISK_FULL": "ဤဆာဗာတွင် disk နေရာလွတ် မလုံလောက်ပါ။",
+      "BACKUP_SIZE_INVALID": "ဤဖိုင်သည် ဗလာ ဖြစ်နေသည် သို့မဟုတ် ကြီးလွန်းသည်။",
+      "BACKUP_FORMAT_UNKNOWN": "ဤဖိုင်သည် ClaudeWeb အရန်ဖိုင် လည်း မဟုတ်၊ local .claude ဖိုင်တွဲ archive လည်း မဟုတ်ပါ။",
+      "BACKUP_ZIP_ENCRYPTED": "စကားဝှက် ကာကွယ်ထားသော ZIP ဖိုင်များကို မပံ့ပိုးပါ။ .claude ကို encrypt မလုပ်ထားသော ပုံမှန် .zip သို့မဟုတ် .tar.gz အဖြစ် ချုံ့ပါ။",
+      "BACKUP_VERSION_UNSUPPORTED": "ဤအရန်ဖိုင်ကို ဗားရှင်းအသစ်ဖြင့် ပြုလုပ်ထားသည်။ အရင် အပ်ဒိတ်လုပ်ပါ။",
+      "BACKUP_CORRUPTED": "အရန်ဖိုင် ပျက်စီးနေသည် သို့မဟုတ် မပြည့်စုံပါ။ ဖြစ်နိုင်လျှင် ထပ်ဒေါင်းလုဒ်လုပ်ပါ။",
+      "BACKUP_UNSAFE_ENTRY": "အရန်ဖိုင်တွင် လုံခြုံစွာ ပြန်မထားနိုင်သော ဖိုင်များ ပါဝင်သဖြင့် ဘာမှ မတင်သွင်းခဲ့ပါ။",
+      "BACKUP_PASSWORD_WRONG": "စကားဝှက် မှန်ကန်မှု မရှိပါ။",
+      "BACKUP_PASSWORD_INVALID": "စကားဝှက်တွင် အနည်းဆုံး စာလုံး 8 လုံး ရှိရမည်။",
+      "BACKUP_IMPORT_NOT_FOUND": "ဤ upload သက်တမ်းကုန်သွားပြီ။ ဖိုင်ကို ထပ်ရွေးပါ။",
+      "BACKUP_IMPORT_STATE": "ဤအဆင့်ကို ယခု မလုပ်ဆောင်နိုင်ပါ။ ဖိုင်ကို ထပ်ရွေးပါ။",
+      "BACKUP_CHUNK_INVALID": "upload ၏ အစိတ်အပိုင်းတစ်ခု ပျက်စီးသွားသည်။ ဖိုင်ကို ထပ်ရွေးပါ။",
+      "BACKUP_CHUNK_OUT_OF_ORDER": "upload ၏ အစိတ်အပိုင်းတစ်ခု ပျောက်သွားသည်။ ဖိုင်ကို ထပ်ရွေးပါ။",
+      "BACKUP_IMPORT_FAILED": "တင်သွင်းမှု မအောင်မြင်ပါ။ ထပ်စမ်းပါ။"
+    }
+  },
+  "archive": {
+    "title": "မှတ်တမ်းတိုက်သို့ ပို့ထားသော ဆက်ရှင်များ",
+    "description": "မှတ်တမ်းတိုက်သို့ ပို့ထားသော ဆက်ရှင်များနှင့် ပရောဂျက်များကို ဘေးဘားတွင် မပြပါ။ ပြန်ယူလိုလျှင် ပြန်ထားပါ သို့မဟုတ် အပြီးဖျက်ပါ။",
+    "loading": "မှတ်တမ်းတိုက်ကို ဖွင့်နေသည်…",
+    "empty": "မှတ်တမ်းတိုက်တွင် ဘာမှ မရှိပါ။",
+    "loadFailed": "မှတ်တမ်းတိုက်ကို ဖွင့်၍ မရပါ။",
+    "restoreFailed": "ပြန်ထား၍ မရပါ။ ထပ်စမ်းပါ။",
+    "deleteFailed": "ဖျက်၍ မရပါ။ ထပ်စမ်းပါ။",
+    "restore": "မှတ်တမ်းတိုက်မှ ပြန်ထုတ်ရန်",
+    "delete": "ဖျက်ရန်",
+    "cancel": "မလုပ်တော့ပါ",
+    "project": "ပရောဂျက်",
+    "untitled": "ခေါင်းစဉ်မဲ့ ဆက်ရှင်",
+    "deleteTitle": "ဆက်ရှင် ဖျက်ရန်",
+    "deleteConfirm": "\"{{title}}\" ကို အပြီးဖျက်မလား။ ၎င်း၏ စကားဝိုင်းမှတ်တမ်းကို ဖယ်ရှားမည်ဖြစ်ပြီး ပြန်ယူ၍ မရပါ။",
+    "deleteProjectTitle": "ပရောဂျက် ဖျက်ရန်",
+    "deleteProjectConfirm": "\"{{title}}\" ပရောဂျက်ကို အပြီးဖျက်မလား။ ၎င်း၏ စကားဝိုင်းအားလုံး ပျက်သွားမည်ဖြစ်ပြီး ပြန်ယူ၍ မရပါ။ ပရောဂျက် ဖိုင်တွဲနှင့် ၎င်း၏ ဖိုင်များကို မထိပါ။"
+  },
+  "promptSuggestions": {
+    "section": "စကားဝိုင်း",
+    "label": "နောက် prompt အကြံပြုချက်များ",
+    "description": "အဖြေတစ်ခုပြီးနောက် မှိန်မှိန် အကြံပြုချက်ကို ပြရန်။ Tab သို့မဟုတ် ညာမြှားဖြင့် လက်ခံနိုင်သည်၊ ပို့ရန်မူ အတည်ပြုရန် လိုအပ်ဆဲ။ အကြံပြုချက်များ ထုတ်ခြင်းသည် နောက်ထပ် token များကို သုံးသည်။"
+  },
+  "yourClaude": {
+    "profileTitle": "ပရိုဖိုင်",
+    "nameLabel": "Claude က သင့်ကို ဘယ်လို ခေါ်ရမလဲ။",
+    "namePlaceholder": "သင့်အမည်",
+    "memoryTitle": "Memory",
+    "autoMemoryLabel": "အလိုအလျောက် memory",
+    "autoMemoryDescription": "Claude သည် သင့်ဆက်ရှင်များမှ အသုံးဝင်သော အချက်များကို သိမ်းပြီး နောက်ဆက်ရှင်များတွင် ပြန်ဖတ်သည်။",
+    "directoryLabel": "Memory ဖိုင်တွဲ",
+    "directoryDescription": "မူလ ~/.claude/projects/<project>/memory/ အတွက် ဗလာ ထားပါ။ absolute လမ်းကြောင်း သို့မဟုတ် ~/ ဖြင့် စသော လမ်းကြောင်းကို သုံးပါ။",
+    "directoryPlaceholder": "မူလ",
+    "autoDreamLabel": "နောက်ခံတွင် memory ကို သပ်ရပ်အောင်လုပ်ရန်",
+    "autoDreamDescription": "သင် မရှိချိန်တွင် သိမ်းထားသော memory ကို ပေါင်းစည်းပြီး ရှင်းလင်းသည်။ သင့် plan အသုံးပြုမှု အချို့ကို သုံးသည်။",
+    "autoDreamDefault": "မသတ်မှတ်ရသေးပါ- မူလအားဖြင့် Claude က ဆုံးဖြတ်သည်။",
+    "useDefault": "မူလကို သုံးရန်",
+    "save": "သိမ်းရန်",
+    "saving": "သိမ်းနေသည်…",
+    "saved": "သိမ်းပြီး",
+    "loading": "ဖွင့်နေသည်…",
+    "loadFailed": "Claude ဆက်တင်များကို ဖတ်၍ မရပါ။",
+    "saveFailed": "သိမ်း၍ မရပါ: {{error}}",
+    "settingsInvalid": "{{path}} သည် မှန်ကန်သော JSON မဟုတ်သဖြင့် memory ခလုတ်များကို ဖတ်ရန်သာ ဖြစ်သည်။ ဖိုင်ကို အရင် ပြင်ပါ သို့မဟုတ် ဖယ်ရှားပါ။",
+    "footnote": "Memory ခလုတ်များကို CLI ၏ /memory မျက်နှာပြင် သုံးသော ဖိုင်တည်းဖြစ်သည့် {{path}} တွင် သိမ်းသည်။ ပြောင်းလဲမှုများ နောက်မက်ဆေ့ချ်မှ စတင် သက်ရောက်သည်။",
+    "responsesTitle": "အဖြေများ",
+    "outputStyleLabel": "Output ပုံစံ",
+    "outputStyleNote": "ချတ်တိုင်းတွင် Claude က ၎င်း၏ အဖြေများကို ဖွဲ့စည်းပုံ ဖြစ်ပြီး Claude ၏ settings.json တွင် outputStyle အဖြစ် သိမ်းသည် (CLI ၏ /output-style နှင့် ဆက်တင်တူ)။ သင့်ကိုယ်ပိုင် ပုံစံများကို Claude ဖိုင်တွဲရှိ output-styles/ တွင် ထားပါ။ နောက်မက်ဆေ့ချ်မှ စတင် သက်ရောက်သည်။",
+    "styleMissing": "ဤပုံစံ စာရင်းတွင် မပါပါ၊ CLI က ရှာမတွေ့နိုင်ပါ။",
+    "styles": {
+      "default": {
+        "label": "မူလ",
+        "description": "Claude Code ၏ စံ အဖြေများ။"
+      },
+      "Explanatory": {
+        "label": "ရှင်းပြသော",
+        "description": "Claude က ၎င်း၏ အကောင်အထည်ဖော်မှု ရွေးချယ်ချက်များနှင့် codebase ပုံစံများကို ရှင်းပြသည်။"
+      },
+      "Learning": {
+        "label": "လေ့လာခြင်း",
+        "description": "Claude က ခေတ္တရပ်ပြီး လက်တွေ့လေ့ကျင့်ရန် ကုဒ်အပိုင်းငယ်များကို သင့်အား ရေးခိုင်းသည်။"
+      },
+      "Proactive": {
+        "label": "ကြိုတင်လုပ်ဆောင်သော",
+        "description": "Claude က ချက်ချင်း လုပ်ဆောင်ပြီး အနှောင့်အယှက်ကို အနည်းဆုံးထားကာ စီစဉ်ခြင်းထက် လုပ်ဆောင်ခြင်းကို ဦးစားပေးသည်။"
+      }
+    }
+  },
+  "extensions": {
+    "connectorExists": "ထိုအမည်ဖြင့် connector ရှိပြီးသား ဖြစ်သည်။ အခြားအမည် ရွေးပါ။",
+    "pluginUrl": "ပလပ်ဂင် repository URL",
+    "search": "သင့် extension များကို စစ်ထုတ်ရန်",
+    "filter": "Extension အမျိုးအစားများ",
+    "filters": {
+      "all": "အားလုံး",
+      "mcp": "Connector များ",
+      "skill": "Skills"
+    },
+    "types": {
+      "plugin": "ပလပ်ဂင်",
+      "mcp": "MCP",
+      "skill": "Skills"
+    },
+    "enabled": "ဖွင့်ထားသည်",
+    "disabled": "ပိတ်ထားသည်",
+    "add": "Extension ထည့်ရန်",
+    "back": "Extension များသို့ ပြန်သွားရန်",
+    "installType": "ထည့်သွင်းမှု အမျိုးအစား",
+    "refresh": "ပြန်လည်ဆန်းသစ်ရန်",
+    "remove": "ဖြုတ်ရန်",
+    "enable": "ဖွင့်ရန်",
+    "edit": "ပြင်ရန်",
+    "removeTitle": "“{{name}}” ကို ဖြုတ်မလား။",
+    "actionFailed": "လုပ်ဆောင်မှု မအောင်မြင်ပါ။ ထပ်စမ်းပါ။",
+    "switchBackground": "နောက်ခံ ပလပ်ဂင် ပြောင်းရန်",
+    "backgroundConflict": "“{{name}}” သည် လက်ရှိ နောက်ခံကို ပေးနေသည်။ ဤပလပ်ဂင်သို့ ပြောင်းမလား။",
+    "localFilesDescription": "သင့်ကွန်ပျူတာ ဖိုင်များနှင့် local tool များကို အသုံးပြုရန်",
+    "mcpDescription": "Claude အတွက် နောက်ထပ် tool များနှင့် ဒေတာ",
+    "loading": "Extension များကို ဖွင့်နေသည်…",
+    "noMatches": "ကိုက်ညီသော extension မရှိပါ",
+    "empty": "extension ထည့်ရန် အထက်ရှိ ＋ ခလုတ်ကို သုံးပါ",
+    "connectorName": "Connector အမည်",
+    "connectorNamePlaceholder": "မူလအားဖြင့် ဆာဗာအမည်",
+    "connectorUrl": "Connector URL",
+    "advancedConnector": "ဖွဲ့စည်းပုံ ဖောင်ဖြင့် ထည့်ရန်",
+    "invalidConnectorUrl": "HTTP သို့မဟုတ် HTTPS connector URL ကို ထည့်ပါ။",
+    "yourExtensions": "သင့် extension များ",
+    "popular": "လူကြိုက်အများဆုံး",
+    "connectorBy": "Connector · {{provider}} မှ",
+    "connectName": "{{name}} ကို ချိတ်ဆက်ရန်",
+    "recommended": {
+      "drive": "Google Drive ရှိ ဖိုင်များကို ရှာဖွေ၊ ဖတ်ရှုပြီး စီမံပါ။",
+      "gmail": "သင့် inbox ကို ရှာဖွေ၊ thread များကို အနှစ်ချုပ်ပြီး အကြောင်းပြန်စာ မူကြမ်းရေးပါ။",
+      "calendar": "သင့်အချိန်ဇယားကို စီမံပြီး အစည်းအဝေးများကို ညှိနှိုင်းပါ။",
+      "microsoft": "Microsoft 365 ရှိ Outlook၊ ပြက္ခဒိန်များနှင့် ဖိုင်များကို ရှာဖွေပါ။"
+    },
+    "accountConnectorIntro": "ဤ connector ကို သင့် Claude အကောင့်မှတစ်ဆင့် သုံးပါ။ သင့် VPS တွင် နောက်ထပ် service ထည့်သွင်းရန် မလိုပါ။",
+    "accountConnectStep": "အောက်ပါ Claude connector များကို ဖွင့်ပြီး {{name}} ကို ရှာကာ အကောင့် ခွင့်ပြုချက်ကို ပြီးဆုံးအောင် လုပ်ပါ။",
+    "cliLoginStep": "VPS web terminal တွင် claude ကို စတင်ပြီး Claude အကောင့်တူဖြင့် ဝင်ရောက်ပါ:",
+    "cliVerifyStep": "Chat အတွက် ဆက်တင်များ → လုပ်ငန်းများနှင့် ဆက်ရှင်များ တွင် MCP ကို ဖွင့်ပါ။ စကားဝိုင်းအသစ် စတင်ပါ၊ CLI တွင် connector ကို ဤအမိန့်ဖြင့် စစ်ဆေးပါ",
+    "accountConnectorLimits": "Claude subscription ဝင်ရောက်မှု လိုအပ်သည်။ API key များ၊ ပြင်ပ API provider များနှင့် setup-token အထောက်အထားများသည် အကောင့် connector များကို အမွေမဆက်ခံပါ။ ဤစာမျက်နှာက ခွင့်ပြုချက်ကို အတည်မပြုနိုင်ပါ၊ အကြံပြုထားသော အရာများကို ထည့်သွင်းပြီးအဖြစ် မရေတွက်ပါ။",
+    "microsoftAccount": "Microsoft 365 သည် သင့် Claude plan ပေါ်မူတည်၍ ကိုယ်ပိုင်အကောင့်နှင့် အလုပ် သို့မဟုတ် ကျောင်း အကောင့်များကို ပံ့ပိုးသည်။ အဖွဲ့အစည်း အကောင့်များတွင် စီမံခန့်ခွဲသူ၏ ခွင့်ပြုချက် လိုအပ်နိုင်သည်။",
+    "connectionDocs": "Claude CLI ချိတ်ဆက်မှု လမ်းညွှန်",
+    "openConnectors": "Claude connector များ ဖွင့်ရန်",
+    "connectionLink": "ချိတ်ဆက်ရန် လင့်ခ်",
+    "copyConnectionLink": "လင့်ခ် ကူးယူရန်",
+    "openWorkspaceBrowser": "မူလပါ ဘရောက်ဇာကို ဖွင့်ရန်",
+    "linkCopied": "လင့်ခ် ကူးယူပြီးပါပြီ။",
+    "copyLinkFailed": "ကူးယူခြင်းကို ပိတ်ဆို့ထားသည်။ အထက်ပါ လင့်ခ်ကို ရွေးပြီး ကိုယ်တိုင် ကူးယူပါ။",
+    "manualConnectionHint": "ဤနေရာရှိ လင့်ခ်များသည် ဆာဗာပေါ်ရှိ မူလပါ ဘရောက်ဇာတွင် ပွင့်သည်။ အခြားနေရာတွင် ဖွင့်လိုလျှင် ဘေးရှိ ခလုတ်ဖြင့် ကူးယူပါ။ တရားဝင် ဆိုက်တွင် ခွင့်ပြုချက်ကို ပြီးဆုံးအောင် လုပ်ပါ၊ ဤဝင်ပေါက်လင့်ခ်သည် ယာယီ OAuth URL မဟုတ်ပါ။",
+    "linkCopiedShort": "လင့်ခ် ကူးယူပြီး",
+    "copyLinkBlocked": "ကူးယူခြင်းကို ပိတ်ဆို့ထားသည်။ လင့်ခ်မှာ {{url}} ဖြစ်သည်",
+    "opensInBuiltInBrowser": "ဆာဗာပေါ်ရှိ မူလပါ ဘရောက်ဇာတွင် ဖွင့်မည်: {{url}}",
+    "copyLinkTo": "လင့်ခ် ကူးယူရန်: {{url}}"
+  }
+}

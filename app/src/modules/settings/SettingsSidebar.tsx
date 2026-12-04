@@ -38,7 +38,7 @@ export default function SettingsSidebar({ activeTab, onChange }: SettingsSidebar
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden w-56 flex-shrink-0 overflow-y-auto border-r border-border bg-muted/30 md:flex md:flex-col">
+      <aside className="hidden w-56 flex-shrink-0 overflow-y-auto border-e border-border bg-muted/30 md:flex md:flex-col">
         <nav className="flex flex-col gap-1 p-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -51,7 +51,7 @@ export default function SettingsSidebar({ activeTab, onChange }: SettingsSidebar
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onChange(item.id)}
                 className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors duration-150',
+                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm font-medium transition-colors duration-150',
                   isActive
                     ? 'bg-accent text-accent-foreground'
                     : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground active:bg-accent/50',
@@ -75,7 +75,7 @@ export default function SettingsSidebar({ activeTab, onChange }: SettingsSidebar
 
             return (
               <Fragment key={item.id}>
-              {item.startsGroup && <span aria-hidden="true" className="mx-1 h-5 shrink-0 border-l border-border/50" />}
+              {item.startsGroup && <span aria-hidden="true" className="mx-1 h-5 shrink-0 border-s border-border/50" />}
               <Pill
                 isActive={activeTab === item.id}
                 onClick={() => onChange(item.id)}

@@ -70,7 +70,8 @@
   },
   "thinking": {
     "title": "생각 중...",
-    "emoji": "💭 생각 중..."
+    "emoji": "💭 생각 중...",
+    "process": "생각"
   },
   "json": {
     "response": "JSON 응답"
@@ -98,7 +99,34 @@
     "title": "구현 계획"
   },
   "usageLimit": {
-    "resetAt": "Claude 사용량 한도에 도달했습니다. 한도는 **{{time}} {{timezone}}** - {{date}}에 초기화됩니다"
+    "resetAt": "Claude 사용량 한도에 도달했습니다. 한도는 **{{time}} {{timezone}}** - {{date}}에 초기화됩니다",
+    "title": {
+      "fiveHour": "5시간 한도에 도달했습니다",
+      "weekly": "주간 한도에 도달했습니다",
+      "opusWeekly": "주간 Opus 한도에 도달했습니다",
+      "sonnetWeekly": "주간 Sonnet 한도에 도달했습니다",
+      "opus": "Opus 한도에 도달했습니다",
+      "named": "{{label}} 한도에 도달했습니다",
+      "generic": "사용량 한도에 도달했습니다"
+    },
+    "resetsAt": "초기화",
+    "timeLeft": "남은 시간",
+    "hasReset": "한도가 초기화되었습니다",
+    "unknownReset": "알 수 없음",
+    "duration": {
+      "days": "{{count}}일",
+      "hours": "{{count}}시간",
+      "minutes": "{{count}}분",
+      "lessThanMinute": "1분 미만",
+      "separator": " "
+    },
+    "resume": {
+      "label": "한도가 초기화되면 자동으로 계속하기",
+      "message": "조금 전 사용량 한도가 소진되었다가 지금 초기화되었습니다. 이전 작업을 계속해 주세요.",
+      "sent": "계속하기 메시지를 {{time}}에 보냈습니다.",
+      "failed": "계속하기 메시지를 보내지 못했습니다: {{reason}}",
+      "scheduleFailed": "계속하기 메시지를 예약할 수 없습니다. 다시 시도하세요."
+    }
   },
   "codex": {
     "permissionMode": "권한 모드",
@@ -143,7 +171,24 @@
       "label": "대기 중",
       "willSend": "완료되면 전송됩니다",
       "edit": "대기 중인 메시지 편집",
-      "delete": "대기 중인 메시지 삭제"
+      "delete": "대기 중인 메시지 삭제",
+      "cancel": "대기 중인 메시지 취소",
+      "sendNow": "중단하고 보내기",
+      "sendNowDescription": "현재 응답을 중지하고 대기 중인 메시지를 지금 보냅니다",
+      "attachments": "첨부 파일 {{count}}개",
+      "save": "저장",
+      "discard": "변경 사항 취소",
+      "editHint": "변경 사항은 저장하면 적용되며, 그 전까지는 원래 메시지가 대기열에 남아 있습니다."
+    },
+    "dropFiles": "첨부할 파일을 놓으세요",
+    "fileTooLarge": "“{{name}}”은(는) 256 MB보다 커서 첨부되지 않았습니다.",
+    "uploading": "첨부 파일 업로드 중…",
+    "cancelUpload": "취소",
+    "stopping": "중지 중…",
+    "stopErrors": {
+      "timeout": "중지가 확인되지 않았습니다. 작업이 아직 실행 중일 수 있습니다. 다시 중지를 시도할 수 있습니다.",
+      "failed": "중지 요청을 확인할 수 없습니다. 세션을 확인하고 다시 시도하세요.",
+      "disconnected": "연결이 끊어져 중지가 확인되지 않았습니다. 다시 연결된 후 세션을 확인하세요."
     }
   },
   "providerSelection": {
@@ -164,7 +209,15 @@
       "default": "시작하려면 위에서 제공자를 선택하세요"
     },
     "pressToSearch": "<kbd>{{shortcut}}</kbd>를 눌러 세션, 파일 및 커밋을 검색하세요",
-    "chooseModelDescriptionCustomOnly": "{{providers, list}}에는 내 모델만 표시됩니다"
+    "chooseModelDescriptionCustomOnly": "{{providers, list}}에는 내 모델만 표시됩니다",
+    "chooseModel": "모델 선택",
+    "chooseModelDescription": "기본 제공 모델과 내 모델을 한 목록에서",
+    "addModel": "모델 추가",
+    "searchModels": "모델 검색...",
+    "manageModels": "모델 관리",
+    "noModelsFound": "모델을 찾을 수 없습니다.",
+    "loadingModels": "모델 불러오는 중…",
+    "clickToChange": "클릭하여 모델 변경"
   },
   "session": {
     "continue": {
@@ -242,6 +295,13 @@
     },
     "providers": {
       "assistant": "Assistant"
+    },
+    "backgroundWork": "백그라운드 작업",
+    "backgroundTask": {
+      "workflow": "워크플로 {{name}}",
+      "agent": "에이전트 {{description}}",
+      "command": "명령어 {{description}}",
+      "count": "작업 {{count}}개"
     }
   },
   "projectSelection": {
@@ -263,7 +323,12 @@
       "title": "이전 메시지를 교체하는 중",
       "filesNotReverted": "이미 변경된 파일은 되돌리지 않습니다",
       "cancel": "취소"
-    }
+    },
+    "reasoning": "추론",
+    "model": "모델",
+    "effortDefault": "기본값",
+    "loadingModels": "모델 불러오는 중…",
+    "modelMenu": "모델 및 추론 수준 선택"
   },
   "export": {
     "trigger": "대화 내보내기",
@@ -296,7 +361,8 @@
     "pending": "{{when}}에 전송 예정",
     "failed": "전송되지 않음 — {{reason}}",
     "cancel": "예약 취소",
-    "dismiss": "실패 알림 닫기"
+    "dismiss": "실패 알림 닫기",
+    "restoredOverdue": "백업을 복원했을 때 이미 예정 시간이 지났습니다"
   },
   "modelLibrary": {
     "effortLevels": "추론 수준",
@@ -306,5 +372,279 @@
     "customModelsOnlyHint": "모든 모델 선택기에서 {{provider}} 기본 제공 모델을 숨기고 첫 번째 내 모델을 기본값으로 설정합니다. 모델을 추가하기 전까지는 기본 제공 모델이 계속 표시됩니다.",
     "builtInModelsHidden": "'내 모델만 사용'이 켜져 있는 동안 모델 선택기에서 숨겨집니다.",
     "customModelsOnlyFailed": "이 설정을 변경할 수 없습니다."
+  },
+  "turnNavigator": {
+    "label": "대화 탐색",
+    "jump": "사용자 메시지 {{number}}(으)로 이동",
+    "loading": "메시지 미리보기 불러오는 중",
+    "attachments": "첨부 파일 {{count}}개",
+    "empty": "빈 메시지",
+    "historyUnavailable": "이전 메시지를 불러올 수 없습니다. 다시 마우스를 올려 재시도하세요."
+  },
+  "responseProcess": {
+    "label": "생각 및 작업",
+    "running": "생각하고 작업하는 중…"
+  },
+  "searchNavigation": {
+    "loading": "일치하는 메시지를 불러와 찾는 중…",
+    "failed": "일치하는 메시지를 불러올 수 없습니다. 검색에서 다시 시도하세요.",
+    "notFound": "일치하는 메시지가 더 이상 이 대화에 없습니다."
+  },
+  "interactive": {
+    "title": "대화형 프롬프트",
+    "waiting": "CLI에서 응답을 기다리는 중",
+    "instruction": "Claude가 실행 중인 터미널에서 옵션을 선택하세요.",
+    "selectedOption": "✓ Claude가 옵션 {{number}}을(를) 선택했습니다",
+    "instructionDetail": "CLI에서는 화살표 키를 사용하거나 번호를 입력하여 이 옵션을 대화형으로 선택합니다."
+  },
+  "mcpElicitation": {
+    "asks": "{{server}}에서 입력을 요청합니다",
+    "submit": "제출",
+    "decline": "거절",
+    "openLink": "링크 열기",
+    "unsafeUrl": "여기서는 http 및 https 링크만 열 수 있습니다.",
+    "optional": "선택사항",
+    "choose": "선택…",
+    "required": "필수",
+    "notANumber": "숫자를 입력하세요",
+    "notAnInteger": "정수를 입력하세요",
+    "tooSmall": "{{value}} 이상",
+    "tooLarge": "{{value}} 이하",
+    "tooShort": "{{count}}자 이상",
+    "tooLong": "{{count}}자 이하",
+    "tooFew": "{{count}}개 이상 선택하세요",
+    "tooMany": "{{count}}개 이하로 선택하세요",
+    "notAnEmail": "이메일 주소를 입력하세요",
+    "notAUri": "https://example.com과 같은 전체 주소를 입력하세요",
+    "notADate": "날짜를 입력하세요",
+    "notADateTime": "날짜와 시간을 입력하세요",
+    "notTheFormat": "올바른 {{format}} 형식이 아닙니다"
+  },
+  "misc": {
+    "copyToClipboard": "클립보드에 복사",
+    "copyCommand": "명령어 복사",
+    "runningTask": "작업 실행 중",
+    "userAskedRevise": "사용자가 계획 수정을 요청했습니다",
+    "typeAnswer": "답변을 입력하세요...",
+    "skipOne": "건너뛰기",
+    "skipAll": "모두 건너뛰기",
+    "exportChat": "채팅 내보내기",
+    "closeImagePreview": "이미지 미리보기 닫기",
+    "availableCommands": "사용 가능한 명령어",
+    "filterCommands": "명령어 필터...",
+    "closeModal": "명령어 결과 창 닫기",
+    "noDescription": "설명이 없습니다.",
+    "modelChangeFailed": "지금은 모델을 변경할 수 없습니다.",
+    "choiceSavedHint": "선택 사항은 이 세션에 저장되며 새 채팅의 기본값이 됩니다.",
+    "docsSearchSubtitle": "채팅을 벗어나지 않고 기본 제공 명령어, 구문 패턴, 명령어 사용법을 검색하세요.",
+    "enterModelInfo": "모델 이름과 모델 ID를 모두 입력하세요.",
+    "modelSaveFailed": "이 모델을 저장할 수 없습니다.",
+    "modelDeleteFailed": "이 모델을 삭제할 수 없습니다.",
+    "cancelEditing": "편집 취소",
+    "userDeniedTool": "사용자가 도구 사용을 거부했습니다",
+    "showTokenUsage": "Token 사용량 표시",
+    "fallbackCommands": {
+      "models": "활성 프로바이더에서 사용 가능한 모델을 찾아봅니다.",
+      "cost": "활성 세션의 Token 사용량을 확인합니다.",
+      "status": "런타임, 버전, 프로바이더 및 환경 상태를 확인합니다.",
+      "memory": "프로젝트 CLAUDE.md 메모리 파일을 엽니다.",
+      "config": "설정 및 구성을 엽니다.",
+      "help": "명령어 문서와 구문을 표시합니다."
+    },
+    "modalMeta": {
+      "helpEyebrow": "명령어 센터",
+      "helpTitle": "도움말 및 단축키",
+      "helpSubtitle": "채팅을 벗어나지 않고 기본 제공 명령어, 구문 패턴, 명령어 사용법을 검색하세요.",
+      "modelsEyebrow": "모델 선택",
+      "modelsTitle": "모델 선택",
+      "modelsSubtitle": "이 프로바이더가 사용할 모델을 선택하세요.",
+      "costEyebrow": "세션 원격 측정",
+      "costTitle": "Token 사용량",
+      "costSubtitle": "이 세션의 입력, 출력 및 전체 Token 수입니다.",
+      "statusEyebrow": "런타임 상태",
+      "statusTitle": "시스템 상태",
+      "statusSubtitle": "버전, 프로바이더, 런타임 및 환경 정보를 한곳에서 확인하세요.",
+      "commandResult": "명령어 결과"
+    },
+    "choiceSavedSession": "선택 사항은 이 세션에 저장되며 새 채팅의 기본값이 됩니다.",
+    "choiceSavedDefault": "선택한 모델이 새 채팅의 기본 모델이 됩니다.",
+    "tokensUsed_other": "Token {{count}}개 사용됨",
+    "compacted": "압축됨",
+    "compactionSummary": "전체 요약",
+    "expandImage": "{{name}} 확대",
+    "tokensLabel_other": "Token",
+    "escClosesModal": "Esc를 누르면 창이 닫힙니다.",
+    "close": "닫기"
+  },
+  "workspace": {
+    "greeting": "오늘은 무엇을 함께 작업할까요?",
+    "greetings": {
+      "happyDay": "{{name}}님, 즐거운 {{weekday}} 보내세요",
+      "happyDayAnonymous": "즐거운 {{weekday}} 보내세요",
+      "coffee": "커피 한 잔과 Claude 어때요?",
+      "moonlight": "달빛 아래의 대화",
+      "ideas": "{{name}}님, 무슨 생각을 하고 계신가요?",
+      "ideasAnonymous": "무슨 생각을 하고 계신가요?",
+      "thinkThrough": "무엇을 함께 고민해 볼까요?",
+      "lateNight": "늦은 밤의 즉흥 시간"
+    },
+    "quotaTitle": "사용량",
+    "modelMenu": {
+      "modelHeading": "모델 · 이 세션",
+      "effort": "추론 수준",
+      "effortHint": "수준이 높을수록 대개 시간이 더 걸리고 할당량을 더 많이 사용합니다.",
+      "fastModeHeading": "빠른 모드",
+      "fastMode": "빠른 모드 사용",
+      "fastModeDescription": "더 빠른 응답. 추가 할당량을 사용하며 비용이 더 듭니다.",
+      "ultracode": "Ultracode",
+      "ultracodeDescription": "동적 워크플로 오케스트레이션을 사용하는 Xhigh 수준입니다. 계정에서 워크플로를 지원해야 합니다.",
+      "ultracodeTrigger": "Xhigh · Ultracode",
+      "bestAvailable": "사용 가능한 최상의 모델",
+      "defaultModel": "기본값 (권장)",
+      "fastBadge": "빠름",
+      "levels": {
+        "low": "낮음",
+        "medium": "중간",
+        "high": "높음",
+        "xhigh": "매우 높음",
+        "max": "최대"
+      },
+      "unavailable": {
+        "subscription": "현재 플랜에 포함되지 않음. Claude Max가 필요합니다",
+        "seat": "표준 시트에서는 사용할 수 없음"
+      }
+    },
+    "permissionModes": {
+      "auto": "자동",
+      "default": "수동",
+      "acceptEdits": "편집 허용",
+      "plan": "Plan",
+      "bypassPermissions": "권한 우회"
+    },
+    "permissionHeading": "{{provider}} 작업을 어떻게 승인할까요?",
+    "composer": {
+      "homePlaceholder": "오늘 무엇을 도와드릴까요?",
+      "placeholder": "/를 입력하여 명령어 사용",
+      "add": "추가",
+      "commands": "명령어 및 Skills",
+      "noCommands": "이 워크스페이스에서 사용할 수 있는 명령어가 없습니다",
+      "tasks": "작업",
+      "taskBoard": "작업 보드 열기",
+      "nextTask": "다음 작업 진행",
+      "noNextTask": "대기 중인 작업 없음",
+      "tasksFromPrd": "PRD에서 작업 생성",
+      "loadingPrds": "PRD 불러오는 중…",
+      "noPrds": "아직 PRD가 없습니다. 작업 보드에서 만드세요.",
+      "initTaskMaster": "TaskMaster 초기화",
+      "initTaskMasterHint": "이 프로젝트의 작업 관리 설정",
+      "moreModels": "더 많은 모델",
+      "acceptSuggestion": "제안 수락"
+    }
+  },
+  "toolGroup": {
+    "usedSource": "{{name}} {{count}}회 사용",
+    "usedTools": "도구 {{count}}회 사용",
+    "failed": " ({{count}}회 실패)",
+    "callLabel": "{{source}}: {{action}}",
+    "callFailed": "실패"
+  },
+  "generatedFiles": {
+    "preview": "클릭하여 미리보기",
+    "open": "{{name}} 미리보기"
+  },
+  "messageTime": {
+    "justNow": "방금 전"
+  },
+  "regenerate": {
+    "label": "다시 생성"
+  },
+  "changes": {
+    "edited_other": "파일 {{count}}개 편집됨",
+    "showMore_other": "파일 {{count}}개 더 보기",
+    "showLess": "간단히 보기",
+    "unmodified_other": "변경되지 않은 {{count}}줄",
+    "laterEdit": "이 파일에 대한 이후 편집",
+    "created": "새 파일"
+  },
+  "visual": {
+    "title": "대화형 시각화",
+    "stop": "시각화 중지",
+    "run": "시각화 실행",
+    "refresh": "시각화 다시 시작",
+    "source": "시각화 소스 보기",
+    "download": "시각화 다운로드",
+    "fullscreen": "시각화 확대",
+    "exitFullscreen": "확대된 시각화 닫기",
+    "libraries": "외부 라이브러리 허용 (Chart.js, Three.js, React)",
+    "paused": "화면 밖에 있는 동안 일시 중지됨",
+    "stopped": "중지됨 — 실행하여 다시 시작",
+    "error": "시각화 오류: {{message}}",
+    "usePrompt": "메시지에 추가",
+    "dismiss": "닫기",
+    "filePreview": "대화형 미리보기: {{name}}",
+    "reloadFile": "파일 다시 불러오기",
+    "tooLarge": "이 파일 또는 해당 리소스가 미리보기 한도를 초과합니다. 원본 파일을 열거나 다운로드하세요.",
+    "fileError": "시각화를 불러올 수 없습니다: {{message}}",
+    "loading": "시각화 불러오는 중…"
+  },
+  "commandUi": {
+    "syntax": "구문",
+    "allArgs": "모든 인수를 전달합니다.",
+    "positionalArgs": "위치 인수를 전달합니다.",
+    "fileContents": "파일 내용을 포함합니다.",
+    "quickTip": "빠른 팁",
+    "quickTipText": "입력창에 /를 입력하여 명령어를 연 다음 화살표 키와 Enter로 선택하세요.",
+    "noCommands": "필터와 일치하는 명령어가 없습니다.",
+    "unknown": "알 수 없음",
+    "sessionUses": "이제 이 세션은 {{model}}을(를) 사용합니다.",
+    "defaultUses": "{{provider}} 기본 모델이 {{model}}(으)로 설정되었습니다.",
+    "activeModel": "활성 모델",
+    "next": "다음",
+    "manageModels": "모델 관리",
+    "searchModels": "{{provider}} 모델 검색…",
+    "selectModel": "모델 {{model}} 선택",
+    "custom": "사용자 지정",
+    "currentSelection": "현재 선택",
+    "sessionModel": "세션 모델",
+    "noModels": "검색과 일치하는 모델이 없습니다.",
+    "totalTokens": "사용한 전체 Token",
+    "inputTokens": "입력 Token",
+    "outputTokens": "출력 Token",
+    "breakdown": "세부 내역",
+    "unavailable": "사용할 수 없음",
+    "contextWindow": "컨텍스트 창",
+    "provider": "프로바이더",
+    "model": "모델",
+    "package": "패키지",
+    "version": "버전",
+    "uptime": "가동 시간",
+    "platform": "플랫폼",
+    "memory": "메모리",
+    "runtimeOnline": "런타임 온라인",
+    "processResponding": "프로세스 {{pid}}이(가) 응답하고 있습니다.",
+    "healthy": "정상",
+    "namespaces": {
+      "builtin": "기본 제공",
+      "skill": "Skill",
+      "custom": "사용자 지정",
+      "project": "프로젝트",
+      "user": "사용자"
+    }
+  },
+  "sensitiveAccess": {
+    "title": "사용자의 민감한 정보입니다",
+    "description": "Claude가 다음을 읽거나 보내려고 합니다:",
+    "kinds": {
+      "claudeCredentials": "Claude 로그인 자격 증명",
+      "browserData": "내장 브라우저의 쿠키 및 로그인 데이터",
+      "claudewebData": "ClaudeWeb 데이터베이스",
+      "claudewebSettings": "ClaudeWeb 설정 및 로그인 비밀번호 파일",
+      "signingKey": "릴리스 서명 키"
+    },
+    "tool": "도구:",
+    "limits": "이 파일들을 명시적으로 지정한 호출만 감지됩니다. 서버에서 실행되는 프로그램은 여전히 이 파일들을 읽을 수 있습니다.",
+    "allowOnce": "이번만 허용",
+    "refuse": "거부",
+    "refused": "사용자가 민감한 정보에 대한 접근을 거부했습니다."
   }
 }

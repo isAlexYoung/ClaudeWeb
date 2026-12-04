@@ -108,8 +108,10 @@ const agentRoutes = createAgentModule({
 
 // Single WebSocket server that handles chat, shell, and plugin proxy paths.
 // A completed run stays subscribable while its session's background work
-// (agents, workflows, backgrounded commands) is still reporting through it.
-chatRunRegistry.setRetentionGuard((sessionId) => providerRuntimeService.hasBackgroundWork(sessionId));
+// (agents, workflows, backgrounded commands) is still reporting through it, or
+// while its process holds jobs the session scheduled for itself.
+chatRunRegistry.setRetentionGuard((sessionId) =>
+    providerRuntimeService.hasBackgroundWork(sessionId) || providerRuntimeService.hasScheduledJobs(sessionId));
 
 createWebSocketServer(server, {
     verifyClient: {

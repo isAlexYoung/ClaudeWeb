@@ -112,7 +112,7 @@ export default function PrdEditorHeader({
                   aria-label={t('prdEditor.fileNamePlaceholder')}
                   maxLength={100}
                 />
-                <span className="ml-1 whitespace-nowrap text-sm text-muted-foreground sm:text-xs">.txt</span>
+                <span className="ms-1 whitespace-nowrap text-sm text-muted-foreground sm:text-xs">.txt</span>
               </div>
 
               <button

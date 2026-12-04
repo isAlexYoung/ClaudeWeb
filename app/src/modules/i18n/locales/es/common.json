@@ -177,13 +177,24 @@
       "folderCreated": "Carpeta creada correctamente",
       "pathCopied": "Ruta copiada al portapapeles",
       "copyFailed": "No se pudo copiar la ruta",
-      "folderDownloaded": "Carpeta descargada como ZIP"
+      "folderDownloaded": "Carpeta descargada como ZIP",
+      "fileDownloaded": "Archivo guardado",
+      "browserDownloadSettings": "Este navegador no permite elegir una carpeta de destino. Se usó la configuración de descargas del navegador; activa la opción de preguntar dónde guardar cada descarga en los ajustes del navegador."
     },
     "validation": {
       "emptyName": "El nombre del archivo no puede estar vacío",
       "invalidChars": "El nombre del archivo contiene caracteres no válidos",
       "reserved": "El nombre del archivo es un nombre reservado",
       "dotsOnly": "El nombre del archivo no puede contener solo puntos"
+    },
+    "parentDirectory": "Ir a la carpeta superior",
+    "folderLoadFailed": "No se pudo abrir «{{folder}}»",
+    "backToProject": "Volver a la carpeta del proyecto",
+    "outsideProjectReadOnly": "Fuera de este proyecto: aquí puedes explorar y descargar archivos; vuelve al proyecto para crear o modificar archivos.",
+    "errors": {
+      "alreadyExists": "Ya existe un archivo o carpeta con este nombre en esta carpeta",
+      "createFailed": "No se pudo crear el elemento. Comprueba los permisos de la carpeta e inténtalo de nuevo.",
+      "downloadFailed": "No se pudo descargar o guardar el archivo. Comprueba los permisos e inténtalo de nuevo."
     }
   },
   "projectWizard": {
@@ -410,7 +421,631 @@
     "backgroundCommand": "Comando",
     "stopTask": "Detener",
     "taskRowNotLoaded": "Se lanzó antes en esta conversación; haz clic para cargarla",
-    "taskOfAgent": "Lanzada por uno de los agentes de esta sesión"
+    "taskOfAgent": "Lanzada por uno de los agentes de esta sesión",
+    "showAllTasks": "Mostrar todo ({{total}})",
+    "showFewerTasks": "Mostrar menos",
+    "hideTasks": "Ocultar tareas en segundo plano",
+    "showTasks": "Mostrar tareas en segundo plano"
   },
-  "cancel": "Cancelar"
+  "cancel": "Cancelar",
+  "usageDashboard": {
+    "title": "Uso de Code",
+    "greeting": "¿En qué trabajamos ahora?",
+    "greetingNamed": "¿En qué trabajamos ahora, {{name}}?",
+    "overview": "Resumen",
+    "models": "Modelos",
+    "quota": "Límites",
+    "period": "Periodo del historial",
+    "rangeall": "Todo el tiempo",
+    "range30": "30 días",
+    "range7": "7 días",
+    "sessions": "Sesiones",
+    "messages": "Mensajes del modelo",
+    "total": "Tokens totales",
+    "activeDays": "Días activos",
+    "peakHour": "Hora de más actividad",
+    "topModel": "Modelo más usado",
+    "activity": "Actividad diaria de tokens",
+    "activityWindow": "Actividad · hasta las últimas 26 semanas",
+    "less": "Menos",
+    "more": "Más",
+    "dayUsage": "{{date}}: {{tokens}} tokens, {{count}} mensajes del modelo",
+    "modelChart": "Tokens por fecha y modelo",
+    "modelBreakdown": "Desglose de tokens por modelo",
+    "inputOutput": "{{input}} de entrada · {{output}} de salida",
+    "cacheCounts": "Caché: {{read}} leídos · {{write}} escritos",
+    "tokenCounts": "{{input}} de entrada · {{output}} de salida · {{cache}} tokens de caché",
+    "groupedDays": "Cada barra agrupa hasta {{count}} días; la proporción de cada modelo incluye los tokens de caché.",
+    "scope": "Historial local de Code · {{timeZone}}. No incluye el espacio de trabajo de Chat. Solo mensajes del modelo con datos de uso; los totales incluyen lecturas y escrituras de caché.",
+    "quotaNote": "Los límites de la cuenta en vivo se comparten entre tus dispositivos y no dependen del periodo del historial seleccionado.",
+    "loading": "Cargando historial de uso",
+    "loadingQuota": "Cargando límites de la cuenta…",
+    "error": "El historial de uso no está disponible por el momento. Aun así puedes elegir un proyecto y empezar a trabajar.",
+    "empty": "No hay uso de Code registrado en este periodo. Inicia una conversación en un proyecto para ver la actividad aquí.",
+    "folders": "Carpetas de proyecto",
+    "hideUsage": "Contraer a carpetas de proyecto",
+    "showUsage": "Mostrar uso",
+    "showMoreFolders_one": "Mostrar {{count}} carpeta más",
+    "showMoreFolders_many": "Mostrar {{count}} carpetas más",
+    "showMoreFolders_other": "Mostrar {{count}} carpetas más",
+    "showFewerFolders": "Mostrar menos",
+    "filterFolders": "Filtrar carpetas",
+    "noFolders": "No hay carpetas que coincidan"
+  },
+  "workspace": {
+    "codeHome": {
+      "preparing": "Preparando la carpeta predeterminada de Code…",
+      "unavailable": "No se pudo preparar la carpeta predeterminada. Reintenta o elige un proyecto.",
+      "chooseFolder": "Elegir carpeta",
+      "defaultFolder": "Carpeta predeterminada"
+    },
+    "header": {
+      "newChat": "Nuevo chat",
+      "openNavigation": "Mostrar barra lateral",
+      "terminal": "Terminal",
+      "files": "Archivos",
+      "more": "Más acciones",
+      "tasks": "Tareas",
+      "context": "Barra lateral",
+      "copyConversation": "Copiar conversación",
+      "export": {
+        "html": "Exportar como página web",
+        "markdown": "Exportar como Markdown",
+        "json": "Exportar como JSON"
+      },
+      "copied": "Conversación copiada",
+      "exported": "Exportación descargada",
+      "actionFailed": "No funcionó. Inténtalo de nuevo.",
+      "hideInspector": "Ocultar panel derecho",
+      "showInspector": "Mostrar panel derecho",
+      "browser": "Navegador",
+      "renameHint": "Haz clic para renombrar",
+      "renameLabel": "Título de la conversación",
+      "desktop": "Abrir ClaudeDesktop"
+    },
+    "inspector": {
+      "runningTasks": "Tareas en curso",
+      "stopTask": "Detener {{name}}",
+      "terminal": "Terminal",
+      "files": "Archivos",
+      "back": "Volver a Contexto y conectores",
+      "chooseProject": "Primero elige un proyecto.",
+      "context": "Contexto",
+      "contextWindow": "Contexto",
+      "noUsage": "Aún no hay uso",
+      "inputTokens": "Tokens de entrada",
+      "outputTokens": "Tokens de salida",
+      "connectors": "Conectores",
+      "chatMcpOff": "MCP está desactivado para los chats",
+      "connectorsUnavailable": "Los ajustes de conectores no están disponibles",
+      "noConnectors": "No hay conectores configurados",
+      "configured": "Configurado",
+      "connected": "Conectado",
+      "disconnected": "Desconectado",
+      "connecting": "Conectando",
+      "idle": "Sin iniciar",
+      "detailsUnavailable": "Los detalles por categoría aparecerán cuando la Claude CLI en ejecución los informe.",
+      "resize": "Cambiar tamaño de la barra lateral derecha",
+      "categories": {
+        "messages": "Mensajes",
+        "systemTools": "Herramientas del sistema",
+        "mcpTools": "Herramientas MCP",
+        "systemPrompt": "Prompt del sistema",
+        "skills": "Skills",
+        "memoryFiles": "Archivos de memoria",
+        "mcpInstructions": "Instrucciones de servidores MCP",
+        "buffer": "Búfer de autocompactación",
+        "free": "Espacio libre",
+        "mcpDeferred": "Herramientas MCP (diferidas)",
+        "systemDeferred": "Herramientas del sistema (diferidas)"
+      },
+      "terminalIn": "Terminal · {{name}}",
+      "closeTerminal": "Cerrar terminal",
+      "browser": "Navegador",
+      "closeBrowser": "Cerrar navegador",
+      "changes": "Cambios",
+      "noChanges": "Haz clic en un archivo de un resumen de cambios para ver sus cambios aquí.",
+      "cron": {
+        "title": "Programadas",
+        "once": "Una vez",
+        "wakeup": "Reactivación",
+        "everyMinutes_one": "Cada minuto",
+        "everyMinutes_many": "Cada {{count}} min",
+        "everyMinutes_other": "Cada {{count}} min",
+        "everyHours_one": "Cada hora",
+        "everyHours_many": "Cada {{count}} h",
+        "everyHours_other": "Cada {{count}} h",
+        "hourlyAt": "Cada hora en el minuto :{{minute}}",
+        "dailyAt": "Todos los días a las {{time}}",
+        "weekdaysAt": "Días laborables a las {{time}}",
+        "nextRun": "próxima: {{time}} ({{until}})",
+        "dormant": "En pausa: se reanuda con el próximo mensaje",
+        "cancelling": "Cancelando…",
+        "cancel": "Cancelar {{name}}",
+        "busy": "Claude está respondiendo. Vuelve a cancelarla cuando termine la respuesta.",
+        "cancelPrompt": "Cancela la tarea programada {{id}} ({{name}}) con CronDelete. No hagas nada más."
+      }
+    },
+    "home": {
+      "chooseProject": "Elige un proyecto",
+      "chooseProjectHint": "Continúa en un proyecto existente o crea un espacio de trabajo nuevo.",
+      "createProject": "Crear proyecto",
+      "preparingChat": "Preparando el espacio de trabajo del chat…",
+      "chatWorkspaceUnavailable": "No se pudo preparar el espacio de trabajo del chat.",
+      "retry": "Reintentar"
+    },
+    "quota": {
+      "loading": "Leyendo la cuota",
+      "unavailable": "Cuota no disponible",
+      "ring": "{{window}}: {{percent}} %",
+      "ringStale": "{{window}}: {{percent}} % (última lectura)",
+      "resetsAt": "Se restablece {{time}}",
+      "noData": "Aún no hay datos de cuota de la suscripción",
+      "staleNote": "Se muestra la última lectura hasta que el servicio de cuota permita actualizar.",
+      "refresh": "Actualizar",
+      "session": "Límite de 5 horas",
+      "weekly": "Semanal · todos los modelos",
+      "modelWeekly": "Semanal · {{model}}",
+      "planTitle": "Límites de uso del plan",
+      "seeAll": "Ver todo →",
+      "resetsToday": "Se restablece a las {{time}}",
+      "resetsOn": "Se restablece {{time}}",
+      "refreshNote": "Se actualiza cada 5 minutos. Cuando el servicio de uso limita las solicitudes, la siguiente actualización tarda más (hasta una hora)."
+    },
+    "files": {
+      "continuePrompt": "Continúa editando `{{path}}`: "
+    },
+    "browser": {
+      "stages": {
+        "request": "Enviando la solicitud",
+        "authenticated": "Sesión iniciada, preparando la sesión gráfica",
+        "resources": "Comprobando los recursos del servidor",
+        "service": "Iniciando el servicio gráfico",
+        "environment": "Preparando la sesión gráfica",
+        "desktop": "Iniciando los componentes del escritorio",
+        "ime": "Iniciando el método de entrada",
+        "windowManager": "Iniciando el gestor de ventanas",
+        "connecting": "Conectando con la pantalla",
+        "ready": "Sesión gráfica lista",
+        "appService": "Iniciando el servicio del navegador",
+        "appStarting": "Iniciando el navegador",
+        "appWindow": "Esperando la ventana del navegador",
+        "appShown": "Navegador iniciado, conectando con la pantalla",
+        "appIme": "Esperando el método de entrada",
+        "firstFrame": "Esperando el primer fotograma",
+        "connected": "Conectado, esperando el primer fotograma",
+        "waitingResources": "Esperando recursos del servidor; cierra las apps que no uses e inténtalo de nuevo",
+        "stopping": "La sesión gráfica se está cerrando; inténtalo de nuevo en un momento"
+      },
+      "waiting": "{{stage}} ({{seconds}} s)",
+      "reconnecting": "Se perdió la conexión, reconectando… el navegador sigue en ejecución ({{seconds}} s)",
+      "ended": "La conexión con el navegador terminó. Vuelve a abrirlo o pide al administrador que revise los registros.",
+      "unavailable": "El panel del navegador aún no está disponible en este servidor.",
+      "reopen": "Volver a abrir",
+      "clipboardInput": "Entrada del portapapeles remoto",
+      "closeNotice": "Cerrar",
+      "copyText": "Texto copiado",
+      "copyImage": "Imagen copiada",
+      "refusals": {
+        "gui_capacity": "El servidor ya ejecuta tantas apps gráficas como permiten sus recursos. Cierra una en el escritorio e inténtalo de nuevo.",
+        "browser_running": "El navegador ya está abierto en otra pestaña o ventana de ClaudeWeb.",
+        "resource_budget": "No hay suficiente memoria asignada para el navegador. Cierra otras apps gráficas e inténtalo de nuevo.",
+        "resource_pressure": "El uso de memoria del servidor es alto en este momento. Cierra las apps que no uses e inténtalo de nuevo.",
+        "telemetry_unavailable": "El estado de los recursos no está disponible. Inténtalo de nuevo en un momento."
+      },
+      "failures": {
+        "lease_start_timeout": "El servicio gráfico tardó demasiado en iniciarse. Inténtalo de nuevo en un momento.",
+        "display_start_timeout": "La pantalla tardó demasiado en iniciarse. Inténtalo de nuevo en un momento.",
+        "application_start_timeout": "El navegador no mostró una ventana a tiempo. Inténtalo de nuevo en un momento.",
+        "display_exited": "El servicio de pantalla se cerró durante el inicio. Pide al administrador que revise los registros del servicio.",
+        "application_exited": "El proceso del navegador terminó. Pide al administrador que revise los registros.",
+        "browser_closed": "El navegador se cerró. Vuelve a abrirlo; si sigue pasando, pide al administrador que revise la memoria y los registros.",
+        "display_closed": "La conexión con la pantalla terminó. Vuelve a abrir el navegador.",
+        "lease_closed": "La sesión gráfica terminó. Vuelve a abrir el navegador.",
+        "disconnected_timeout": "La conexión estuvo caída demasiado tiempo y se cerró el navegador. Vuelve a abrirlo.",
+        "authentication_revoked": "Tu sesión expiró. Vuelve a iniciar sesión.",
+        "browser_moved": "El navegador se abrió en el escritorio. Vuelve a abrirlo para continuar aquí (la ventana del navegador en el escritorio se desconectará).",
+        "websocket_attach_timeout": "Se agotó el tiempo de conexión. Comprueba la red y vuelve a abrirlo.",
+        "upgrade_aborted": "La conexión se interrumpió al abrirse. Comprueba la red y vuelve a abrirlo.",
+        "initialization_failed": "No se pudo iniciar la sesión gráfica. Pide al administrador que revise los registros del servicio gráfico."
+      },
+      "clip": {
+        "EMPTY": "El portapapeles remoto está vacío o no tiene texto para pegar.",
+        "NON_TEXT": "El portapapeles remoto no contiene texto sin formato ni una imagen PNG, así que no se copió.",
+        "TOO_LARGE": "El texto supera el límite de 16 KiB y se rechazó (no se truncó).",
+        "INVALID_UTF8": "La codificación del texto no es válida y se rechazó.",
+        "CONTROL_CHARACTERS": "El texto contiene caracteres de control no admitidos y se rechazó.",
+        "BUSY": "La acción anterior del portapapeles no ha terminado. Inténtalo de nuevo en un momento.",
+        "RATE_LIMITED": "Demasiadas acciones del portapapeles. Inténtalo de nuevo en un momento.",
+        "GUI_INACTIVE": "La sesión del navegador terminó o ya no es la actual.",
+        "UNAUTHORIZED": "Tu sesión expiró. Vuelve a iniciar sesión.",
+        "TIMEOUT": "Se agotó el tiempo de espera del portapapeles remoto. Inténtalo de nuevo.",
+        "UNAVAILABLE": "El portapapeles remoto no está disponible en este momento.",
+        "INVALID_REQUEST": "Solicitud no válida.",
+        "LOCAL_DENIED": "Este navegador no permitió copiar a tu equipo. Si aparece un cuadro de texto, pulsa Ctrl+C en él; o usa HTTPS y permite el acceso al portapapeles.",
+        "LOCAL_IMAGE_DENIED": "Este navegador no permitió copiar la imagen. Haz clic derecho en la imagen y cópiala, o usa HTTPS y permite el acceso al portapapeles.",
+        "NON_IMAGE": "El portapapeles no contiene ninguna imagen.",
+        "UNSUPPORTED_FORMAT": "Solo se admiten imágenes PNG estáticas; no se admiten otros formatos, PNG animados ni archivos.",
+        "INVALID_IMAGE": "Los datos de la imagen no son válidos o están dañados y se rechazaron.",
+        "IMAGE_EMPTY": "El portapapeles está vacío.",
+        "IMAGE_TOO_LARGE": "La imagen supera el límite (PNG de hasta 1000 KiB, como máximo 4096 píxeles por lado y 3840×2160 en total) y se rechazó.",
+        "IMAGE_RATE_LIMITED": "Demasiadas acciones con imágenes. Inténtalo de nuevo en un momento (máximo 6 por minuto).",
+        "FILES_UNSUPPORTED": "Aquí no se pueden pegar archivos. Solo se admite texto y una única imagen PNG; usa el administrador de archivos del escritorio para los archivos.",
+        "PASTE_TIMEOUT": "No se pegó nada. Primero haz clic en la vista del navegador y luego pulsa Ctrl+V, o usa Pegar texto abajo a la derecha."
+      },
+      "pasteButton": "Pegar texto",
+      "pasteTitle": "Pega el texto abajo y luego envíalo al navegador integrado. Se escribirá donde esté el cursor del navegador, por ejemplo en la barra de direcciones.",
+      "pastePlaceholder": "Pulsa Ctrl+V aquí, o haz clic derecho o mantén pulsado para pegar",
+      "pasteSend": "Enviar al navegador",
+      "pasteCancel": "Cancelar",
+      "pasted": "Pegado en el navegador integrado ({{count}} caracteres)",
+      "pastedImage": "Imagen pegada en el navegador integrado"
+    },
+    "desktop": {
+      "stages": {
+        "request": "Enviando la solicitud",
+        "authenticated": "Sesión iniciada, preparando la sesión gráfica",
+        "resources": "Comprobando los recursos del servidor",
+        "service": "Iniciando el servicio gráfico",
+        "environment": "Preparando la sesión gráfica",
+        "desktop": "Iniciando los componentes del escritorio",
+        "ime": "Iniciando el método de entrada",
+        "windowManager": "Iniciando el gestor de ventanas",
+        "connecting": "Conectando con la pantalla",
+        "ready": "Sesión gráfica lista",
+        "appService": "Iniciando el servicio de ClaudeDesktop",
+        "appStarting": "Iniciando ClaudeDesktop",
+        "appWindow": "Esperando la ventana de ClaudeDesktop",
+        "appShown": "Aplicación iniciada, conectando con la pantalla",
+        "appIme": "Esperando el método de entrada",
+        "firstFrame": "Esperando el primer fotograma",
+        "connected": "Conectado, esperando el primer fotograma",
+        "waitingResources": "Esperando recursos del servidor; cierra las apps que no uses e inténtalo de nuevo",
+        "stopping": "La sesión gráfica se está cerrando; inténtalo de nuevo en un momento"
+      },
+      "waiting": "{{stage}} ({{seconds}} s)",
+      "reconnecting": "Se perdió la conexión, reconectando… ClaudeDesktop sigue en ejecución ({{seconds}} s)",
+      "ended": "La conexión con ClaudeDesktop terminó. Vuelve a abrirlo o pide al administrador que revise los registros.",
+      "unavailable": "Falta ClaudeDesktop o sus dependencias de pantalla. Ejecuta sudo claudeweb download-claudedesktop en el servidor.",
+      "reopen": "Volver a abrir",
+      "clipboardInput": "Entrada del portapapeles remoto",
+      "closeNotice": "Cerrar",
+      "copyText": "Texto copiado",
+      "copyImage": "Imagen copiada",
+      "refusals": {
+        "gui_capacity": "El servidor ya ejecuta tantas apps gráficas como permiten sus recursos. Cierra una en el escritorio e inténtalo de nuevo.",
+        "browser_running": "ClaudeDesktop ya está abierto en otra pestaña o ventana de ClaudeWeb.",
+        "resource_budget": "No hay suficiente memoria asignada para ClaudeDesktop. Cierra otras apps gráficas e inténtalo de nuevo.",
+        "resource_pressure": "El uso de memoria del servidor es alto en este momento. Cierra las apps que no uses e inténtalo de nuevo.",
+        "telemetry_unavailable": "El estado de los recursos no está disponible. Inténtalo de nuevo en un momento."
+      },
+      "failures": {
+        "lease_start_timeout": "El servicio gráfico tardó demasiado en iniciarse. Inténtalo de nuevo en un momento.",
+        "display_start_timeout": "La pantalla tardó demasiado en iniciarse. Inténtalo de nuevo en un momento.",
+        "application_start_timeout": "ClaudeDesktop no mostró una ventana a tiempo. Inténtalo de nuevo en un momento.",
+        "display_exited": "El servicio de pantalla se cerró durante el inicio. Pide al administrador que revise los registros del servicio.",
+        "application_exited": "El proceso de ClaudeDesktop terminó. Pide al administrador que revise los registros.",
+        "browser_closed": "ClaudeDesktop se cerró. Vuelve a abrirlo; si sigue pasando, pide al administrador que revise la memoria y los registros.",
+        "display_closed": "La conexión con la pantalla terminó. Vuelve a abrir ClaudeDesktop.",
+        "lease_closed": "La sesión gráfica terminó. Vuelve a abrir ClaudeDesktop.",
+        "disconnected_timeout": "La conexión estuvo caída demasiado tiempo y se cerró ClaudeDesktop. Vuelve a abrirlo.",
+        "authentication_revoked": "Tu sesión expiró. Vuelve a iniciar sesión.",
+        "browser_moved": "ClaudeDesktop se abrió en el escritorio. Vuelve a abrirlo para continuar aquí (la ventana de ClaudeDesktop en el escritorio se desconectará).",
+        "websocket_attach_timeout": "Se agotó el tiempo de conexión. Comprueba la red y vuelve a abrirlo.",
+        "upgrade_aborted": "La conexión se interrumpió al abrirse. Comprueba la red y vuelve a abrirlo.",
+        "initialization_failed": "No se pudo iniciar la sesión gráfica. Pide al administrador que revise los registros del servicio gráfico."
+      },
+      "clip": {
+        "EMPTY": "El portapapeles remoto está vacío o no tiene texto para pegar.",
+        "NON_TEXT": "El portapapeles remoto no contiene texto sin formato ni una imagen PNG, así que no se copió.",
+        "TOO_LARGE": "El texto supera el límite de 16 KiB y se rechazó (no se truncó).",
+        "INVALID_UTF8": "La codificación del texto no es válida y se rechazó.",
+        "CONTROL_CHARACTERS": "El texto contiene caracteres de control no admitidos y se rechazó.",
+        "BUSY": "La acción anterior del portapapeles no ha terminado. Inténtalo de nuevo en un momento.",
+        "RATE_LIMITED": "Demasiadas acciones del portapapeles. Inténtalo de nuevo en un momento.",
+        "GUI_INACTIVE": "La sesión del navegador terminó o ya no es la actual.",
+        "UNAUTHORIZED": "Tu sesión expiró. Vuelve a iniciar sesión.",
+        "TIMEOUT": "Se agotó el tiempo de espera del portapapeles remoto. Inténtalo de nuevo.",
+        "UNAVAILABLE": "El portapapeles remoto no está disponible en este momento.",
+        "INVALID_REQUEST": "Solicitud no válida.",
+        "LOCAL_DENIED": "Este navegador no permitió copiar a tu equipo. Si aparece un cuadro de texto, pulsa Ctrl+C en él; o usa HTTPS y permite el acceso al portapapeles.",
+        "LOCAL_IMAGE_DENIED": "Este navegador no permitió copiar la imagen. Haz clic derecho en la imagen y cópiala, o usa HTTPS y permite el acceso al portapapeles.",
+        "NON_IMAGE": "El portapapeles no contiene ninguna imagen.",
+        "UNSUPPORTED_FORMAT": "Solo se admiten imágenes PNG estáticas; no se admiten otros formatos, PNG animados ni archivos.",
+        "INVALID_IMAGE": "Los datos de la imagen no son válidos o están dañados y se rechazaron.",
+        "IMAGE_EMPTY": "El portapapeles está vacío.",
+        "IMAGE_TOO_LARGE": "La imagen supera el límite (PNG de hasta 1000 KiB, como máximo 4096 píxeles por lado y 3840×2160 en total) y se rechazó.",
+        "IMAGE_RATE_LIMITED": "Demasiadas acciones con imágenes. Inténtalo de nuevo en un momento (máximo 6 por minuto).",
+        "FILES_UNSUPPORTED": "Aquí no se pueden pegar archivos. Solo se admite texto y una única imagen PNG; usa el administrador de archivos del escritorio para los archivos.",
+        "PASTE_TIMEOUT": "No se pegó nada. Primero haz clic en la vista del navegador y luego pulsa Ctrl+V, o usa Pegar texto abajo a la derecha."
+      },
+      "title": "ClaudeDesktop",
+      "maximize": "Pantalla completa",
+      "restore": "Salir de pantalla completa",
+      "minimize": "Minimizar",
+      "close": "Cerrar ClaudeDesktop",
+      "pasteButton": "Pegar texto",
+      "pasteTitle": "Pega el texto abajo y luego envíalo al navegador integrado. Se escribirá donde esté el cursor del navegador, por ejemplo en la barra de direcciones.",
+      "pastePlaceholder": "Pulsa Ctrl+V aquí, o haz clic derecho o mantén pulsado para pegar",
+      "pasteSend": "Enviar al navegador",
+      "pasteCancel": "Cancelar",
+      "pasted": "Pegado en el navegador integrado ({{count}} caracteres)",
+      "pastedImage": "Imagen pegada en el navegador integrado"
+    }
+  },
+  "projectMemory": {
+    "title": "Memoria",
+    "write": "Guardar en la memoria del proyecto",
+    "edit": "Editar memoria",
+    "delete": "Eliminar memoria",
+    "content": "Contenido de la memoria",
+    "project": "Proyecto: {{name}}",
+    "close": "Cerrar el editor de memoria",
+    "activation": "Estará disponible en futuras conversaciones de este proyecto; no cambia una respuesta que ya se está generando.",
+    "scope": "Se comparte entre las conversaciones de este proyecto. Solo se muestran las entradas guardadas desde ClaudeWeb.",
+    "saved": "Guardado en la memoria del proyecto",
+    "deleted": "Memoria del proyecto eliminada",
+    "cancel": "Cancelar",
+    "save": "Guardar memoria",
+    "saving": "Guardando…",
+    "loading": "Cargando la memoria del proyecto…",
+    "empty": "No hay memorias del proyecto. Selecciona texto de un mensaje y elige Guardar en la memoria del proyecto.",
+    "chooseProject": "Abre un proyecto de Code para guardar o ver la memoria del proyecto.",
+    "original": "Cita original",
+    "jump": "Ir al mensaje de origen",
+    "reload": "Recargar",
+    "openFile": "Abrir CLAUDE.md",
+    "confirmDelete": "¿Eliminar esta memoria del proyecto?",
+    "currentFileText": "Contenido actual del archivo (tu borrador se conserva arriba)",
+    "entryRemoved": "Esta memoria se eliminó.",
+    "errors": {
+      "default": "La operación falló. Tu borrador se conserva; inténtalo de nuevo.",
+      "MEMORY_VERSION_CONFLICT": "Otro dispositivo o editor modificó el archivo. Recárgalo y revísalo antes de guardar.",
+      "MEMORY_BUSY": "Otro dispositivo está guardando la memoria del proyecto. Recarga en un momento.",
+      "MEMORY_FORMAT_CONFLICT": "La sección administrada de CLAUDE.md se editó manualmente. Abre el archivo y revísalo antes de guardar.",
+      "MEMORY_INDEX_CONFLICT": "No se puede leer el origen de las memorias. Revisa .claude/claudeweb-memory-sources.json.",
+      "MEMORY_UNSAFE_PATH": "El archivo de memoria o el directorio .claude es un enlace simbólico o tiene un tipo de archivo inesperado.",
+      "MEMORY_FILE_TOO_LARGE": "El archivo de memoria es demasiado grande. Revísalo y acórtalo primero.",
+      "INVALID_MEMORY_TEXT": "Usa entre 1 y 20000 caracteres, sin los marcadores internos de memoria de ClaudeWeb.",
+      "MEMORY_NOT_FOUND": "Esta memoria se eliminó. Recarga la lista.",
+      "MEMORY_DUPLICATE": "Ya existe una memoria del proyecto idéntica.",
+      "MEMORY_LIMIT_REACHED": "Este proyecto alcanzó el límite de 200 memorias. Revisa primero las entradas existentes.",
+      "MEMORY_PROJECT_NOT_FOUND": "No se encontró el proyecto. Vuelve a seleccionarlo."
+    }
+  },
+  "sideChat": {
+    "quoteOriginMissing": "El texto original se modificó, se eliminó o no se puede localizar. El texto citado sigue disponible.",
+    "title": "Chat lateral",
+    "quote": "Citar",
+    "quotes": "Fragmentos citados",
+    "quoteNumber": "Cita {{number}}",
+    "ordinals": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "removeQuote": "Quitar cita",
+    "fromThinking": "Del razonamiento visible (captura de la selección)",
+    "fromAssistant": "De una respuesta anterior del asistente",
+    "fromUser": "De un mensaje del usuario",
+    "loading": "Cargando chats laterales…",
+    "loadFailed": "No se pudieron cargar los chats laterales.",
+    "retry": "Reintentar",
+    "empty": "Aún no hay chats laterales. Selecciona texto de un mensaje para iniciar uno.",
+    "jump": "Ir a esta ubicación",
+    "more": "Más acciones",
+    "expand": "Expandir chat lateral",
+    "copyQuote": "Copiar fragmento original",
+    "export": "Exportar chat",
+    "questions": "Tus mensajes del chat lateral",
+    "user": "Usuario",
+    "delete": "Eliminar chat lateral",
+    "confirmDelete": "¿Eliminar este chat lateral?",
+    "deleteDescription": "Se eliminará la conversación lateral y se detendrá su respuesta en curso. El chat principal se conserva.",
+    "yes": "Sí",
+    "no": "No",
+    "minimize": "Minimizar",
+    "resize": "Cambiar tamaño del chat lateral",
+    "input": "Pregunta sobre el texto seleccionado…",
+    "send": "Enviar",
+    "stop": "Detener generación",
+    "generating": "Pensando…",
+    "startHint": "Habla aquí sobre el contenido seleccionado, sin afectar la conversación principal.",
+    "selectionActions": "Acciones del texto seleccionado",
+    "originMissing": "El origen se editó, se eliminó o se contrajo y no se pudo localizar. Tu chat lateral se conserva.",
+    "createFailed": "No se pudo crear el chat lateral. Inténtalo de nuevo.",
+    "saveFailed": "No se pudo guardar el chat lateral. Inténtalo de nuevo.",
+    "sendFailed": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+    "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo.",
+    "restarted": "El servidor se reinició y detuvo la respuesta anterior. Puedes hacer otra pregunta.",
+    "unsupported": "Por ahora, los chats laterales solo admiten modelos de Claude.",
+    "actionFailed": "La acción falló. Inténtalo de nuevo."
+  },
+  "sudo": {
+    "title": "Claude quiere ejecutar un comando como administrador",
+    "where": "En {{cwd}} · espera {{seconds}} s",
+    "passwordPlaceholder": "Contraseña de sudo",
+    "passwordRequired": "Introduce la contraseña de sudo para permitirlo.",
+    "allow": "Permitir",
+    "deny": "Rechazar",
+    "gone": "Esta solicitud ya no está en espera.",
+    "failed": "La respuesta no llegó a ClaudeWeb. Inténtalo de nuevo.",
+    "note": "La contraseña se pasa a sudo solo para este comando. No se muestra a Claude ni se guarda. Como root, `claudeweb sudo-password` la muestra."
+  },
+  "clawd": {
+    "bubbleHint": "Haz clic para ponerlo en el cuadro de mensaje",
+    "greetings": {
+      "newYear": {
+        "text": "¡Feliz Año Nuevo! ¿Nos ponemos unas metas para este año?",
+        "prompt": "Ayúdame a fijar algunas metas para este año y a dividir cada una en pasos pequeños que pueda empezar de inmediato."
+      },
+      "valentine": {
+        "text": "¡Feliz Día de San Valentín! ¿Planeamos juntos una pequeña sorpresa?",
+        "prompt": "Dame algunas ideas de sorpresas para San Valentín, detallistas y de bajo presupuesto."
+      },
+      "aprilFools": {
+        "text": "¡Feliz Día de las Bromas! ¿Pensamos en una broma inofensiva?",
+        "prompt": "Sugiéreme algunas bromas inofensivas para hacerles a amigos o compañeros de trabajo."
+      },
+      "easter": {
+        "text": "¡Felices Pascuas! Vamos a buscar huevos.",
+        "prompt": "Cuéntame de dónde vienen los huevos de Pascua y dame algunas ideas para una búsqueda de huevos."
+      },
+      "mothersDay": {
+        "text": "¡Feliz Día de la Madre! ¿Escribimos juntos algo para tu mamá?",
+        "prompt": "Ayúdame a escribir un mensaje para mi mamá por el Día de la Madre: sincero, pero no demasiado cursi."
+      },
+      "fathersDay": {
+        "text": "¡Feliz Día del Padre! ¿Escribimos juntos algo para tu papá?",
+        "prompt": "Ayúdame a escribir un mensaje para mi papá por el Día del Padre: sincero, pero no demasiado cursi."
+      },
+      "halloween": {
+        "text": "¡Feliz Halloween! ¿Dulce o truco? ¿Necesitas una idea de disfraz?",
+        "prompt": "Dame algunas ideas creativas de disfraces de Halloween que sean fáciles de armar."
+      },
+      "thanksgiving": {
+        "text": "¡Feliz Día de Acción de Gracias! ¿Hay alguien a quien quieras agradecer?",
+        "prompt": "Ayúdame a escribir una nota de agradecimiento por Acción de Gracias para alguien que siempre me ha ayudado."
+      },
+      "christmasEve": {
+        "text": "¡Feliz Nochebuena! ¿Ya tienes listos los regalos?",
+        "prompt": "Dame algunas ideas de regalos de Navidad, agrupadas por presupuesto."
+      },
+      "christmas": {
+        "text": "¡Feliz Navidad! ¡A abrir los regalos!",
+        "prompt": "Escribe algunas felicitaciones de Navidad que pueda enviar a amigos y compañeros de trabajo."
+      },
+      "newYearsEve": {
+        "text": "¡Último día del año! ¿Hacemos juntos un repaso?",
+        "prompt": "Ayúdame a repasar este año: esboza un resumen anual con lo mejor, lo que lamento y los planes para el próximo año."
+      },
+      "laborDay": {
+        "text": "¡Feliz Día del Trabajo! Tómatelo con calma hoy.",
+        "prompt": "Planea un día festivo tranquilo para mí, sin demasiadas actividades."
+      },
+      "childrensDay": {
+        "text": "¡Feliz Día del Niño! Vuelve a ser niño hoy.",
+        "prompt": "Cuéntame un cuento de hadas tierno y divertido."
+      },
+      "nationalDay": {
+        "text": "¡Feliz Día Nacional! ¿A dónde vas en estas vacaciones?",
+        "prompt": "Ayúdame a planear un viaje para las vacaciones del Día Nacional, evitando las multitudes en lo posible."
+      },
+      "programmersDay": {
+        "text": "¡Feliz Día del Programador 1024! Hoy sin bugs.",
+        "prompt": "Cuéntame algunos chistes que solo entenderían los programadores."
+      },
+      "chuxi": {
+        "text": "¡Feliz víspera del Año Nuevo Lunar! Quedémonos despiertos para recibir el año nuevo.",
+        "prompt": "Escribe algunos buenos deseos de Año Nuevo para familiares y amigos, cada uno con un estilo distinto."
+      },
+      "springFestival": {
+        "text": "¡Feliz Año Nuevo Lunar! ¿Y mi sobre rojo?",
+        "prompt": "Escribe algunas felicitaciones de Año Nuevo Lunar, unas formales y otras divertidas."
+      },
+      "lantern": {
+        "text": "¡Feliz Festival de los Faroles! Resolvamos algunas adivinanzas de faroles.",
+        "prompt": "Dame algunas adivinanzas de faroles para resolver. No me digas las respuestas todavía."
+      },
+      "dragonBoat": {
+        "text": "¡Feliz Festival del Bote del Dragón! ¿Zongzi dulce o salado?",
+        "prompt": "Cuéntame la historia del Festival del Bote del Dragón y cómo se celebra en distintos lugares."
+      },
+      "qixi": {
+        "text": "¡Feliz Festival Qixi! Recuerda quererte también a ti.",
+        "prompt": "Escríbeme una nota de amor tierna para Qixi, no demasiado cursi."
+      },
+      "midAutumn": {
+        "text": "¡Feliz Festival del Medio Otoño! Esta noche la luna debe estar llena.",
+        "prompt": "Escribe algunas felicitaciones del Medio Otoño para mi familia y amigos."
+      },
+      "chongyang": {
+        "text": "Es el Festival del Doble Nueve. Llama a tus mayores.",
+        "prompt": "Sugiéreme algunas cosas que podría hacer por los mayores de mi familia en el Festival del Doble Nueve."
+      },
+      "laba": {
+        "text": "¡Feliz Festival Laba! Tómate un plato caliente de gachas Laba.",
+        "prompt": "Dime cómo preparar gachas Laba con ingredientes que probablemente tenga en casa."
+      },
+      "chatMorning": {
+        "text": "¡Buenos días! ¿Qué va primero hoy? ¿Hacemos un plan?",
+        "prompt": "Ayúdame a convertir mis pendientes de hoy en un plan, ordenado por prioridad."
+      },
+      "chatAfternoon": {
+        "text": "¡Buenas tardes! Sírvete un té. ¿Hay algo que quieras pensar con calma?",
+        "prompt": "Quiero pensar con calma en algo: "
+      },
+      "chatEvening": {
+        "text": "¡Buenas noches! ¿Repasamos el día?",
+        "prompt": "Ayúdame a repasar el día: qué hice, qué aprendí y qué quiero hacer mañana."
+      },
+      "chatNight": {
+        "text": "Ya es tarde. ¿Sigues despierto? Cuéntame qué tienes en mente.",
+        "prompt": "Todavía no tengo sueño. Hablemos de "
+      },
+      "chatIdea": {
+        "text": "¿Tienes una idea? Cuéntamela.",
+        "prompt": "Tengo una idea. Ayúdame a ver si funciona: "
+      },
+      "chatLearn": {
+        "text": "¿Quieres aprender algo nuevo? Te lo explico.",
+        "prompt": "Explícame esto con palabras sencillas: "
+      },
+      "chatWrite": {
+        "text": "¿Escribimos algo juntos?",
+        "prompt": "Ayúdame a escribir algo sobre: "
+      },
+      "chatHello": {
+        "text": "¡Hola! ¿De qué hablamos hoy?",
+        "prompt": "Hablemos de "
+      },
+      "codeMorning": {
+        "text": "¡Buenos días! ¿Qué funcionalidad abordamos hoy?",
+        "prompt": "Planifiquemos el trabajo de hoy en funcionalidades. Empieza por revisar en qué estado está el proyecto."
+      },
+      "codeAfternoon": {
+        "text": "¡Buenas tardes! ¿Escribimos algo de código juntos?",
+        "prompt": "Quiero crear una nueva funcionalidad: "
+      },
+      "codeEvening": {
+        "text": "¡Buenas noches! ¿Cuántos pendientes quedan para hoy?",
+        "prompt": "Enumera lo que aún está sin terminar en este proyecto, ordenado por prioridad."
+      },
+      "codeNight": {
+        "text": "¿Programando a estas horas? Terminemos esto y a descansar.",
+        "prompt": "Ayúdame a cerrar el día: resume los cambios de hoy y enumera lo que falta."
+      },
+      "codeBug": {
+        "text": "¿Hay un bug que atrapar? Vamos a cazarlo.",
+        "prompt": "Ayúdame a encontrar este bug: "
+      },
+      "codeReview": {
+        "text": "¿Revisamos el código juntos?",
+        "prompt": "Revisa los cambios recientes de este proyecto y señala problemas y mejoras."
+      },
+      "codeTests": {
+        "text": "¿Todos los tests en verde? ¿Añadimos algunos más?",
+        "prompt": "Revisa qué tests le faltan a este proyecto y añade primero los más importantes."
+      },
+      "codeRefactor": {
+        "text": "¿Hay código que te molesta? Pongámoslo en orden.",
+        "prompt": "Encuentra las partes de este proyecto que más valga la pena refactorizar y explica cómo las cambiarías."
+      },
+      "codeExplore": {
+        "text": "¿Eres nuevo en este proyecto? Te lo muestro.",
+        "prompt": "Explícame la estructura de este proyecto y sus módulos principales."
+      },
+      "codeHello": {
+        "text": "¡Hola, mundo! ¿Qué construimos hoy?",
+        "prompt": "Quiero crear una nueva funcionalidad: "
+      }
+    }
+  }
 }

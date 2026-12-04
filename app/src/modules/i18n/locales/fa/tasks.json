@@ -1,0 +1,218 @@
+{
+  "notConfigured": {
+    "title": "TaskMaster AI پیکربندی نشده است",
+    "description": "TaskMaster با کمک هوش مصنوعی پروژه‌های پیچیده را به وظایف قابل‌مدیریت تقسیم می‌کند",
+    "whatIsTitle": "🎯 TaskMaster چیست؟",
+    "features": {
+      "aiPowered": "مدیریت وظایف با هوش مصنوعی: پروژه‌های پیچیده را به زیروظایف قابل‌مدیریت تقسیم کنید",
+      "prdTemplates": "قالب‌های PRD: ایجاد وظایف از سند نیازمندی‌های محصول",
+      "dependencyTracking": "ردیابی وابستگی‌ها: درک روابط بین وظایف و ترتیب اجرا",
+      "progressVisualization": "نمایش پیشرفت: تابلوهای کانبان و تحلیل دقیق وظایف",
+      "cliIntegration": "یکپارچگی با CLI: برای گردش‌کارهای پیشرفته از فرمان‌های taskmaster استفاده کنید"
+    },
+    "initializeButton": "راه‌اندازی TaskMaster AI"
+  },
+  "gettingStarted": {
+    "title": "شروع کار با TaskMaster",
+    "subtitle": "TaskMaster راه‌اندازی شد! قدم‌های بعدی:",
+    "steps": {
+      "createPRD": {
+        "title": "ایجاد سند نیازمندی‌های محصول (PRD)",
+        "description": "ایدهٔ پروژهٔ خود را مطرح کنید و یک PRD بنویسید که توضیح دهد چه چیزی می‌خواهید بسازید.",
+        "addButton": "افزودن PRD",
+        "existingPRDs": "PRDهای موجود:"
+      },
+      "generateTasks": {
+        "title": "ایجاد وظایف از PRD",
+        "description": "وقتی PRD آماده شد، از دستیار هوش مصنوعی بخواهید آن را تجزیه کند تا TaskMaster آن را به‌طور خودکار به وظایف قابل‌مدیریت همراه با جزئیات پیاده‌سازی تقسیم کند."
+      },
+      "analyzeTasks": {
+        "title": "تحلیل و گسترش وظایف",
+        "description": "از دستیار هوش مصنوعی بخواهید پیچیدگی وظایف را تحلیل کند و آن‌ها را برای پیاده‌سازی آسان‌تر به زیروظایف دقیق گسترش دهد."
+      },
+      "startBuilding": {
+        "title": "شروع ساخت",
+        "description": "از دستیار هوش مصنوعی بخواهید کار روی وظایف را شروع کند، وضعیت آن‌ها را به‌روز کند و با پیشرفت پروژه وظایف جدید اضافه کند."
+      }
+    },
+    "tip": "💡 نکته: برای بهره‌گیری کامل از تولید وظایف با هوش مصنوعی در TaskMaster، با یک PRD شروع کنید"
+  },
+  "setupModal": {
+    "title": "راه‌اندازی TaskMaster",
+    "subtitle": "راه‌اندازی مدیریت وظایف برای {{projectName}}",
+    "willStart": "راه‌اندازی TaskMaster به‌طور خودکار آغاز می‌شود",
+    "completed": "راه‌اندازی TaskMaster کامل شد! اکنون می‌توانید این پنجره را ببندید.",
+    "closeButton": "بستن",
+    "closeContinueButton": "بستن و ادامه",
+    "apiDescription": "این پروژه را با TaskMaster نصب‌شده راه‌اندازی کنید و آن را برای استفاده از Claude Code پیکربندی کنید. به کلید API جداگانه برای مدل نیازی نیست.",
+    "initializing": "در حال راه‌اندازی…",
+    "initializeButton": "راه‌اندازی",
+    "failed": "راه‌اندازی ناموفق بود. لطفاً دوباره تلاش کنید.",
+    "output": "نمایش خروجی"
+  },
+  "helpGuide": {
+    "title": "شروع کار با TaskMaster",
+    "subtitle": "راهنمای شما برای مدیریت مؤثر وظایف",
+    "examples": {
+      "parsePRD": "💬 مثال:\n«تازه یک پروژهٔ جدید را با Claude Task Master راه‌اندازی کرده‌ام. یک PRD در ‎.taskmaster/docs/prd.txt دارم. می‌توانی کمکم کنی آن را تجزیه کنم و وظایف اولیه را تنظیم کنم؟»",
+      "expandTask": "💬 مثال:\n«وظیفهٔ ۵ پیچیده به نظر می‌رسد. می‌توانی آن را به زیروظایف تقسیم کنی؟»",
+      "addTask": "💬 مثال:\n«لطفاً یک وظیفهٔ جدید برای پیاده‌سازی بارگذاری تصویر پروفایل کاربر با Cloudinary اضافه کن و بهترین روش را بررسی کن.»"
+    },
+    "moreExamples": "مشاهدهٔ مثال‌ها و الگوهای استفادهٔ بیشتر ←",
+    "proTips": {
+      "title": "💡 نکته‌های حرفه‌ای",
+      "search": "برای یافتن سریع وظایف خاص از نوار جستجو استفاده کنید",
+      "views": "با دکمه‌های تغییر نما، بین نماهای کانبان، فهرست و شبکه جابه‌جا شوید",
+      "filters": "برای تمرکز بر وضعیت‌ها یا اولویت‌های خاص از فیلترها استفاده کنید",
+      "details": "برای مشاهدهٔ اطلاعات دقیق و مدیریت زیروظایف، روی هر وظیفه کلیک کنید"
+    },
+    "learnMore": {
+      "title": "📚 اطلاعات بیشتر",
+      "description": "TaskMaster AI یک سیستم پیشرفتهٔ مدیریت وظایف برای توسعه‌دهندگان است. مستندات و مثال‌ها را ببینید و در پروژه مشارکت کنید.",
+      "githubButton": "مشاهده در GitHub"
+    }
+  },
+  "search": {
+    "placeholder": "جستجوی وظایف..."
+  },
+  "filters": {
+    "button": "فیلترها",
+    "status": "وضعیت",
+    "priority": "اولویت",
+    "sortBy": "مرتب‌سازی بر اساس",
+    "allStatuses": "همهٔ وضعیت‌ها",
+    "allPriorities": "همهٔ اولویت‌ها",
+    "showing": "نمایش {{filtered}} از {{total}} وظیفه",
+    "clearFilters": "پاک کردن فیلترها"
+  },
+  "sort": {
+    "id": "شناسه",
+    "status": "وضعیت",
+    "priority": "اولویت",
+    "idAsc": "شناسه (صعودی)",
+    "idDesc": "شناسه (نزولی)",
+    "titleAsc": "عنوان (الف تا ی)",
+    "titleDesc": "عنوان (ی تا الف)",
+    "statusAsc": "وضعیت (اول در انتظار)",
+    "statusDesc": "وضعیت (اول انجام‌شده)",
+    "priorityAsc": "اولویت (اول بالا)",
+    "priorityDesc": "اولویت (اول پایین)"
+  },
+  "views": {
+    "kanban": "نمای کانبان",
+    "list": "نمای فهرست",
+    "grid": "نمای شبکه"
+  },
+  "kanban": {
+    "pending": "📋 برای انجام",
+    "inProgress": "🚀 در حال انجام",
+    "done": "✅ انجام‌شده",
+    "blocked": "🚫 مسدود",
+    "deferred": "⏳ به تعویق افتاده",
+    "cancelled": "❌ لغوشده",
+    "noTasksYet": "هنوز وظیفه‌ای وجود ندارد",
+    "tasksWillAppear": "وظایف در اینجا نمایش داده می‌شوند",
+    "moveTasksHere": "وظایف را پس از شروع به اینجا منتقل کنید",
+    "completedTasksHere": "وظایف تکمیل‌شده در اینجا نمایش داده می‌شوند",
+    "statusTasksHere": "وظایف با این وضعیت در اینجا نمایش داده می‌شوند"
+  },
+  "buttons": {
+    "help": "راهنمای شروع کار با TaskMaster",
+    "prds": "PRDها",
+    "addPRD": "افزودن PRD",
+    "addTask": "افزودن وظیفه",
+    "createNewPRD": "ایجاد PRD جدید",
+    "prdsAvailable": "{{count}} PRD موجود است"
+  },
+  "prd": {
+    "modified": "تاریخ تغییر: {{date}}"
+  },
+  "statuses": {
+    "pending": "در انتظار",
+    "in-progress": "در حال انجام",
+    "done": "انجام‌شده",
+    "blocked": "مسدود",
+    "deferred": "به تعویق افتاده",
+    "cancelled": "لغوشده"
+  },
+  "priorities": {
+    "high": "بالا",
+    "medium": "متوسط",
+    "low": "پایین",
+    "highTitle": "اولویت بالا",
+    "mediumTitle": "اولویت متوسط",
+    "lowTitle": "اولویت پایین"
+  },
+  "noMatchingTasks": {
+    "title": "هیچ وظیفه‌ای با فیلترهای شما مطابقت ندارد",
+    "description": "جستجو یا معیارهای فیلتر را تغییر دهید."
+  },
+  "banner": {
+    "initialize": "راه‌اندازی",
+    "hideDetails": "پنهان کردن جزئیات",
+    "whatIsTaskmaster": "TaskMaster چیست؟",
+    "detailAiPowered": "- مدیریت وظایف با هوش مصنوعی، همراه با وابستگی‌ها و زیروظایف.",
+    "detailPrdDriven": "- تولید وظایف بر اساس PRD برای راه‌اندازی سریع‌تر پروژه.",
+    "detailKanbanList": "- نماهای کانبان و فهرست برای اجرای کارهای روزانه.",
+    "startTask": "شروع وظیفه",
+    "viewTaskDetails": "مشاهدهٔ جزئیات وظیفه",
+    "viewAllTasks": "مشاهدهٔ همهٔ وظایف",
+    "allComplete": "همهٔ وظایف تکمیل شده‌اند",
+    "taskNumber": "وظیفهٔ {{id}}",
+    "review": "بازبینی",
+    "noPending": "وظیفهٔ در انتظاری وجود ندارد"
+  },
+  "composerMenu": {
+    "nextTaskPrompt": "وظیفهٔ {{id}} از TaskMaster با عنوان «{{title}}» را شروع کن: برای جزئیات `task-master show {{id}}` را اجرا کن، با `task-master set-status --id={{id}} --status=in-progress` آن را در حال انجام علامت بزن و پس از پایان، وضعیتش را done کن.",
+    "parsePrdPrompt": "`task-master parse-prd .taskmaster/docs/{{fileName}}` را اجرا کن تا از این PRD وظایف ایجاد شود (اگر پروژه از قبل وظایفی دارد، ‎--append را اضافه کن تا حفظ شوند)، سپس وظایف ایجادشده را خلاصه کن."
+  },
+  "taskPage": {
+    "retry": "تلاش دوباره",
+    "loading": "در حال بارگذاری وظایف…",
+    "backToChat": "بازگشت به گفتگو"
+  },
+  "prdEditor": {
+    "title": "سند نیازمندی‌های محصول",
+    "fileNamePlaceholder": "نام فایل PRD",
+    "focusFileName": "ویرایش نام فایل",
+    "newBadge": "جدید",
+    "preview": "پیش‌نمایش",
+    "edit": "بازگشت به ویرایش",
+    "wrapOn": "خاموش کردن شکست خط",
+    "wrapOff": "روشن کردن شکست خط",
+    "wrapLabel": "شکست خط",
+    "theme": "تغییر رنگ‌های ویرایشگر",
+    "download": "دانلود",
+    "generateTasks": "ایجاد وظایف",
+    "generateTasksTitle": "ایجاد وظایف از این PRD",
+    "save": "ذخیره",
+    "saving": "در حال ذخیره…",
+    "saved": "ذخیره شد",
+    "fullscreen": "تمام‌صفحه",
+    "exitFullscreen": "خروج از تمام‌صفحه",
+    "close": "بستن",
+    "stats": "{{lines}} خط · {{words}} کلمه · {{characters}} نویسه",
+    "shortcuts": "Ctrl+S برای ذخیره، Esc برای بستن",
+    "loading": "در حال بارگذاری PRD…",
+    "savedNotice": "PRD ذخیره شد",
+    "errors": {
+      "empty": "پیش از ذخیره، محتوایی اضافه کنید.",
+      "noFileName": "نام فایل را وارد کنید.",
+      "noProject": "هیچ پروژه‌ای باز نیست. ویرایشگر را دوباره باز کنید.",
+      "saveFailed": "ذخیره ناموفق بود: {{reason}}",
+      "unknown": "خطای ناشناخته"
+    },
+    "overwrite": {
+      "title": "فایل از قبل وجود دارد",
+      "message": "یک PRD با نام «{{fileName}}» از قبل وجود دارد. بازنویسی شود؟",
+      "cancel": "لغو",
+      "confirm": "بازنویسی"
+    },
+    "generate": {
+      "title": "ایجاد وظایف از این PRD",
+      "lead": "ابتدا PRD را ذخیره کنید. سپس در منوی + کادر ورودی گفتگو «ایجاد وظایف از یک PRD» را انتخاب کنید، یا پرامپتی مانند این برای Claude بفرستید:",
+      "docs": "مستندات TaskMaster",
+      "done": "متوجه شدم"
+    }
+  }
+}

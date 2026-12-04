@@ -265,7 +265,7 @@ function PreviewPanel({
         {isLocalClaude
           ? t('backup.import.localClaudeDetected')
           : preview.createdAt && t('backup.import.createdAt', { date: new Date(preview.createdAt).toLocaleString(i18n.language) })}
-        {preview.encrypted && <span className="ml-2 inline-flex items-center gap-1"><Lock className="h-3.5 w-3.5" />{t('backup.import.encrypted')}</span>}
+        {preview.encrypted && <span className="ms-2 inline-flex items-center gap-1"><Lock className="h-3.5 w-3.5" />{t('backup.import.encrypted')}</span>}
       </div>
       {isLocalClaude && (preview.ignoredFileCount ?? 0) > 0 && (
         <p className="text-xs text-muted-foreground">
@@ -354,7 +354,7 @@ function PreviewPanel({
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <button
                       type="button"
-                      className="block w-full text-left"
+                      className="block w-full text-start"
                       onClick={() => toggle(project.id)}
                     >
                       <span className="block text-sm font-medium text-foreground">{project.name}</span>

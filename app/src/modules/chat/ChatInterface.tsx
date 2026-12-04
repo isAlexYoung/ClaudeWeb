@@ -13,6 +13,7 @@ import { MarkdownWorkspaceContext } from '@/modules/chat/context/MarkdownWorkspa
 import { TranscriptSessionContext } from '@/modules/chat/context/TranscriptSessionContext';
 import { api } from '@/shared/api';
 import { writeDraftText } from '@/shared/chatDrafts';
+import { registerSessionPromptSender } from '@/shared/sessionCrons';
 import { CHAT_WORKSPACE_PATH } from '@/shared/constants';
 import { QuoteDrafts, SelectionTools, useTextQuotes } from '@/modules/side-chat';
 import { getIntrinsicMessageKey } from '@/modules/chat/utils/messageKeys';
@@ -423,6 +424,15 @@ function ChatInterface({
     onProcessingChange?.(isProcessing);
   }, [isProcessing, onProcessingChange]);
 
+  // Lets the workspace inspector ask this session to cancel a job it
+  // scheduled for itself, which only the conversation can do.
+  const promptSessionId = experience.home ? null : selectedSession?.id || currentSessionId;
+  useEffect(() => {
+    if (!promptSessionId) return undefined;
+    registerSessionPromptSender(promptSessionId, isConnected ? submitPromptText : null);
+    return () => registerSessionPromptSender(promptSessionId, null);
+  }, [isConnected, promptSessionId, submitPromptText]);
+
   // Report transcript scroll position so WorkspaceMain can smoothly dock the
   // session artefact card into the top header bar and restore it on scroll up.
   useEffect(() => {
@@ -819,7 +829,7 @@ function ChatInterface({
           )}
           {searchNavigationStatus && <p role={searchNavigationStatus === 'loading' ? 'status' : 'alert'} className="mx-auto mb-2 max-w-[54.25rem] px-4 text-xs text-muted-foreground">{t(`searchNavigation.${searchNavigationStatus}`)}</p>}
           {isUserScrolledUp && chatMessages.length > 0 && (
-            <div className="pointer-events-none absolute -top-11 left-0 right-0 z-20 flex justify-center">
+            <div className="pointer-events-none absolute -top-11 end-0 start-0 z-20 flex justify-center">
               <button
                 type="button"
                 onClick={scrollToBottomAndReset}

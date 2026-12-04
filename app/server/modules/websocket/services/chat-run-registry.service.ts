@@ -115,6 +115,14 @@ function decorateAndRecordEvent(run: ChatRun, message: NormalizedMessage): Norma
     return null;
   }
 
+  // Streamed text is a preview the complete block replaces moments later.
+  // It is forwarded but neither numbered nor buffered: a long reply streams
+  // thousands of these, which would push the events a reconnecting tab
+  // needs out of the replay buffer.
+  if (message.kind === 'stream_delta') {
+    return { ...message, sessionId: run.appSessionId };
+  }
+
   run.lastSeq += 1;
 
   const outbound: NormalizedMessage = {

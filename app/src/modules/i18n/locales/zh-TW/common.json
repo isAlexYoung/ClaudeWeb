@@ -256,7 +256,25 @@
       "runningTasks": "執行中的任務",
       "stopTask": "停止 {{name}}",
       "changes": "改動",
-      "noChanges": "點擊改動彙總卡片裡的檔案，在這裡查看具體改動。"
+      "noChanges": "點擊改動彙總卡片裡的檔案，在這裡查看具體改動。",
+      "cron": {
+        "title": "定時任務",
+        "once": "一次性",
+        "wakeup": "定時喚醒",
+        "everyMinutes_one": "每分鐘",
+        "everyMinutes_other": "每 {{count}} 分鐘",
+        "everyHours_one": "每小時",
+        "everyHours_other": "每 {{count}} 小時",
+        "hourlyAt": "每小時第 {{minute}} 分",
+        "dailyAt": "每天 {{time}}",
+        "weekdaysAt": "工作日 {{time}}",
+        "nextRun": "下次 {{time}}（{{until}}）",
+        "dormant": "已暫停：傳送下一則訊息後恢復",
+        "cancelling": "正在取消…",
+        "cancel": "取消 {{name}}",
+        "busy": "Claude 正在回覆，回覆結束後再按一次取消。",
+        "cancelPrompt": "請用 CronDelete 取消定時任務 {{id}}（{{name}}），不用做別的。"
+      }
     },
     "desktop": {
       "title": "ClaudeDesktop",
@@ -266,5 +284,11 @@
       "close": "关闭ClaudeDesktop",
       "unavailable": "ClaudeDesktop 尚未安裝或圖形相依套件不完整，請在伺服器執行 sudo claudeweb download-claudedesktop。"
     }
+  },
+  "workflow": {
+    "showAllTasks": "全部展開（{{total}}）",
+    "showFewerTasks": "收合清單",
+    "hideTasks": "隱藏背景任務",
+    "showTasks": "顯示背景任務"
   }
 }

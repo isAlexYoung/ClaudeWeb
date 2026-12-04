@@ -43,7 +43,12 @@
     "willStart": "TaskMaster 초기화가 자동으로 시작됩니다",
     "completed": "TaskMaster 설정이 완료되었습니다! 이제 이 창을 닫아도 됩니다.",
     "closeButton": "닫기",
-    "closeContinueButton": "닫고 계속하기"
+    "closeContinueButton": "닫고 계속하기",
+    "apiDescription": "설치된 TaskMaster로 이 프로젝트를 초기화하고 Claude Code를 사용하도록 설정합니다. 별도의 모델 API 키는 필요하지 않습니다.",
+    "initializing": "초기화 중…",
+    "initializeButton": "초기화",
+    "failed": "초기화에 실패했습니다. 다시 시도해주세요.",
+    "output": "출력 보기"
   },
   "helpGuide": {
     "title": "TaskMaster 시작하기",
@@ -133,10 +138,81 @@
   "priorities": {
     "high": "높음",
     "medium": "중간",
-    "low": "낮음"
+    "low": "낮음",
+    "highTitle": "높은 우선순위",
+    "mediumTitle": "중간 우선순위",
+    "lowTitle": "낮은 우선순위"
   },
   "noMatchingTasks": {
     "title": "필터와 일치하는 작업이 없습니다",
     "description": "검색어나 필터 조건을 조정해보세요."
+  },
+  "banner": {
+    "initialize": "초기화",
+    "hideDetails": "세부 정보 숨기기",
+    "whatIsTaskmaster": "TaskMaster란?",
+    "detailAiPowered": "- 종속성과 하위 작업을 지원하는 AI 기반 작업 관리.",
+    "detailPrdDriven": "- PRD 기반 작업 생성으로 빠른 프로젝트 시작.",
+    "detailKanbanList": "- 일상 업무를 위한 칸반 및 목록 보기.",
+    "startTask": "작업 시작",
+    "viewTaskDetails": "작업 세부 정보 보기",
+    "viewAllTasks": "모든 작업 보기",
+    "allComplete": "모든 작업 완료",
+    "taskNumber": "작업 {{id}}",
+    "review": "검토",
+    "noPending": "대기 중인 작업 없음"
+  },
+  "composerMenu": {
+    "nextTaskPrompt": "TaskMaster 작업 {{id}} \"{{title}}\"을(를) 시작하세요: `task-master show {{id}}`로 세부 정보를 확인하고, `task-master set-status --id={{id}} --status=in-progress`로 진행 중으로 표시한 뒤, 끝나면 완료로 설정하세요.",
+    "parsePrdPrompt": "`task-master parse-prd .taskmaster/docs/{{fileName}}`을(를) 실행하여 이 PRD에서 작업을 생성하고(프로젝트에 이미 작업이 있으면 기존 작업이 유지되도록 --append를 추가하세요), 생성된 작업을 요약하세요."
+  },
+  "taskPage": {
+    "retry": "다시 시도",
+    "loading": "작업을 불러오는 중…",
+    "backToChat": "채팅으로 돌아가기"
+  },
+  "prdEditor": {
+    "title": "제품 요구사항 문서",
+    "fileNamePlaceholder": "PRD 파일 이름",
+    "focusFileName": "파일 이름 편집",
+    "newBadge": "새 파일",
+    "preview": "미리보기",
+    "edit": "편집으로 돌아가기",
+    "wrapOn": "자동 줄바꿈 끄기",
+    "wrapOff": "자동 줄바꿈 켜기",
+    "wrapLabel": "줄바꿈",
+    "theme": "에디터 색상 전환",
+    "download": "다운로드",
+    "generateTasks": "작업 생성",
+    "generateTasksTitle": "이 PRD에서 작업 생성",
+    "save": "저장",
+    "saving": "저장 중…",
+    "saved": "저장됨",
+    "fullscreen": "전체 화면",
+    "exitFullscreen": "전체 화면 종료",
+    "close": "닫기",
+    "stats": "{{lines}}줄 · {{words}}단어 · {{characters}}자",
+    "shortcuts": "Ctrl+S로 저장, Esc로 닫기",
+    "loading": "PRD를 불러오는 중…",
+    "savedNotice": "PRD가 저장되었습니다",
+    "errors": {
+      "empty": "저장하기 전에 내용을 입력하세요.",
+      "noFileName": "파일 이름을 입력하세요.",
+      "noProject": "열린 프로젝트가 없습니다. 에디터를 다시 여세요.",
+      "saveFailed": "저장 실패: {{reason}}",
+      "unknown": "알 수 없는 오류"
+    },
+    "overwrite": {
+      "title": "파일이 이미 존재합니다",
+      "message": "\"{{fileName}}\" 이름의 PRD가 이미 있습니다. 덮어쓰시겠습니까?",
+      "cancel": "취소",
+      "confirm": "덮어쓰기"
+    },
+    "generate": {
+      "title": "이 PRD에서 작업 생성",
+      "lead": "먼저 PRD를 저장하세요. 그런 다음 채팅 입력창의 + 메뉴에서 \"PRD에서 작업 생성\"을 선택하거나, Claude에게 다음과 같은 프롬프트를 보내세요:",
+      "docs": "TaskMaster 문서",
+      "done": "확인"
+    }
   }
 }

@@ -8,6 +8,16 @@ import { visibleCountToReveal } from '@/modules/chat/hooks/useChatSessionState';
 import { SESSION_MESSAGES_PAGE_SIZE } from '@/modules/chat/utils/sessionMessagePagination';
 import type { ChatMessage } from '@/shared/types';
 
+/** The task chips: the strip's buttons that are not one of its controls (Stop, show all, hide). */
+const chipButtons = () => screen.getAllByRole('button').filter((button) => !button.hasAttribute('aria-label'));
+const chip = () => {
+  const [only, ...rest] = chipButtons();
+  expect(rest).toEqual([]);
+  return only!;
+};
+/** Opens the full list from the compact strip. */
+const showAll = () => fireEvent.click(screen.getByRole('button', { name: /^Show all/ }));
+
 const toolRow = (overrides: Partial<ChatMessage>): ChatMessage => ({
   type: 'assistant',
   content: '',
@@ -47,8 +57,8 @@ describe('the background tasks strip', () => {
       />,
     );
 
-    const chips = screen.getAllByRole('button');
-    expect(chips.map((chip) => chip.textContent)).toEqual([
+    showAll();
+    expect(chipButtons().map((button) => button.textContent)).toEqual([
       'Workflowfrontend-architecture-audit· Verify 3/6',
       'AgentSurvey the repo· 12 tools',
     ]);
@@ -83,7 +93,7 @@ describe('the background tasks strip', () => {
       />,
     );
 
-    expect(screen.getByRole('button').textContent).toBe('Workflowfrontend-architecture-audit· 2/4 agents · audit:sidebar');
+    expect(chip().textContent).toBe('Workflowfrontend-architecture-audit· 2/4 agents · audit:sidebar');
   });
 
   it('renders nothing when no task is running', () => {
@@ -135,7 +145,7 @@ describe('the background tasks strip', () => {
       />,
     );
 
-    expect(screen.getByRole('button').textContent).toBe('Workflowfrontend-architecture-audit· 1/2');
+    expect(chip().textContent).toBe('Workflowfrontend-architecture-audit· 1/2');
   });
 
   it('asks the pane to reveal the task\'s row when its chip is clicked', () => {
@@ -151,7 +161,7 @@ describe('the background tasks strip', () => {
 
     render(<BackgroundTasksStrip sessionId="session-1" sendMessage={() => {}} onReveal={onReveal} onLoadAll={() => {}} messages={[row]} />);
 
-    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(chip());
     expect(onReveal).toHaveBeenCalledWith(row);
   });
 
@@ -174,14 +184,14 @@ describe('the background tasks strip', () => {
       />,
     );
 
-    const chip = screen.getByRole('button');
-    const progress = chip.lastElementChild as HTMLElement;
+    const button = chip();
+    const progress = button.lastElementChild as HTMLElement;
     expect(progress.textContent).toBe(`· ${summary}`);
     expect(progress.className).toContain('truncate');
     expect(progress.className).toContain('min-w-0');
     expect(progress.className).not.toContain('flex-shrink-0');
-    expect(chip.title).toBe(`Workflow · frontend-architecture-audit · ${summary}`);
-    expect(chip.parentElement?.className).toContain('max-w-full');
+    expect(button.title).toBe(`Workflow · frontend-architecture-audit · ${summary}`);
+    expect(button.parentElement?.className).toContain('max-w-full');
   });
 
   it('does not repeat the launch\'s description as progress', () => {
@@ -211,7 +221,8 @@ describe('the background tasks strip', () => {
       />,
     );
 
-    expect(screen.getAllByRole('button').map((chip) => chip.textContent)).toEqual([
+    showAll();
+    expect(chipButtons().map((button) => button.textContent)).toEqual([
       'Workflowaudit',
       'AgentSurvey the repo',
     ]);
@@ -237,7 +248,7 @@ describe('the background tasks strip', () => {
       />,
     );
 
-    expect(screen.getByRole('button').textContent).toBe('Workflowaudit');
+    expect(chip().textContent).toBe('Workflowaudit');
   });
 
   it('stops a task over the websocket from its chip, by the id its events or acknowledgement named', () => {
@@ -281,6 +292,7 @@ describe('the background tasks strip', () => {
       />,
     );
 
+    showAll();
     const stops = screen.getAllByRole('button', { name: 'Stop' });
     expect(stops).toHaveLength(3);
     stops.forEach((stop) => fireEvent.click(stop));
@@ -316,10 +328,10 @@ describe('the background tasks strip, for a task whose launch row is not loaded'
       />,
     );
 
-    const chips = screen.getAllByRole('button');
-    expect(chips.map((chip) => chip.textContent)).toEqual(['Workflowaudit', '']);
-    expect(chips[0]?.title).toBe('Workflow · audit · Launched earlier in this conversation; click to load it');
-    fireEvent.click(chips[0]!);
+    const button = chip();
+    expect(button.textContent).toBe('Workflowaudit');
+    expect(button.title).toBe('Workflow · audit · Launched earlier in this conversation; click to load it');
+    fireEvent.click(button);
     expect(onLoadAll).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(sendMessage).toHaveBeenCalledWith({ type: 'chat.stop-task', sessionId: 'session-1', taskId: 'wxkj4kcvd' });
@@ -369,7 +381,7 @@ describe('the background tasks strip, for tasks only the activity map has a word
       />,
     );
 
-    expect(screen.getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Commandnpm test', '']);
+    expect(chip().textContent).toBe('Commandnpm test');
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(sendMessage).toHaveBeenCalledWith({ type: 'chat.stop-task', sessionId: 'session-1', taskId: 'b5xsbzu5k' });
   });
@@ -392,10 +404,10 @@ describe('the background tasks strip, for tasks only the activity map has a word
     );
 
     // The chip is a plain label with the Stop beside it: nothing to click into.
-    expect(screen.getAllByRole('button').map((chip) => chip.getAttribute('aria-label'))).toEqual(['Stop']);
-    const chip = screen.getByTitle(/Launched by one of this session's agents/);
-    expect(chip.textContent).toBe('CommandSleep for 60 seconds');
-    fireEvent.click(chip);
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Stop', 'Hide background tasks']);
+    const label = screen.getByTitle(/Launched by one of this session's agents/);
+    expect(label.textContent).toBe('CommandSleep for 60 seconds');
+    fireEvent.click(label);
     expect(onLoadAll).not.toHaveBeenCalled();
   });
 
@@ -414,7 +426,56 @@ describe('the background tasks strip, for tasks only the activity map has a word
       />,
     );
 
-    expect(screen.getByRole('button').textContent).toBe('Workflowaudit· 0/1 agent · only');
+    expect(chip().textContent).toBe('Workflowaudit· 0/1 agent · only');
+  });
+});
+
+describe('the background tasks strip, folded and unfolded', () => {
+  const agents = Array.from({ length: 5 }, (_, index) => toolRow({
+    toolName: 'Agent',
+    toolId: `toolu_agent_${index}`,
+    isSubagentContainer: true,
+    toolInput: JSON.stringify({ description: `Translate group ${index}`, prompt: '…' }),
+    taskStatus: { status: 'running', taskId: `task-${index}`, description: `Running step ${index}`, usage: { totalTokens: 1, toolUses: index, durationMs: 1 } },
+  }));
+  const renderStrip = () => render(
+    <BackgroundTasksStrip sessionId="session-1" sendMessage={() => {}} onReveal={() => {}} onLoadAll={() => {}} messages={agents} />,
+  );
+
+  it('shows only the newest task and how many more run', () => {
+    renderStrip();
+    expect(chip().textContent).toBe('AgentTranslate group 4· Running step 4 · 4 tools');
+    expect(screen.getByRole('button', { name: 'Show all (5)' }).textContent).toBe('+4');
+    expect(screen.getAllByRole('button', { name: 'Stop' })).toHaveLength(1);
+  });
+
+  it('opens into every task and back', () => {
+    renderStrip();
+    showAll();
+    expect(chipButtons().map((button) => button.textContent?.split('·')[0])).toEqual([0, 1, 2, 3, 4].map((index) => `AgentTranslate group ${index}`));
+    expect(screen.getAllByRole('button', { name: 'Stop' })).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
+    expect(chipButtons()).toHaveLength(1);
+  });
+
+  it('folds away to a button that brings it back, from either view', () => {
+    renderStrip();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide background tasks' }));
+    expect(chipButtons()).toEqual([]);
+    const restore = screen.getByRole('button', { name: 'Show background tasks' });
+    expect(restore.textContent).toBe('5');
+    fireEvent.click(restore);
+    showAll();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide background tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show background tasks' }));
+    expect(chipButtons()).toHaveLength(1);
+  });
+
+  it('names an agent by its launch description, not by the step it is on', () => {
+    // The SDK's progress `description` is the current step ("Running cd /tmp/…");
+    // as the name it made twenty translation agents indistinguishable.
+    renderStrip();
+    expect(chip().title).toBe('Agent · Translate group 4 · Running step 4 · 4 tools');
   });
 });
 

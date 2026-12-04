@@ -18,6 +18,7 @@ import type {
   ProviderRuntimeContext,
   ProviderRuntimePermissionGateway,
   ProviderRuntimeWriter,
+  SessionCronSummary,
   UpsertProviderMcpServerInput,
   WorkflowAgentActivity,
 } from '@/shared/types.js';
@@ -52,6 +53,11 @@ export interface IProviderRuntime {
    * settled, or the id was never one of its own.
    */
   stopBackgroundTask?(sessionId: string, taskId: string): Promise<boolean>;
+  /**
+   * The jobs a session has scheduled for itself (cron jobs, wake-ups), empty
+   * when it has none. A job is `dormant` while no process is up to fire it.
+   */
+  listSessionCrons?(sessionId: string): SessionCronSummary[];
   /**
    * Whether a process id is the one this runtime is currently running a
    * session in (not one it has stopped or replaced). The running-sessions list

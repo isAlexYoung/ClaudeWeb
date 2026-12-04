@@ -1,0 +1,1140 @@
+{
+  "title": "تنظیمات",
+  "tabs": {
+    "account": "حساب",
+    "permissions": "اجازې",
+    "mcpServers": "MCP سرورونه",
+    "skills": "Skills",
+    "appearance": "بڼه"
+  },
+  "account": {
+    "title": "حساب",
+    "language": "ژبه",
+    "languageLabel": "د ښودنې ژبه",
+    "languageDescription": "د انټرفېس لپاره خپله غوره ژبه وټاکئ",
+    "username": "کارن نوم",
+    "email": "برېښنالیک",
+    "profile": "پروفایل",
+    "changePassword": "پټنوم بدل کړئ"
+  },
+  "mcp": {
+    "title": "MCP سرورونه",
+    "addServer": "سرور زیات کړئ",
+    "editServer": "سرور سم کړئ",
+    "deleteServer": "سرور ړنګ کړئ",
+    "serverName": "د سرور نوم",
+    "serverType": "د سرور ډول",
+    "config": "تنظیمات",
+    "testConnection": "اتصال وازمویئ",
+    "status": "حالت",
+    "connected": "وصل دی",
+    "disconnected": "پرې شوی",
+    "scope": {
+      "label": "ساحه",
+      "user": "کارن",
+      "project": "پروژه"
+    }
+  },
+  "appearance": {
+    "title": "بڼه",
+    "theme": "تیم",
+    "codeEditor": "د کوډ اېډېټر",
+    "editorTheme": "د اېډېټر تیم",
+    "wordWrap": "د کرښو ماتول",
+    "showMinimap": "کوچنۍ نقشه وښایئ",
+    "lineNumbers": "د کرښو شمېرې",
+    "fontSize": "د فونټ اندازه"
+  },
+  "actions": {
+    "saveChanges": "بدلونونه خوندي کړئ",
+    "resetToDefaults": "اصلي حالت ته راګرځول",
+    "cancelChanges": "بدلونونه لغوه کړئ"
+  },
+  "quickSettings": {
+    "title": "چټک تنظیمات",
+    "sections": {
+      "appearance": "بڼه",
+      "toolDisplay": "د وسیلو ښودنه",
+      "inputSettings": "د ننوتو تنظیمات"
+    },
+    "darkMode": "تیاره حالت",
+    "showRawParameters": "خام پارامېټرونه وښایئ",
+    "showThinking": "فکر کول وښایئ",
+    "sendByCtrlEnter": "د Ctrl+Enter په واسطه لېږل",
+    "sendByCtrlEnterDescription": "کله چې فعال وي، پیغام د یوازې Enter پر ځای د Ctrl+Enter په کېکاږلو لېږل کېږي. دا د IME کاروونکو لپاره ګټور دی څو په ناڅاپي ډول پیغام ونه لېږي.",
+    "dragHandle": {
+      "dragging": "لاستی کشول کېږي",
+      "closePanel": "د تنظیماتو پینل بند کړئ",
+      "openPanel": "د تنظیماتو پینل پرانیزئ",
+      "draggingStatus": "کشول کېږي...",
+      "toggleAndMove": "د بدلولو لپاره کلیک وکړئ، د خوځولو لپاره یې کش کړئ"
+    },
+    "tabs": {
+      "settings": "تنظیمات",
+      "commands": "کمانډونه"
+    },
+    "pin": "پینل پرانیستی وساتئ",
+    "unpin": "پینل خوشې کړئ",
+    "close": "پینل بند کړئ",
+    "commands": {
+      "searchPlaceholder": "کمانډونه ولټوئ…",
+      "noProject": "د کمانډونو د لیدو لپاره یوه پروژه وټاکئ.",
+      "loading": "کمانډونه راپورته کېږي…",
+      "empty": "د دې پروژې لپاره هېڅ کمانډ نشته.",
+      "noMatches": "هېڅ کمانډ له ستاسو لټون سره سمون نه لري.",
+      "loadError": "کمانډونه راپورته نه شول.",
+      "groups": {
+        "builtIn": "جوړ شوي",
+        "custom": "دودیز",
+        "skills": "Skills"
+      },
+      "insertTitle": "{{command}} په چټ کې ورولېږئ"
+    }
+  },
+  "terminalShortcuts": {
+    "title": "د ترمینل لنډلارې",
+    "sectionKeys": "کیلۍ",
+    "sectionNavigation": "ګرځېدل",
+    "escape": "Escape",
+    "tab": "Tab",
+    "shiftTab": "Shift+Tab",
+    "arrowUp": "پورته غشی",
+    "arrowDown": "ښکته غشی",
+    "scrollDown": "ښکته سکرول",
+    "handle": {
+      "closePanel": "د لنډلارو پینل بند کړئ",
+      "openPanel": "د لنډلارو پینل پرانیزئ"
+    }
+  },
+  "mainTabs": {
+    "label": "تنظیمات",
+    "agents": "حساب",
+    "appearance": "بڼه",
+    "usage": "کارونه",
+    "yourClaude": "ستاسو Claude",
+    "apiTokens": "API او ټوکنونه",
+    "tasks": "دندې او ناستې",
+    "notifications": "خبرتیاوې",
+    "plugins": "پلګینونه",
+    "backup": "بېک اپ او بیا رغونه",
+    "about": "په اړه"
+  },
+  "notifications": {
+    "title": "خبرتیاوې",
+    "description": "وټاکئ چې د کومو پېښو خبرتیاوې ترلاسه کوئ.",
+    "webPush": {
+      "title": "دې براوزر ته خبر ورکړئ",
+      "enable": "خبرتیاوې فعالې کړئ",
+      "disable": "خبرتیاوې غیرفعالې کړئ",
+      "enabled": "د دې براوزر لپاره خبرتیاوې فعالې دي",
+      "loading": "تازه کېږي...",
+      "unsupported": "Push خبرتیاوې په دې براوزر یا په دې پته کې شتون نه لري. HTTPS یا localhost وکاروئ.",
+      "denied": "Push خبرتیاوې بندې شوې دي. مهرباني وکړئ د خپل براوزر په تنظیماتو کې یې اجازه ورکړئ.",
+      "failed": "خبرتیاوې تازه نه شوې: {{message}}",
+      "missingKey": "په سرور کې د push کیلي نه ده تنظیم شوې.",
+      "unsubscribeFailed": "براوزر ګډون لغوه نه کړای شو. مهرباني وکړئ بیا هڅه وکړئ."
+    },
+    "desktop": {
+      "title": "د دې ډیسکټاپ اپ ته خبر ورکړئ",
+      "enable": "خبرتیاوې فعالې کړئ",
+      "disable": "خبرتیاوې غیرفعالې کړئ",
+      "enabled": "د دې ډیسکټاپ اپ لپاره خبرتیاوې فعالې دي",
+      "unsupported": "په دې سیسټم کې د ډیسکټاپ خبرتیاوې نه ملاتړ کېږي."
+    },
+    "sound": {
+      "title": "غږ",
+      "description": "کله چې د چټ چلول پای ته ورسېږي یا د وسیلې تایید ته اړتیا ولري، یو لنډ غږ وغږوئ.",
+      "enabled": "فعال",
+      "test": "غږ وازمویئ"
+    },
+    "events": {
+      "title": "د پېښو ډولونه",
+      "actionRequired": "اقدام ته اړتیا ده",
+      "stop": "چلول ودرېدل",
+      "error": "چلول ناکام شول"
+    }
+  },
+  "appearanceSettings": {
+    "claudeDesktop": {
+      "label": "ClaudeDesktop وښایئ",
+      "ready": "د ClaudeDesktop نښه د کار ځای په وسیلپټه کې وښایئ.",
+      "checking": "سرور د ClaudeDesktop لپاره کتل کېږي…",
+      "notInstalled": "ClaudeDesktop نه دی نصب شوی. په سرور کې د root په توګه claudeweb download-claudedesktop وچلوئ.",
+      "notReady": "ClaudeDesktop نصب دی، خو د ښودنې اړتیاوې یې نشته. د سمولو لپاره د root په توګه claudeweb download-claudedesktop وچلوئ.",
+      "checkFailed": "د ClaudeDesktop نصب ونه کتل شو."
+    },
+    "darkMode": {
+      "label": "تیاره حالت",
+      "description": "د رڼا او تیاره تیمونو ترمنځ بدلون"
+    },
+    "theme": {
+      "label": "تیم",
+      "description": "رڼا یا تیاره بڼه وټاکئ، یا د خپل عامل سیسټم پیروي وکړئ",
+      "light": "رڼا",
+      "dark": "تیاره",
+      "system": "د سیسټم د بڼې پیروي"
+    },
+    "projectSorting": {
+      "label": "د پروژو ترتیب",
+      "description": "پروژې په اړخ پټه کې څنګه ترتیب شي",
+      "alphabetical": "الفبايي",
+      "recentActivity": "وروستی فعالیت"
+    },
+    "codeEditor": {
+      "title": "د کوډ اېډېټر",
+      "theme": {
+        "label": "د اېډېټر تیم",
+        "description": "د کوډ اېډېټر لپاره اصلي تیم"
+      },
+      "wordWrap": {
+        "label": "د کرښو ماتول",
+        "description": "په اېډېټر کې د کرښو ماتول په اصلي ډول فعال کړئ"
+      },
+      "showMinimap": {
+        "label": "کوچنۍ نقشه وښایئ",
+        "description": "د diff په لید کې د اسانه ګرځېدو لپاره کوچنۍ نقشه وښایئ"
+      },
+      "lineNumbers": {
+        "label": "د کرښو شمېرې وښایئ",
+        "description": "په اېډېټر کې د کرښو شمېرې وښایئ"
+      },
+      "fontSize": {
+        "label": "د فونټ اندازه",
+        "description": "د اېډېټر د فونټ اندازه په پکسلونو"
+      }
+    },
+    "fonts": {
+      "title": "فونټونه",
+      "pluginGroup": "د پلګین فونټونه",
+      "ui": {
+        "label": "د انټرفېس فونټ",
+        "description": "چینايي متن تل د سیسټم فونټ کاروي.",
+        "inter": "Inter",
+        "system": "د سیسټم فونټ"
+      },
+      "chat": {
+        "label": "د ځواب فونټ",
+        "description": "د Claude د ځوابونو لپاره کارول کېږي. چینايي متن تل د سیسټم فونټ کاروي.",
+        "serif": "Serif (Source Serif 4)",
+        "sans": "Sans serif (Inter)",
+        "system": "د سیسټم فونټ"
+      }
+    },
+    "reading": {
+      "title": "لوستل",
+      "textSize": "د متن اندازه",
+      "lineSpacing": "د کرښو واټن",
+      "width": "د خبرو د لیکنې پلنوالی",
+      "options": {
+        "small": "کوچنی",
+        "medium": "منځنی",
+        "large": "لوی",
+        "compact": "ټینګ",
+        "standard": "معیاري",
+        "relaxed": "پراخ",
+        "narrow": "تنګ",
+        "wide": "پلن",
+        "auto": "د اصلي چټ څخه یو پوړ کوچنی"
+      },
+      "sideChatTextSize": "د اړخیز چټ د متن اندازه"
+    },
+    "transcriptView": {
+      "label": "د خبرو د لیکنې اصلي لید",
+      "normal": "عادي",
+      "thinking": "فکر کول",
+      "verbose": "مفصل",
+      "normalDescription": "ځوابونه او د وسیلو ګامونه؛ د Claude فکر کول پټ دي.",
+      "thinkingDescription": "د Claude فکر کول هم ښيي.",
+      "verboseDescription": "فکر کول او د هرې وسیلې د غوښتنې خام پارامېټرونه هم ښيي."
+    },
+    "clawd": {
+      "title": "Clawd",
+      "onHome": {
+        "label": "په نویو خبرو اترو کې وښایئ",
+        "description": "په نوې Chat یا Code خبرو اترو کې، Clawd سلام کوي یا رخصتي یادوي. د وړاندیز د پیغام بکس ته اچولو لپاره د هغه پر بلبلې کلیک وکړئ."
+      },
+      "aboveComposer": {
+        "label": "د پیغام بکس پورته وښایئ",
+        "description": "Clawd هغه څه ښيي چې Claude یې کوي: فکر کول، کوډ لیکل، کمانډونه چلول، ستاسو تایید ته انتظار، او د پای په وخت خوشحالي."
+      },
+      "doubleClick": {
+        "label": "د بدلولو لپاره دوه ځله کلیک",
+        "description": "د همدې حالت د بل انیمیشن لپاره پر Clawd دوه ځله کلیک (یا دوه ځله ټک) وکړئ."
+      },
+      "festivals": {
+        "label": "د رخصتیو مبارکي",
+        "description": "په چینايي او لوېدیځو رخصتیو کې، د نوو خبرو اترو Clawd تاسو ته د ورځې مبارکي وايي."
+      },
+      "still": {
+        "label": "ولاړ انځور",
+        "description": "د انیمیشن پر ځای ولاړ انځور وښایئ. کله چې د سیسټم د حرکت کمولو تنظیم فعال وي، Clawd هم ولاړ وي."
+      }
+    }
+  },
+  "mcpForm": {
+    "title": {
+      "add": "MCP سرور زیات کړئ",
+      "edit": "MCP سرور سم کړئ"
+    },
+    "importMode": {
+      "form": "د فورم ننوتنه",
+      "json": "JSON واردول"
+    },
+    "scope": {
+      "label": "ساحه",
+      "userGlobal": "کارن (عمومي)",
+      "projectLocal": "پروژه (محلي)",
+      "userDescription": "د کارن ساحه: ستاسو په ماشین کې په ټولو پروژو کې شتون لري",
+      "projectDescription": "محلي ساحه: یوازې په ټاکل شوې پروژه کې شتون لري",
+      "cannotChange": "د شته سرور د سمولو پر مهال ساحه نه شي بدلېدای"
+    },
+    "fields": {
+      "serverName": "د سرور نوم",
+      "transportType": "د لېږد ډول",
+      "command": "کمانډ",
+      "arguments": "دلیلونه (په هره کرښه کې یو)",
+      "jsonConfig": "JSON تنظیمات",
+      "url": "URL",
+      "envVars": "د چاپېریال متغیرونه (KEY=value، په هره کرښه کې یو)",
+      "headers": "سرلیکونه (KEY=value، په هره کرښه کې یو)",
+      "selectProject": "یوه پروژه وټاکئ..."
+    },
+    "placeholders": {
+      "serverName": "my-server"
+    },
+    "validation": {
+      "missingType": "اړینه برخه نشته: type",
+      "stdioRequiresCommand": "د stdio ډول د command برخې ته اړتیا لري",
+      "httpRequiresUrl": "د {{type}} ډول د url برخې ته اړتیا لري",
+      "invalidJson": "ناسمه JSON بڼه",
+      "jsonHelp": "د خپل MCP سرور تنظیمات په JSON بڼه کې دلته ولګوئ. د بېلګې بڼې:",
+      "jsonExampleStdio": "• stdio: {\"type\":\"stdio\",\"command\":\"npx\",\"args\":[\"@upstash/context7-mcp\"]}",
+      "jsonExampleHttp": "• http/sse: {\"type\":\"http\",\"url\":\"https://api.example.com/mcp\"}"
+    },
+    "configDetails": "د تنظیماتو جزئیات (له {{configFile}} څخه)",
+    "projectPath": "لار: {{path}}",
+    "actions": {
+      "cancel": "لغوه کول",
+      "saving": "د خوندي کولو په حال کې...",
+      "addServer": "سرور زیات کړئ",
+      "updateServer": "سرور تازه کړئ"
+    },
+    "scopes": {
+      "userGlobal": "کارن (عمومي)",
+      "userAllProviders": "کارن (ټول برابروونکي)",
+      "local": "Claude محلي",
+      "project": "پروژه",
+      "projectAllProviders": "پروژه (ټول برابروونکي)",
+      "userGlobalDesc": "ستاسو په ماشین کې په ټولو پروژو کې شتون لري",
+      "userAllProvidersDesc": "د هر برابروونکي د کارن په تنظیماتو کې لیکل کېږي او په دې ماشین کې په ټولو پروژو کې شتون لري",
+      "localDesc": "د ټاکل شوې پروژې لپاره د Claude د کارن په تنظیماتو کې ساتل کېږي",
+      "projectDesc": "د ټاکل شوې پروژې په کار ځای کې ساتل کېږي",
+      "projectAllProvidersDesc": "د هر برابروونکي لپاره د ټاکل شوې پروژې په کار ځای کې لیکل کېږي"
+    },
+    "unsupportedTransport": "د MCP سرور زیاتول په ټولو برابروونکو کې یوازې stdio او http ملاتړ کوي، نه {{transport}}.",
+    "addToProvider": "{{provider}} ته {{action}}",
+    "workingDirectory": "کاري فولډر",
+    "envVarNames": "د چاپېریال د متغیرونو نومونه",
+    "bearerTokenEnvVar": "د Bearer Token د چاپېریال متغیر"
+  },
+  "saveStatus": {
+    "success": "تنظیمات په بریالیتوب خوندي شول!",
+    "error": "تنظیمات خوندي نه شول",
+    "saving": "د خوندي کولو په حال کې..."
+  },
+  "footerActions": {
+    "save": "تنظیمات خوندي کړئ",
+    "cancel": "لغوه کول"
+  },
+  "apiKeys": {
+    "title": "API کیلۍ",
+    "description": "د نورو اپلیکیشنونو څخه بهرني API ته د لاسرسي لپاره API کیلۍ جوړې کړئ.",
+    "newKey": {
+      "alertTitle": "⚠️ خپله API کیلي خوندي کړئ",
+      "alertMessage": "دا یوازینی وخت دی چې دا کیلي وینئ. په خوندي ځای کې یې وساتئ.",
+      "iveSavedIt": "ما خوندي کړه"
+    },
+    "form": {
+      "placeholder": "د API کیلي نوم (لکه Production Server)",
+      "createButton": "جوړول",
+      "cancelButton": "لغوه کول"
+    },
+    "newButton": "نوې API کیلي",
+    "empty": "لا تر اوسه هېڅ API کیلي نه ده جوړه شوې.",
+    "list": {
+      "created": "جوړه شوې:",
+      "lastUsed": "وروستی کارول:"
+    },
+    "confirmDelete": "ایا ډاډه یاست چې دا API کیلي ړنګول غواړئ؟",
+    "status": {
+      "active": "فعال",
+      "inactive": "غیرفعال"
+    },
+    "github": {
+      "title": "GitHub ټوکنونه",
+      "description": "د بهرني API له لارې د خصوصي ریپوګانو د کلون کولو لپاره GitHub Personal Access Token زیات کړئ.",
+      "descriptionAlt": "د خصوصي ریپوګانو د کلون کولو لپاره GitHub Personal Access Token زیات کړئ. تاسو کولای شئ ټوکنونه پرته له ساتلو مستقیم په API غوښتنو کې هم ولېږئ.",
+      "addButton": "ټوکن زیات کړئ",
+      "form": {
+        "namePlaceholder": "د ټوکن نوم (لکه Personal Repos)",
+        "tokenPlaceholder": "GitHub Personal Access Token (ghp_...)",
+        "descriptionPlaceholder": "تشریح (اختیاري)",
+        "addButton": "ټوکن زیات کړئ",
+        "cancelButton": "لغوه کول",
+        "howToCreate": "د GitHub Personal Access Token جوړولو طریقه ←"
+      },
+      "empty": "لا تر اوسه هېڅ GitHub ټوکن نه دی زیات شوی.",
+      "added": "زیات شوی:",
+      "confirmDelete": "ایا ډاډه یاست چې دا GitHub ټوکن ړنګول غواړئ؟"
+    },
+    "apiDocsLink": "د API لاسوند",
+    "documentation": {
+      "title": "د بهرني API لاسوند",
+      "description": "زده کړئ چې څنګه بهرنی API وکاروئ څو له خپلو اپلیکیشنونو څخه Claude/Cursor ناستې پیل کړئ.",
+      "viewLink": "د API لاسوند وګورئ ←"
+    },
+    "loading": "راپورته کېږي...",
+    "version": {
+      "updateAvailable": "تازه نسخه شته: v{{version}}"
+    }
+  },
+  "tasks": {
+    "checking": "د TaskMaster نصب کتل کېږي...",
+    "notInstalled": {
+      "title": "TaskMaster AI CLI نه دی نصب شوی",
+      "description": "د دندو د مدیریت ځانګړنو کارولو لپاره TaskMaster CLI ته اړتیا ده. د پیل لپاره یې نصب کړئ:",
+      "installCommand": "npm install -g task-master-ai",
+      "viewOnGitHub": "په GitHub کې وګورئ",
+      "afterInstallation": "له نصب وروسته:",
+      "steps": {
+        "restart": "دا اپلیکیشن بیا پیل کړئ",
+        "autoAvailable": "د TaskMaster ځانګړنې به په خپله فعالې شي",
+        "initCommand": "د خپلې پروژې په فولډر کې task-master init وکاروئ"
+      }
+    },
+    "settings": {
+      "enableLabel": "د TaskMaster یوځای کول فعال کړئ",
+      "enableDescription": "د TaskMaster دندې، بنرونه او د اړخ پټې نښې په ټول انټرفېس کې وښایئ"
+    },
+    "sectionTitle": "دندې",
+    "autoArchive": {
+      "label": "غیرفعالې ناستې آرشیف کړئ",
+      "description": "هغه ناستې چې دومره موده یې نوی فعالیت نه وي لاندې آرشیف ته ځي. روانې او ټاکل شوې (pin) ناستې، او هغه ناستې چې مهالوېشل شوی پیغام یې په انتظار کې وي، ساتل کېږي. هر ساعت کتل کېږي.",
+      "never": "هېڅکله",
+      "days_one": "له {{count}} ورځې وروسته",
+      "days_other": "له {{count}} ورځو وروسته"
+    },
+    "changeSummary": {
+      "label": "د بدلونونو لنډیز کارت",
+      "description": "له هغې وارې وروسته چې فایلونه یې سم کړي، وښایئ چې کوم فایلونه بدل شوي او څو کرښې. د یوه فایل د بدلونونو د لیدو لپاره په ښي پینل کې پرې کلیک وکړئ."
+    }
+  },
+  "agents": {
+    "authStatus": {
+      "checking": "د کتلو په حال کې...",
+      "connected": "وصل دی",
+      "notConnected": "وصل نه دی",
+      "disconnected": "پرې شوی",
+      "checkingAuth": "د پېژندنې حالت کتل کېږي...",
+      "loggedInAs": "د {{email}} په توګه ننوتي یاست",
+      "authenticatedUser": "پېژندل شوی کارن",
+      "loginInTerminal": "نه یاست ننوتي. له ترمینل څخه ننوځئ."
+    },
+    "account": {
+      "claude": {
+        "description": "د Anthropic Claude AI مرستندوی"
+      },
+      "cursor": {
+        "description": "د Cursor AI پر بنسټ د کوډ اېډېټر"
+      },
+      "codex": {
+        "description": "د OpenAI Codex AI مرستندوی"
+      },
+      "opencode": {
+        "description": "د OpenCode CLI مرستندوی"
+      }
+    },
+    "connectionStatus": "د اتصال حالت",
+    "cli": {
+      "title": "د CLI نسخه",
+      "checking": "نسخه کتل کېږي…",
+      "installed": "نصب شوې: v{{version}}",
+      "installedUnknown": "نصب شوی (نسخه نامعلومه)",
+      "versionUnavailable": "نسخه ونه لوستل شوه",
+      "updateAvailable": "تازه نسخه شته: v{{version}}",
+      "upToDate": "تازه دی",
+      "bundled": "له ClaudeWeb سره راځي او له هغه سره یوځای تازه کېږي.",
+      "platform": "د کوربه پلاتفورم له خوا اداره کېږي.",
+      "updateTo": "v{{version}} ته تازه کړئ",
+      "runUpdater": "تازه کوونکی وچلوئ",
+      "updating": "تازه کېږي…",
+      "updatingHint": "په سرور کې {{command}} چلېږي. دا څو دقیقې وخت نیولای شي.",
+      "runsCommand": "په سرور کې {{command}} چلوي",
+      "output": "د {{command}} پایله",
+      "result": {
+        "updated": "v{{version}} ته تازه شو.",
+        "alreadyUpToDate": "دمخه تازه دی (v{{version}}).",
+        "unchanged": "تازه کوونکی پای ته ورسېد او نسخه لا هم v{{version}} ده. لاندې پایله یې لامل ښيي.",
+        "unchangedUnknown": "تازه کوونکی پای ته ورسېد. پایله یې لاندې ده.",
+        "permissionDenied": "د سرور کارن اجازه نه لري چې هلته ولیکي چېرې چې دا CLI نصب دی. {{command}} په سرور کې د هغه نصب د مالک په توګه وچلوئ (د بېلګې په توګه له sudo سره).",
+        "timedOut": "تازه کول په وخت پای ته ونه رسېدل او ودرول شول. د بشپړولو لپاره یې په سرور کې {{command}} وچلوئ.",
+        "failed": "تازه کول ناکام شول (د وتلو کوډ {{exitCode}}). پایله یې لاندې ده.",
+        "failedQuietly": "تازه کوونکي د ناکامۍ راپور ورکړ. پایله یې لاندې ده.",
+        "notStarted": "تازه کوونکی پیل نه شو.",
+        "busy": "دا اجنټ په یوه ناسته کې کار کوي. انتظار وکړئ چې پای ته ورسېږي یا یې ودروئ، بیا تازه کړئ.",
+        "requestFailed": "تازه کول ونه چلېدل: {{error}}",
+        "unconfirmed": "له سرور څخه ځواب رانغی ({{error}}). کېدای شي تازه کول بیا هم چلېدلي وي؛ پورته نسخه هغه وروستۍ ده چې سرور راپور کړې."
+      }
+    },
+    "subscriptionOverride": {
+      "title": "ستاسو د ګډون ننوتنه نه کارول کېږي",
+      "description": "{{variable}} په {{source}} کې ټاکل شوی، نو Claude Code هره غوښتنه د ګډون د ننوتنې پر ځای هغې کیلي ته د API د کارونې پر بنسټ بل کوي.",
+      "descriptionWithEmail": "{{variable}} په {{source}} کې ټاکل شوی، نو Claude Code هره غوښتنه د ګډون د ننوتنې ({{email}}) پر ځای هغې کیلي ته د API د کارونې پر بنسټ بل کوي.",
+      "source": {
+        "process_env": "د سرور چاپېریال",
+        "settings_file": "~/.claude/settings.json"
+      },
+      "fix": {
+        "process_env": "د ګډون د کارولو لپاره، {{variable}} هلته لرې کړئ چېرې چې سرور پیلېږي (.env، د shell پروفایل، د سروس یونټ) او سرور بیا پیل کړئ.",
+        "settings_file": "د ګډون د کارولو لپاره، {{variable}} د ~/.claude/settings.json د \"env\" له برخې لرې کړئ."
+      }
+    },
+    "error": "تېروتنه: {{error}}"
+  },
+  "permissions": {
+    "title": "د اجازې تنظیمات",
+    "skipSensitiveAccess": {
+      "label": "د محرمیت تاییدونه پرېږدئ",
+      "description": "په ټولو تعاملي ناستو پلي کېږي. ClaudeWeb د محرمیت کتنه په خپله تېروي. د وسیلو عادي اجازې تنظیمات لا هم پلي کېږي.",
+      "loadError": "د محرمیت د تایید تنظیم راپورته نه شو. د بیا هڅې لپاره تنظیمات بیا پرانیزئ.",
+      "saveError": "د محرمیت د تایید تنظیم خوندي نه شو. بیا هڅه وکړئ."
+    },
+    "skipPermissions": {
+      "label": "د اجازې پوښتنې پرېږدئ (په احتیاط یې وکاروئ)",
+      "globalScope": "په عمومي ډول پلي کېږي.",
+      "claudeDescription": "د --dangerously-skip-permissions نښې سره برابر",
+      "cursorDescription": "په Cursor CLI کې د -f نښې سره برابر"
+    },
+    "allowedTools": {
+      "title": "اجازه لرونکې وسیلې",
+      "description": "هغه وسیلې چې پرته د اجازې غوښتلو په خپله اجازه ورکول کېږي",
+      "placeholder": "لکه \"Bash(git log:*)\" یا \"Write\"",
+      "quickAdd": "عامې وسیلې ژر زیات کړئ:",
+      "empty": "هېڅ اجازه لرونکې وسیله نه ده تنظیم شوې"
+    },
+    "blockedTools": {
+      "title": "بندې وسیلې",
+      "description": "هغه وسیلې چې پرته د اجازې غوښتلو په خپله بندېږي",
+      "placeholder": "لکه \"Bash(rm:*)\"",
+      "empty": "هېڅ بنده وسیله نه ده تنظیم شوې"
+    },
+    "settingsFiles": {
+      "title": "د Claude د تنظیماتو له فایلونو قواعد",
+      "description": "دا یوازې د لوستلو قواعد د Claude CLI د تنظیماتو له فایلونو راځي. خوندي شوي شته قواعد لا هم پلي کېږي؛ د فایل پر بنسټ اجازې مستقیم په خپلو فایلونو کې سم کړئ.",
+      "sources": {
+        "user": "ستاسو تنظیمات",
+        "managed": "اداره شوي تنظیمات (مدیر)"
+      },
+      "groups": {
+        "allow": "اجازه",
+        "ask": "پوښتنه",
+        "deny": "منع"
+      },
+      "missing": "فایل ونه موندل شو، نو هېڅ قاعده نه زیاتوي.",
+      "invalid": "دا فایل ونه لوستل شو. وګورئ چې سم JSON دی.",
+      "empty": "په دې فایل کې د اجازې هېڅ قاعده نشته.",
+      "loading": "قواعد راپورته کېږي…",
+      "loadFailed": "د Claude د تنظیماتو له فایلونو قواعد راپورته نه شول.",
+      "projectNote": "د پروژې خپل .claude/settings.json او .claude/settings.local.json هم د هغې پروژې پر چټونو پلي کېږي. Claude CLI په .claude/settings.json کې د اجازې قواعد تر هغه وخته نه مني چې فولډر باوري نه وي: یو ځل هلته Claude Code په تعاملي ډول وچلوئ او د باور ډیالوګ ومنئ."
+    },
+    "allowedCommands": {
+      "title": "اجازه لرونکي Shell کمانډونه",
+      "description": "هغه Shell کمانډونه چې پرته له پوښتنې په خپله اجازه ورکول کېږي",
+      "placeholder": "لکه \"Shell(ls)\" یا \"Shell(git status)\"",
+      "quickAdd": "عام کمانډونه ژر زیات کړئ:",
+      "empty": "هېڅ اجازه لرونکی کمانډ نه دی تنظیم شوی"
+    },
+    "blockedCommands": {
+      "title": "بند Shell کمانډونه",
+      "description": "هغه Shell کمانډونه چې په خپله بندېږي",
+      "placeholder": "لکه \"Shell(rm -rf)\" یا \"Shell(sudo)\"",
+      "empty": "هېڅ بند کمانډ نه دی تنظیم شوی"
+    },
+    "toolExamples": {
+      "title": "د وسیلو د بېلګو نمونې:",
+      "bashGitLog": "- ټولو git log کمانډونو ته اجازه",
+      "bashGitDiff": "- ټولو git diff کمانډونو ته اجازه",
+      "write": "- د Write وسیلې ټولو کارونو ته اجازه",
+      "bashRm": "- ټول rm کمانډونه بند کړئ (خطرناک)"
+    },
+    "shellExamples": {
+      "title": "د Shell کمانډونو بېلګې:",
+      "ls": "- د ls کمانډ ته اجازه",
+      "gitStatus": "- git status ته اجازه",
+      "npmInstall": "- npm install ته اجازه",
+      "rmRf": "- تکراري ړنګول بند کړئ"
+    },
+    "codex": {
+      "permissionMode": "د اجازې حالت",
+      "description": "دا ټاکي چې Codex د فایلونو بدلون او د کمانډونو چلول څنګه سمبالوي",
+      "modes": {
+        "default": {
+          "title": "اصلي",
+          "description": "کمانډونه د کار ځای په sandbox کې چلوي. Codex پرېکړه کوي چې کله تایید ته اړتیا ده؛ په دې غیرتعاملي یوځایوالي کې غوښتنې نه شي تایید کېدای."
+        },
+        "acceptEdits": {
+          "title": "سمونونه ومنئ",
+          "description": "ټول کمانډونه د کار ځای دننه په خپله چلېږي. بشپړ اتومات حالت له sandbox چلولو سره."
+        },
+        "bypassPermissions": {
+          "title": "اجازې تېرول",
+          "description": "پرته له محدودیته بشپړ سیسټم ته لاسرسی. ټول کمانډونه د ډیسک او شبکې بشپړ لاسرسي سره په خپله چلېږي. په احتیاط یې وکاروئ."
+        }
+      },
+      "technicalDetails": "تخنیکي جزئیات",
+      "technicalInfo": {
+        "default": "sandboxMode=workspace-write، approvalPolicy=on-request. کمانډونه د کار ځای په sandbox کې چلوي. Codex پرېکړه کوي چې کله تایید ته اړتیا ده؛ په دې غیرتعاملي یوځایوالي کې غوښتنې نه شي تایید کېدای.",
+        "acceptEdits": "sandboxMode=workspace-write، approvalPolicy=never. ټول کمانډونه د پروژې په فولډر کې په خپله چلېږي.",
+        "bypassPermissions": "sandboxMode=danger-full-access، approvalPolicy=never. بشپړ سیسټم ته لاسرسی؛ یوازې په باوري چاپېریالونو کې یې وکاروئ.",
+        "overrideNote": "تاسو کولای شئ دا د هرې ناستې لپاره د چټ په انټرفېس کې د حالت تڼۍ په واسطه بدل کړئ."
+      }
+    },
+    "actions": {
+      "add": "زیاتول"
+    }
+  },
+  "mcpServers": {
+    "title": "MCP سرورونه",
+    "description": {
+      "claude": "د Model Context Protocol سرورونه Claude ته اضافي وسیلې او د معلوماتو سرچینې ورکوي",
+      "cursor": "د Model Context Protocol سرورونه Cursor ته اضافي وسیلې او د معلوماتو سرچینې ورکوي",
+      "codex": "د Model Context Protocol سرورونه Codex ته اضافي وسیلې او د معلوماتو سرچینې ورکوي",
+      "opencode": "د Model Context Protocol سرورونه OpenCode ته اضافي وسیلې او د معلوماتو سرچینې ورکوي"
+    },
+    "addButton": "MCP سرور زیات کړئ",
+    "empty": "هېڅ MCP سرور نه دی تنظیم شوی",
+    "serverType": "ډول",
+    "scope": {
+      "local": "محلي",
+      "user": "کارن"
+    },
+    "config": {
+      "command": "کمانډ",
+      "url": "URL",
+      "args": "دلیلونه",
+      "environment": "چاپېریال"
+    },
+    "tools": {
+      "title": "وسیلې",
+      "count": "({{count}}):",
+      "more": "+{{count}} نور"
+    },
+    "actions": {
+      "edit": "سرور سم کړئ",
+      "delete": "سرور ړنګ کړئ"
+    },
+    "managed": {
+      "badge": "اداره شوی",
+      "hint": "د ClaudeWeb له خوا اداره کېږي."
+    },
+    "help": {
+      "title": "د Codex MCP په اړه",
+      "description": "Codex د stdio پر بنسټ MCP سرورونو ملاتړ کوي. تاسو کولای شئ داسې سرورونه زیات کړئ چې د Codex وړتیاوې په اضافي وسیلو او سرچینو پراخې کړي."
+    }
+  },
+  "pluginSettings": {
+    "title": "پلګینونه",
+    "description": "انټرفېس په دودیزو پلګینونو پراخ کړئ. له git څخه یې نصب کړئ یا یو فولډر ~/.claude-code-ui/plugins/ ته واچوئ",
+    "installPlaceholder": "https://github.com/user/my-plugin",
+    "installButton": "نصبول",
+    "installing": "نصبېږي…",
+    "securityWarning": "یوازې هغه پلګینونه نصب کړئ چې سرچینه کوډ یې مو کتلی وي یا یې لیکوال باوري وي.",
+    "scanningPlugins": "پلګینونه سکن کېږي…",
+    "noPluginsInstalled": "هېڅ پلګین نه دی نصب شوی",
+    "pullLatest": "له git څخه وروستۍ نسخه راکاږئ",
+    "noGitRemote": "git remote نشته — تازه کول شتون نه لري",
+    "uninstallPlugin": "پلګین لرې کړئ",
+    "confirmUninstall": "د تایید لپاره بیا کلیک وکړئ",
+    "confirmUninstallMessage": "{{name}} لرې کړئ؟ دا بېرته نه شي ګرځېدای.",
+    "cancel": "لغوه کول",
+    "remove": "لرې کول",
+    "updateFailed": "تازه کول ناکام شول",
+    "installFailed": "نصبول ناکام شول",
+    "uninstallFailed": "لرې کول ناکام شول",
+    "toggleFailed": "بدلول ناکام شول",
+    "enable": "فعالول",
+    "disable": "غیرفعالول",
+    "installAriaLabel": "د پلګین د git ریپو URL",
+    "tab": "ټب",
+    "runningStatus": "روان",
+    "customPlugins": "دودیز پلګینونه",
+    "openPanel": "پینل پرانیزئ",
+    "enableToOpenPanel": "د پینل د پرانیستو لپاره پلګین فعال کړئ",
+    "closePanel": "د پلګین پینل بند کړئ",
+    "loadingPanel": "د پلګین پینل راپورته کېږي…",
+    "panelLoadFailed": "د پلګین پینل پرانیستل نه شو",
+    "noSettingsEntry": "دا پلګین د mountSettings() پینل نه صادروي.",
+    "unsavedPanelTitle": "نا خوندي شوي د مخکتنې بدلونونه",
+    "unsavedPanelPrompt": "نا خوندي شوي د مخکتنې بدلونونه لرې کړئ او دا پینل بند کړئ؟",
+    "keepEditing": "سمولو ته دوام",
+    "discardAndClose": "لرې کړئ او بند کړئ",
+    "activeBackgroundBadge": "فعال شالید",
+    "useAsBackground": "د فعال شالید په توګه یې وکاروئ",
+    "useAsBackgroundShort": "شالید وکاروئ",
+    "backgroundConflictMessage": "اوس «{{current}}» د کار ځای شالید برابروي. شالید «{{next}}» ته بدل کړئ؟",
+    "switchBackground": "شالید بدل کړئ",
+    "incompatibleBadge": "نا مطابق",
+    "incompatible": "د ClaudeWeb له دې نسخې سره مطابقت نه لري.",
+    "circuitOpenMessage": "د پلګین سرور څو ځله بیا پیل شو او ودرول شو.",
+    "bootBlockedMessage": "د تېر پیل د ماتېدو له امله پرېښودل شو. د بیا هڅې لپاره «بیا پیلول» کلیک کړئ.",
+    "retryRestart": "بیا پیلول",
+    "restartFailed": "بیا پیلول ناکام شول",
+    "removePluginData": "د پلګین خوندي شوي معلومات (شالیدونه او تنظیمات) هم ړنګ کړئ",
+    "safeModeBanner": "د پلګین خوندي حالت فعال دی — د درېیمې ډلې پلګینونه درول شوي دي.",
+    "safeModeTabBlocked": "د پلګین خوندي حالت فعال دی. د دې ټب د پرانیستو لپاره پلګینونه بیا پیل کړئ.",
+    "exitSafeMode": "پلګینونه بیا پیل کړئ",
+    "fontsBadge": "فونټونه"
+  },
+  "skillsPage": {
+    "description": "د {{provider}} Skills له محلي فایلونو، بشپړو فولډرونو او د پروژې له ځایونو اداره کړئ.",
+    "searchPlaceholder": "Skills ولټوئ...",
+    "searchAriaLabel": "Skills ولټوئ",
+    "clearSearch": "د Skill لټون پاک کړئ",
+    "addSkill": "Skill زیات کړئ",
+    "refresh": "تازه کول",
+    "scanningProjectSkills": "د پروژې Skills سکن کېږي...",
+    "addDialogTitle": "د {{provider}} Skill زیات کړئ",
+    "addDialogDescription": "یو SKILL.md فایل یا بشپړ Skill فولډر پورته کړئ.",
+    "closeDialog": "د Skill زیاتولو ډیالوګ بند کړئ",
+    "savedSuccessfully": "Skills په بریالیتوب خوندي شول.",
+    "footerHint": "پورته شوي فولډرونه د ټاکل شوي فولډر نوم ساتي؛ یوازې فایلونه په `SKILL.md` کې `name` کاروي.",
+    "installWithCount_one": "{{count}} Skill نصب کړئ",
+    "installWithCount_other": "{{count}} Skills نصب کړئ",
+    "installPlain": "Skill نصب کړئ",
+    "loading": "د {{provider}} Skills راپورته کېږي…",
+    "emptyTitle": "لا هېڅ Skill نه دی موندل شوی",
+    "emptyDescription": "پورته یو عمومي Skill زیات کړئ یا په خپل کار ځای کې د پروژې ځانګړي Skill فولډرونه جوړ کړئ.",
+    "noMatchTitle": "هېڅ سمون لرونکی Skill نشته",
+    "noMatchDescription": "بل کمانډ، نوم، ساحه، پروژه یا د سرچینې لار وازمویئ.",
+    "count_one": "{{count}} Skill",
+    "count_other": "{{count}} Skills",
+    "noDescription": "د Skill په front matter کې تشریح نه ده ورکړل شوې.",
+    "pluginBadge": "پلګین: {{name}}",
+    "projectBadge": "پروژه: {{name}}",
+    "source": "سرچینه",
+    "upload": {
+      "dropTitle": "Skill فولډر یا SKILL.md دلته واچوئ",
+      "dropHint": "فولډرونه کولای شي سکرېپټونه، ماخذونه او شتمنۍ ولري.",
+      "chooseFiles": "فایلونه وټاکئ",
+      "chooseFolder": "فولډر وټاکئ",
+      "readyToInstall": "نصب ته چمتو",
+      "filesCount_one": "{{count}} فایل",
+      "filesCount_other": "{{count}} فایلونه",
+      "markdownFile": "Markdown فایل",
+      "removeFile": "{{name}} لرې کړئ",
+      "hideInstallLocation": "د نصب ځای پټ کړئ",
+      "whereToInstall": "دا به چېرته نصب شي؟"
+    },
+    "errors": {
+      "tooManyFiles": "یو Skill فولډر کولای شي تر {{max}} فایلونو پورې ولري.",
+      "tooLarge": "د ټاکل شویو Skill فولډرونو ټوله اندازه باید له 30 MB کمه وي.",
+      "noSkillMd": "ټاکل شوی فولډر SKILL.md فایل نه لري.",
+      "couldNotReadSkillMd": "SKILL.md له {{folder}} څخه ونه لوستل شو.",
+      "readFailed": "د Skill فولډر لوستل ناکام شول",
+      "dropMarkdown": "یو یا څو markdown فایلونه یا داسې فولډر واچوئ چې SKILL.md ولري.",
+      "addFirst": "لومړی یو یا څو markdown فایلونه زیات کړئ.",
+      "importFailed": "د Skills واردول ناکام شول"
+    },
+    "scopes": {
+      "user": "کارن",
+      "plugin": "پلګین",
+      "repo": "ریپو",
+      "project": "پروژه",
+      "admin": "مدیر",
+      "system": "سیسټم"
+    },
+    "link": {
+      "label": "له لینک څخه زیات کړئ",
+      "add": "زیاتول",
+      "hint": "د عامه GitHub ریپوګانو، Skill فولډرونو او SKILL.md لینکونو ملاتړ کوي."
+    }
+  },
+  "mcpServersAdd": {
+    "menuLabel": "MCP سرور زیات کړئ",
+    "globalButtonLabel": "عمومي MCP سرور زیات کړئ",
+    "providerButtonLabel": "د {{provider}} MCP سرور زیات کړئ",
+    "globalAddDescription": "«عمومي MCP سرور زیات کړئ» یو ګډ stdio یا HTTP سرور په Claude، Cursor، Codex او OpenCode کې لیکي.",
+    "providerAddDescription": "{{button}} یوازې {{provider}} بدلوي.",
+    "globalModalDescription": "دا MCP سرور هر برابروونکي ته زیاتوي: Claude، Cursor، Codex او OpenCode. یوازې د stdio او HTTP لېږد ملاتړ کېږي، ځکه چې ورته تنظیمات باید په ټولو برابروونکو کې کار وکړي.",
+    "refreshingScopes": "د پروژې ساحې تازه کېږي...",
+    "loadingServers": "MCP سرورونه راپورته کېږي...",
+    "configCwd": "Cwd",
+    "configEnvVars": "د چاپېریال متغیرونه"
+  },
+  "mcpServersAddErrors": {
+    "loadFailedProvider": "د {{provider}} MCP سرورونه راپورته نه شول",
+    "deleteFailed": "MCP سرور ړنګ نه شو",
+    "saveFailed": "MCP سرور خوندي نه شو",
+    "saveGlobalFailed": "MCP سرور په ټولو برابروونکو کې خوندي نه شو",
+    "selectProjectRequired": "د پروژې ساحې لرونکو MCP سرورونو لپاره یوه پروژه وټاکئ",
+    "globalScopeUnsupported": "د MCP سرور زیاتول په ټولو برابروونکو کې یوازې د کارن یا پروژې ساحې ملاتړ کوي.",
+    "globalAddFailed": "MCP سرور ټولو برابروونکو ته زیات نه شو. {{details}}",
+    "deleteConfirm": "ایا ډاډه یاست چې دا MCP سرور ړنګول غواړئ؟",
+    "unknownError": "نامعلومه تېروتنه"
+  },
+  "about": {
+    "devices": {
+      "title": "ننوتې وسیلې ({{count}}/{{max}})",
+      "description": "تر {{max}} وسیلو پورې کولای شي په یو وخت ننوتې وي. اصلي وسیله هغه ده چې تر ټولو ډېر وخت ننوتې وي (یا هغه وروستۍ چې واک یې اخیستی)؛ یوازې هغه کولای شي ClaudeWeb تازه کړي. کله چې ووځي، تر ټولو زړه بله وسیله یې ځای نیسي.",
+      "main": "اصلي وسیله",
+      "current": "دا وسیله",
+      "unknown": "وسیله",
+      "kick": "ایستل",
+      "cancel": "لغوه کول",
+      "confirm": "دا وسیله وباسئ؟ د بیا ننوتلو لپاره به پټنوم ته اړتیا ولري.",
+      "confirmCmcp": "دا وسیله وباسئ؟ د هغې CMCP اتصال هم بندېږي، نو Claude به تر بیا وصلېدو پورې د هغه کمپیوټر فایلونه او وسیلې ونه شي کارولای.",
+      "kickFailed": "هغه وسیله ونه ایستل شوه. کېدای شي دمخه وتلې وي.",
+      "justNow": "همدا اوس",
+      "minutesAgo": "{{count}} دقیقې مخکې",
+      "earlier": "مخکې",
+      "via": {
+        "claudeweb": "Claude web",
+        "cmcp": "CMCP"
+      },
+      "notice": {
+        "title": "نوې وسیله ننوته: {{device}}",
+        "dismiss": "سمه ده"
+      }
+    },
+    "licensed": "د AGPL-3.0 جواز لاندې",
+    "modifiedVersion": "ClaudeWeb د CloudCLI UI (https://github.com/siteboon/claudecodeui) بدله شوې نسخه ده، چې د upstream پر 58a28e0 commit ولاړه ده. دا اصلي CloudCLI UI نه دی.",
+    "sourceChanges": "د ClaudeWeb سرچینه وګورئ",
+    "title": "په اړه",
+    "basedOn": "ClaudeWeb د خلاصې سرچینې پر CloudCLI UI (Claude Code UI) پروژه جوړ شوی دی.",
+    "githubLink": "CloudCLI UI په GitHub کې",
+    "update": {
+      "notification": "د ClaudeWeb تازه نسخه شته",
+      "title": "د ClaudeWeb نسخه",
+      "installed": "نصب شوې نسخه",
+      "builtOnServer": "دا نصب د نسخې ریکارډ نه لري.",
+      "unknown": "نامعلوم",
+      "check": "تازه نسخې وګورئ",
+      "upToDate": "ClaudeWeb تازه دی.",
+      "available": "نسخه {{version}} شته ({{size}} MB ښکته کول).",
+      "notCompatible": "نسخه {{version}} په دې سرور کې نه شي نصبېدای.",
+      "install": "{{version}} ته تازه کړئ",
+      "running_one": "اوس {{count}} خبرې اترې روانې دي (د مهالوېشل شویو دندو په ګډون)؛ بیا پیلول یې دروي. انتظار وکړئ چې پای ته ورسېږي، یا بیا هم تازه کړئ.",
+      "running_other": "اوس {{count}} خبرې اترې روانې دي (د مهالوېشل شویو دندو په ګډون)؛ بیا پیلول یې دروي. انتظار وکړئ چې پای ته ورسېږي، یا بیا هم تازه کړئ.",
+      "noneRunning": "اوس مهال هېڅ خبرې اترې نه دي روانې.",
+      "confirm": "ClaudeWeb د تازه کولو پر مهال بیا پیلېږي، نو روانې خبرې اترې به پرې شي. ستاسو د خبرو تاریخچه او تنظیمات ساتل کېږي، او ډېټابېس لومړی بېک اپ کېږي.",
+      "confirmButton": "همدا اوس {{version}} ته تازه کړئ",
+      "cancel": "لغوه کول",
+      "updated": "ClaudeWeb {{version}} نصب شو. د کارولو لپاره پاڼه بیا راپورته کړئ.",
+      "reload": "پاڼه بیا راپورته کړئ",
+      "progress": {
+        "queued": "{{version}} ته تازه کول پیلېږي…",
+        "checking": "خپرونه کتل کېږي…",
+        "downloading": "{{version}} ښکته کېږي…",
+        "installing": "{{version}} نصبېږي…",
+        "restarting": "ClaudeWeb بیا پیلېږي…",
+        "done": "تازه کول پای ته ورسېدل. بیا راپورته کېږي…",
+        "reloading": "تازه کول پای ته ورسېدل. بیا راپورته کېږي…",
+        "idle": "تازه کوونکي ته انتظار…",
+        "failed": "تازه کول ناکام شول."
+      },
+      "errors": {
+        "CLAUDEWEB_DISK_REQUIRED": "د تازه کولو لپاره په ډیسک کې کافي خالي ځای نشته. یو څه ځای خالي کړئ او بیا هڅه وکړئ.",
+        "CLAUDEWEB_UPDATE_TOO_SOON": "یوه شېبه مخکې د تازه کولو غوښتنه شوې وه. دوه دقیقې انتظار وکړئ او بیا هڅه وکړئ.",
+        "CLAUDEWEB_UPDATE_RUNNING": "یو تازه کول دمخه روان دی.",
+        "CLAUDEWEB_START_FAILED_ROLLED_BACK": "نوې نسخه پیل نه شوه، نو مخکینۍ نسخه بیا پیل شوه. ستاسو معلومات وساتل شول.",
+        "CLAUDEWEB_DOWNLOAD_FAILED": "ښکته کول ناکام شول. له GitHub سره د سرور اتصال وګورئ او بیا هڅه وکړئ.",
+        "CLAUDEWEB_PLATFORM_INCOMPATIBLE": "دا تازه نسخه د دې سرور په سیسټم نه شي چلېدای. اوسنۍ نسخه لا هم روانه ده او ستاسو معلومات وساتل شول.",
+        "CLAUDEWEB_CATALOGUE_UNAVAILABLE": "د نسخو لیست راپورته نه شو. وروسته بیا هڅه وکړئ.",
+        "CLAUDEWEB_UPDATER_UNAVAILABLE": "د ClaudeWeb تازه کوونکي ځواب ورنه کړ. وروسته بیا هڅه وکړئ.",
+        "other": "تازه کول ناکام شول ({{code}}).",
+        "NOT_MAIN_DEVICE": "یوازې اصلي وسیله کولای شي ClaudeWeb تازه کړي. لاندې «ننوتې وسیلې» وګورئ."
+      }
+    },
+    "openRepository": "ریپو پرانیزئ"
+  },
+  "workspaceThemes": {
+    "system": "د سیسټم پیروي",
+    "warm": "ګرم سپین",
+    "light": "روښانه خړ",
+    "dark": "تیاره"
+  },
+  "chatMcp": {
+    "label": "د چټ په حالت کې MCP",
+    "description": "په اصلي ډول بند دی. د پروژې خبرې اترې د خپلې پروژې تنظیمات ساتي."
+  },
+  "profile": {
+    "title": "پروفایل",
+    "description": "یوازې د دې انټرفېس په ښکته کیڼ کونج کې ښودل کېږي. له Claude Desktop یا ستاسو د Claude حساب سره همغږي نه کېږي.",
+    "avatar": {
+      "label": "د پروفایل انځور",
+      "hint": "PNG، JPEG یا WebP، تر 10 MB پورې.",
+      "change": "انځور پورته کړئ",
+      "remove": "لرې کول",
+      "invalidType": "یو PNG، JPEG یا WebP انځور وټاکئ.",
+      "tooLarge": "انځور له 10 MB لوی دی.",
+      "failed": "انځور ونه لوستل شو."
+    },
+    "name": {
+      "label": "نوم",
+      "placeholder": "په ښکته کیڼ کونج کې ښودل کېږي"
+    },
+    "saveFailed": "خوندي نه شو. مهرباني وکړئ بیا هڅه وکړئ."
+  },
+  "backup": {
+    "export": {
+      "title": "صادرول",
+      "description": "د دې سرور له بیا نصبولو مخکې، د Claude ټولې خبرې اترې د یوه فایل په توګه ښکته کړئ.",
+      "encrypt": "په پټنوم یې خوندي کړئ",
+      "encryptDescription": "فایل ستاسو د چټ بشپړه تاریخچه لري. خوندي شوی فایل یوازې دلته او له پټنوم سره واردېدای شي؛ هېر شوی پټنوم بېرته نه شي ترلاسه کېدای.",
+      "password_one": "پټنوم (لږ تر لږه {{count}} توری)",
+      "password_other": "پټنوم (لږ تر لږه {{count}} توري)",
+      "confirm": "پټنوم بیا ولیکئ",
+      "button": "ټولې خبرې اترې صادر کړئ",
+      "preparing": "چمتو کېږي…",
+      "started": "{{fileName}} ښکته کېږي. لویه تاریخچه کېدای شي څه وخت ونیسي.",
+      "passwordTooShort_one": "پټنوم لږ تر لږه {{count}} توري ته اړتیا لري.",
+      "passwordTooShort_other": "پټنوم لږ تر لږه {{count}} تورو ته اړتیا لري.",
+      "passwordMismatch": "دواړه پټنومونه سره سمون نه لري.",
+      "includes": "شامل دي: د Claude د خبرو لیکنې، د پروژې حافظه، د کوډ checkpointونه، د دندو لیستونه، په چټونو پورې نښتي انځورونه، د چټ سرلیکونه، آرشیف، مسودې، مهالوېشل شوي پیغامونه او غوره توبونه، اثار (سپریډشیټونه، اسناد او سپینې تختې)، او د Claude د کارن تنظیمات (settings.json پرته له کیلیو، CLAUDE.md، کمانډونه، اجنټان، Skills، د پایلې سټایلونه).",
+      "excludes": "شامل نه دي: د Claude ننوتنه، د ClaudeWeb حسابونه او کیلۍ، د پلګین کوډ او کیلۍ (یوازې د پلګینونو لیست، څو بیا نصب شي)، او د پروژې فولډرونه، مګر دا چې لاندې یې وټاکئ.",
+      "projectFiles": "د پروژې فولډرونه شامل کړئ",
+      "projectFilesDescription": "ټاکل شوي فولډرونه لکه څنګه چې اوس دي، د هغوی د Git تاریخچې سره زیاتوي. لوی فولډرونه لوی بېک اپ جوړوي؛ د واردولو پر مهال شته فایلونه هېڅکله نه بدلېږي.",
+      "projectFilesNone": "په کور فولډر کې هېڅ د پروژې فولډر نشته.",
+      "projectFilesCount_one": "{{count}} فولډر ټاکل شوی",
+      "projectFilesCount_other": "{{count}} فولډرونه ټاکل شوي"
+    },
+    "import": {
+      "title": "واردول",
+      "description": "د ClaudeWeb بېک اپ یا د Claude Code محلي .claude فولډر کمپرېس شوی (.zip یا .tar.gz) دلته واچوئ. شته خبرې اترې پرېښودل کېږي، هېڅکله نه بدلېږي؛ پرې شوي لوی اپلوډونه په خپله بیا پیلېږي.",
+      "drop": "د بېک اپ فایل دلته واچوئ، یا د ټاکلو لپاره کلیک وکړئ",
+      "dropActive": "د پورته کولو لپاره یې خوشې کړئ",
+      "dropHint": "د ClaudeWeb بېک اپ (.tar.gz / .tar.gz.enc) یا کمپرېس شوی محلي .claude فولډر (.zip / .tar.gz)",
+      "uploading": "له {{total}} څخه {{sent}} پورته کېږي",
+      "resumedUpload": "مخکینی اپلوډ له هماغه ځایه بیا پیلېږي چېرې چې ودرېدلی و.",
+      "keepOpen": "دا پاڼه تر هغه پرانیستې وساتئ چې اپلوډ پای ته ورسېږي. که پرې شو، د بیا پیلولو لپاره همغه فایل بیا واچوئ.",
+      "reading": "بېک اپ لوستل کېږي…",
+      "passwordTitle": "دا بېک اپ په پټنوم خوندي دی",
+      "passwordPlaceholder": "د بېک اپ پټنوم",
+      "unlock": "خلاصول",
+      "createdAt": "بېک اپ شوی {{date}}",
+      "encrypted": "په پټنوم خوندي",
+      "empty": "دا بېک اپ هېڅ خبرې اترې نه لري.",
+      "sessions_one": "د واردولو لپاره {{count}} خبرې اترې",
+      "sessions_other": "د واردولو لپاره {{count}} خبرې اترې",
+      "existing_one": "{{count}} دمخه دلته شته، پرېښودل شوې",
+      "existing_other": "{{count}} دمخه دلته شته، پرېښودل شوې",
+      "relocated": "په داسې سرور جوړ شوی چې کور فولډر یې {{from}} دی. د هغه لاندې لارې د {{to}} لاندې بیا رغول کېږي، نو خبرې اترې هلته دوام کوي.",
+      "files_one": "د بیا رغولو لپاره {{count}} د پروژې فایل ({{size}})",
+      "files_other": "د بیا رغولو لپاره {{count}} د پروژې فایلونه ({{size}})",
+      "userSettings": "د Claude د کارن تنظیمات",
+      "userSettingsFiles_one": "د بیا رغولو لپاره {{count}} فایل ({{size}}): settings.json، CLAUDE.md، کمانډونه، اجنټان، Skills، د پایلې سټایلونه. هغه فایلونه چې دلته شته ساتل کېږي.",
+      "userSettingsFiles_other": "د بیا رغولو لپاره {{count}} فایلونه ({{size}}): settings.json، CLAUDE.md، کمانډونه، اجنټان، Skills، د پایلې سټایلونه. هغه فایلونه چې دلته شته ساتل کېږي.",
+      "userSettingsExisting": "دا ټول فایلونه دمخه دلته شته او ساتل کېږي.",
+      "pathMissing": "دا فولډر په دې سرور کې نشته. خبرې اترې له واردولو وروسته لوستل کېدای شي، خو د دوام لپاره یې لومړی فولډر جوړ کړئ (یا کوډ بېرته راوړئ).",
+      "pathUnknown": "د دې فایلونو اصلي فولډر په بېک اپ کې نه دی ثبت شوی.",
+      "space": "شاوخوا {{required}} زیاتوي؛ په دې سرور کې {{free}} خالي ځای شته.",
+      "apply_one": "{{count}} پروژه وارده کړئ",
+      "apply_other": "{{count}} پروژې واردې کړئ",
+      "cancel": "لغوه کول",
+      "importing": "واردېږي…",
+      "importingHint": "دا په سرور کې دوام کوي حتی که دا پاڼه بنده کړئ.",
+      "done_one": "{{count}} خبرې اترې واردې شوې.",
+      "done_other": "{{count}} خبرې اترې واردې شوې.",
+      "skipped_one": "{{count}} خبرې اترې چې دمخه دلته وې پرېښودل شوې.",
+      "skipped_other": "{{count}} خبرې اترې چې دمخه دلته وې پرېښودل شوې.",
+      "doneHint": "اوس په اړخ پټه کې دي، او په ترمینل کې د claude --resume په واسطه هم دوام ورکول کېدای شي.",
+      "plugins": "له بېک اپ څخه پلګینونه",
+      "pluginsHint": "پلګینونه نه کاپي کېږي؛ هر یو له خپلې سرچینې بیا نصبېږي. د هغه کیلۍ او تنظیمات باید بیا ولیکل شي.",
+      "pluginInstall": "نصبول",
+      "pluginInstalling": "نصبېږي…",
+      "pluginInstalled": "نصب شو",
+      "pluginRetry": "ناکام شو، بیا هڅه وکړئ",
+      "finish": "بشپړ",
+      "chooseAgain": "فایل بیا وټاکئ",
+      "artefacts": "اثار",
+      "artefactsNew_one": "د بیا رغولو لپاره {{count}} اثر ({{size}}). هغه اثار چې دمخه دلته دي همداسې پاتې کېږي.",
+      "artefactsNew_other": "د بیا رغولو لپاره {{count}} اثار ({{size}}). هغه اثار چې دمخه دلته دي همداسې پاتې کېږي.",
+      "artefactsExisting": "دا ټول اثار دمخه دلته دي او همداسې پاتې کېږي.",
+      "artefactsDone_one": "{{count}} اثر بیا ورغول شو.",
+      "artefactsDone_other": "{{count}} اثار بیا ورغول شول.",
+      "localClaudeDetected": "د Claude Code محلي (.claude) فولډر وموندل شو",
+      "localIgnored_one": "{{count}} د cache، اعتبارلیک یا سیسټم فایل په خپله پرېښودل شو.",
+      "localIgnored_other": "{{count}} د cache، اعتبارلیک او سیسټم فایلونه په خپله پرېښودل شول.",
+      "useRecommendedTargets": "وړاندیز شوي ځایونه وکاروئ",
+      "allToChat": "ټول Chat ته وارد کړئ",
+      "localUserMemory": "د Claude محلي عمومي حافظه او پراختیاوې",
+      "localUserMemoryFiles_one": "د واردولو لپاره {{count}} فایل ({{size}}): CLAUDE.md، کمانډونه، اجنټان، Skills، د پایلې سټایلونه (محلي settings.json پرېښودل کېږي). شته CLAUDE.md ته زیاتېږي، هېڅکله پرې نه لیکل کېږي.",
+      "localUserMemoryFiles_other": "د واردولو لپاره {{count}} فایلونه ({{size}}): CLAUDE.md، کمانډونه، اجنټان، Skills، د پایلې سټایلونه (محلي settings.json پرېښودل کېږي). شته CLAUDE.md ته زیاتېږي، هېڅکله پرې نه لیکل کېږي.",
+      "localSourcePath": "له: {{path}}",
+      "memoryFiles_one": "{{count}} د حافظې فایل",
+      "memoryFiles_other": "{{count}} د حافظې فایلونه",
+      "targetPrefix": "وارد کړئ په:",
+      "targetLabel": "د {{name}} لپاره منزل",
+      "targetChatOption": "Chat ({{path}})",
+      "targetImportedOption": "د آرشیف نوې پروژه ({{path}})",
+      "targetExistingOption": "شته پروژه: {{name}} ({{path}})",
+      "targetWillCreate": "فولډر به د واردولو پر مهال په خپله جوړ شي.",
+      "partialSaved": "له پرې کېدو مخکې، {{sessions}} خبرې اترې او {{files}} فایل(ونه) په خوندي ډول خوندي شول. بیا هڅه یا د همغه آرشیف بیا اچول به هغوی پرېږدي او پاتې به دوام ورکړي.",
+      "retryImport": "واردول بیا پیل کړئ"
+    },
+    "errors": {
+      "generic": "یو څه غلط شول. بیا هڅه وکړئ.",
+      "BACKUP_NETWORK": "اتصال پرې شو. د بیا پیلولو لپاره همغه فایل بیا واچوئ.",
+      "BACKUP_REQUEST_FAILED": "سرور غوښتنه رد کړه. بیا هڅه وکړئ.",
+      "BACKUP_DISK_FULL": "په دې سرور کې په ډیسک کې کافي خالي ځای نشته.",
+      "BACKUP_SIZE_INVALID": "دا فایل تش یا ډېر لوی دی.",
+      "BACKUP_FORMAT_UNKNOWN": "دا نه د ClaudeWeb بېک اپ دی او نه د محلي .claude فولډر آرشیف.",
+      "BACKUP_ZIP_ENCRYPTED": "په پټنوم خوندي ZIP فایلونه نه ملاتړ کېږي. .claude د یو عادي غیرکوډ شوي .zip یا .tar.gz په توګه کمپرېس کړئ.",
+      "BACKUP_VERSION_UNSUPPORTED": "دا بېک اپ د نوې نسخې په واسطه جوړ شوی. لومړی تازه کړئ.",
+      "BACKUP_CORRUPTED": "د بېک اپ فایل خراب یا نیمګړی دی. که کولای شئ، بیا یې ښکته کړئ.",
+      "BACKUP_UNSAFE_ENTRY": "بېک اپ داسې فایلونه لري چې په خوندي ډول نه شي بیا رغول کېدای، نو هېڅ شی وارد نه شو.",
+      "BACKUP_PASSWORD_WRONG": "پټنوم سم نه دی.",
+      "BACKUP_PASSWORD_INVALID": "پټنوم باید لږ تر لږه 8 توري وي.",
+      "BACKUP_IMPORT_NOT_FOUND": "د دې اپلوډ موده پای ته رسېدلې. فایل بیا وټاکئ.",
+      "BACKUP_IMPORT_STATE": "دا ګام اوس ممکن نه دی. فایل بیا وټاکئ.",
+      "BACKUP_CHUNK_INVALID": "د اپلوډ یوه برخه خرابه شوه. فایل بیا وټاکئ.",
+      "BACKUP_CHUNK_OUT_OF_ORDER": "د اپلوډ یوه برخه ورکه شوه. فایل بیا وټاکئ.",
+      "BACKUP_IMPORT_FAILED": "واردول ناکام شول. بیا هڅه وکړئ."
+    }
+  },
+  "archive": {
+    "title": "آرشیف شوې ناستې",
+    "description": "آرشیف شوې ناستې او پروژې په اړخ پټه کې نه ښودل کېږي. د بېرته راوستو لپاره یې بیا ورغوئ، یا یې د تل لپاره ړنګې کړئ.",
+    "loading": "آرشیف راپورته کېږي…",
+    "empty": "هېڅ شی آرشیف شوی نه دی.",
+    "loadFailed": "آرشیف راپورته نه شو.",
+    "restoreFailed": "بیا ونه رغول شو. بیا هڅه وکړئ.",
+    "deleteFailed": "ړنګ نه شو. بیا هڅه وکړئ.",
+    "restore": "له آرشیف وباسئ",
+    "delete": "ړنګول",
+    "cancel": "لغوه کول",
+    "project": "پروژه",
+    "untitled": "بې سرلیکه ناسته",
+    "deleteTitle": "ناسته ړنګه کړئ",
+    "deleteConfirm": "«{{title}}» د تل لپاره ړنګ کړئ؟ د خبرو تاریخچه یې لرې کېږي او بېرته نه شي راتلای.",
+    "deleteProjectTitle": "پروژه ړنګه کړئ",
+    "deleteProjectConfirm": "پروژه «{{title}}» د تل لپاره ړنګه کړئ؟ د هغې ټولې خبرې اترې به ړنګې شي او بېرته نه شي راتلای. د پروژې فولډر او فایلونو ته لاس نه وړل کېږي."
+  },
+  "promptSuggestions": {
+    "section": "خبرې اترې",
+    "label": "د راتلونکي پرامپټ وړاندیزونه",
+    "description": "له ځواب وروسته یو کمرنګه وړاندیز وښایئ. Tab یا ښي غشی یې مني؛ لېږل لا هم تایید ته اړتیا لري. د وړاندیزونو جوړول اضافي tokens کاروي."
+  },
+  "yourClaude": {
+    "profileTitle": "پروفایل",
+    "nameLabel": "Claude تاسو ته څه ووايي؟",
+    "namePlaceholder": "ستاسو نوم",
+    "memoryTitle": "حافظه",
+    "autoMemoryLabel": "اتومات حافظه",
+    "autoMemoryDescription": "Claude ستاسو له ناستو ګټور جزئیات خوندي کوي او په راتلونکو ناستو کې یې بیا لولي.",
+    "directoryLabel": "د حافظې فولډر",
+    "directoryDescription": "د اصلي لپاره یې تش پرېږدئ: ~/.claude/projects/<project>/memory/. مطلقه لار یا داسې لار وکاروئ چې په ~/ پیلېږي.",
+    "directoryPlaceholder": "اصلي",
+    "autoDreamLabel": "حافظه په شالید کې منظمه کړئ",
+    "autoDreamDescription": "کله چې تاسو نه یاست، خوندي شوې حافظه یوځای او پاکوي. ستاسو د پلان یو څه کارونه مصرفوي.",
+    "autoDreamDefault": "نه دی ټاکل شوی: Claude په اصلي ډول پرېکړه کوي.",
+    "useDefault": "اصلي وکاروئ",
+    "save": "خوندي کول",
+    "saving": "د خوندي کولو په حال کې…",
+    "saved": "خوندي شو",
+    "loading": "راپورته کېږي…",
+    "loadFailed": "د Claude تنظیمات ونه لوستل شول.",
+    "saveFailed": "خوندي نه شو: {{error}}",
+    "settingsInvalid": "{{path}} سم JSON نه دی، نو د حافظې سویچونه یوازې د لوستلو دي. لومړی فایل سم یا لرې کړئ.",
+    "footnote": "د حافظې سویچونه په {{path}} کې ساتل کېږي، هماغه فایل چې د CLI /memory پرده یې کاروي. بدلونونه له راتلونکي پیغام څخه پلي کېږي.",
+    "responsesTitle": "ځوابونه",
+    "outputStyleLabel": "د پایلې سټایل",
+    "outputStyleNote": "Claude په هر چټ کې خپل ځوابونه څنګه جوړوي، چې د Claude په settings.json کې د outputStyle په توګه خوندي کېږي (د CLI د /output-style په څېر هماغه تنظیم). ستاسو خپل سټایلونه د Claude په فولډر کې output-styles/ ته ځي. له راتلونکي پیغام څخه پلي کېږي.",
+    "styleMissing": "دا سټایل په لیست کې نشته؛ کېدای شي CLI یې ونه مومي.",
+    "styles": {
+      "default": {
+        "label": "اصلي",
+        "description": "د Claude Code معیاري ځوابونه."
+      },
+      "Explanatory": {
+        "label": "تشریحي",
+        "description": "Claude د خپل پلي کولو انتخابونه او د کوډبېس نمونې تشریح کوي."
+      },
+      "Learning": {
+        "label": "زده کړه",
+        "description": "Claude ودرېږي او له تاسو غواړي چې د عملي تمرین لپاره د کوډ کوچنۍ ټوټې ولیکئ."
+      },
+      "Proactive": {
+        "label": "فعال",
+        "description": "Claude سمدستي عمل کوي، مداخلې لږې ساتي او پر پلان جوړونې عمل ته لومړیتوب ورکوي."
+      }
+    }
+  },
+  "extensions": {
+    "connectorExists": "په دې نوم یو نښلوونکی دمخه شته. بل نوم وټاکئ.",
+    "pluginUrl": "د پلګین د ریپو URL",
+    "search": "خپلې پراختیاوې فلټر کړئ",
+    "filter": "د پراختیاوو کټګورۍ",
+    "filters": {
+      "all": "ټول",
+      "mcp": "نښلوونکي",
+      "skill": "Skills"
+    },
+    "types": {
+      "plugin": "پلګین",
+      "mcp": "MCP",
+      "skill": "Skills"
+    },
+    "enabled": "فعال",
+    "disabled": "غیرفعال",
+    "add": "پراختیا زیاته کړئ",
+    "back": "پراختیاوو ته بېرته",
+    "installType": "د نصب ډول",
+    "refresh": "تازه کول",
+    "remove": "لرې کول",
+    "enable": "فعالول",
+    "edit": "سمول",
+    "removeTitle": "«{{name}}» لرې کړئ؟",
+    "actionFailed": "عملیات ناکام شول. مهرباني وکړئ بیا هڅه وکړئ.",
+    "switchBackground": "د شالید پلګین بدل کړئ",
+    "backgroundConflict": "اوس «{{name}}» شالید برابروي. دې پلګین ته بدل کړئ؟",
+    "localFilesDescription": "د خپل کمپیوټر فایلونو او محلي وسیلو ته لاسرسی",
+    "mcpDescription": "د Claude لپاره اضافي وسیلې او معلومات",
+    "loading": "پراختیاوې راپورته کېږي…",
+    "noMatches": "هېڅ سمون لرونکې پراختیا نشته",
+    "empty": "د پراختیا زیاتولو لپاره پورته ＋ تڼۍ وکاروئ",
+    "connectorName": "د نښلوونکي نوم",
+    "connectorNamePlaceholder": "په اصلي ډول د سرور نوم",
+    "connectorUrl": "د نښلوونکي URL",
+    "advancedConnector": "د تنظیماتو د فورم په کارولو زیات کړئ",
+    "invalidConnectorUrl": "د نښلوونکي HTTP یا HTTPS URL ولیکئ.",
+    "yourExtensions": "ستاسو پراختیاوې",
+    "popular": "تر ټولو مشهور",
+    "connectorBy": "نښلوونکی · د {{provider}} له خوا",
+    "connectName": "{{name}} وصل کړئ",
+    "recommended": {
+      "drive": "په Google Drive کې فایلونه ولټوئ، ولولئ او اداره یې کړئ.",
+      "gmail": "خپل inbox ولټوئ، د خبرو لړۍ لنډې کړئ او ځوابونه مسوده کړئ.",
+      "calendar": "خپل مهالوېش اداره کړئ او غونډې همغږې کړئ.",
+      "microsoft": "په Microsoft 365 کې Outlook، کلیزې او فایلونه ولټوئ."
+    },
+    "accountConnectorIntro": "دا نښلوونکی د خپل Claude حساب له لارې وکاروئ. په خپل VPS کې د اضافي خدمت نصبولو ته اړتیا نه لري.",
+    "accountConnectStep": "لاندې د Claude نښلوونکي پرانیزئ، {{name}} ومومئ، او د حساب اجازه بشپړه کړئ.",
+    "cliLoginStep": "د VPS په ویب ترمینل کې claude پیل کړئ او په همغه Claude حساب ننوځئ:",
+    "cliVerifyStep": "د Chat لپاره، په تنظیمات ← دندې او ناستې کې MCP فعال کړئ. نوې خبرې اترې پیل کړئ؛ په CLI کې نښلوونکی دې سره وګورئ",
+    "accountConnectorLimits": "د Claude د ګډون ننوتنې ته اړتیا لري. API کیلۍ، د درېیمې ډلې API برابروونکي او د setup-token اعتبارلیکونه د حساب نښلوونکي نه په میراث وړي. دا پاڼه اجازه نه شي تاییدولای؛ وړاندیز شوي توکي نصب شوي نه ګڼل کېږي.",
+    "microsoftAccount": "Microsoft 365 د ستاسو د Claude پلان پر بنسټ شخصي او کاري یا ښوونځي حسابونو ملاتړ کوي. د سازمان حسابونه کېدای شي د مدیر تایید ته اړتیا ولري.",
+    "connectionDocs": "د Claude CLI د اتصال لارښود",
+    "openConnectors": "د Claude نښلوونکي پرانیزئ",
+    "connectionLink": "د اتصال لینک",
+    "copyConnectionLink": "لینک کاپي کړئ",
+    "openWorkspaceBrowser": "جوړ شوی براوزر پرانیزئ",
+    "linkCopied": "لینک کاپي شو.",
+    "copyLinkFailed": "کاپي کول بند شول. پورته لینک وټاکئ او په لاس یې کاپي کړئ.",
+    "manualConnectionHint": "دلته لینکونه په سرور کې په جوړ شوي براوزر کې پرانیستل کېږي. د بل ځای د پرانیستو لپاره، د څنګ په تڼۍ یې کاپي کړئ. اجازه په رسمي سایټ کې بشپړه کړئ؛ دا د ننوتو لینک لنډمهاله OAuth URL نه دی.",
+    "linkCopiedShort": "لینک کاپي شو",
+    "copyLinkBlocked": "کاپي کول بند شول. لینک دا دی: {{url}}",
+    "opensInBuiltInBrowser": "په سرور کې په جوړ شوي براوزر کې پرانیستل کېږي: {{url}}",
+    "copyLinkTo": "لینک کاپي کړئ: {{url}}"
+  }
+}

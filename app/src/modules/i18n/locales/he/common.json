@@ -418,7 +418,11 @@
     "backgroundCommand": "פקודה",
     "stopTask": "עצירה",
     "taskRowNotLoaded": "הופעלה מוקדם יותר בשיחה הזו; לחיצה לטעינה",
-    "taskOfAgent": "הופעלה על ידי אחד הסוכנים של הסשן הזה"
+    "taskOfAgent": "הופעלה על ידי אחד הסוכנים של הסשן הזה",
+    "showAllTasks": "הצג הכול ({{total}})",
+    "showFewerTasks": "הצג פחות",
+    "hideTasks": "הסתר משימות ברקע",
+    "showTasks": "הצג משימות ברקע"
   },
   "cancel": "ביטול"
 }

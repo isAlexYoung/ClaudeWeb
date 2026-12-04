@@ -52,6 +52,8 @@ import koChat from '@/modules/i18n/locales/ko/chat.json';
 import koCodeEditor from '@/modules/i18n/locales/ko/codeEditor.json';
 // oxlint-disable-next-line importx/order
 import koTasks from '@/modules/i18n/locales/ko/tasks.json';
+// oxlint-disable-next-line importx/order
+import koGit from '@/modules/i18n/locales/ko/git.json';
 
 import zhCommon from '@/modules/i18n/locales/zh-CN/common.json';
 import zhSettings from '@/modules/i18n/locales/zh-CN/settings.json';
@@ -80,6 +82,8 @@ import ruChat from '@/modules/i18n/locales/ru/chat.json';
 import ruCodeEditor from '@/modules/i18n/locales/ru/codeEditor.json';
 // oxlint-disable-next-line importx/order
 import ruTasks from '@/modules/i18n/locales/ru/tasks.json';
+// oxlint-disable-next-line importx/order
+import ruGit from '@/modules/i18n/locales/ru/git.json';
 
 import deCommon from '@/modules/i18n/locales/de/common.json';
 import deSettings from '@/modules/i18n/locales/de/settings.json';
@@ -161,8 +165,74 @@ import ptBRTasks from '@/modules/i18n/locales/pt-BR/tasks.json';
 // oxlint-disable-next-line importx/order
 import ptBRGit from '@/modules/i18n/locales/pt-BR/git.json';
 
+import beCommon from '@/modules/i18n/locales/be/common.json';
+import beSettings from '@/modules/i18n/locales/be/settings.json';
+import beAuth from '@/modules/i18n/locales/be/auth.json';
+import beSidebar from '@/modules/i18n/locales/be/sidebar.json';
+import beChat from '@/modules/i18n/locales/be/chat.json';
+import beCodeEditor from '@/modules/i18n/locales/be/codeEditor.json';
+// oxlint-disable-next-line importx/order
+import beTasks from '@/modules/i18n/locales/be/tasks.json';
+// oxlint-disable-next-line importx/order
+import beGit from '@/modules/i18n/locales/be/git.json';
+
+import arCommon from '@/modules/i18n/locales/ar/common.json';
+import arSettings from '@/modules/i18n/locales/ar/settings.json';
+import arAuth from '@/modules/i18n/locales/ar/auth.json';
+import arSidebar from '@/modules/i18n/locales/ar/sidebar.json';
+import arChat from '@/modules/i18n/locales/ar/chat.json';
+import arCodeEditor from '@/modules/i18n/locales/ar/codeEditor.json';
+// oxlint-disable-next-line importx/order
+import arTasks from '@/modules/i18n/locales/ar/tasks.json';
+// oxlint-disable-next-line importx/order
+import arGit from '@/modules/i18n/locales/ar/git.json';
+
+import faCommon from '@/modules/i18n/locales/fa/common.json';
+import faSettings from '@/modules/i18n/locales/fa/settings.json';
+import faAuth from '@/modules/i18n/locales/fa/auth.json';
+import faSidebar from '@/modules/i18n/locales/fa/sidebar.json';
+import faChat from '@/modules/i18n/locales/fa/chat.json';
+import faCodeEditor from '@/modules/i18n/locales/fa/codeEditor.json';
+// oxlint-disable-next-line importx/order
+import faTasks from '@/modules/i18n/locales/fa/tasks.json';
+// oxlint-disable-next-line importx/order
+import faGit from '@/modules/i18n/locales/fa/git.json';
+
+import faAFCommon from '@/modules/i18n/locales/fa-AF/common.json';
+import faAFSettings from '@/modules/i18n/locales/fa-AF/settings.json';
+import faAFAuth from '@/modules/i18n/locales/fa-AF/auth.json';
+import faAFSidebar from '@/modules/i18n/locales/fa-AF/sidebar.json';
+import faAFChat from '@/modules/i18n/locales/fa-AF/chat.json';
+import faAFCodeEditor from '@/modules/i18n/locales/fa-AF/codeEditor.json';
+// oxlint-disable-next-line importx/order
+import faAFTasks from '@/modules/i18n/locales/fa-AF/tasks.json';
+// oxlint-disable-next-line importx/order
+import faAFGit from '@/modules/i18n/locales/fa-AF/git.json';
+
+import psCommon from '@/modules/i18n/locales/ps/common.json';
+import psSettings from '@/modules/i18n/locales/ps/settings.json';
+import psAuth from '@/modules/i18n/locales/ps/auth.json';
+import psSidebar from '@/modules/i18n/locales/ps/sidebar.json';
+import psChat from '@/modules/i18n/locales/ps/chat.json';
+import psCodeEditor from '@/modules/i18n/locales/ps/codeEditor.json';
+// oxlint-disable-next-line importx/order
+import psTasks from '@/modules/i18n/locales/ps/tasks.json';
+// oxlint-disable-next-line importx/order
+import psGit from '@/modules/i18n/locales/ps/git.json';
+
+import myCommon from '@/modules/i18n/locales/my/common.json';
+import mySettings from '@/modules/i18n/locales/my/settings.json';
+import myAuth from '@/modules/i18n/locales/my/auth.json';
+import mySidebar from '@/modules/i18n/locales/my/sidebar.json';
+import myChat from '@/modules/i18n/locales/my/chat.json';
+import myCodeEditor from '@/modules/i18n/locales/my/codeEditor.json';
+// oxlint-disable-next-line importx/order
+import myTasks from '@/modules/i18n/locales/my/tasks.json';
+// oxlint-disable-next-line importx/order
+import myGit from '@/modules/i18n/locales/my/git.json';
+
 // Import supported languages configuration
-import { languages } from '@/modules/i18n/languages';
+import { getLanguageDirection, languages } from '@/modules/i18n/languages';
 import {
   readUserPreference,
   subscribeToUserPreferences,
@@ -224,6 +294,7 @@ git: enGit,
         chat: koChat,
         codeEditor: koCodeEditor,
         tasks: koTasks,
+        git: koGit,
       },
       'zh-CN': {
         common: zhCommon,
@@ -252,6 +323,7 @@ git: enGit,
         chat: ruChat,
         codeEditor: ruCodeEditor,
         tasks: ruTasks,
+        git: ruGit,
       },
       de: {
         common: deCommon,
@@ -330,6 +402,66 @@ git: enGit,
         tasks: ptBRTasks,
         git: ptBRGit,
       },
+      be: {
+        common: beCommon,
+        settings: beSettings,
+        auth: beAuth,
+        sidebar: beSidebar,
+        chat: beChat,
+        codeEditor: beCodeEditor,
+        tasks: beTasks,
+        git: beGit,
+      },
+      ar: {
+        common: arCommon,
+        settings: arSettings,
+        auth: arAuth,
+        sidebar: arSidebar,
+        chat: arChat,
+        codeEditor: arCodeEditor,
+        tasks: arTasks,
+        git: arGit,
+      },
+      fa: {
+        common: faCommon,
+        settings: faSettings,
+        auth: faAuth,
+        sidebar: faSidebar,
+        chat: faChat,
+        codeEditor: faCodeEditor,
+        tasks: faTasks,
+        git: faGit,
+      },
+      'fa-AF': {
+        common: faAFCommon,
+        settings: faAFSettings,
+        auth: faAFAuth,
+        sidebar: faAFSidebar,
+        chat: faAFChat,
+        codeEditor: faAFCodeEditor,
+        tasks: faAFTasks,
+        git: faAFGit,
+      },
+      ps: {
+        common: psCommon,
+        settings: psSettings,
+        auth: psAuth,
+        sidebar: psSidebar,
+        chat: psChat,
+        codeEditor: psCodeEditor,
+        tasks: psTasks,
+        git: psGit,
+      },
+      my: {
+        common: myCommon,
+        settings: mySettings,
+        auth: myAuth,
+        sidebar: mySidebar,
+        chat: myChat,
+        codeEditor: myCodeEditor,
+        tasks: myTasks,
+        git: myGit,
+      },
     },
 
     // Default language
@@ -367,8 +499,20 @@ git: enGit,
     },
   });
 
+// The page's language and writing direction follow the display language, so Arabic, Persian, Dari,
+// Pashto and Hebrew lay the whole interface out right to left (the styles use logical sides).
+const applyDocumentLanguage = (lng: string) => {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.lang = lng;
+  root.dir = getLanguageDirection(lng);
+};
+
+applyDocumentLanguage(i18n.language);
+
 // Save language preference when it changes
 i18n.on('languageChanged', (lng: string) => {
+  applyDocumentLanguage(lng);
   writeUserPreference('userLanguage', lng);
 });
 

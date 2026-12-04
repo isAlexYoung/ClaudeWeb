@@ -7,12 +7,12 @@
 .usage-toolbar button { padding: 4px 7px; border-radius: 6px; color: hsl(var(--muted-foreground)); white-space: nowrap; }
 .usage-toolbar button:hover, .usage-toolbar button[aria-selected="true"], .usage-toolbar button[aria-pressed="true"] { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
 .usage-toolbar button[aria-selected="true"] { font-weight: 600; }
-.usage-toolbar-end { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.usage-toolbar-end { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
 .usage-dashboard .usage-collapse { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border-radius: 6px; color: hsl(var(--muted-foreground)); flex-shrink: 0; }
 .usage-dashboard .usage-collapse:hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
 .usage-dashboard-collapsed { padding: 6px 6px 4px; }
 /* Card padding + head padding = 14px, the expanded card's padding, so the toggle stays put when the card swaps views. */
-.usage-folders-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 6px 10px; color: hsl(var(--muted-foreground)); font-size: 11px; }
+.usage-folders-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 8px 6px; padding-inline: 10px 8px; color: hsl(var(--muted-foreground)); font-size: 11px; }
 .usage-dashboard button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .usage-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 14px; }
 .usage-summary > div { padding: 8px 10px; border-radius: 6px; background: hsl(var(--muted) / .65); min-width: 0; }
@@ -40,7 +40,7 @@
 .usage-model-name { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
 .usage-model-name i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; margin-top: 3px; }
 .usage-model-row small { display: block; color: hsl(var(--muted-foreground)); font-size: 10px; }
-.usage-model-row strong { text-align: right; font-weight: 500; }
+.usage-model-row strong { text-align: end; font-weight: 500; }
 .usage-empty { display: flex; min-height: 160px; justify-content: center; align-items: center; flex-direction: column; gap: 14px; color: hsl(var(--muted-foreground)); line-height: 1.8; text-align: center; }
 .usage-empty button { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 4px; }
 .usage-skeleton { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-height: 200px; }

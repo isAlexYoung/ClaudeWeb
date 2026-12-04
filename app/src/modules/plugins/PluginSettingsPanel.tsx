@@ -264,7 +264,7 @@ export default function PluginSettingsPanel() {
         className={`relative flex flex-col overflow-hidden border-border bg-background/95 text-foreground shadow-2xl backdrop-blur-xl ${
           isModal
             ? 'h-[min(85vh,760px)] w-full max-w-2xl rounded-xl border'
-            : 'h-full border-l'
+            : 'h-full border-s'
         }`}
       >
         {/* Header */}

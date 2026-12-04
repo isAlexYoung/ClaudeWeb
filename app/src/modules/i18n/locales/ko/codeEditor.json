@@ -43,5 +43,17 @@
   "unsavedChanges": {
     "confirmClose": "저장하지 않은 변경사항이 있습니다. 이 파일을 닫고 변경사항을 버리시겠습니까?",
     "indicator": "저장되지 않은 변경사항"
+  },
+  "generatedPreview": {
+    "missingProject": "이 파일에 연결된 워크스페이스 프로젝트가 없습니다.",
+    "error": "파일을 읽을 수 없습니다.",
+    "invalidPdf": "올바른 PDF 파일이 아닙니다.",
+    "title": "파일 미리보기",
+    "refresh": "미리보기 새로고침",
+    "loading": "미리보기 불러오는 중…",
+    "unsupported": "이 형식은 온라인 미리보기를 지원하지 않습니다. 다운로드하여 확인하세요.",
+    "download": "다운로드",
+    "source": "소스 보기",
+    "continue": "계속 편집"
   }
 }

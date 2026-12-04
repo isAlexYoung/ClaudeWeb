@@ -14,6 +14,7 @@
 
 import crypto from 'crypto';
 import { readClaudeContextSnapshot } from './claude-context-snapshot.service.js';
+import { createSessionCronTracker } from './claude-session-crons.js';
 import { promises as fs } from 'fs';
 import os from 'os';
 import path from 'path';
@@ -64,7 +65,9 @@ import type {
   ProviderModelsDefinition,
   ProviderModelOption,
   ProviderRuntimeContext,
+  NormalizedMessage,
   ProviderRuntimeWriter,
+  SessionCronSummary,
 } from '@/shared/types.js';
 
 // The notifications module is still JavaScript, and its defaults (`dedupeKey = null`)
@@ -118,6 +121,23 @@ export async function readClaudeMcpConnections(sessionId?: string): Promise<Arra
 // entry lives exactly as long as the map entry it shadows: cleared when the
 // session is removed, and reset when a newer run takes the key over.
 const backgroundWork = createBackgroundWorkTracker();
+// Cron jobs and wake-ups each session scheduled for itself, keyed the same way.
+// Unlike background tasks they outlive the process: when it ends they are kept
+// as dormant, because the CLI restores them from the transcript on resume.
+const sessionCrons = createSessionCronTracker();
+
+/**
+ * Tells the session's watchers what it has scheduled. Sent on the run's own
+ * writer so it reaches every attached tab and the replay buffer.
+ */
+function publishSessionCrons(sessionId: string, writer: ClaudeRuntimeWriter | null | undefined) {
+  writer?.send(createNormalizedMessage({
+    kind: 'session_crons',
+    crons: sessionCrons.list(sessionId),
+    sessionId,
+    provider: 'claude',
+  }));
+}
 const pendingToolApprovals = new Map<string, ToolApprovalResolver>();
 // Query instances cancelled via abort-session. The abort handler already sent
 // the terminal `complete` (aborted: true) to the client, so the run loop must
@@ -176,6 +196,8 @@ const processKillWaitMs = () => Math.min(2000, processExitWaitMs());
 // that never reports at all, so an abandoned session cannot leak a CLI process
 // forever. The timer resets on every message, so it measures silence, not total time.
 const BG_WAIT_CEILING_MS = 30 * 60 * 1000;
+// The longest delay setTimeout accepts (about 24.8 days).
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 const TOOLS_REQUIRING_INTERACTION = new Set(['AskUserQuestion', 'ExitPlanMode']);
 
@@ -466,6 +488,16 @@ function mapCliOptionsToSDK(options: AnyRecord = {}) {
     effort,
     options.effortModels || CLAUDE_PREDEFINED_MODELS,
   ));
+  // Ask for thinking summaries. Without an explicit display the API's default for
+  // current models is "omitted": thinking blocks come back empty, so the chat shows
+  // "Reasoning..." for the whole think with nothing to open afterwards. In this
+  // stream-json mode the CLI ignores the showThinkingSummaries setting and only
+  // honours --thinking-display, which this becomes.
+  sdkOptions.thinking = { type: 'adaptive', display: 'summarized' };
+  // Stream the reply and the thinking summary as they are written. Without it
+  // the SDK yields each block only once it is complete, so a long think or a
+  // long answer sat behind "Reasoning..." with nothing on screen.
+  sdkOptions.includePartialMessages = true;
   // An explicit false overrides a user settings.json opt-in for this turn too.
   // Restrict enabling fast mode to models the server catalog advertises.
   if (typeof options.fastMode === 'boolean') {
@@ -552,6 +584,10 @@ function addSession(
     backgroundWork.clear(sessionId);
   }
   const carried = superseding ? null : existing;
+  // A new process restores the session's jobs from the transcript on resume.
+  if (sessionCrons.setDormant(sessionId, false)) {
+    publishSessionCrons(sessionId, writer);
+  }
   activeSessions.set(sessionId, {
     instance: queryInstance,
     startTime: carried?.startTime || Date.now(),
@@ -762,7 +798,12 @@ function retireInstance(sessionId: string, instance: ClaudeQuery, releaseInput: 
  * @param {string} sessionId - Session identifier
  */
 function removeSession(sessionId: string) {
+  const writer = activeSessions.get(sessionId)?.writer;
   activeSessions.delete(sessionId);
+  // Nothing fires the session's jobs until it is resumed.
+  if (sessionCrons.setDormant(sessionId, true)) {
+    publishSessionCrons(sessionId, writer);
+  }
   // No process, no background work: anything still tracked was killed with it.
   backgroundWork.clear(sessionId);
   // See addSession: a page cached while the process was up still says
@@ -792,6 +833,52 @@ function getAllSessions() {
  * @param {Object} sdkMessage - SDK message object
  * @returns {Object} Transformed message ready for WebSocket
  */
+// How long streamed text is gathered before it is sent on. The API streams a
+// few tokens per event; one websocket frame per event was needless traffic.
+const STREAM_FLUSH_MS = 50;
+
+/**
+ * Gathers the `stream_delta` messages of one run into fewer, larger ones,
+ * joining consecutive deltas of the same block type (text or thinking) and
+ * sending them every STREAM_FLUSH_MS. `flush` sends what is gathered at once;
+ * the run calls it before anything else it sends, so streamed text never
+ * arrives after the message that completes it.
+ *
+ * Exported for the providers module's tests.
+ */
+export function createStreamDeltaBuffer(send: (message: NormalizedMessage) => void, flushMs = STREAM_FLUSH_MS) {
+  let pending: NormalizedMessage | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const flush = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    if (pending) {
+      const message = pending;
+      pending = null;
+      send(message);
+    }
+  };
+
+  return {
+    push(message: NormalizedMessage) {
+      if (pending && pending.blockType === message.blockType) {
+        pending = { ...pending, content: `${pending.content ?? ''}${message.content ?? ''}` };
+      } else {
+        flush();
+        pending = message;
+      }
+      if (!timer) {
+        timer = setTimeout(flush, flushMs);
+        timer.unref?.();
+      }
+    },
+    flush,
+  };
+}
+
 function transformMessage(sdkMessage: AnyRecord): AnyRecord {
   // Extract parent_tool_use_id for subagent tool grouping
   if (sdkMessage.parent_tool_use_id) {
@@ -1368,6 +1455,18 @@ async function queryClaudeSDK(
   const previousProcessEnded = sessionKey() ? releaseHeldSession(sessionKey()!) : Promise.resolve(true);
 
   // Arms (or re-arms) the idle countdown that eventually closes stdin.
+  //
+  // A session with jobs scheduled is held for as long as they keep coming
+  // due: each one fires only while the process is up, so the countdown runs
+  // from the next fire time instead of from now, and starts over rather than
+  // releasing while a job is still to come.
+  const holdDelayMs = () => {
+    const key = sessionKey();
+    const soonest = key ? sessionCrons.soonestFireAt(key) : undefined;
+    const delay = soonest === undefined ? BG_WAIT_CEILING_MS : Math.max(BG_WAIT_CEILING_MS, soonest - Date.now() + BG_WAIT_CEILING_MS);
+    // Longer than setTimeout can count; the callback re-arms instead.
+    return Math.min(delay, MAX_TIMER_MS);
+  };
   const scheduleRelease = () => {
     if (idleReleaseTimer) {
       clearTimeout(idleReleaseTimer);
@@ -1375,8 +1474,14 @@ async function queryClaudeSDK(
     }
     idleReleaseTimer = setTimeout(() => {
       idleReleaseTimer = null;
+      const key = sessionKey();
+      const soonest = key ? sessionCrons.soonestFireAt(key) : undefined;
+      if (soonest !== undefined && soonest > Date.now()) {
+        scheduleRelease();
+        return;
+      }
       releasePromptStream();
-    }, BG_WAIT_CEILING_MS);
+    }, holdDelayMs());
     // Never let the hold keep the server process alive on its own.
     idleReleaseTimer?.unref?.();
   };
@@ -1384,6 +1489,8 @@ async function queryClaudeSDK(
   // Hoisted above the try so the catch's cleanup can tell whether this run
   // still owns the activeSessions entry (or was superseded by a newer run).
   let queryInstance: ClaudeQuery | null = null;
+  // Gathers this run's streamed text into fewer frames; see createStreamDeltaBuffer.
+  const streamDeltas = createStreamDeltaBuffer((message) => ws.send(message));
   // This run's CLI process, so a later stop or turn can wait for it to exit.
   const processHandle = createProcessHandle();
 
@@ -1427,6 +1534,18 @@ async function queryClaudeSDK(
     const promptMessages = await buildPromptMessages(command, options.images, options.files, options.cwd);
 
     sdkOptions.hooks = {
+      // The end of every turn, including the ones a firing job starts, states
+      // the session's scheduled jobs as the CLI has them.
+      Stop: [{
+        matcher: '',
+        hooks: [async (input: AnyRecord) => {
+          const key = sessionKey();
+          if (key && sessionCrons.reconcile(key, input?.session_crons)) {
+            publishSessionCrons(key, ws);
+          }
+          return {};
+        }]
+      }],
       Notification: [{
         matcher: '',
         hooks: [async (input: AnyRecord) => {
@@ -1696,6 +1815,11 @@ async function queryClaudeSDK(
     // Process streaming messages
     console.log('Starting async generator loop for session:', capturedSessionId || 'NEW');
     for await (const rawMessage of queryInstance) {
+      // Streamed text goes out ahead of anything the run says next, which is
+      // usually the complete block it previews.
+      if ((rawMessage as AnyRecord)?.type !== 'stream_event') {
+        streamDeltas.flush();
+      }
       // A retired process (replaced by a newer turn, or stopped) can still be
       // woken into a turn of its own before it ends. Nothing it says belongs
       // to the session any more: not on screen, not in the task tracker.
@@ -1754,6 +1878,10 @@ async function queryClaudeSDK(
           msg.parentToolUseId = transformedMessage.parentToolUseId;
         }
         if (isSubagentPromptEcho(msg)) {
+          continue;
+        }
+        if (msg.kind === 'stream_delta') {
+          streamDeltas.push(msg);
           continue;
         }
         ws.send(msg);
@@ -1839,6 +1967,9 @@ async function queryClaudeSDK(
         sawTaskEventThisTurn = true;
       }
       backgroundWork.apply(sessionKey()!, message);
+      if (sessionKey() && sessionCrons.apply(sessionKey()!, message)) {
+        publishSessionCrons(sessionKey()!, ws);
+      }
 
       // A task the user stopped gets no follow-up turn from the CLI — only its
       // `stopped` notification — so when that was the last outstanding task
@@ -1852,6 +1983,7 @@ async function queryClaudeSDK(
         && message.subtype === 'task_notification'
         && message.status === 'stopped'
         && !backgroundWork.hasOutstanding(sessionKey()!)
+        && !sessionCrons.has(sessionKey()!)
       ) {
         heldForBackgroundWork = false;
         releasePromptStream();
@@ -1918,7 +2050,11 @@ async function queryClaudeSDK(
         // `startsBackgroundWork`, but the CLI runs it in the foreground and
         // it has settled before this `result` — holding for it kept a process
         // alive for the full ceiling with nothing outstanding.
-        const holdForTurn = sawTaskEventThisTurn ? stillOutstanding : backgroundWorkPending || stillOutstanding;
+        //
+        // Jobs the session scheduled for itself fire only while the process
+        // is up, so it stays held for as long as any is left.
+        const cronsScheduled = Boolean(sessionKey()) && sessionCrons.has(sessionKey()!);
+        const holdForTurn = (sawTaskEventThisTurn ? stillOutstanding : backgroundWorkPending || stillOutstanding) || cronsScheduled;
         backgroundWorkPending = false;
         sawTaskEventThisTurn = false;
         if (holdForTurn) {
@@ -2124,6 +2260,17 @@ function listClaudeSDKBackgroundWork(): Array<{ sessionId: string; tasks: Backgr
 }
 
 /**
+ * The jobs a session has scheduled for itself, with their next fire times.
+ * Listed while dormant too (its process ended): they come back when the
+ * session is resumed.
+ * @param {string} sessionId - Session identifier
+ * @returns {Array} The session's jobs, empty when it has none
+ */
+function listClaudeSDKSessionCrons(sessionId: string): SessionCronSummary[] {
+  return sessionCrons.list(sessionId);
+}
+
+/**
  * Stops one outstanding background task through the SDK, which then emits a
  * `task_notification` with status `stopped` — the same event that drops the
  * task from the tracker and settles its card.
@@ -2219,6 +2366,7 @@ export const claudeRuntime = {
   },
   listBackgroundWork: listClaudeSDKBackgroundWork,
   stopBackgroundTask: stopClaudeSDKTask,
+  listSessionCrons: listClaudeSDKSessionCrons,
   ownsProcess: ownsClaudeProcess,
 };
 
@@ -2227,6 +2375,7 @@ export {
   queryClaudeSDK,
   abortClaudeSDKSession,
   listClaudeSDKBackgroundWork,
+  listClaudeSDKSessionCrons,
   stopClaudeSDKTask,
   isClaudeSDKSessionActive,
   getClaudeSDKSessionStartTime,

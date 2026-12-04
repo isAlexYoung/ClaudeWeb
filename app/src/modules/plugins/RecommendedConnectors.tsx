@@ -73,7 +73,7 @@ export default function RecommendedConnectors({ query, onOpenBrowser }: { query:
             {copyStatus && <p role="status" className="text-xs text-muted-foreground">{t(copyStatus === 'copied' ? 'extensions.linkCopied' : 'extensions.copyLinkFailed')}</p>}
             <p className="text-xs leading-relaxed text-muted-foreground">{t('extensions.manualConnectionHint')}</p>
           </div>
-          <ol className="list-decimal space-y-3 pl-5 leading-relaxed">
+          <ol className="list-decimal space-y-3 ps-5 leading-relaxed">
             <li>{t('extensions.accountConnectStep', { name: selected?.name })}</li>
             <li>{t('extensions.cliLoginStep')} <code className="rounded bg-muted px-1.5 py-0.5">/login</code></li>
             <li>{t('extensions.cliVerifyStep')} <code className="rounded bg-muted px-1.5 py-0.5">/mcp</code></li>

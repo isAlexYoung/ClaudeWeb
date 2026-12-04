@@ -1,0 +1,1015 @@
+{
+  "usageDashboard": {
+    "title": "Code အသုံးပြုမှု",
+    "greeting": "နောက်တစ်ခု ဘာလုပ်ကြမလဲ။",
+    "greetingNamed": "{{name}}၊ နောက်တစ်ခု ဘာလုပ်ကြမလဲ။",
+    "overview": "ခြုံငုံသုံးသပ်ချက်",
+    "models": "မော်ဒယ်များ",
+    "quota": "ကန့်သတ်ချက်များ",
+    "period": "မှတ်တမ်း ကာလ",
+    "rangeall": "အချိန်အားလုံး",
+    "range30": "30 ရက်",
+    "range7": "7 ရက်",
+    "sessions": "ဆက်ရှင်များ",
+    "messages": "မော်ဒယ် မက်ဆေ့ချ်များ",
+    "total": "Token စုစုပေါင်း",
+    "activeDays": "အသုံးပြုခဲ့သော ရက်များ",
+    "peakHour": "အလုပ်အများဆုံး နာရီ",
+    "topModel": "အများဆုံးသုံးသော မော်ဒယ်",
+    "activity": "နေ့စဉ် Token လှုပ်ရှားမှု",
+    "activityWindow": "လှုပ်ရှားမှု · နောက်ဆုံး 26 ပတ်အထိ",
+    "less": "နည်း",
+    "more": "များ",
+    "dayUsage": "{{date}}: Token {{tokens}}၊ မော်ဒယ် မက်ဆေ့ချ် {{count}} ခု",
+    "modelChart": "ရက်စွဲနှင့် မော်ဒယ်အလိုက် Token များ",
+    "modelBreakdown": "မော်ဒယ်အလိုက် Token ခွဲခြမ်းချက်",
+    "inputOutput": "input {{input}} · output {{output}}",
+    "cacheCounts": "Cache: ဖတ်ခဲ့ {{read}} · ရေးခဲ့ {{write}}",
+    "tokenCounts": "input {{input}} · output {{output}} · cache Token {{cache}}",
+    "groupedDays": "ဘားတစ်ခုစီသည် ရက် {{count}} ရက်အထိ ပေါင်းထားသည်၊ မော်ဒယ် ဝေစုများတွင် cache Token များ ပါဝင်သည်။",
+    "scope": "စက်တွင်းရှိ Code မှတ်တမ်း · {{timeZone}}။ Chat workspace ကို မပါဝင်ပါ။ အသုံးပြုမှုရှိသော မော်ဒယ် မက်ဆေ့ချ်များသာ၊ စုစုပေါင်းတွင် cache ဖတ်ခြင်းနှင့် ရေးခြင်းများ ပါဝင်သည်။",
+    "quotaNote": "တိုက်ရိုက် အကောင့်ကန့်သတ်ချက်များကို သင့်စက်များအားလုံးတွင် မျှဝေသုံးပြီး ရွေးထားသော မှတ်တမ်းကာလနှင့် မသက်ဆိုင်ပါ။",
+    "loading": "အသုံးပြုမှု မှတ်တမ်း ဖွင့်နေသည်",
+    "loadingQuota": "အကောင့် ကန့်သတ်ချက်များ ဖွင့်နေသည်…",
+    "error": "အသုံးပြုမှု မှတ်တမ်းကို ယာယီ မရနိုင်ပါ။ ပရောဂျက်တစ်ခု ရွေးပြီး အလုပ်စတင်နိုင်ပါသေးသည်။",
+    "empty": "ဤကာလတွင် Code အသုံးပြုမှု မှတ်တမ်းမရှိပါ။ လှုပ်ရှားမှုကို ဤနေရာတွင် မြင်ရန် ပရောဂျက် စကားဝိုင်းတစ်ခု စတင်ပါ။",
+    "folders": "ပရောဂျက် ဖိုဒါများ",
+    "hideUsage": "ပရောဂျက် ဖိုဒါများသို့ ချုံ့ရန်",
+    "showUsage": "အသုံးပြုမှု ပြရန်",
+    "showMoreFolders_other": "နောက်ထပ် ဖိုဒါ {{count}} ခု ပြရန်",
+    "showFewerFolders": "လျှော့ပြရန်",
+    "filterFolders": "ဖိုဒါများ စစ်ထုတ်ရန်",
+    "noFolders": "ကိုက်ညီသော ဖိုဒါ မရှိပါ"
+  },
+  "buttons": {
+    "save": "သိမ်းရန်",
+    "cancel": "မလုပ်တော့ပါ",
+    "delete": "ဖျက်ရန်",
+    "create": "ဖန်တီးရန်",
+    "edit": "တည်းဖြတ်ရန်",
+    "close": "ပိတ်ရန်",
+    "confirm": "အတည်ပြုရန်",
+    "submit": "တင်သွင်းရန်",
+    "retry": "ထပ်ကြိုးစားရန်",
+    "refresh": "ပြန်လည်စတင်ရန်",
+    "search": "ရှာရန်",
+    "clear": "ရှင်းရန်",
+    "copy": "ကူးရန်",
+    "download": "ဒေါင်းလုဒ်လုပ်ရန်",
+    "upload": "အပ်လုဒ်လုပ်ရန်",
+    "browse": "ရှာဖွေကြည့်ရှုရန်"
+  },
+  "tabs": {
+    "chat": "ချက်",
+    "shell": "Shell",
+    "files": "ဖိုင်များ",
+    "git": "ကုဒ်ထိန်းချုပ်မှု",
+    "tasks": "လုပ်ငန်းများ",
+    "computer": "ကွန်ပျူတာ"
+  },
+  "status": {
+    "loading": "ဖွင့်နေသည်...",
+    "success": "အောင်မြင်သည်",
+    "error": "အမှား",
+    "failed": "မအောင်မြင်ပါ",
+    "pending": "ဆိုင်းငံ့ထားသည်",
+    "completed": "ပြီးဆုံးပြီ",
+    "inProgress": "လုပ်ဆောင်နေဆဲ",
+    "reconnecting": "ပြန်ချိတ်ဆက်နေသည်...",
+    "chatConnectionLost": "ချက် ချိတ်ဆက်မှု ပြတ်သွားသည်။ ပြန်ချိတ်ဆက်နေသည်..."
+  },
+  "messages": {
+    "savedSuccessfully": "အောင်မြင်စွာ သိမ်းပြီးပါပြီ",
+    "deletedSuccessfully": "အောင်မြင်စွာ ဖျက်ပြီးပါပြီ",
+    "updatedSuccessfully": "အောင်မြင်စွာ အပ်ဒိတ်လုပ်ပြီးပါပြီ",
+    "operationFailed": "လုပ်ဆောင်ချက် မအောင်မြင်ပါ",
+    "networkError": "ကွန်ရက် အမှား။ သင့်ချိတ်ဆက်မှုကို စစ်ဆေးပါ။",
+    "unauthorized": "ခွင့်ပြုချက်မရှိပါ။ လော့ဂ်အင်ဝင်ပါ။",
+    "notFound": "မတွေ့ပါ",
+    "invalidInput": "ထည့်သွင်းချက် မမှန်ကန်ပါ",
+    "requiredField": "ဤအကွက်ကို ဖြည့်ရန် လိုအပ်သည်",
+    "unknownError": "အမည်မသိ အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်"
+  },
+  "navigation": {
+    "settings": "ဆက်တင်များ",
+    "home": "ပင်မ",
+    "back": "နောက်သို့",
+    "next": "ရှေ့သို့",
+    "previous": "ယခင်",
+    "logout": "ထွက်ရန်"
+  },
+  "common": {
+    "language": "ဘာသာစကား",
+    "theme": "အပြင်အဆင်",
+    "darkMode": "အမှောင်မုဒ်",
+    "lightMode": "အလင်းမုဒ်",
+    "name": "အမည်",
+    "description": "ဖော်ပြချက်",
+    "enabled": "ဖွင့်ထားသည်",
+    "disabled": "ပိတ်ထားသည်",
+    "optional": "မဖြစ်မနေမဟုတ်",
+    "version": "ဗားရှင်း",
+    "select": "ရွေးရန်",
+    "selectAll": "အားလုံးရွေးရန်",
+    "deselectAll": "အားလုံး ရွေးချယ်မှုဖြုတ်ရန်"
+  },
+  "time": {
+    "justNow": "ယခုလေးတင်",
+    "minutesAgo": "{{count}} မိနစ်က",
+    "hoursAgo": "{{count}} နာရီက",
+    "daysAgo": "{{count}} ရက်က",
+    "yesterday": "မနေ့က"
+  },
+  "fileOperations": {
+    "newFile": "ဖိုင်အသစ်",
+    "newFolder": "ဖိုဒါအသစ်",
+    "rename": "အမည်ပြောင်းရန်",
+    "move": "ရွှေ့ရန်",
+    "copyPath": "လမ်းကြောင်း ကူးရန်",
+    "openInEditor": "Editor တွင် ဖွင့်ရန်"
+  },
+  "mainContent": {
+    "loading": "ClaudeWeb ကို ဖွင့်နေသည်",
+    "settingUpWorkspace": "သင့် workspace ကို ပြင်ဆင်နေသည်...",
+    "chooseProject": "သင့်ပရောဂျက်ကို ရွေးပါ",
+    "selectProjectDescription": "Claude နှင့် ကုဒ်ရေးရန် ဘေးဘားမှ ပရောဂျက်တစ်ခု ရွေးပါ။ ပရောဂျက်တစ်ခုစီတွင် သင့်ချက် ဆက်ရှင်များနှင့် ဖိုင်မှတ်တမ်း ပါဝင်သည်။",
+    "tip": "အကြံပြုချက်",
+    "createProjectMobile": "ပရောဂျက်များသို့ ဝင်ရန် အပေါ်ရှိ menu ခလုတ်ကို တို့ပါ",
+    "createProjectDesktop": "ဘေးဘားရှိ ဖိုဒါအိုင်ကွန်ကို နှိပ်၍ ပရောဂျက်အသစ် ဖန်တီးပါ",
+    "newSession": "ဆက်ရှင်အသစ်",
+    "untitledSession": "အမည်မဲ့ ဆက်ရှင်",
+    "projectFiles": "ပရောဂျက် ဖိုင်များ",
+    "renameSessionHint": "{{title}} (အမည်ပြောင်းရန် နှစ်ချက်နှိပ်ပါ)",
+    "renameSessionLabel": "ဆက်ရှင် ခေါင်းစဉ်"
+  },
+  "fileTree": {
+    "loading": "ဖိုင်များ ဖွင့်နေသည်...",
+    "files": "ဖိုင်များ",
+    "simpleView": "ရိုးရှင်းသော မြင်ကွင်း",
+    "compactView": "ကျစ်လစ်သော မြင်ကွင်း",
+    "detailedView": "အသေးစိတ် မြင်ကွင်း",
+    "searchPlaceholder": "ဖိုင်များနှင့် ဖိုဒါများ ရှာရန်...",
+    "clearSearch": "ရှာဖွေမှု ရှင်းရန်",
+    "name": "အမည်",
+    "size": "အရွယ်အစား",
+    "modified": "ပြင်ဆင်ချိန်",
+    "permissions": "ခွင့်ပြုချက်များ",
+    "noFilesFound": "ဖိုင် မတွေ့ပါ",
+    "checkProjectPath": "ပရောဂျက် လမ်းကြောင်းကို ဝင်ရောက်နိုင်ခြင်း ရှိမရှိ စစ်ဆေးပါ",
+    "loadFailed": "ဖိုင်များ ဖွင့်၍ မရပါ",
+    "noMatchesFound": "ကိုက်ညီမှု မတွေ့ပါ",
+    "tryDifferentSearch": "အခြား ရှာဖွေစကားလုံး စမ်းကြည့်ပါ သို့မဟုတ် ရှာဖွေမှုကို ရှင်းပါ",
+    "justNow": "ယခုလေးတင်",
+    "minAgo": "{{count}} မိနစ်က",
+    "hoursAgo": "{{count}} နာရီက",
+    "daysAgo": "{{count}} ရက်က",
+    "newFile": "ဖိုင်အသစ် (Cmd+N)",
+    "newFolder": "ဖိုဒါအသစ် (Cmd+Shift+N)",
+    "refresh": "ပြန်လည်စတင်ရန်",
+    "collapseAll": "ဖြန့်ထားသော ဖိုဒါအားလုံးကို ချုံ့ရန်",
+    "parentDirectory": "မိခင်ဖိုဒါသို့ သွားရန်",
+    "folderLoadFailed": "\"{{folder}}\" ကို ဖွင့်၍ မရပါ",
+    "backToProject": "ပရောဂျက် ဖိုဒါသို့ ပြန်သွားရန်",
+    "outsideProjectReadOnly": "ဤပရောဂျက်၏ အပြင်ဘက်- ဤနေရာတွင် ဖိုင်များကို ကြည့်ရှုပြီး ဒေါင်းလုဒ်လုပ်နိုင်သည်၊ ဖိုင်များ ဖန်တီးရန် သို့မဟုတ် ပြင်ဆင်ရန် ပရောဂျက်သို့ ပြန်သွားပါ။",
+    "uploadFiles": "ဖိုင်များ အပ်လုဒ်လုပ်ရန် (တစ်ခုလျှင် အများဆုံး {{size}})",
+    "uploadingFiles": "ဖိုင်များ အပ်လုဒ်လုပ်နေသည်",
+    "uploadComplete": "အပ်လုဒ် ပြီးဆုံးပါပြီ",
+    "uploadFailed": "အပ်လုဒ် မအောင်မြင်ပါ",
+    "uploadedCount": "ဖိုင် {{total}} ခုအနက် {{uploaded}} ခု အပ်လုဒ်လုပ်ပြီး",
+    "dropToUpload": "အပ်လုဒ်လုပ်ရန် ဖိုင်များကို ချထားပါ",
+    "dropToUploadTo": "\"{{folder}}\" သို့ အပ်လုဒ်လုပ်ရန် ဖိုင်များကို ချထားပါ",
+    "uploadToFolder": "\"{{folder}}\" သို့ ဖိုင်များ အပ်လုဒ်လုပ်ရန်",
+    "validation": {
+      "emptyName": "ဖိုင်အမည် ဗလာ မဖြစ်ရပါ",
+      "invalidChars": "ဖိုင်အမည်တွင် ခွင့်မပြုသော စာလုံးများ ပါဝင်နေသည်",
+      "reserved": "ဖိုင်အမည်သည် သီးသန့်ထားသော အမည် ဖြစ်နေသည်",
+      "dotsOnly": "ဖိုင်အမည်သည် အစက်များသာ မဖြစ်ရပါ"
+    },
+    "errors": {
+      "alreadyExists": "ဤအမည်ရှိ ဖိုင် သို့မဟုတ် ဖိုဒါ ဤဖိုဒါတွင် ရှိပြီးသား ဖြစ်သည်",
+      "createFailed": "ဖန်တီး၍ မရပါ။ ဖိုဒါ ခွင့်ပြုချက်များကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",
+      "downloadFailed": "ဖိုင်ကို ဒေါင်းလုဒ် သို့မဟုတ် သိမ်း၍ မရပါ။ ခွင့်ပြုချက်များကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။"
+    },
+    "toast": {
+      "fileCreated": "ဖိုင်ကို အောင်မြင်စွာ ဖန်တီးပြီးပါပြီ",
+      "folderCreated": "ဖိုဒါကို အောင်မြင်စွာ ဖန်တီးပြီးပါပြီ",
+      "fileDeleted": "ဖိုင်ကို ဖျက်ပြီးပါပြီ",
+      "folderDeleted": "ဖိုဒါကို ဖျက်ပြီးပါပြီ",
+      "renamed": "အောင်မြင်စွာ အမည်ပြောင်းပြီးပါပြီ",
+      "pathCopied": "လမ်းကြောင်းကို clipboard သို့ ကူးပြီးပါပြီ",
+      "copyFailed": "လမ်းကြောင်း ကူး၍ မရပါ",
+      "fileDownloaded": "ဖိုင်ကို သိမ်းပြီးပါပြီ",
+      "folderDownloaded": "ဖိုဒါကို ZIP အဖြစ် သိမ်းပြီးပါပြီ",
+      "browserDownloadSettings": "ဤ browser သည် သိမ်းမည့်ဖိုဒါကို ရွေး၍ မရပါ။ browser ၏ ဒေါင်းလုဒ် ဆက်တင်များကို သုံးခဲ့သည်၊ ဒေါင်းလုဒ်တိုင်းအတွက် သိမ်းမည့်နေရာ မေးရန် browser ဆက်တင်များတွင် ဖွင့်ပါ။"
+    },
+    "context": {
+      "rename": "အမည်ပြောင်းရန်",
+      "delete": "ဖျက်ရန်",
+      "copyPath": "လမ်းကြောင်း ကူးရန်",
+      "download": "ဒေါင်းလုဒ်လုပ်ရန်",
+      "newFile": "ဖိုင်အသစ်",
+      "newFolder": "ဖိုဒါအသစ်",
+      "upload": "ဖိုင်များ အပ်လုဒ်လုပ်ရန်",
+      "refresh": "ပြန်လည်စတင်ရန်",
+      "menuLabel": "ဖိုင် context menu",
+      "loading": "ဖွင့်နေသည်..."
+    }
+  },
+  "projectWizard": {
+    "title": "ပရောဂျက်အသစ် ဖန်တီးရန်",
+    "steps": {
+      "type": "အမျိုးအစား",
+      "configure": "စီစဉ်သတ်မှတ်ရန်",
+      "confirm": "အတည်ပြုရန်"
+    },
+    "step1": {
+      "question": "workspace ရှိပြီးသားလား၊ သို့မဟုတ် အသစ်တစ်ခု ဖန်တီးလိုပါသလား။",
+      "existing": {
+        "title": "ရှိပြီးသား Workspace",
+        "description": "ကျွန်ုပ်၏ ဆာဗာတွင် workspace ရှိပြီးသားဖြစ်ပြီး ပရောဂျက်စာရင်းသို့ ထည့်ရန်သာ လိုသည်"
+      },
+      "new": {
+        "title": "Workspace အသစ်",
+        "description": "workspace အသစ်တစ်ခု ဖန်တီးရန်၊ လိုအပ်ပါက GitHub repository မှ clone လုပ်နိုင်သည်"
+      }
+    },
+    "step2": {
+      "existingPath": "Workspace လမ်းကြောင်း",
+      "newPath": "Workspace လမ်းကြောင်း",
+      "existingPlaceholder": "/path/to/existing/workspace",
+      "newPlaceholder": "/path/to/new/workspace",
+      "existingHelp": "ရှိပြီးသား workspace ဖိုဒါ၏ လမ်းကြောင်း အပြည့်အစုံ",
+      "newHelp": "သင့် workspace ဖိုဒါ၏ လမ်းကြောင်း အပြည့်အစုံ",
+      "githubUrl": "GitHub URL (မဖြစ်မနေမဟုတ်)",
+      "githubPlaceholder": "https://github.com/username/repository",
+      "githubHelp": "မဖြစ်မနေမဟုတ်- repository တစ်ခုကို clone လုပ်ရန် GitHub URL ထည့်ပါ",
+      "githubAuth": "GitHub အထောက်အထားစိစစ်ခြင်း (မဖြစ်မနေမဟုတ်)",
+      "githubAuthHelp": "private repository များအတွက်သာ လိုအပ်သည်။ public repo များကို အထောက်အထားစိစစ်ခြင်းမပါဘဲ clone လုပ်နိုင်သည်။",
+      "loadingTokens": "သိမ်းထားသော token များ ဖွင့်နေသည်...",
+      "storedToken": "သိမ်းထားသော Token",
+      "newToken": "Token အသစ်",
+      "nonePublic": "မရှိ (Public)",
+      "selectToken": "Token ရွေးရန်",
+      "selectTokenPlaceholder": "-- token တစ်ခု ရွေးပါ --",
+      "tokenPlaceholder": "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tokenHelp": "ဤ token ကို ဤလုပ်ဆောင်ချက်အတွက်သာ သုံးပါမည်",
+      "publicRepoInfo": "public repository များအတွက် အထောက်အထားစိစစ်ခြင်း မလိုအပ်ပါ။ public repo ကို clone လုပ်ပါက token ထည့်ရန် ကျော်နိုင်သည်။",
+      "noTokensHelp": "သိမ်းထားသော token မရှိပါ။ ပြန်သုံးရ လွယ်ကူစေရန် ဆက်တင်များ → API Keys တွင် token များ ထည့်နိုင်သည်။",
+      "optionalTokenPublic": "GitHub Token (public repo များအတွက် မဖြစ်မနေမဟုတ်)",
+      "tokenPublicPlaceholder": "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (public repo များအတွက် ဗလာထားပါ)"
+    },
+    "step3": {
+      "reviewConfig": "သင့် ဆက်တင်များကို ပြန်စစ်ပါ",
+      "existingWorkspace": "ရှိပြီးသား Workspace",
+      "newWorkspace": "Workspace အသစ်",
+      "path": "လမ်းကြောင်း-",
+      "cloneFrom": "Clone လုပ်မည့်နေရာ-",
+      "authentication": "အထောက်အထားစိစစ်ခြင်း-",
+      "usingStoredToken": "သိမ်းထားသော token ကို သုံးနေသည်-",
+      "usingProvidedToken": "ထည့်ပေးထားသော token ကို သုံးနေသည်",
+      "noAuthentication": "အထောက်အထားစိစစ်ခြင်း မရှိ",
+      "sshKey": "SSH Key",
+      "existingInfo": "workspace ကို သင့်ပရောဂျက်စာရင်းသို့ ထည့်မည်ဖြစ်ပြီး Claude/Cursor ဆက်ရှင်များအတွက် အသုံးပြုနိုင်ပါမည်။",
+      "newWithClone": "repository ကို ဤဖိုဒါမှ clone လုပ်ပါမည်။",
+      "newEmpty": "workspace ကို သင့်ပရောဂျက်စာရင်းသို့ ထည့်မည်ဖြစ်ပြီး Claude/Cursor ဆက်ရှင်များအတွက် အသုံးပြုနိုင်ပါမည်။",
+      "cloningRepository": "repository ကို clone လုပ်နေသည်..."
+    },
+    "buttons": {
+      "cancel": "မလုပ်တော့ပါ",
+      "back": "နောက်သို့",
+      "next": "ရှေ့သို့",
+      "createProject": "ပရောဂျက် ဖန်တီးရန်",
+      "creating": "ဖန်တီးနေသည်...",
+      "cloning": "Clone လုပ်နေသည်..."
+    },
+    "errors": {
+      "selectType": "workspace ရှိပြီးသားလား သို့မဟုတ် အသစ်ဖန်တီးလိုသလား ရွေးပါ",
+      "providePath": "workspace လမ်းကြောင်း ထည့်ပါ",
+      "failedToCreate": "workspace ဖန်တီး၍ မရပါ",
+      "failedToCreateFolder": "ဖိုဒါ ဖန်တီး၍ မရပါ"
+    }
+  },
+  "notifications": {
+    "genericTool": "tool တစ်ခု",
+    "codes": {
+      "generic": {
+        "info": {
+          "title": "အသိပေးချက်"
+        }
+      },
+      "permission": {
+        "required": {
+          "title": "လုပ်ဆောင်ရန် လိုအပ်သည်",
+          "body": "{{toolName}} သည် သင့်ဆုံးဖြတ်ချက်ကို စောင့်နေသည်။"
+        }
+      },
+      "run": {
+        "stopped": {
+          "title": "လုပ်ဆောင်မှု ရပ်သွားသည်",
+          "body": "အကြောင်းရင်း- {{reason}}"
+        },
+        "failed": {
+          "title": "လုပ်ဆောင်မှု မအောင်မြင်ပါ"
+        }
+      },
+      "agent": {
+        "notification": {
+          "title": "Agent အသိပေးချက်"
+        }
+      }
+    }
+  },
+  "versionUpdate": {
+    "ariaLabels": {
+      "closeSidebar": "ဘေးဘား ပိတ်ရန်",
+      "resizeSidebar": "ဘေးဘား အရွယ်ပြောင်းရန်"
+    }
+  },
+  "commandPalette": {
+    "title": "Command palette",
+    "pages": {
+      "actions": "လုပ်ဆောင်ချက်များ",
+      "files": "ဖိုင်များ",
+      "sessions": "ဆက်ရှင်များ",
+      "commits": "Commit များ",
+      "branches": "Branch များ"
+    },
+    "backToAll": "အားလုံးသို့ ပြန်သွားရန်",
+    "backspaceHint": "နောက်သို့ပြန်ရန် Backspace",
+    "searchPage": "{{page}} ရှာရန်…",
+    "searchAnything": "မည်သည့်အရာမဆို ရှာရန် ရိုက်ပါ…",
+    "noResults": "ရလဒ် မရှိပါ။",
+    "groupActions": "လုပ်ဆောင်ချက်များ",
+    "groupNavigate": "သွားရန်",
+    "groupGit": "Git",
+    "groupSettings": "ဆက်တင်များ",
+    "groupSessions": "ဆက်ရှင်များ",
+    "groupFiles": "ဖိုင်များ",
+    "groupCommits": "Commit များ",
+    "groupBranches": "Branch များ",
+    "startNewChat": "ချက်အသစ် စတင်ရန်",
+    "selectProjectFirst": "ပရောဂျက်တစ်ခု အရင်ရွေးပါ",
+    "openSettings": "ဆက်တင်များ ဖွင့်ရန်",
+    "toggleTheme": "အပြင်အဆင် ပြောင်းရန်",
+    "navChat": "ချက်သို့ သွားရန်",
+    "navFiles": "ဖိုင်များသို့ သွားရန်",
+    "navShell": "Shell သို့ သွားရန်",
+    "navGit": "Git သို့ သွားရန်",
+    "navTasks": "လုပ်ငန်းများသို့ သွားရန်",
+    "gitFetch": "Git: Fetch",
+    "gitPull": "Git: Pull",
+    "gitPush": "Git: Push",
+    "settingsItem": "ဆက်တင်များ: {{label}}",
+    "browseAllSessions": "ဆက်ရှင်အားလုံး ကြည့်ရန် ({{count}})",
+    "browseAllFiles": "ဖိုင်အားလုံး ကြည့်ရန် ({{count}})",
+    "browseAllCommits": "commit အားလုံး ကြည့်ရန် ({{count}})",
+    "browseAllBranches": "branch အားလုံး ကြည့်ရန် ({{count}})",
+    "switchTo": "ပြောင်းရန်: {{name}}"
+  },
+  "folderBrowser": {
+    "title": "ဖိုဒါ ရွေးရန်",
+    "hideHidden": "ဝှက်ထားသော ဖိုဒါများ ဖျောက်ရန်",
+    "showHidden": "ဝှက်ထားသော ဖိုဒါများ ပြရန်",
+    "createNew": "ဖိုဒါအသစ် ဖန်တီးရန်",
+    "newFolderPlaceholder": "ဖိုဒါအသစ် အမည်",
+    "create": "ဖန်တီးရန်",
+    "loadFailed": "ဖိုဒါများ ဖွင့်၍ မရပါ",
+    "createFailed": "ဖိုဒါ ဖန်တီး၍ မရပါ",
+    "noSubfolders": "ဖိုဒါခွဲ မတွေ့ပါ",
+    "select": "ရွေးရန်",
+    "pathLabel": "လမ်းကြောင်း-",
+    "useThisFolder": "ဤဖိုဒါကို သုံးရန်"
+  },
+  "misc": {
+    "errorTitle": "တစ်ခုခု မှားယွင်းသွားသည်",
+    "errorDescription": "ချက် interface ကို ဖွင့်စဉ် အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။",
+    "errorDetails": "အမှား အသေးစိတ်",
+    "tryAgain": "ထပ်ကြိုးစားရန်",
+    "projectFallback": "ပရောဂျက်",
+    "openMenu": "Menu ဖွင့်ရန်",
+    "noProjectSelected": "ပရောဂျက် ရွေးမထားပါ",
+    "projectRequiredForShell": "shell ဖွင့်ရန် ပရောဂျက်တစ်ခု လိုအပ်သည်",
+    "completedBadge": "(ပြီးဆုံးပြီ)",
+    "close": "ပိတ်ရန်",
+    "hideToken": "token ဖျောက်ရန်",
+    "showToken": "token ပြရန်",
+    "unknownProvider": "အမည်မသိ",
+    "browseFolders": "ဖိုဒါများ ကြည့်ရှုရန်",
+    "closeLoginModal": "လော့ဂ်အင် ဝင်းဒိုး ပိတ်ရန်",
+    "pluginLoadFailed": "Plugin ဖွင့်၍ မရပါ: {{error}}"
+  },
+  "workflow": {
+    "title": "Workflow",
+    "status": {
+      "running": "လုပ်ဆောင်နေသည်",
+      "completed": "ပြီးပြီ",
+      "failed": "မအောင်မြင်",
+      "stopped": "ရလဒ်မရှိ"
+    },
+    "stoppedHint": "ဤ workflow က ပြန်လည်အစီရင်ခံခြင်း မပြုမီ လုပ်ဆောင်မှု ပြီးဆုံးသွားသည်",
+    "phases": "အဆင့်များ",
+    "agents": "Agent များ",
+    "agentsFinished_other": "agent {{count}} ခုအနက် {{finished}} ခု ပြီးဆုံး",
+    "agentsFailed": "{{count}} ခု မအောင်မြင်",
+    "agentsProgress_other": "agent {{finished}}/{{count}}",
+    "agentStatus": {
+      "queued": "တန်းစီထား",
+      "running": "လုပ်ဆောင်နေသည်",
+      "completed": "ပြီးပြီ",
+      "failed": "မအောင်မြင်",
+      "stopped": "ရလဒ်မရှိ"
+    },
+    "agentTokens": "Token {{tokens}}",
+    "agentToolCalls_other": "tool ခေါ်ဆိုမှု {{count}} ကြိမ်",
+    "agentTimelineLoading": "agent ၏ အဆင့်များကို ဖတ်နေသည်…",
+    "agentTimelineEmpty": "မှတ်တမ်းတင်ထားခြင်း မရှိသေးပါ",
+    "agentTimelineUnavailable": "အဆင့်များ မရနိုင်ပါ: {{reason}}",
+    "usage": "tool အသုံးပြုမှု {{toolUses}} ကြိမ် · {{elapsed}}",
+    "currentAgent": "လက်ရှိ: {{label}}",
+    "result": "ရလဒ်",
+    "script": "Script",
+    "backgroundTasks": "နောက်ခံ လုပ်ငန်းများ",
+    "backgroundAgent": "Agent",
+    "backgroundCommand": "Command",
+    "stopTask": "ရပ်ရန်",
+    "taskRowNotLoaded": "ဤစကားဝိုင်းတွင် အရင်က စတင်ခဲ့သည်၊ ဖွင့်ရန် နှိပ်ပါ",
+    "taskOfAgent": "ဤဆက်ရှင်၏ agent တစ်ခုက စတင်ခဲ့သည်",
+    "showAllTasks": "အားလုံးပြရန် ({{total}})",
+    "showFewerTasks": "လျှော့ပြရန်",
+    "hideTasks": "နောက်ခံ လုပ်ငန်းများကို ဖျောက်ရန်",
+    "showTasks": "နောက်ခံ လုပ်ငန်းများကို ပြရန်"
+  },
+  "cancel": "မလုပ်တော့ပါ",
+  "workspace": {
+    "codeHome": {
+      "preparing": "မူလ Code ဖိုဒါကို ပြင်ဆင်နေသည်…",
+      "unavailable": "မူလဖိုဒါကို ပြင်ဆင်၍ မရပါ။ ထပ်ကြိုးစားပါ သို့မဟုတ် ပရောဂျက်တစ်ခု ရွေးပါ။",
+      "chooseFolder": "ဖိုဒါ ရွေးရန်",
+      "defaultFolder": "မူလ ဖိုဒါ"
+    },
+    "header": {
+      "newChat": "ချက်အသစ်",
+      "openNavigation": "ဘေးဘား ပြရန်",
+      "terminal": "Terminal",
+      "files": "ဖိုင်များ",
+      "more": "နောက်ထပ် လုပ်ဆောင်ချက်များ",
+      "tasks": "လုပ်ငန်းများ",
+      "context": "ဘေးဘား",
+      "copyConversation": "စကားဝိုင်း ကူးရန်",
+      "export": {
+        "html": "ဝဘ်စာမျက်နှာအဖြစ် ထုတ်ယူရန်",
+        "markdown": "Markdown အဖြစ် ထုတ်ယူရန်",
+        "json": "JSON အဖြစ် ထုတ်ယူရန်"
+      },
+      "copied": "စကားဝိုင်းကို ကူးပြီးပါပြီ",
+      "exported": "ထုတ်ယူထားသည်ကို ဒေါင်းလုဒ်လုပ်ပြီးပါပြီ",
+      "actionFailed": "မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။",
+      "hideInspector": "ညာဘက် panel ဖျောက်ရန်",
+      "showInspector": "ညာဘက် panel ပြရန်",
+      "browser": "Browser",
+      "renameHint": "အမည်ပြောင်းရန် နှိပ်ပါ",
+      "renameLabel": "စကားဝိုင်း ခေါင်းစဉ်",
+      "desktop": "ClaudeDesktop ဖွင့်ရန်"
+    },
+    "inspector": {
+      "runningTasks": "လုပ်ဆောင်နေသော လုပ်ငန်းများ",
+      "stopTask": "{{name}} ကို ရပ်ရန်",
+      "terminal": "Terminal",
+      "files": "ဖိုင်များ",
+      "back": "Context နှင့် connector များသို့ ပြန်သွားရန်",
+      "chooseProject": "ပရောဂျက်တစ်ခု အရင်ရွေးပါ။",
+      "context": "Context",
+      "contextWindow": "Context",
+      "noUsage": "အသုံးပြုမှု မရှိသေးပါ",
+      "inputTokens": "Input token များ",
+      "outputTokens": "Output token များ",
+      "connectors": "Connector များ",
+      "chatMcpOff": "ချက်များအတွက် MCP ပိတ်ထားသည်",
+      "connectorsUnavailable": "Connector ဆက်တင်များ မရနိုင်ပါ",
+      "noConnectors": "စီစဉ်ထားသော connector မရှိပါ",
+      "configured": "စီစဉ်ထားသည်",
+      "connected": "ချိတ်ဆက်ထားသည်",
+      "disconnected": "ချိတ်ဆက်မှု ပြတ်နေသည်",
+      "connecting": "ချိတ်ဆက်နေသည်",
+      "idle": "မစတင်ရသေးပါ",
+      "detailsUnavailable": "လုပ်ဆောင်နေသော Claude CLI က အစီရင်ခံသည့်အခါ အမျိုးအစား အသေးစိတ်များ ပေါ်လာပါမည်။",
+      "resize": "ညာဘက် ဘေးဘား အရွယ်ပြောင်းရန်",
+      "categories": {
+        "messages": "မက်ဆေ့ချ်များ",
+        "systemTools": "စနစ် tool များ",
+        "mcpTools": "MCP tool များ",
+        "systemPrompt": "System prompt",
+        "skills": "Skills",
+        "memoryFiles": "Memory ဖိုင်များ",
+        "mcpInstructions": "MCP ဆာဗာ ညွှန်ကြားချက်များ",
+        "buffer": "Autocompact buffer",
+        "free": "လွတ်နေသော နေရာ",
+        "mcpDeferred": "MCP tool များ (ဆိုင်းငံ့ထား)",
+        "systemDeferred": "စနစ် tool များ (ဆိုင်းငံ့ထား)"
+      },
+      "terminalIn": "Terminal · {{name}}",
+      "closeTerminal": "Terminal ပိတ်ရန်",
+      "browser": "Browser",
+      "closeBrowser": "Browser ပိတ်ရန်",
+      "changes": "ပြောင်းလဲမှုများ",
+      "noChanges": "ပြောင်းလဲမှုများကို ဤနေရာတွင် ကြည့်ရန် ပြောင်းလဲမှု အကျဉ်းချုပ်ထဲရှိ ဖိုင်တစ်ခုကို နှိပ်ပါ။",
+      "cron": {
+        "title": "အချိန်ဇယားသတ်မှတ်ထား",
+        "once": "တစ်ကြိမ်",
+        "wakeup": "နိုးထရန်",
+        "everyMinutes_other": "{{count}} မိနစ်တိုင်း",
+        "everyHours_other": "{{count}} နာရီတိုင်း",
+        "hourlyAt": "နာရီတိုင်း :{{minute}} တွင်",
+        "dailyAt": "နေ့စဉ် {{time}} တွင်",
+        "weekdaysAt": "ရုံးဖွင့်ရက်များ {{time}} တွင်",
+        "nextRun": "နောက်တစ်ကြိမ် {{time}} ({{until}})",
+        "dormant": "ခေတ္တရပ်ထား- နောက်မက်ဆေ့ချ်ဖြင့် ပြန်စမည်",
+        "cancelling": "ပယ်ဖျက်နေသည်…",
+        "cancel": "{{name}} ကို ပယ်ဖျက်ရန်",
+        "busy": "Claude ပြန်ဖြေနေသည်။ အဖြေပြီးမှ ထပ်မံ ပယ်ဖျက်ပါ။",
+        "cancelPrompt": "အချိန်ဇယားသတ်မှတ်ထားသော လုပ်ငန်း {{id}} ({{name}}) ကို CronDelete ဖြင့် ပယ်ဖျက်ပါ။ အခြားဘာမှ မလုပ်ပါနှင့်။"
+      }
+    },
+    "home": {
+      "chooseProject": "ပရောဂျက်တစ်ခု ရွေးပါ",
+      "chooseProjectHint": "ရှိပြီးသား ပရောဂျက်တွင် ဆက်လုပ်ပါ သို့မဟုတ် workspace အသစ် ဖန်တီးပါ။",
+      "createProject": "ပရောဂျက် ဖန်တီးရန်",
+      "preparingChat": "ချက် workspace ကို ပြင်ဆင်နေသည်…",
+      "chatWorkspaceUnavailable": "ချက် workspace ကို ပြင်ဆင်၍ မရပါ။",
+      "retry": "ထပ်ကြိုးစားရန်"
+    },
+    "quota": {
+      "loading": "ခွဲတမ်း ဖတ်နေသည်",
+      "unavailable": "ခွဲတမ်း မရနိုင်ပါ",
+      "ring": "{{window}}: {{percent}}%",
+      "ringStale": "{{window}}: {{percent}}% (နောက်ဆုံးဖတ်ချက်)",
+      "resetsAt": "{{time}} တွင် ပြန်စမည်",
+      "noData": "subscription ခွဲတမ်း ဒေတာ မရှိသေးပါ",
+      "staleNote": "ခွဲတမ်းဝန်ဆောင်မှုက ပြန်လည်ရယူခွင့်ပြုသည်အထိ နောက်ဆုံးဖတ်ချက်ကို ပြထားသည်။",
+      "refresh": "ပြန်လည်ရယူရန်",
+      "session": "5 နာရီ ကန့်သတ်ချက်",
+      "weekly": "အပတ်စဉ် · မော်ဒယ်အားလုံး",
+      "modelWeekly": "အပတ်စဉ် · {{model}}",
+      "planTitle": "Plan အသုံးပြုမှု ကန့်သတ်ချက်များ",
+      "seeAll": "အားလုံးကြည့်ရန် →",
+      "resetsToday": "{{time}} တွင် ပြန်စမည်",
+      "resetsOn": "{{time}} တွင် ပြန်စမည်",
+      "refreshNote": "5 မိနစ်တိုင်း အပ်ဒိတ်လုပ်သည်။ အသုံးပြုမှုဝန်ဆောင်မှုက တောင်းဆိုမှုများကို ကန့်သတ်သည့်အခါ နောက်အပ်ဒိတ်သည် ပိုကြာကြာ (တစ်နာရီအထိ) စောင့်မည်။"
+    },
+    "files": {
+      "continuePrompt": "`{{path}}` ကို ဆက်လက်တည်းဖြတ်ပေးပါ: "
+    },
+    "browser": {
+      "stages": {
+        "request": "တောင်းဆိုချက် ပို့နေသည်",
+        "authenticated": "ဝင်ရောက်ပြီး၊ ဂရပ်ဖစ် ဆက်ရှင် ပြင်ဆင်နေသည်",
+        "resources": "ဆာဗာ အရင်းအမြစ်များ စစ်ဆေးနေသည်",
+        "service": "ဂရပ်ဖစ် ဝန်ဆောင်မှု စတင်နေသည်",
+        "environment": "ဂရပ်ဖစ် ဆက်ရှင် ပြင်ဆင်နေသည်",
+        "desktop": "Desktop အစိတ်အပိုင်းများ စတင်နေသည်",
+        "ime": "စာရိုက်စနစ် စတင်နေသည်",
+        "windowManager": "Window manager စတင်နေသည်",
+        "connecting": "မျက်နှာပြင်သို့ ချိတ်ဆက်နေသည်",
+        "ready": "ဂရပ်ဖစ် ဆက်ရှင် အသင့်ဖြစ်ပြီ",
+        "appService": "Browser ဝန်ဆောင်မှု စတင်နေသည်",
+        "appStarting": "Browser စတင်နေသည်",
+        "appWindow": "Browser ဝင်းဒိုးကို စောင့်နေသည်",
+        "appShown": "Browser စတင်ပြီး၊ မျက်နှာပြင်သို့ ချိတ်ဆက်နေသည်",
+        "appIme": "စာရိုက်စနစ်ကို စောင့်နေသည်",
+        "firstFrame": "ပထမ frame ကို စောင့်နေသည်",
+        "connected": "ချိတ်ဆက်ပြီး၊ ပထမ frame ကို စောင့်နေသည်",
+        "waitingResources": "ဆာဗာ အရင်းအမြစ်များကို စောင့်နေသည်၊ မသုံးသော app များကို ပိတ်ပြီး ထပ်ကြိုးစားပါ",
+        "stopping": "ဂရပ်ဖစ် ဆက်ရှင် ပိတ်နေသည်၊ ခဏနေမှ ထပ်ကြိုးစားပါ"
+      },
+      "waiting": "{{stage}} ({{seconds}} စက္ကန့်)",
+      "reconnecting": "ချိတ်ဆက်မှု ပြတ်သွားသည်၊ ပြန်ချိတ်ဆက်နေသည်… browser ဆက်လည်ပတ်နေဆဲ ({{seconds}} စက္ကန့်)",
+      "ended": "Browser ချိတ်ဆက်မှု ပြီးဆုံးသွားသည်။ ပြန်ဖွင့်ပါ သို့မဟုတ် log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။",
+      "unavailable": "ဤဆာဗာတွင် browser panel ကို မရနိုင်သေးပါ။",
+      "reopen": "ပြန်ဖွင့်ရန်",
+      "clipboardInput": "အဝေးမှ clipboard ထည့်သွင်းမှု",
+      "closeNotice": "ပိတ်ရန်",
+      "copyText": "ကူးထားသော စာသား",
+      "copyImage": "ကူးထားသော ပုံ",
+      "refusals": {
+        "gui_capacity": "ဆာဗာသည် ၎င်း၏ အရင်းအမြစ်များ ခွင့်ပြုသလောက် ဂရပ်ဖစ် app များကို လည်ပတ်နေသည်။ desktop ပေါ်ရှိ တစ်ခုကို ပိတ်ပြီး ထပ်ကြိုးစားပါ။",
+        "browser_running": "Browser ကို အခြား ClaudeWeb tab သို့မဟုတ် ဝင်းဒိုးတွင် ဖွင့်ထားပြီး ဖြစ်သည်။",
+        "resource_budget": "Browser အတွက် memory ဘတ်ဂျက် မလုံလောက်ပါ။ အခြား ဂရပ်ဖစ် app များကို ပိတ်ပြီး ထပ်ကြိုးစားပါ။",
+        "resource_pressure": "ယခု ဆာဗာ memory အသုံးပြုမှု မြင့်နေသည်။ မသုံးသော app များကို ပိတ်ပြီး ထပ်ကြိုးစားပါ။",
+        "telemetry_unavailable": "အရင်းအမြစ် အခြေအနေ မရနိုင်ပါ။ ခဏနေမှ ထပ်ကြိုးစားပါ။"
+      },
+      "failures": {
+        "lease_start_timeout": "ဂရပ်ဖစ် ဝန်ဆောင်မှု စတင်ရန် ကြာလွန်းသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "display_start_timeout": "Display စတင်ရန် ကြာလွန်းသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "application_start_timeout": "Browser သည် အချိန်မီ ဝင်းဒိုး မပြပါ။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "display_exited": "Display ဝန်ဆောင်မှု စတင်စဉ် ထွက်သွားသည်။ ဝန်ဆောင်မှု log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။",
+        "application_exited": "Browser process ထွက်သွားသည်။ log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။",
+        "browser_closed": "Browser ပိတ်သွားသည်။ ပြန်ဖွင့်ပါ၊ ဆက်ဖြစ်နေပါက memory နှင့် log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။",
+        "display_closed": "Display ချိတ်ဆက်မှု ပြီးဆုံးသွားသည်။ browser ကို ပြန်ဖွင့်ပါ။",
+        "lease_closed": "ဂရပ်ဖစ် ဆက်ရှင် ပြီးဆုံးသွားသည်။ browser ကို ပြန်ဖွင့်ပါ။",
+        "disconnected_timeout": "ချိတ်ဆက်မှု ကြာရှည်စွာ ပြတ်နေသဖြင့် browser ကို ပိတ်လိုက်သည်။ ပြန်ဖွင့်ပါ။",
+        "authentication_revoked": "သင့်ဝင်ရောက်မှု သက်တမ်းကုန်သွားပြီ။ ထပ်မံ ဝင်ရောက်ပါ။",
+        "browser_moved": "Browser ကို desktop ပေါ်တွင် ဖွင့်လိုက်သည်။ ဤနေရာတွင် ဆက်လုပ်ရန် ပြန်ဖွင့်ပါ (desktop browser ဝင်းဒိုး ချိတ်ဆက်မှု ပြတ်သွားမည်)။",
+        "websocket_attach_timeout": "ချိတ်ဆက်ချိန် ကုန်သွားသည်။ ကွန်ရက်ကို စစ်ဆေးပြီး ပြန်ဖွင့်ပါ။",
+        "upgrade_aborted": "ဖွင့်နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ကွန်ရက်ကို စစ်ဆေးပြီး ပြန်ဖွင့်ပါ။",
+        "initialization_failed": "ဂရပ်ဖစ် ဆက်ရှင် စတင်၍ မရပါ။ ဂရပ်ဖစ် ဝန်ဆောင်မှု log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။"
+      },
+      "clip": {
+        "EMPTY": "အဝေးမှ clipboard ဗလာဖြစ်နေသည် သို့မဟုတ် paste လုပ်ရန် စာသား မရှိပါ။",
+        "NON_TEXT": "အဝေးမှ clipboard သည် ရိုးရိုးစာသား သို့မဟုတ် PNG ပုံ မဟုတ်သဖြင့် မကူးခဲ့ပါ။",
+        "TOO_LARGE": "စာသားသည် 16 KiB ကန့်သတ်ချက်ထက် ကျော်နေသဖြင့် ငြင်းပယ်ခဲ့သည် (ဖြတ်တောက်ခြင်း မပြုပါ)။",
+        "INVALID_UTF8": "စာသား encoding မမှန်ကန်သဖြင့် ငြင်းပယ်ခဲ့သည်။",
+        "CONTROL_CHARACTERS": "စာသားတွင် ပံ့ပိုးမထားသော control စာလုံးများ ပါဝင်သဖြင့် ငြင်းပယ်ခဲ့သည်။",
+        "BUSY": "ယခင် clipboard လုပ်ဆောင်ချက် မပြီးသေးပါ။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "RATE_LIMITED": "clipboard လုပ်ဆောင်ချက် များလွန်းသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "GUI_INACTIVE": "Browser ဆက်ရှင် ပြီးဆုံးသွားပြီ သို့မဟုတ် လက်ရှိ မဟုတ်တော့ပါ။",
+        "UNAUTHORIZED": "သင့်ဝင်ရောက်မှု သက်တမ်းကုန်သွားပြီ။ ထပ်မံ ဝင်ရောက်ပါ။",
+        "TIMEOUT": "အဝေးမှ clipboard အချိန်ကုန်သွားသည်။ ထပ်ကြိုးစားပါ။",
+        "UNAVAILABLE": "ယခု အဝေးမှ clipboard မရနိုင်ပါ။",
+        "INVALID_REQUEST": "တောင်းဆိုချက် မမှန်ကန်ပါ။",
+        "LOCAL_DENIED": "ဤ browser က သင့်ကွန်ပျူတာသို့ ကူးခွင့် မပြုပါ။ စာသားအကွက် ပေါ်လာပါက ၎င်းထဲတွင် Ctrl+C နှိပ်ပါ၊ သို့မဟုတ် HTTPS သုံးပြီး clipboard ဝင်ရောက်ခွင့် ပြုပါ။",
+        "LOCAL_IMAGE_DENIED": "ဤ browser က ပုံကို ကူးခွင့် မပြုပါ။ ပုံပေါ်တွင် right-click နှိပ်ပြီး ကူးပါ၊ သို့မဟုတ် HTTPS သုံးပြီး clipboard ဝင်ရောက်ခွင့် ပြုပါ။",
+        "NON_IMAGE": "clipboard တွင် ပုံ မရှိပါ။",
+        "UNSUPPORTED_FORMAT": "ငြိမ်နေသော PNG ပုံများကိုသာ ပံ့ပိုးသည်၊ အခြား format များ၊ animated PNG နှင့် ဖိုင်များကို မပံ့ပိုးပါ။",
+        "INVALID_IMAGE": "ပုံဒေတာ မမှန်ကန် သို့မဟုတ် ပျက်စီးနေသဖြင့် ငြင်းပယ်ခဲ့သည်။",
+        "IMAGE_EMPTY": "clipboard ဗလာ ဖြစ်နေသည်။",
+        "IMAGE_TOO_LARGE": "ပုံသည် ကန့်သတ်ချက် (PNG 1000 KiB အထိ၊ တစ်ဖက်လျှင် အများဆုံး 4096 pixel နှင့် စုစုပေါင်း 3840×2160) ကို ကျော်နေသဖြင့် ငြင်းပယ်ခဲ့သည်။",
+        "IMAGE_RATE_LIMITED": "ပုံ လုပ်ဆောင်ချက် များလွန်းသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ (တစ်မိနစ်လျှင် အများဆုံး 6 ကြိမ်)။",
+        "FILES_UNSUPPORTED": "ဤနေရာတွင် ဖိုင်များကို paste လုပ်၍ မရပါ။ စာသားနှင့် PNG ပုံ တစ်ပုံကိုသာ ပံ့ပိုးသည်၊ ဖိုင်များအတွက် desktop ဖိုင်မန်နေဂျာကို သုံးပါ။",
+        "PASTE_TIMEOUT": "ဘာမှ paste မလုပ်ခဲ့ပါ။ browser မြင်ကွင်းကို အရင်နှိပ်ပြီး Ctrl+V နှိပ်ပါ၊ သို့မဟုတ် ညာဘက်အောက်ခြေရှိ စာသား Paste လုပ်ရန် ကို သုံးပါ။"
+      },
+      "pasteButton": "စာသား Paste လုပ်ရန်",
+      "pasteTitle": "အောက်တွင် စာသားကို paste လုပ်ပြီး built-in browser သို့ ပို့ပါ။ ၎င်းသည် လိပ်စာဘားကဲ့သို့ browser က စာရိုက်နေသည့်နေရာသို့ ရောက်မည်။",
+      "pastePlaceholder": "ဤနေရာတွင် Ctrl+V နှိပ်ပါ၊ သို့မဟုတ် paste လုပ်ရန် right-click သို့မဟုတ် ကြာကြာဖိပါ",
+      "pasteSend": "Browser သို့ ပို့ရန်",
+      "pasteCancel": "မလုပ်တော့ပါ",
+      "pasted": "built-in browser ထဲသို့ paste လုပ်ပြီး (စာလုံး {{count}} လုံး)",
+      "pastedImage": "ပုံကို built-in browser ထဲသို့ paste လုပ်ပြီး"
+    },
+    "desktop": {
+      "stages": {
+        "request": "တောင်းဆိုချက် ပို့နေသည်",
+        "authenticated": "ဝင်ရောက်ပြီး၊ ဂရပ်ဖစ် ဆက်ရှင် ပြင်ဆင်နေသည်",
+        "resources": "ဆာဗာ အရင်းအမြစ်များ စစ်ဆေးနေသည်",
+        "service": "ဂရပ်ဖစ် ဝန်ဆောင်မှု စတင်နေသည်",
+        "environment": "ဂရပ်ဖစ် ဆက်ရှင် ပြင်ဆင်နေသည်",
+        "desktop": "Desktop အစိတ်အပိုင်းများ စတင်နေသည်",
+        "ime": "စာရိုက်စနစ် စတင်နေသည်",
+        "windowManager": "Window manager စတင်နေသည်",
+        "connecting": "မျက်နှာပြင်သို့ ချိတ်ဆက်နေသည်",
+        "ready": "ဂရပ်ဖစ် ဆက်ရှင် အသင့်ဖြစ်ပြီ",
+        "appService": "ClaudeDesktop ဝန်ဆောင်မှု စတင်နေသည်",
+        "appStarting": "ClaudeDesktop စတင်နေသည်",
+        "appWindow": "ClaudeDesktop ဝင်းဒိုးကို စောင့်နေသည်",
+        "appShown": "Browser စတင်ပြီး၊ မျက်နှာပြင်သို့ ချိတ်ဆက်နေသည်",
+        "appIme": "စာရိုက်စနစ်ကို စောင့်နေသည်",
+        "firstFrame": "ပထမ frame ကို စောင့်နေသည်",
+        "connected": "ချိတ်ဆက်ပြီး၊ ပထမ frame ကို စောင့်နေသည်",
+        "waitingResources": "ဆာဗာ အရင်းအမြစ်များကို စောင့်နေသည်၊ မသုံးသော app များကို ပိတ်ပြီး ထပ်ကြိုးစားပါ",
+        "stopping": "ဂရပ်ဖစ် ဆက်ရှင် ပိတ်နေသည်၊ ခဏနေမှ ထပ်ကြိုးစားပါ"
+      },
+      "waiting": "{{stage}} ({{seconds}} စက္ကန့်)",
+      "reconnecting": "ချိတ်ဆက်မှု ပြတ်သွားသည်၊ ပြန်ချိတ်ဆက်နေသည်… ClaudeDesktop ဆက်လည်ပတ်နေဆဲ ({{seconds}} စက္ကန့်)",
+      "ended": "ClaudeDesktop ချိတ်ဆက်မှု ပြီးဆုံးသွားသည်။ ပြန်ဖွင့်ပါ သို့မဟုတ် log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။",
+      "unavailable": "ClaudeDesktop သို့မဟုတ် ၎င်း၏ display dependency များ မရှိပါ။ ဆာဗာပေါ်တွင် sudo claudeweb download-claudedesktop ကို run ပါ။",
+      "reopen": "ပြန်ဖွင့်ရန်",
+      "clipboardInput": "အဝေးမှ clipboard ထည့်သွင်းမှု",
+      "closeNotice": "ပိတ်ရန်",
+      "copyText": "ကူးထားသော စာသား",
+      "copyImage": "ကူးထားသော ပုံ",
+      "refusals": {
+        "gui_capacity": "ဆာဗာသည် ၎င်း၏ အရင်းအမြစ်များ ခွင့်ပြုသလောက် ဂရပ်ဖစ် app များကို လည်ပတ်နေသည်။ desktop ပေါ်ရှိ တစ်ခုကို ပိတ်ပြီး ထပ်ကြိုးစားပါ။",
+        "browser_running": "ClaudeDesktop ကို အခြား ClaudeWeb tab သို့မဟုတ် ဝင်းဒိုးတွင် ဖွင့်ထားပြီး ဖြစ်သည်။",
+        "resource_budget": "ClaudeDesktop အတွက် memory ဘတ်ဂျက် မလုံလောက်ပါ။ အခြား ဂရပ်ဖစ် app များကို ပိတ်ပြီး ထပ်ကြိုးစားပါ။",
+        "resource_pressure": "ယခု ဆာဗာ memory အသုံးပြုမှု မြင့်နေသည်။ မသုံးသော app များကို ပိတ်ပြီး ထပ်ကြိုးစားပါ။",
+        "telemetry_unavailable": "အရင်းအမြစ် အခြေအနေ မရနိုင်ပါ။ ခဏနေမှ ထပ်ကြိုးစားပါ။"
+      },
+      "failures": {
+        "lease_start_timeout": "ဂရပ်ဖစ် ဝန်ဆောင်မှု စတင်ရန် ကြာလွန်းသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "display_start_timeout": "Display စတင်ရန် ကြာလွန်းသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "application_start_timeout": "ClaudeDesktop သည် အချိန်မီ ဝင်းဒိုး မပြပါ။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "display_exited": "Display ဝန်ဆောင်မှု စတင်စဉ် ထွက်သွားသည်။ ဝန်ဆောင်မှု log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။",
+        "application_exited": "ClaudeDesktop process ထွက်သွားသည်။ log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။",
+        "browser_closed": "ClaudeDesktop ပိတ်သွားသည်။ ပြန်ဖွင့်ပါ၊ ဆက်ဖြစ်နေပါက memory နှင့် log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။",
+        "display_closed": "Display ချိတ်ဆက်မှု ပြီးဆုံးသွားသည်။ ClaudeDesktop ကို ပြန်ဖွင့်ပါ။",
+        "lease_closed": "ဂရပ်ဖစ် ဆက်ရှင် ပြီးဆုံးသွားသည်။ ClaudeDesktop ကို ပြန်ဖွင့်ပါ။",
+        "disconnected_timeout": "ချိတ်ဆက်မှု ကြာရှည်စွာ ပြတ်နေသဖြင့် ClaudeDesktop ကို ပိတ်လိုက်သည်။ ပြန်ဖွင့်ပါ။",
+        "authentication_revoked": "သင့်ဝင်ရောက်မှု သက်တမ်းကုန်သွားပြီ။ ထပ်မံ ဝင်ရောက်ပါ။",
+        "browser_moved": "ClaudeDesktop ကို desktop ပေါ်တွင် ဖွင့်လိုက်သည်။ ဤနေရာတွင် ဆက်လုပ်ရန် ပြန်ဖွင့်ပါ (desktop ပေါ်ရှိ ClaudeDesktop ဝင်းဒိုး ချိတ်ဆက်မှု ပြတ်သွားမည်)။",
+        "websocket_attach_timeout": "ချိတ်ဆက်ချိန် ကုန်သွားသည်။ ကွန်ရက်ကို စစ်ဆေးပြီး ပြန်ဖွင့်ပါ။",
+        "upgrade_aborted": "ဖွင့်နေစဉ် ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်။ ကွန်ရက်ကို စစ်ဆေးပြီး ပြန်ဖွင့်ပါ။",
+        "initialization_failed": "ဂရပ်ဖစ် ဆက်ရှင် စတင်၍ မရပါ။ ဂရပ်ဖစ် ဝန်ဆောင်မှု log များကို စစ်ဆေးရန် စီမံခန့်ခွဲသူကို တောင်းဆိုပါ။"
+      },
+      "clip": {
+        "EMPTY": "အဝေးမှ clipboard ဗလာဖြစ်နေသည် သို့မဟုတ် paste လုပ်ရန် စာသား မရှိပါ။",
+        "NON_TEXT": "အဝေးမှ clipboard သည် ရိုးရိုးစာသား သို့မဟုတ် PNG ပုံ မဟုတ်သဖြင့် မကူးခဲ့ပါ။",
+        "TOO_LARGE": "စာသားသည် 16 KiB ကန့်သတ်ချက်ထက် ကျော်နေသဖြင့် ငြင်းပယ်ခဲ့သည် (ဖြတ်တောက်ခြင်း မပြုပါ)။",
+        "INVALID_UTF8": "စာသား encoding မမှန်ကန်သဖြင့် ငြင်းပယ်ခဲ့သည်။",
+        "CONTROL_CHARACTERS": "စာသားတွင် ပံ့ပိုးမထားသော control စာလုံးများ ပါဝင်သဖြင့် ငြင်းပယ်ခဲ့သည်။",
+        "BUSY": "ယခင် clipboard လုပ်ဆောင်ချက် မပြီးသေးပါ။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "RATE_LIMITED": "clipboard လုပ်ဆောင်ချက် များလွန်းသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+        "GUI_INACTIVE": "Browser ဆက်ရှင် ပြီးဆုံးသွားပြီ သို့မဟုတ် လက်ရှိ မဟုတ်တော့ပါ။",
+        "UNAUTHORIZED": "သင့်ဝင်ရောက်မှု သက်တမ်းကုန်သွားပြီ။ ထပ်မံ ဝင်ရောက်ပါ။",
+        "TIMEOUT": "အဝေးမှ clipboard အချိန်ကုန်သွားသည်။ ထပ်ကြိုးစားပါ။",
+        "UNAVAILABLE": "ယခု အဝေးမှ clipboard မရနိုင်ပါ။",
+        "INVALID_REQUEST": "တောင်းဆိုချက် မမှန်ကန်ပါ။",
+        "LOCAL_DENIED": "ဤ browser က သင့်ကွန်ပျူတာသို့ ကူးခွင့် မပြုပါ။ စာသားအကွက် ပေါ်လာပါက ၎င်းထဲတွင် Ctrl+C နှိပ်ပါ၊ သို့မဟုတ် HTTPS သုံးပြီး clipboard ဝင်ရောက်ခွင့် ပြုပါ။",
+        "LOCAL_IMAGE_DENIED": "ဤ browser က ပုံကို ကူးခွင့် မပြုပါ။ ပုံပေါ်တွင် right-click နှိပ်ပြီး ကူးပါ၊ သို့မဟုတ် HTTPS သုံးပြီး clipboard ဝင်ရောက်ခွင့် ပြုပါ။",
+        "NON_IMAGE": "clipboard တွင် ပုံ မရှိပါ။",
+        "UNSUPPORTED_FORMAT": "ငြိမ်နေသော PNG ပုံများကိုသာ ပံ့ပိုးသည်၊ အခြား format များ၊ animated PNG နှင့် ဖိုင်များကို မပံ့ပိုးပါ။",
+        "INVALID_IMAGE": "ပုံဒေတာ မမှန်ကန် သို့မဟုတ် ပျက်စီးနေသဖြင့် ငြင်းပယ်ခဲ့သည်။",
+        "IMAGE_EMPTY": "clipboard ဗလာ ဖြစ်နေသည်။",
+        "IMAGE_TOO_LARGE": "ပုံသည် ကန့်သတ်ချက် (PNG 1000 KiB အထိ၊ တစ်ဖက်လျှင် အများဆုံး 4096 pixel နှင့် စုစုပေါင်း 3840×2160) ကို ကျော်နေသဖြင့် ငြင်းပယ်ခဲ့သည်။",
+        "IMAGE_RATE_LIMITED": "ပုံ လုပ်ဆောင်ချက် များလွန်းသည်။ ခဏနေမှ ထပ်ကြိုးစားပါ (တစ်မိနစ်လျှင် အများဆုံး 6 ကြိမ်)။",
+        "FILES_UNSUPPORTED": "ဤနေရာတွင် ဖိုင်များကို paste လုပ်၍ မရပါ။ စာသားနှင့် PNG ပုံ တစ်ပုံကိုသာ ပံ့ပိုးသည်၊ ဖိုင်များအတွက် desktop ဖိုင်မန်နေဂျာကို သုံးပါ။",
+        "PASTE_TIMEOUT": "ဘာမှ paste မလုပ်ခဲ့ပါ။ browser မြင်ကွင်းကို အရင်နှိပ်ပြီး Ctrl+V နှိပ်ပါ၊ သို့မဟုတ် ညာဘက်အောက်ခြေရှိ စာသား Paste လုပ်ရန် ကို သုံးပါ။"
+      },
+      "title": "ClaudeDesktop",
+      "maximize": "မျက်နှာပြင်အပြည့်",
+      "restore": "မျက်နှာပြင်အပြည့်မှ ထွက်ရန်",
+      "minimize": "ချုံ့ရန်",
+      "close": "ClaudeDesktop ပိတ်ရန်",
+      "pasteButton": "စာသား Paste လုပ်ရန်",
+      "pasteTitle": "အောက်တွင် စာသားကို paste လုပ်ပြီး built-in browser သို့ ပို့ပါ။ ၎င်းသည် လိပ်စာဘားကဲ့သို့ browser က စာရိုက်နေသည့်နေရာသို့ ရောက်မည်။",
+      "pastePlaceholder": "ဤနေရာတွင် Ctrl+V နှိပ်ပါ၊ သို့မဟုတ် paste လုပ်ရန် right-click သို့မဟုတ် ကြာကြာဖိပါ",
+      "pasteSend": "Browser သို့ ပို့ရန်",
+      "pasteCancel": "မလုပ်တော့ပါ",
+      "pasted": "built-in browser ထဲသို့ paste လုပ်ပြီး (စာလုံး {{count}} လုံး)",
+      "pastedImage": "ပုံကို built-in browser ထဲသို့ paste လုပ်ပြီး"
+    }
+  },
+  "projectMemory": {
+    "title": "Memory",
+    "write": "ပရောဂျက် memory သို့ သိမ်းရန်",
+    "edit": "Memory တည်းဖြတ်ရန်",
+    "delete": "Memory ဖျက်ရန်",
+    "content": "Memory အကြောင်းအရာ",
+    "project": "ပရောဂျက်: {{name}}",
+    "close": "Memory editor ပိတ်ရန်",
+    "activation": "ဤပရောဂျက်ရှိ နောင်လာမည့် စကားဝိုင်းများတွင် အသုံးပြုနိုင်မည်၊ ထုတ်လုပ်နေဆဲ အဖြေကို မပြောင်းလဲပါ။",
+    "scope": "ဤပရောဂျက်၏ စကားဝိုင်းများအကြား မျှဝေသုံးသည်။ ClaudeWeb မှတစ်ဆင့် သိမ်းထားသော entry များကိုသာ ပြသည်။",
+    "saved": "ပရောဂျက် memory သို့ သိမ်းပြီးပါပြီ",
+    "deleted": "ပရောဂျက် memory ကို ဖျက်ပြီးပါပြီ",
+    "cancel": "မလုပ်တော့ပါ",
+    "save": "Memory သိမ်းရန်",
+    "saving": "သိမ်းနေသည်…",
+    "loading": "ပရောဂျက် memory ဖွင့်နေသည်…",
+    "empty": "ပရောဂျက် memory မရှိပါ။ မက်ဆေ့ချ်စာသားကို ရွေးပြီး ပရောဂျက် memory သို့ သိမ်းရန် ကို ရွေးပါ။",
+    "chooseProject": "ပရောဂျက် memory ကို သိမ်းရန် သို့မဟုတ် ကြည့်ရန် Code ပရောဂျက်တစ်ခု ဖွင့်ပါ။",
+    "original": "မူရင်း ကိုးကားချက်",
+    "jump": "မူရင်း မက်ဆေ့ချ်သို့ သွားရန်",
+    "reload": "ပြန်ဖွင့်ရန်",
+    "openFile": "CLAUDE.md ဖွင့်ရန်",
+    "confirmDelete": "ဤပရောဂျက် memory ကို ဖျက်မလား။",
+    "currentFileText": "လက်ရှိ ဖိုင်အကြောင်းအရာ (သင့်မူကြမ်းကို အပေါ်တွင် ထိန်းသိမ်းထားသည်)",
+    "entryRemoved": "ဤ memory ကို ဖျက်ပြီးပါပြီ။",
+    "errors": {
+      "default": "လုပ်ဆောင်ချက် မအောင်မြင်ပါ။ သင့်မူကြမ်းကို ထိန်းသိမ်းထားသည်၊ ထပ်ကြိုးစားပါ။",
+      "MEMORY_VERSION_CONFLICT": "အခြားစက် သို့မဟုတ် editor က ဖိုင်ကို ပြောင်းလဲခဲ့သည်။ မသိမ်းမီ ပြန်ဖွင့်ပြီး စစ်ဆေးပါ။",
+      "MEMORY_BUSY": "အခြားစက်က ပရောဂျက် memory ကို သိမ်းနေသည်။ ခဏနေမှ ပြန်ဖွင့်ပါ။",
+      "MEMORY_FORMAT_CONFLICT": "CLAUDE.md ရှိ စီမံထားသော အပိုင်းကို လက်ဖြင့် ပြင်ထားသည်။ မသိမ်းမီ ဖိုင်ကို ဖွင့်ပြီး စစ်ဆေးပါ။",
+      "MEMORY_INDEX_CONFLICT": "memory ရင်းမြစ်ကို ဖတ်၍ မရပါ။ .claude/claudeweb-memory-sources.json ကို စစ်ဆေးပါ။",
+      "MEMORY_UNSAFE_PATH": "memory ဖိုင် သို့မဟုတ် .claude ဖိုဒါသည် symbolic link ဖြစ်နေသည် သို့မဟုတ် မမျှော်လင့်သော ဖိုင်အမျိုးအစား ဖြစ်နေသည်။",
+      "MEMORY_FILE_TOO_LARGE": "memory ဖိုင် ကြီးလွန်းသည်။ ၎င်းကို အရင် စစ်ဆေးပြီး တိုအောင်လုပ်ပါ။",
+      "INVALID_MEMORY_TEXT": "ClaudeWeb ၏ အတွင်းပိုင်း memory အမှတ်အသားများ မပါဘဲ စာလုံး 1–20000 လုံး သုံးပါ။",
+      "MEMORY_NOT_FOUND": "ဤ memory ကို ဖျက်ထားပြီ။ စာရင်းကို ပြန်ဖွင့်ပါ။",
+      "MEMORY_DUPLICATE": "တူညီသော ပရောဂျက် memory ရှိပြီးသား ဖြစ်သည်။",
+      "MEMORY_LIMIT_REACHED": "ဤပရောဂျက်သည် memory 200 ခု ကန့်သတ်ချက်သို့ ရောက်နေပြီ။ ရှိပြီးသား entry များကို အရင် စစ်ဆေးပါ။",
+      "MEMORY_PROJECT_NOT_FOUND": "ပရောဂျက် မတွေ့ပါ။ ထပ်မံ ရွေးပါ။"
+    }
+  },
+  "sideChat": {
+    "quoteOriginMissing": "မူရင်းစာသားကို ပြောင်းလဲ၊ ဖျက် သို့မဟုတ် ရှာမတွေ့နိုင်တော့ပါ။ ကိုးကားထားသော စာသားကို ဆက်ရရှိနိုင်ပါသေးသည်။",
+    "title": "ဘေးချက်",
+    "quote": "ကိုးကားရန်",
+    "quotes": "ကိုးကားထားသော အပိုင်းများ",
+    "quoteNumber": "ကိုးကားချက် {{number}}",
+    "ordinals": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "removeQuote": "ကိုးကားချက် ဖယ်ရန်",
+    "fromThinking": "မြင်ရသော စဉ်းစားချက်မှ (ရွေးချယ်မှု snapshot)",
+    "fromAssistant": "အရင် assistant အဖြေမှ",
+    "fromUser": "အသုံးပြုသူ မက်ဆေ့ချ်မှ",
+    "loading": "ဘေးချက်များ ဖွင့်နေသည်…",
+    "loadFailed": "ဘေးချက်များ ဖွင့်၍ မရပါ။",
+    "retry": "ထပ်ကြိုးစားရန်",
+    "empty": "ဘေးချက် မရှိသေးပါ။ စတင်ရန် မက်ဆေ့ချ်စာသားကို ရွေးပါ။",
+    "jump": "ဤနေရာသို့ သွားရန်",
+    "more": "နောက်ထပ် လုပ်ဆောင်ချက်များ",
+    "expand": "ဘေးချက် ချဲ့ရန်",
+    "copyQuote": "မူရင်း အပိုင်းကို ကူးရန်",
+    "export": "ချက် ထုတ်ယူရန်",
+    "questions": "သင့် ဘေးချက် မက်ဆေ့ချ်များ",
+    "user": "အသုံးပြုသူ",
+    "delete": "ဘေးချက် ဖျက်ရန်",
+    "confirmDelete": "ဤဘေးချက်ကို ဖျက်မလား။",
+    "deleteDescription": "ဤလုပ်ဆောင်ချက်သည် ဘေးစကားဝိုင်းကို ဖျက်ပြီး လုပ်ဆောင်နေသော အဖြေကို ရပ်မည်။ ပင်မချက်ကို ထိန်းသိမ်းထားမည်။",
+    "yes": "ဟုတ်ကဲ့",
+    "no": "မဟုတ်ပါ",
+    "minimize": "ချုံ့ရန်",
+    "resize": "ဘေးချက် အရွယ်ပြောင်းရန်",
+    "input": "ရွေးထားသော စာသားအကြောင်း မေးပါ…",
+    "send": "ပို့ရန်",
+    "stop": "ထုတ်လုပ်ခြင်း ရပ်ရန်",
+    "generating": "စဉ်းစားနေသည်…",
+    "startHint": "ရွေးထားသော အကြောင်းအရာကို ပင်မစကားဝိုင်းနှင့် သီးခြားစွာ ဤနေရာတွင် ဆွေးနွေးပါ။",
+    "selectionActions": "ရွေးထားသော စာသား လုပ်ဆောင်ချက်များ",
+    "originMissing": "မူရင်းကို ပြင်ဆင်၊ ဖျက် သို့မဟုတ် ခေါက်ထားသဖြင့် ရှာမတွေ့ပါ။ သင့်ဘေးချက်ကို ထိန်းသိမ်းထားသည်။",
+    "createFailed": "ဘေးချက် ဖန်တီး၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    "saveFailed": "ဘေးချက် သိမ်း၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    "sendFailed": "မက်ဆေ့ချ် ပို့၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    "deleteFailed": "ဖျက်၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+    "restarted": "ဆာဗာ ပြန်စတင်ခဲ့ပြီး ယခင်အဖြေကို ရပ်လိုက်သည်။ နောက်ထပ် မေးခွန်း မေးနိုင်သည်။",
+    "unsupported": "ဘေးချက်များသည် လောလောဆယ် Claude မော်ဒယ်များကိုသာ ပံ့ပိုးသည်။",
+    "actionFailed": "လုပ်ဆောင်ချက် မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။"
+  },
+  "sudo": {
+    "title": "Claude က command တစ်ခုကို စီမံခန့်ခွဲသူအဖြစ် run လိုသည်",
+    "where": "{{cwd}} တွင် · {{seconds}} စက္ကန့် စောင့်မည်",
+    "passwordPlaceholder": "sudo စကားဝှက်",
+    "passwordRequired": "ခွင့်ပြုရန် sudo စကားဝှက် ထည့်ပါ။",
+    "allow": "ခွင့်ပြုရန်",
+    "deny": "ငြင်းပယ်ရန်",
+    "gone": "ဤတောင်းဆိုချက်သည် စောင့်ဆိုင်းမနေတော့ပါ။",
+    "failed": "အဖြေသည် ClaudeWeb သို့ မရောက်ပါ။ ထပ်ကြိုးစားပါ။",
+    "note": "စကားဝှက်ကို ဤ command အတွက်သာ sudo သို့ ပို့သည်။ Claude ကို မပြသလို မသိမ်းဆည်းပါ။ root အဖြစ် `claudeweb sudo-password` က ၎င်းကို ပြသည်။"
+  },
+  "clawd": {
+    "bubbleHint": "မက်ဆေ့ချ်အကွက်ထဲ ထည့်ရန် နှိပ်ပါ",
+    "greetings": {
+      "newYear": {
+        "text": "နှစ်သစ်ကူး မင်္ဂလာပါ။ ဒီနှစ်အတွက် ပန်းတိုင်အချို့ သတ်မှတ်ကြမလား။",
+        "prompt": "ဒီနှစ်အတွက် ပန်းတိုင်အချို့ သတ်မှတ်ပေးပြီး တစ်ခုစီကို ချက်ချင်း စလုပ်နိုင်မည့် အဆင့်ငယ်များအဖြစ် ခွဲပေးပါ။"
+      },
+      "valentine": {
+        "text": "ချစ်သူများနေ့ မင်္ဂလာပါ။ အံ့အားသင့်စရာ လက်ဆောင်လေး အတူတူ စီစဉ်ကြမလား။",
+        "prompt": "ကုန်ကျစရိတ်နည်းပြီး စိတ်ရောက်သော ချစ်သူများနေ့ အံ့အားသင့်စရာ အကြံအချို့ ပေးပါ။"
+      },
+      "aprilFools": {
+        "text": "April Fools' Day မင်္ဂလာပါ။ အန္တရာယ်မရှိတဲ့ နောက်ပြောင်မှုလေး စဉ်းစားကြမလား။",
+        "prompt": "သူငယ်ချင်းများ သို့မဟုတ် လုပ်ဖော်ကိုင်ဖက်များကို April Fools' အတွက် အန္တရာယ်မရှိသော နောက်ပြောင်နည်းအချို့ အကြံပြုပါ။"
+      },
+      "easter": {
+        "text": "Easter မင်္ဂလာပါ။ ကြက်ဥ ရှာကြရအောင်။",
+        "prompt": "Easter ကြက်ဥများ ဘယ်ကစခဲ့သလဲ ပြောပြပြီး ကြက်ဥရှာပွဲ အကြံအချို့ ပေးပါ။"
+      },
+      "mothersDay": {
+        "text": "မိခင်များနေ့ မင်္ဂလာပါ။ အမေ့အတွက် တစ်ခုခု အတူတူ ရေးကြမလား။",
+        "prompt": "အမေ့အတွက် မိခင်များနေ့ မက်ဆေ့ချ်တစ်ခု ရေးပေးပါ- စိတ်ရင်းမှန်ပြီး သိပ်အလွန်အကျွံ မဖြစ်စေပါနှင့်။"
+      },
+      "fathersDay": {
+        "text": "ဖခင်များနေ့ မင်္ဂလာပါ။ အဖေ့အတွက် တစ်ခုခု အတူတူ ရေးကြမလား။",
+        "prompt": "အဖေ့အတွက် ဖခင်များနေ့ မက်ဆေ့ချ်တစ်ခု ရေးပေးပါ- စိတ်ရင်းမှန်ပြီး သိပ်အလွန်အကျွံ မဖြစ်စေပါနှင့်။"
+      },
+      "halloween": {
+        "text": "Halloween မင်္ဂလာပါ။ Trick or treat! ဝတ်စုံ အကြံ လိုသလား။",
+        "prompt": "အလွယ်တကူ ပြင်ဆင်နိုင်သော တီထွင်ဖန်တီးမှုရှိသည့် Halloween ဝတ်စုံ အကြံအချို့ ပေးပါ။"
+      },
+      "thanksgiving": {
+        "text": "Thanksgiving မင်္ဂလာပါ။ ကျေးဇူးတင်ချင်သူ တစ်ယောက်ယောက် ရှိသလား။",
+        "prompt": "ကျွန်ုပ်ကို အမြဲကူညီခဲ့သူတစ်ဦးအတွက် Thanksgiving ကျေးဇူးတင်လွှာ ရေးပေးပါ။"
+      },
+      "christmasEve": {
+        "text": "ခရစ္စမတ်အကြိုည မင်္ဂလာပါ။ လက်ဆောင်တွေ အဆင်သင့်ဖြစ်ပြီလား။",
+        "prompt": "ဘတ်ဂျက်အလိုက် အုပ်စုခွဲထားသော ခရစ္စမတ် လက်ဆောင် အကြံအချို့ ပေးပါ။"
+      },
+      "christmas": {
+        "text": "ခရစ္စမတ် မင်္ဂလာပါ။ လက်ဆောင်တွေ ဖွင့်ကြရအောင်။",
+        "prompt": "သူငယ်ချင်းများနှင့် လုပ်ဖော်ကိုင်ဖက်များထံ ပို့နိုင်မည့် ခရစ္စမတ် ဆုတောင်းစကားအချို့ ရေးပေးပါ။"
+      },
+      "newYearsEve": {
+        "text": "နှစ်ရဲ့ နောက်ဆုံးနေ့ပါ။ အတူတူ ပြန်လည်သုံးသပ်ကြမလား။",
+        "prompt": "ဒီနှစ်ကို ပြန်လည်သုံးသပ်ရန် ကူညီပါ- ထူးခြားချက်များ၊ နောင်တရစရာများနှင့် လာမည့်နှစ် အစီအစဉ်များပါသော နှစ်ချုပ် သုံးသပ်ချက် အကြမ်းဖျင်း ရေးပေးပါ။"
+      },
+      "laborDay": {
+        "text": "အလုပ်သမားနေ့ မင်္ဂလာပါ။ ဒီနေ့ အေးအေးဆေးဆေး နေပါ။",
+        "prompt": "သိပ်မကျပ်လွန်းသော အပန်းဖြေ အားလပ်ရက်တစ်ရက် စီစဉ်ပေးပါ။"
+      },
+      "childrensDay": {
+        "text": "ကလေးများနေ့ မင်္ဂလာပါ။ ဒီနေ့ ကလေးလို ပြန်ဖြစ်ကြည့်ပါ။",
+        "prompt": "နွေးထွေးပြီး ရယ်စရာကောင်းသော ပုံပြင်တစ်ပုဒ် ပြောပြပါ။"
+      },
+      "nationalDay": {
+        "text": "အမျိုးသားနေ့ မင်္ဂလာပါ။ ဒီအားလပ်ရက်မှာ ဘယ်သွားမလဲ။",
+        "prompt": "အမျိုးသားနေ့ အားလပ်ရက်အတွက် ခရီးစဉ်တစ်ခု စီစဉ်ပေးပါ၊ ဖြစ်နိုင်သမျှ လူစည်ကားရာများကို ရှောင်ပါ။"
+      },
+      "programmersDay": {
+        "text": "1024 Programmers' Day မင်္ဂလာပါ။ ဒီနေ့ bug မရှိပါစေ။",
+        "prompt": "programmer များသာ နားလည်မည့် ဟာသအချို့ ပြောပြပါ။"
+      },
+      "chuxi": {
+        "text": "တရုတ်နှစ်သစ်ကူးအကြိုည မင်္ဂလာပါ။ နှစ်သစ်ကို ကြိုဆိုရန် မအိပ်ဘဲ စောင့်ကြရအောင်။",
+        "prompt": "မိသားစုနှင့် သူငယ်ချင်းများအတွက် ပုံစံအမျိုးမျိုးဖြင့် နှစ်သစ် ဆုတောင်းစကားအချို့ ရေးပေးပါ။"
+      },
+      "springFestival": {
+        "text": "တရုတ်နှစ်သစ်ကူး မင်္ဂလာပါ။ ငါ့ အနီရောင်စာအိတ် ဘယ်မှာလဲ။",
+        "prompt": "တရုတ်နှစ်သစ် ဆုတောင်းစကားအချို့ ရေးပေးပါ၊ တချို့ တရားဝင်ပုံစံ၊ တချို့ ပေါ့ပေါ့ပါးပါး။"
+      },
+      "lantern": {
+        "text": "မီးအိမ်ပွဲတော် မင်္ဂလာပါ။ မီးအိမ် စကားထာများ ဖြေကြရအောင်။",
+        "prompt": "ဖြေရန် မီးအိမ် စကားထာအချို့ ပေးပါ။ အဖြေများကို မပြောသေးပါနှင့်။"
+      },
+      "dragonBoat": {
+        "text": "နဂါးလှေပွဲတော် မင်္ဂလာပါ။ zongzi အချိုလား အငံလား။",
+        "prompt": "နဂါးလှေပွဲတော်၏ ဇာတ်လမ်းနှင့် နေရာအသီးသီးတွင် မည်သို့ ကျင်းပကြသည်ကို ပြောပြပါ။"
+      },
+      "qixi": {
+        "text": "Qixi ပွဲတော် မင်္ဂလာပါ။ ကိုယ့်ကိုယ်ကိုလည်း ချစ်ဖို့ မမေ့ပါနှင့်။",
+        "prompt": "သိပ်မအီလွန်းသော နူးညံ့သည့် Qixi အချစ်စာလေးတစ်စောင် ရေးပေးပါ။"
+      },
+      "midAutumn": {
+        "text": "ဆောင်းဦးလယ် ပွဲတော် မင်္ဂလာပါ။ ဒီည လပြည့်ဝန်းနေမှာပါ။",
+        "prompt": "မိသားစုနှင့် သူငယ်ချင်းများအတွက် ဆောင်းဦးလယ် ပွဲတော် ဆုတောင်းစကားအချို့ ရေးပေးပါ။"
+      },
+      "chongyang": {
+        "text": "ဒီနေ့ Double Ninth ပွဲတော်ပါ။ သက်ကြီးရွယ်အိုများကို ဖုန်းဆက်လိုက်ပါ။",
+        "prompt": "Double Ninth ပွဲတော်တွင် မိသားစုထဲမှ သက်ကြီးရွယ်အိုများအတွက် လုပ်ပေးနိုင်သည့်အရာအချို့ အကြံပြုပါ။"
+      },
+      "laba": {
+        "text": "Laba ပွဲတော် မင်္ဂလာပါ။ နွေးထွေးသော Laba ဆန်ပြုတ်တစ်ပန်းကန် သုံးဆောင်ပါ။",
+        "prompt": "အိမ်တွင် ရှိနိုင်သော ပါဝင်ပစ္စည်းများဖြင့် Laba ဆန်ပြုတ် ချက်နည်းကို ပြောပြပါ။"
+      },
+      "chatMorning": {
+        "text": "မင်္ဂလာနံနက်ခင်းပါ။ ဒီနေ့ ဘာအရင်လုပ်မလဲ။ အစီအစဉ်ဆွဲကြမလား။",
+        "prompt": "ဒီနေ့ လုပ်စရာများကို ဦးစားပေးအလိုက် စီထားသော အစီအစဉ်တစ်ခုအဖြစ် ပြောင်းပေးပါ။"
+      },
+      "chatAfternoon": {
+        "text": "မင်္ဂလာ နေ့လယ်ခင်းပါ။ လက်ဖက်ရည်တစ်ခွက် သောက်ရင်း စဉ်းစားချင်တာ ရှိသလား။",
+        "prompt": "ဒီအကြောင်းကို သေချာ စဉ်းစားကြည့်ချင်ပါတယ်: "
+      },
+      "chatEvening": {
+        "text": "မင်္ဂလာ ညနေခင်းပါ။ ဒီနေ့ကို ပြန်လည်သုံးသပ်ကြမလား။",
+        "prompt": "ဒီနေ့ကို ပြန်လည်သုံးသပ်ရန် ကူညီပါ- ဘာလုပ်ခဲ့သလဲ၊ ဘာသင်ယူခဲ့သလဲ၊ မနက်ဖြန် ဘာလုပ်ချင်သလဲ။"
+      },
+      "chatNight": {
+        "text": "ညနက်နေပြီ။ မအိပ်သေးဘူးလား။ စိတ်ထဲရှိတာ ပြောပြပါ။",
+        "prompt": "မအိပ်ချင်သေးဘူး။ ဒီအကြောင်း ပြောကြရအောင်: "
+      },
+      "chatIdea": {
+        "text": "အကြံတစ်ခု ရှိသလား။ ပြောပြပါ။",
+        "prompt": "အကြံတစ်ခု ရှိတယ်။ အလုပ်ဖြစ်မဖြစ် ကြည့်ပေးပါ: "
+      },
+      "chatLearn": {
+        "text": "အသစ်တစ်ခုခု လေ့လာချင်သလား။ ရှင်းပြပေးမယ်။",
+        "prompt": "ဒါကို ရိုးရှင်းတဲ့ စကားနဲ့ ရှင်းပြပေးပါ: "
+      },
+      "chatWrite": {
+        "text": "တစ်ခုခု အတူတူ ရေးကြမလား။",
+        "prompt": "ဒီအကြောင်း တစ်ခုခု ရေးပေးပါ: "
+      },
+      "chatHello": {
+        "text": "မင်္ဂလာပါ။ ဒီနေ့ ဘာအကြောင်း ပြောကြမလဲ။",
+        "prompt": "ဒီအကြောင်း ပြောကြရအောင်: "
+      },
+      "codeMorning": {
+        "text": "မင်္ဂလာနံနက်ခင်းပါ။ ဒီနေ့ ဘယ် feature ကို လုပ်ကြမလဲ။",
+        "prompt": "ဒီနေ့ feature လုပ်ငန်းကို စီစဉ်ကြရအောင်။ ပရောဂျက် ဘယ်အခြေအနေရောက်နေလဲ အရင်စစ်ဆေးပါ။"
+      },
+      "codeAfternoon": {
+        "text": "မင်္ဂလာ နေ့လယ်ခင်းပါ။ ကုဒ် အတူတူ ရေးကြမလား။",
+        "prompt": "feature အသစ်တစ်ခု တည်ဆောက်ချင်ပါတယ်: "
+      },
+      "codeEvening": {
+        "text": "မင်္ဂလာ ညနေခင်းပါ။ ဒီနေ့အတွက် လုပ်စရာ ဘယ်နှခု ကျန်သေးလဲ။",
+        "prompt": "ဤပရောဂျက်တွင် မပြီးသေးသည်များကို ဦးစားပေးအလိုက် စီပြီး စာရင်းပြုစုပါ။"
+      },
+      "codeNight": {
+        "text": "ဒီလောက်ညနက်မှ ကုဒ်ရေးနေတာလား။ ဒါလေး အပြီးသတ်ပြီး နားကြရအောင်။",
+        "prompt": "အပြီးသတ်ရန် ကူညီပါ- ဒီနေ့ ပြောင်းလဲမှုများကို အကျဉ်းချုပ်ပြီး ကျန်နေသည်များကို စာရင်းပြုစုပါ။"
+      },
+      "codeBug": {
+        "text": "ဖမ်းစရာ bug ရှိသလား။ လိုက်ရှာကြရအောင်။",
+        "prompt": "ဒီ bug ကို လိုက်ရှာပေးပါ: "
+      },
+      "codeReview": {
+        "text": "ကုဒ်ကို အတူတူ review လုပ်ကြမလား။",
+        "prompt": "ဤပရောဂျက်၏ မကြာသေးမီ ပြောင်းလဲမှုများကို review လုပ်ပြီး ပြဿနာများနှင့် တိုးတက်အောင်လုပ်နိုင်သည်များကို ထောက်ပြပါ။"
+      },
+      "codeTests": {
+        "text": "test အားလုံး အစိမ်းရောင်လား။ နောက်ထပ် အနည်းငယ် ထည့်ကြမလား။",
+        "prompt": "ဤပရောဂျက်တွင် မည်သည့် test များ လိုနေသည်ကို စစ်ဆေးပြီး အရေးကြီးဆုံးများကို အရင် ထည့်ပါ။"
+      },
+      "codeRefactor": {
+        "text": "စိတ်အနှောင့်အယှက်ဖြစ်စေတဲ့ ကုဒ် ရှိသလား။ သပ်ရပ်အောင် လုပ်ကြရအောင်။",
+        "prompt": "ဤပရောဂျက်တွင် refactor လုပ်ရန် အထိုက်တန်ဆုံး အပိုင်းများကို ရှာပြီး မည်သို့ ပြောင်းမည်ကို ရှင်းပြပါ။"
+      },
+      "codeExplore": {
+        "text": "ဒီပရောဂျက်နဲ့ မရင်းနှီးသေးဘူးလား။ လိုက်ပြပေးမယ်။",
+        "prompt": "ဤပရောဂျက်၏ ဖွဲ့စည်းပုံနှင့် အဓိက module များကို ရှင်းပြပါ။"
+      },
+      "codeHello": {
+        "text": "Hello, world! ဒီနေ့ ဘာတည်ဆောက်ကြမလဲ။",
+        "prompt": "feature အသစ်တစ်ခု တည်ဆောက်ချင်ပါတယ်: "
+      }
+    }
+  }
+}

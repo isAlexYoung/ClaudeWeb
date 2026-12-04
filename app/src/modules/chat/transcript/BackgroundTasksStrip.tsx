@@ -1,7 +1,8 @@
-import { memo, useCallback, useEffect } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ListTodo, Minus, X } from 'lucide-react';
 
 import type { BackgroundTaskSummary, ChatMessage } from '@/shared/types';
 import { publishSessionTasks } from '@/shared/sessionTasks';
@@ -70,9 +71,12 @@ function taskKindLabel(task: BackgroundTaskSummary, t: TFunction): string {
 /** What one running task's chip says: its kind, its name, and how far it has got. */
 function describeTask(message: ChatMessage, t: TFunction) {
   const live = message.taskStatus;
+  // An agent is named by the description it was launched with; the SDK's
+  // progress `description` is what it is doing right now ("Running cd …"),
+  // which says how far it has got rather than which agent it is.
   const name = message.toolName === 'Workflow'
     ? message.workflow?.name || live?.workflowName || ''
-    : message.subagent?.description || live?.description || '';
+    : (message.toolName === 'Bash' ? '' : readLaunchDescription(message)) || message.subagent?.description || live?.description || '';
   const kind = message.toolName === 'Workflow'
     ? t('workflow.title', 'Workflow')
     : message.toolName === 'Bash'
@@ -96,9 +100,11 @@ function describeTask(message: ChatMessage, t: TFunction) {
   }
   const description = readLaunchDescription(message);
   const summary = live?.summary && live.summary !== description && live.summary !== name ? live.summary : '';
+  const activity = message.toolName !== 'Workflow' && live?.description && live.description !== name ? live.description : '';
+  const toolUses = live?.usage ? `${live.usage.toolUses} ${live.usage.toolUses === 1 ? 'tool' : 'tools'}` : '';
   const progress = agentsProgress
     || summary
-    || (live?.usage ? `${live.usage.toolUses} ${live.usage.toolUses === 1 ? 'tool' : 'tools'}` : '')
+    || [activity, toolUses].filter(Boolean).join(' · ')
     || (message.workflow && message.workflow.agentCounts.total > 0
       ? `${message.workflow.agentCounts.completed + message.workflow.agentCounts.failed}/${message.workflow.agentCounts.total}`
       : '');
@@ -106,11 +112,16 @@ function describeTask(message: ChatMessage, t: TFunction) {
   return { kind, name, progress };
 }
 
+/** How much of the strip shows: the newest task, every task, or only a button that brings it back. */
+type StripMode = 'compact' | 'expanded' | 'collapsed';
+
 /**
- * Rendered by chat's ChatMessagesPane above the transcript: one chip per
- * background task — workflow, agent or command — that is still running, each
- * scrolling to its card when clicked and stoppable from its ✕. Renders
- * nothing while nothing runs, which is most of the time.
+ * Rendered by chat's ChatMessagesPane at the top left of the transcript: the
+ * background tasks — workflows, agents and commands — that are still running,
+ * each scrolling to its card when clicked and stoppable from its ✕. It shows
+ * the newest task and how many more run; those open into a list of all of
+ * them, and the strip folds away to a small button while it is in the way.
+ * Renders nothing while nothing runs, which is most of the time.
  */
 export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMessage, onReveal, onLoadAll }: BackgroundTasksStripProps) => {
   const { t } = useTranslation();
@@ -155,22 +166,19 @@ export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMess
     return () => publishSessionTasks(sessionId, []);
   }, [publishedKey, sessionId, stopTask]);
 
+  const [mode, setMode] = useState<StripMode>('compact');
+
   if (running.length === 0 && fromMap.length === 0) {
     return null;
   }
 
-  return (
-    <div
-      role="status"
-      aria-label={t('workflow.backgroundTasks', 'Background tasks')}
-      className="flex max-w-full flex-wrap items-center gap-1.5 rounded-md border border-border/60 bg-background/95 px-2 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur"
-    >
-      {running.map((message) => {
+  const items: { key: string; node: ReactNode }[] = [
+    ...running.map((message) => {
         const { kind, name, progress } = describeTask(message, t);
         const taskId = readBackgroundTaskId(message);
         const title = [kind, name, progress].filter(Boolean).join(' · ');
-        return (
-          <span key={message.toolId} className="flex min-w-0 max-w-full items-center">
+        return { key: message.toolId, node: (
+          <span className="flex min-w-0 max-w-full items-center">
             <button
               type="button"
               onClick={() => onReveal(message)}
@@ -194,9 +202,9 @@ export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMess
               </button>
             )}
           </span>
-        );
-      })}
-      {fromMap.map((task) => {
+        ) };
+      }),
+    ...fromMap.map((task) => {
         const kind = taskKindLabel(task, t);
         const name = task.workflowName ?? task.description;
         const label = (
@@ -206,8 +214,8 @@ export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMess
             {name && <span className="min-w-0 truncate">{name}</span>}
           </>
         );
-        return (
-          <span key={task.taskId} className="flex min-w-0 max-w-full items-center">
+        return { key: task.taskId, node: (
+          <span className="flex min-w-0 max-w-full items-center">
             {task.nested ? (
               // Launched by one of the session's agents: its row is in that
               // agent's transcript, so no page of this one will ever hold it.
@@ -239,8 +247,86 @@ export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMess
               </button>
             )}
           </span>
-        );
-      })}
+        ) };
+      }),
+  ];
+
+  const title = t('workflow.backgroundTasks', 'Background tasks');
+  const shell = 'rounded-md border border-border/60 bg-background/95 text-[11px] text-muted-foreground shadow-sm backdrop-blur';
+  const iconButton = 'flex h-5 flex-shrink-0 items-center justify-center gap-0.5 rounded px-1 text-muted-foreground/70 hover:bg-muted hover:text-foreground';
+  const hideButton = (
+    <button
+      type="button"
+      onClick={() => setMode('collapsed')}
+      aria-label={t('workflow.hideTasks', 'Hide background tasks')}
+      title={t('workflow.hideTasks', 'Hide background tasks')}
+      className={iconButton}
+    >
+      <Minus className="h-3 w-3" />
+    </button>
+  );
+
+  if (mode === 'collapsed') {
+    return (
+      <button
+        type="button"
+        onClick={() => setMode('compact')}
+        aria-label={t('workflow.showTasks', 'Show background tasks')}
+        aria-expanded={false}
+        title={`${title} · ${items.length}`}
+        className={`${shell} flex items-center gap-1.5 px-2 py-1 hover:text-foreground`}
+      >
+        <span className="h-1.5 w-1.5 flex-shrink-0 animate-pulse rounded-full bg-purple-500 dark:bg-purple-400" />
+        <ListTodo className="h-3.5 w-3.5" />
+        <span className="font-medium tabular-nums text-foreground">{items.length}</span>
+      </button>
+    );
+  }
+
+  if (mode === 'expanded') {
+    return (
+      <div role="status" aria-label={title} className={`${shell} flex w-[min(28rem,calc(100vw-2rem))] max-w-full flex-col px-1.5 py-1`}>
+        <div className="flex items-center gap-1 px-1 pb-1">
+          <span className="min-w-0 flex-1 truncate font-medium text-foreground">{title} · {items.length}</span>
+          <button
+            type="button"
+            onClick={() => setMode('compact')}
+            aria-label={t('workflow.showFewerTasks', 'Show fewer')}
+            aria-expanded
+            title={t('workflow.showFewerTasks', 'Show fewer')}
+            className={iconButton}
+          >
+            <ChevronUp className="h-3 w-3" />
+          </button>
+          {hideButton}
+        </div>
+        <ul className="flex max-h-[50vh] flex-col gap-0.5 overflow-y-auto">
+          {items.map((item) => <li key={item.key} className="flex min-w-0 [&>span>*:first-child]:max-w-none [&>span>*:first-child]:flex-1 [&>span]:w-full">{item.node}</li>)}
+        </ul>
+      </div>
+    );
+  }
+
+  // The newest task, which is usually the one being watched.
+  const newest = items[items.length - 1]!;
+  const more = items.length - 1;
+  return (
+    <div role="status" aria-label={title} className={`${shell} flex max-w-full items-center gap-1 px-2 py-1`}>
+      <span key={newest.key} className="flex min-w-0 max-w-full">{newest.node}</span>
+      {more > 0 && (
+        <button
+          type="button"
+          onClick={() => setMode('expanded')}
+          aria-label={t('workflow.showAllTasks', { total: items.length, defaultValue: 'Show all ({{total}})' })}
+          aria-expanded={false}
+          title={t('workflow.showAllTasks', { total: items.length, defaultValue: 'Show all ({{total}})' })}
+          className={`${iconButton} font-medium tabular-nums`}
+        >
+          +{more}
+          <ChevronDown className="h-3 w-3" />
+        </button>
+      )}
+      {hideButton}
     </div>
   );
 });

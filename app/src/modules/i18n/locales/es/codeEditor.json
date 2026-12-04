@@ -44,5 +44,17 @@
   "unsavedChanges": {
     "confirmClose": "Tienes cambios sin guardar. ¿Cerrar este archivo y descartarlos?",
     "indicator": "Cambios sin guardar"
+  },
+  "generatedPreview": {
+    "missingProject": "El archivo no tiene un proyecto de espacio de trabajo.",
+    "error": "No se pudo leer el archivo.",
+    "invalidPdf": "Este archivo no es un PDF válido.",
+    "title": "Vista previa del archivo",
+    "refresh": "Actualizar vista previa",
+    "loading": "Cargando vista previa…",
+    "unsupported": "La vista previa en línea no está disponible para este formato. Descárgalo para verlo.",
+    "download": "Descargar",
+    "source": "Ver código fuente",
+    "continue": "Seguir editando"
   }
 }

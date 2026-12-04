@@ -1,0 +1,59 @@
+{
+  "toolbar": {
+    "changes": "بدلونونه",
+    "previousChange": "مخکینی بدلون",
+    "nextChange": "بل بدلون",
+    "hideDiff": "د diff روښانول پټ کړئ",
+    "showDiff": "د diff روښانول وښایئ",
+    "settings": "د اېډېټر تنظیمات",
+    "collapse": "اېډېټر راټول کړئ",
+    "expand": "اېډېټر بشپړ پلن ته پراخ کړئ"
+  },
+  "loading": "{{fileName}} راپورته کېږي...",
+  "header": {
+    "showingChanges": "بدلونونه ښودل کېږي"
+  },
+  "actions": {
+    "copyPath": "د فایل لار کاپي کړئ",
+    "pathCopied": "د فایل لار کاپي شوه",
+    "download": "فایل ښکته کړئ",
+    "save": "خوندي کول",
+    "saving": "د خوندي کولو په حال کې...",
+    "saved": "خوندي شو!",
+    "exitFullscreen": "له بشپړې پردې وتل",
+    "fullscreen": "بشپړه پرده",
+    "close": "بندول",
+    "previewMarkdown": "د markdown مخکتنه",
+    "editMarkdown": "markdown سمول"
+  },
+  "footer": {
+    "lines": "کرښې:",
+    "characters": "توري:",
+    "shortcuts": "د خوندي کولو لپاره Ctrl+S • د بندولو لپاره Esc"
+  },
+  "binaryFile": {
+    "title": "باینري فایل",
+    "message": "فایل «{{fileName}}» په متني اېډېټر کې نه شي ښودل کېدای، ځکه چې باینري فایل دی."
+  },
+  "filePreview": {
+    "loading": "مخکتنه راپورته کېږي...",
+    "error": "دا فایل نه شي ښودل کېدای.",
+    "openInNewTab": "په نوې ټب کې پرانیزئ"
+  },
+  "unsavedChanges": {
+    "confirmClose": "تاسو نا خوندي شوي بدلونونه لرئ. دا فایل بند کړئ او بدلونونه یې لرې کړئ؟",
+    "indicator": "نا خوندي شوي بدلونونه"
+  },
+  "generatedPreview": {
+    "missingProject": "دا فایل د کار ځای پروژه نه لري.",
+    "error": "فایل ونه لوستل شو.",
+    "invalidPdf": "دا فایل سم PDF نه دی.",
+    "title": "د فایل مخکتنه",
+    "refresh": "مخکتنه تازه کړئ",
+    "loading": "مخکتنه راپورته کېږي…",
+    "unsupported": "د دې بڼې لپاره آنلاین مخکتنه نشته. د کتلو لپاره یې ښکته کړئ.",
+    "download": "ښکته کول",
+    "source": "سرچینه وګورئ",
+    "continue": "سمولو ته دوام ورکړئ"
+  }
+}

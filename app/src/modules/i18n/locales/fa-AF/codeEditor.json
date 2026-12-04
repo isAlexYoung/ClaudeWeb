@@ -1,0 +1,59 @@
+{
+  "toolbar": {
+    "changes": "تغییرات",
+    "previousChange": "تغییر قبلی",
+    "nextChange": "تغییر بعدی",
+    "hideDiff": "پنهان کردن برجسته‌سازی diff",
+    "showDiff": "نشان دادن برجسته‌سازی diff",
+    "settings": "تنظیمات ویرایشگر",
+    "collapse": "جمع کردن ویرایشگر",
+    "expand": "باز کردن ویرایشگر به عرض کامل"
+  },
+  "loading": "در حال بارگیری {{fileName}}...",
+  "header": {
+    "showingChanges": "نمایش تغییرات"
+  },
+  "actions": {
+    "copyPath": "کاپی مسیر فایل",
+    "pathCopied": "مسیر فایل کاپی شد",
+    "download": "دانلود فایل",
+    "save": "ذخیره",
+    "saving": "در حال ذخیره...",
+    "saved": "ذخیره شد!",
+    "exitFullscreen": "خروج از تمام‌صفحه",
+    "fullscreen": "تمام‌صفحه",
+    "close": "بستن",
+    "previewMarkdown": "پیش‌نمایش Markdown",
+    "editMarkdown": "ویرایش Markdown"
+  },
+  "footer": {
+    "lines": "خط‌ها:",
+    "characters": "حروف:",
+    "shortcuts": "برای ذخیره Ctrl+S • برای بستن Esc را فشار دهید"
+  },
+  "binaryFile": {
+    "title": "فایل باینری",
+    "message": "فایل «{{fileName}}» باینری است و در ویرایشگر متن نمایش داده نمی‌شود."
+  },
+  "filePreview": {
+    "loading": "در حال بارگیری پیش‌نمایش...",
+    "error": "نمایش این فایل ممکن نیست.",
+    "openInNewTab": "باز کردن در تب جدید"
+  },
+  "unsavedChanges": {
+    "confirmClose": "تغییرات ذخیره‌نشده دارید. این فایل بسته شود و تغییرات دور انداخته شوند؟",
+    "indicator": "تغییرات ذخیره‌نشده"
+  },
+  "generatedPreview": {
+    "missingProject": "این فایل پروژهٔ فضای کار ندارد.",
+    "error": "خواندن فایل ممکن نشد.",
+    "invalidPdf": "این فایل یک PDF معتبر نیست.",
+    "title": "پیش‌نمایش فایل",
+    "refresh": "تازه‌سازی پیش‌نمایش",
+    "loading": "در حال بارگیری پیش‌نمایش…",
+    "unsupported": "پیش‌نمایش آنلاین برای این فرمت در دسترس نیست. برای دیدن، آن را دانلود کنید.",
+    "download": "دانلود",
+    "source": "دیدن کد منبع",
+    "continue": "ادامهٔ ویرایش"
+  }
+}

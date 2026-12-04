@@ -96,7 +96,9 @@
     "createProjectDesktop": "사이드바의 폴더 아이콘을 클릭하여 새 프로젝트를 생성하세요",
     "newSession": "새 세션",
     "untitledSession": "제목 없는 세션",
-    "projectFiles": "프로젝트 파일"
+    "projectFiles": "프로젝트 파일",
+    "renameSessionHint": "{{title}} (더블클릭하여 이름 변경)",
+    "renameSessionLabel": "세션 제목"
   },
   "fileTree": {
     "loading": "파일 로딩 중...",
@@ -133,6 +135,42 @@
       "refresh": "새로 고침",
       "menuLabel": "파일 컨텍스트 메뉴",
       "loading": "로딩 중..."
+    },
+    "loadFailed": "파일을 불러올 수 없습니다",
+    "parentDirectory": "상위 폴더로 이동",
+    "folderLoadFailed": "\"{{folder}}\"을(를) 열 수 없습니다",
+    "backToProject": "프로젝트 폴더로 돌아가기",
+    "outsideProjectReadOnly": "프로젝트 외부: 여기서는 파일을 탐색하고 다운로드할 수 있습니다. 파일을 만들거나 변경하려면 프로젝트로 돌아가세요.",
+    "uploadFiles": "파일 업로드 (파일당 최대 {{size}})",
+    "uploadingFiles": "파일 업로드 중",
+    "uploadComplete": "업로드 완료",
+    "uploadFailed": "업로드 실패",
+    "uploadedCount": "파일 {{total}}개 중 {{uploaded}}개 업로드됨",
+    "dropToUpload": "업로드할 파일을 놓으세요",
+    "dropToUploadTo": "\"{{folder}}\"에 업로드할 파일을 놓으세요",
+    "uploadToFolder": "\"{{folder}}\"에 파일 업로드",
+    "validation": {
+      "emptyName": "파일 이름은 비워 둘 수 없습니다",
+      "invalidChars": "파일 이름에 잘못된 문자가 포함되어 있습니다",
+      "reserved": "예약된 파일 이름입니다",
+      "dotsOnly": "파일 이름은 점으로만 구성될 수 없습니다"
+    },
+    "errors": {
+      "alreadyExists": "이 폴더에 같은 이름의 파일 또는 폴더가 이미 있습니다",
+      "createFailed": "항목을 만들 수 없습니다. 폴더 권한을 확인하고 다시 시도하세요.",
+      "downloadFailed": "파일을 다운로드하거나 저장할 수 없습니다. 권한을 확인하고 다시 시도하세요."
+    },
+    "toast": {
+      "fileCreated": "파일이 생성되었습니다",
+      "folderCreated": "폴더가 생성되었습니다",
+      "fileDeleted": "파일이 삭제되었습니다",
+      "folderDeleted": "폴더가 삭제되었습니다",
+      "renamed": "이름이 변경되었습니다",
+      "pathCopied": "경로가 클립보드에 복사되었습니다",
+      "copyFailed": "경로를 복사하지 못했습니다",
+      "fileDownloaded": "파일이 저장되었습니다",
+      "folderDownloaded": "폴더가 ZIP으로 저장되었습니다",
+      "browserDownloadSettings": "이 브라우저에서는 저장 폴더를 선택할 수 없어 브라우저 다운로드 설정이 사용되었습니다. 브라우저 설정에서 다운로드할 때마다 저장 위치를 묻도록 설정하세요."
     }
   },
   "projectWizard": {
@@ -243,6 +281,735 @@
     "ariaLabels": {
       "closeSidebar": "사이드바 닫기",
       "resizeSidebar": "사이드바 크기 조절"
+    }
+  },
+  "usageDashboard": {
+    "title": "Code 사용량",
+    "greeting": "다음엔 무엇을 작업할까요?",
+    "greetingNamed": "{{name}}님, 다음엔 무엇을 작업할까요?",
+    "overview": "개요",
+    "models": "모델",
+    "quota": "한도",
+    "period": "기록 기간",
+    "rangeall": "전체 기간",
+    "range30": "30일",
+    "range7": "7일",
+    "sessions": "세션",
+    "messages": "모델 메시지",
+    "total": "전체 Token",
+    "activeDays": "활동 일수",
+    "peakHour": "가장 바쁜 시간대",
+    "topModel": "가장 많이 쓴 모델",
+    "activity": "일별 Token 활동",
+    "activityWindow": "활동 · 최근 최대 26주",
+    "less": "적음",
+    "more": "많음",
+    "dayUsage": "{{date}}: Token {{tokens}}개, 모델 메시지 {{count}}개",
+    "modelChart": "날짜 및 모델별 Token",
+    "modelBreakdown": "모델별 Token 내역",
+    "inputOutput": "입력 {{input}} · 출력 {{output}}",
+    "cacheCounts": "캐시: 읽기 {{read}} · 쓰기 {{write}}",
+    "tokenCounts": "입력 {{input}} · 출력 {{output}} · 캐시 Token {{cache}}",
+    "groupedDays": "각 막대는 최대 {{count}}일을 합산하며, 모델 비율에는 캐시 Token이 포함됩니다.",
+    "scope": "로컬 Code 기록 · {{timeZone}}. Chat 워크스페이스는 제외됩니다. 사용량이 있는 모델 메시지만 집계하며, 합계에는 캐시 읽기와 쓰기가 포함됩니다.",
+    "quotaNote": "실시간 계정 한도는 모든 기기에서 공유되며 선택한 기록 기간과 무관합니다.",
+    "loading": "사용량 기록 불러오는 중",
+    "loadingQuota": "계정 한도 불러오는 중…",
+    "error": "사용량 기록을 일시적으로 사용할 수 없습니다. 프로젝트를 선택하여 작업을 시작할 수는 있습니다.",
+    "empty": "이 기간에 기록된 Code 사용량이 없습니다. 프로젝트 대화를 시작하면 여기에 활동이 표시됩니다.",
+    "folders": "프로젝트 폴더",
+    "hideUsage": "프로젝트 폴더만 보기",
+    "showUsage": "사용량 표시",
+    "showMoreFolders_other": "폴더 {{count}}개 더 보기",
+    "showFewerFolders": "간단히 보기",
+    "filterFolders": "폴더 필터",
+    "noFolders": "일치하는 폴더 없음"
+  },
+  "commandPalette": {
+    "title": "명령 팔레트",
+    "pages": {
+      "actions": "작업",
+      "files": "파일",
+      "sessions": "세션",
+      "commits": "커밋",
+      "branches": "브랜치"
+    },
+    "backToAll": "전체로 돌아가기",
+    "backspaceHint": "Backspace로 뒤로 가기",
+    "searchPage": "{{page}} 검색…",
+    "searchAnything": "입력하여 무엇이든 검색…",
+    "noResults": "결과가 없습니다.",
+    "groupActions": "작업",
+    "groupNavigate": "이동",
+    "groupGit": "Git",
+    "groupSettings": "설정",
+    "groupSessions": "세션",
+    "groupFiles": "파일",
+    "groupCommits": "커밋",
+    "groupBranches": "브랜치",
+    "startNewChat": "새 채팅 시작",
+    "selectProjectFirst": "먼저 프로젝트를 선택하세요",
+    "openSettings": "설정 열기",
+    "toggleTheme": "테마 전환",
+    "navChat": "채팅으로 이동",
+    "navFiles": "파일로 이동",
+    "navShell": "Shell로 이동",
+    "navGit": "Git으로 이동",
+    "navTasks": "작업으로 이동",
+    "gitFetch": "Git: 페치",
+    "gitPull": "Git: 풀",
+    "gitPush": "Git: 푸시",
+    "settingsItem": "설정: {{label}}",
+    "browseAllSessions": "모든 세션 보기 ({{count}})",
+    "browseAllFiles": "모든 파일 보기 ({{count}})",
+    "browseAllCommits": "모든 커밋 보기 ({{count}})",
+    "browseAllBranches": "모든 브랜치 보기 ({{count}})",
+    "switchTo": "전환: {{name}}"
+  },
+  "folderBrowser": {
+    "title": "폴더 선택",
+    "hideHidden": "숨김 폴더 숨기기",
+    "showHidden": "숨김 폴더 표시",
+    "createNew": "새 폴더 만들기",
+    "newFolderPlaceholder": "새 폴더 이름",
+    "create": "생성",
+    "loadFailed": "폴더를 불러오지 못했습니다",
+    "createFailed": "폴더를 만들지 못했습니다",
+    "noSubfolders": "하위 폴더가 없습니다",
+    "select": "선택",
+    "pathLabel": "경로:",
+    "useThisFolder": "이 폴더 사용"
+  },
+  "misc": {
+    "errorTitle": "문제가 발생했습니다",
+    "errorDescription": "채팅 인터페이스를 불러오는 중 오류가 발생했습니다.",
+    "errorDetails": "오류 세부 정보",
+    "tryAgain": "다시 시도",
+    "projectFallback": "프로젝트",
+    "openMenu": "메뉴 열기",
+    "noProjectSelected": "선택된 프로젝트 없음",
+    "projectRequiredForShell": "Shell을 열려면 프로젝트가 필요합니다",
+    "completedBadge": "(완료)",
+    "close": "닫기",
+    "hideToken": "토큰 숨기기",
+    "showToken": "토큰 표시",
+    "unknownProvider": "알 수 없음",
+    "browseFolders": "폴더 찾아보기",
+    "closeLoginModal": "로그인 창 닫기",
+    "pluginLoadFailed": "플러그인을 불러오지 못했습니다: {{error}}"
+  },
+  "workflow": {
+    "title": "워크플로",
+    "status": {
+      "running": "실행 중",
+      "completed": "완료",
+      "failed": "실패",
+      "stopped": "결과 없음"
+    },
+    "stoppedHint": "이 워크플로가 결과를 보고하기 전에 실행이 종료되었습니다",
+    "phases": "단계",
+    "agents": "에이전트",
+    "agentsFinished_other": "에이전트 {{count}}개 중 {{finished}}개 완료",
+    "agentsFailed": "{{count}}개 실패",
+    "agentsProgress_other": "에이전트 {{finished}}/{{count}}",
+    "agentStatus": {
+      "queued": "대기 중",
+      "running": "실행 중",
+      "completed": "완료",
+      "failed": "실패",
+      "stopped": "결과 없음"
+    },
+    "agentTokens": "Token {{tokens}}개",
+    "agentToolCalls_other": "도구 호출 {{count}}회",
+    "agentTimelineLoading": "에이전트의 단계를 읽는 중…",
+    "agentTimelineEmpty": "아직 기록된 내용이 없습니다",
+    "agentTimelineUnavailable": "단계를 사용할 수 없음: {{reason}}",
+    "usage": "도구 사용 {{toolUses}}회 · {{elapsed}}",
+    "currentAgent": "현재: {{label}}",
+    "result": "결과",
+    "script": "스크립트",
+    "backgroundTasks": "백그라운드 작업",
+    "backgroundAgent": "에이전트",
+    "backgroundCommand": "명령어",
+    "stopTask": "중지",
+    "taskRowNotLoaded": "이 대화의 앞부분에서 시작됨. 클릭하여 불러오기",
+    "taskOfAgent": "이 세션의 에이전트가 시작함",
+    "showAllTasks": "모두 보기 ({{total}})",
+    "showFewerTasks": "간단히 보기",
+    "hideTasks": "백그라운드 작업 숨기기",
+    "showTasks": "백그라운드 작업 보기"
+  },
+  "cancel": "취소",
+  "workspace": {
+    "codeHome": {
+      "preparing": "기본 Code 폴더 준비 중…",
+      "unavailable": "기본 폴더를 준비할 수 없습니다. 다시 시도하거나 프로젝트를 선택하세요.",
+      "chooseFolder": "폴더 선택",
+      "defaultFolder": "기본 폴더"
+    },
+    "header": {
+      "newChat": "새 채팅",
+      "openNavigation": "사이드바 표시",
+      "terminal": "터미널",
+      "files": "파일",
+      "more": "추가 작업",
+      "tasks": "작업",
+      "context": "사이드바",
+      "copyConversation": "대화 복사",
+      "export": {
+        "html": "웹 페이지로 내보내기",
+        "markdown": "Markdown으로 내보내기",
+        "json": "JSON으로 내보내기"
+      },
+      "copied": "대화가 복사되었습니다",
+      "exported": "내보내기 파일이 다운로드되었습니다",
+      "actionFailed": "작업에 실패했습니다. 다시 시도하세요.",
+      "hideInspector": "오른쪽 패널 숨기기",
+      "showInspector": "오른쪽 패널 표시",
+      "browser": "브라우저",
+      "renameHint": "클릭하여 이름 변경",
+      "renameLabel": "대화 제목",
+      "desktop": "ClaudeDesktop 열기"
+    },
+    "inspector": {
+      "runningTasks": "실행 중인 작업",
+      "stopTask": "{{name}} 중지",
+      "terminal": "터미널",
+      "files": "파일",
+      "back": "컨텍스트 및 커넥터로 돌아가기",
+      "chooseProject": "먼저 프로젝트를 선택하세요.",
+      "context": "컨텍스트",
+      "contextWindow": "컨텍스트",
+      "noUsage": "아직 사용량 없음",
+      "inputTokens": "입력 Token",
+      "outputTokens": "출력 Token",
+      "connectors": "커넥터",
+      "chatMcpOff": "채팅에서는 MCP가 꺼져 있습니다",
+      "connectorsUnavailable": "커넥터 설정을 사용할 수 없습니다",
+      "noConnectors": "구성된 커넥터 없음",
+      "configured": "구성됨",
+      "connected": "연결됨",
+      "disconnected": "연결 끊김",
+      "connecting": "연결 중",
+      "idle": "시작되지 않음",
+      "detailsUnavailable": "실행 중인 Claude CLI가 보고하면 카테고리별 세부 정보가 표시됩니다.",
+      "resize": "오른쪽 사이드바 크기 조정",
+      "categories": {
+        "messages": "메시지",
+        "systemTools": "시스템 도구",
+        "mcpTools": "MCP 도구",
+        "systemPrompt": "시스템 프롬프트",
+        "skills": "Skills",
+        "memoryFiles": "메모리 파일",
+        "mcpInstructions": "MCP 서버 지침",
+        "buffer": "자동 압축 버퍼",
+        "free": "여유 공간",
+        "mcpDeferred": "MCP 도구 (지연 로드)",
+        "systemDeferred": "시스템 도구 (지연 로드)"
+      },
+      "terminalIn": "터미널 · {{name}}",
+      "closeTerminal": "터미널 닫기",
+      "browser": "브라우저",
+      "closeBrowser": "브라우저 닫기",
+      "changes": "변경 사항",
+      "noChanges": "변경 요약에서 파일을 클릭하면 여기에 변경 사항이 표시됩니다.",
+      "cron": {
+        "title": "예약됨",
+        "once": "한 번",
+        "wakeup": "깨우기",
+        "everyMinutes_other": "{{count}}분마다",
+        "everyHours_other": "{{count}}시간마다",
+        "hourlyAt": "매시 {{minute}}분",
+        "dailyAt": "매일 {{time}}",
+        "weekdaysAt": "평일 {{time}}",
+        "nextRun": "다음 실행 {{time}} ({{until}})",
+        "dormant": "일시 중지됨: 다음 메시지와 함께 재개됩니다",
+        "cancelling": "취소 중…",
+        "cancel": "{{name}} 취소",
+        "busy": "Claude가 응답 중입니다. 응답이 끝나면 다시 취소하세요.",
+        "cancelPrompt": "CronDelete로 예약된 작업 {{id}} ({{name}})을(를) 취소하세요. 다른 작업은 하지 마세요."
+      }
+    },
+    "home": {
+      "chooseProject": "프로젝트 선택",
+      "chooseProjectHint": "기존 프로젝트에서 계속하거나 새 워크스페이스를 만드세요.",
+      "createProject": "프로젝트 만들기",
+      "preparingChat": "채팅 워크스페이스 준비 중…",
+      "chatWorkspaceUnavailable": "채팅 워크스페이스를 준비할 수 없습니다.",
+      "retry": "재시도"
+    },
+    "quota": {
+      "loading": "할당량 읽는 중",
+      "unavailable": "할당량을 사용할 수 없음",
+      "ring": "{{window}}: {{percent}}%",
+      "ringStale": "{{window}}: {{percent}}% (마지막 측정값)",
+      "resetsAt": "{{time}}에 초기화",
+      "noData": "아직 구독 할당량 데이터가 없습니다",
+      "staleNote": "할당량 서비스에서 새로고침을 허용할 때까지 마지막 측정값을 표시합니다.",
+      "refresh": "새로고침",
+      "session": "5시간 한도",
+      "weekly": "주간 · 모든 모델",
+      "modelWeekly": "주간 · {{model}}",
+      "planTitle": "플랜 사용량 한도",
+      "seeAll": "모두 보기 →",
+      "resetsToday": "{{time}}에 초기화",
+      "resetsOn": "{{time}}에 초기화",
+      "refreshNote": "5분마다 업데이트됩니다. 사용량 서비스가 요청을 제한하면 다음 업데이트까지 더 오래(최대 1시간) 기다립니다."
+    },
+    "files": {
+      "continuePrompt": "`{{path}}` 편집을 계속해 주세요: "
+    },
+    "browser": {
+      "stages": {
+        "request": "요청 보내는 중",
+        "authenticated": "로그인됨, 그래픽 세션 준비 중",
+        "resources": "서버 리소스 확인 중",
+        "service": "그래픽 서비스 시작 중",
+        "environment": "그래픽 세션 준비 중",
+        "desktop": "데스크톱 구성 요소 시작 중",
+        "ime": "입력기 시작 중",
+        "windowManager": "창 관리자 시작 중",
+        "connecting": "화면에 연결 중",
+        "ready": "그래픽 세션 준비됨",
+        "appService": "브라우저 서비스 시작 중",
+        "appStarting": "브라우저 시작 중",
+        "appWindow": "브라우저 창 기다리는 중",
+        "appShown": "브라우저 시작됨, 화면에 연결 중",
+        "appIme": "입력기 기다리는 중",
+        "firstFrame": "첫 프레임 기다리는 중",
+        "connected": "연결됨, 첫 프레임 기다리는 중",
+        "waitingResources": "서버 리소스를 기다리는 중입니다. 사용하지 않는 앱을 닫고 다시 시도하세요",
+        "stopping": "그래픽 세션이 종료되는 중입니다. 잠시 후 다시 시도하세요"
+      },
+      "waiting": "{{stage}} ({{seconds}}초)",
+      "reconnecting": "연결이 끊어져 다시 연결 중… 브라우저가 아직 실행 중입니다 ({{seconds}}초)",
+      "ended": "브라우저 연결이 종료되었습니다. 다시 열거나 관리자에게 로그 확인을 요청하세요.",
+      "unavailable": "이 서버에서는 아직 브라우저 패널을 사용할 수 없습니다.",
+      "reopen": "다시 열기",
+      "clipboardInput": "원격 클립보드 입력",
+      "closeNotice": "닫기",
+      "copyText": "복사된 텍스트",
+      "copyImage": "복사된 이미지",
+      "refusals": {
+        "gui_capacity": "서버가 리소스가 허용하는 최대 개수의 그래픽 앱을 실행 중입니다. 데스크톱에서 앱 하나를 닫고 다시 시도하세요.",
+        "browser_running": "브라우저가 이미 다른 ClaudeWeb 탭이나 창에서 열려 있습니다.",
+        "resource_budget": "브라우저에 필요한 메모리 예산이 부족합니다. 다른 그래픽 앱을 닫고 다시 시도하세요.",
+        "resource_pressure": "현재 서버 메모리 사용량이 높습니다. 사용하지 않는 앱을 닫고 다시 시도하세요.",
+        "telemetry_unavailable": "리소스 상태를 확인할 수 없습니다. 잠시 후 다시 시도하세요."
+      },
+      "failures": {
+        "lease_start_timeout": "그래픽 서비스 시작이 너무 오래 걸립니다. 잠시 후 다시 시도하세요.",
+        "display_start_timeout": "디스플레이 시작이 너무 오래 걸립니다. 잠시 후 다시 시도하세요.",
+        "application_start_timeout": "브라우저가 제시간에 창을 표시하지 않았습니다. 잠시 후 다시 시도하세요.",
+        "display_exited": "디스플레이 서비스가 시작 중에 종료되었습니다. 관리자에게 서비스 로그 확인을 요청하세요.",
+        "application_exited": "브라우저 프로세스가 종료되었습니다. 관리자에게 로그 확인을 요청하세요.",
+        "browser_closed": "브라우저가 닫혔습니다. 다시 여세요. 이 문제가 계속되면 관리자에게 메모리와 로그 확인을 요청하세요.",
+        "display_closed": "디스플레이 연결이 종료되었습니다. 브라우저를 다시 여세요.",
+        "lease_closed": "그래픽 세션이 종료되었습니다. 브라우저를 다시 여세요.",
+        "disconnected_timeout": "연결이 너무 오래 끊겨 브라우저가 닫혔습니다. 다시 여세요.",
+        "authentication_revoked": "로그인이 만료되었습니다. 다시 로그인하세요.",
+        "browser_moved": "브라우저가 데스크톱에서 열렸습니다. 여기서 계속하려면 다시 여세요 (데스크톱의 브라우저 창은 연결이 끊어집니다).",
+        "websocket_attach_timeout": "연결 시간이 초과되었습니다. 네트워크를 확인하고 다시 여세요.",
+        "upgrade_aborted": "여는 중에 연결이 중단되었습니다. 네트워크를 확인하고 다시 여세요.",
+        "initialization_failed": "그래픽 세션을 시작할 수 없습니다. 관리자에게 그래픽 서비스 로그 확인을 요청하세요."
+      },
+      "clip": {
+        "EMPTY": "원격 클립보드가 비어 있거나 붙여넣을 텍스트가 없습니다.",
+        "NON_TEXT": "원격 클립보드 내용이 일반 텍스트나 PNG 이미지가 아니어서 복사되지 않았습니다.",
+        "TOO_LARGE": "텍스트가 16 KiB 한도를 초과하여 거부되었습니다 (잘리지 않음).",
+        "INVALID_UTF8": "텍스트 인코딩이 올바르지 않아 거부되었습니다.",
+        "CONTROL_CHARACTERS": "텍스트에 지원되지 않는 제어 문자가 포함되어 거부되었습니다.",
+        "BUSY": "이전 클립보드 작업이 아직 끝나지 않았습니다. 잠시 후 다시 시도하세요.",
+        "RATE_LIMITED": "클립보드 작업이 너무 많습니다. 잠시 후 다시 시도하세요.",
+        "GUI_INACTIVE": "브라우저 세션이 종료되었거나 더 이상 현재 세션이 아닙니다.",
+        "UNAUTHORIZED": "로그인이 만료되었습니다. 다시 로그인하세요.",
+        "TIMEOUT": "원격 클립보드 시간이 초과되었습니다. 다시 시도하세요.",
+        "UNAVAILABLE": "지금은 원격 클립보드를 사용할 수 없습니다.",
+        "INVALID_REQUEST": "잘못된 요청입니다.",
+        "LOCAL_DENIED": "이 브라우저에서 컴퓨터로 복사하는 것을 허용하지 않았습니다. 텍스트 상자가 나타나면 그 안에서 Ctrl+C를 누르거나, HTTPS를 사용하고 클립보드 접근을 허용하세요.",
+        "LOCAL_IMAGE_DENIED": "이 브라우저에서 이미지 복사를 허용하지 않았습니다. 이미지를 마우스 오른쪽 버튼으로 클릭하여 복사하거나, HTTPS를 사용하고 클립보드 접근을 허용하세요.",
+        "NON_IMAGE": "클립보드에 이미지가 없습니다.",
+        "UNSUPPORTED_FORMAT": "정적 PNG 이미지만 지원됩니다. 다른 형식, 애니메이션 PNG 및 파일은 지원되지 않습니다.",
+        "INVALID_IMAGE": "이미지 데이터가 올바르지 않거나 손상되어 거부되었습니다.",
+        "IMAGE_EMPTY": "클립보드가 비어 있습니다.",
+        "IMAGE_TOO_LARGE": "이미지가 한도(PNG 최대 1000 KiB, 한 변 최대 4096픽셀, 전체 최대 3840×2160)를 초과하여 거부되었습니다.",
+        "IMAGE_RATE_LIMITED": "이미지 작업이 너무 많습니다. 잠시 후 다시 시도하세요 (분당 최대 6회).",
+        "FILES_UNSUPPORTED": "여기에는 파일을 붙여넣을 수 없습니다. 텍스트와 PNG 이미지 한 장만 지원됩니다. 파일은 데스크톱 파일 관리자를 사용하세요.",
+        "PASTE_TIMEOUT": "아무것도 붙여넣지 않았습니다. 먼저 브라우저 화면을 클릭한 다음 Ctrl+V를 누르거나, 오른쪽 아래의 텍스트 붙여넣기를 사용하세요."
+      },
+      "pasteButton": "텍스트 붙여넣기",
+      "pasteTitle": "아래에 텍스트를 붙여넣은 다음 내장 브라우저로 보내세요. 주소 표시줄 등 브라우저에서 입력 중인 위치에 입력됩니다.",
+      "pastePlaceholder": "여기서 Ctrl+V를 누르거나, 마우스 오른쪽 버튼 클릭 또는 길게 눌러 붙여넣기",
+      "pasteSend": "브라우저로 보내기",
+      "pasteCancel": "취소",
+      "pasted": "내장 브라우저에 붙여넣었습니다 ({{count}}자)",
+      "pastedImage": "내장 브라우저에 이미지를 붙여넣었습니다"
+    },
+    "desktop": {
+      "stages": {
+        "request": "요청 보내는 중",
+        "authenticated": "로그인됨, 그래픽 세션 준비 중",
+        "resources": "서버 리소스 확인 중",
+        "service": "그래픽 서비스 시작 중",
+        "environment": "그래픽 세션 준비 중",
+        "desktop": "데스크톱 구성 요소 시작 중",
+        "ime": "입력기 시작 중",
+        "windowManager": "창 관리자 시작 중",
+        "connecting": "화면에 연결 중",
+        "ready": "그래픽 세션 준비됨",
+        "appService": "ClaudeDesktop 서비스 시작 중",
+        "appStarting": "ClaudeDesktop 시작 중",
+        "appWindow": "ClaudeDesktop 창 기다리는 중",
+        "appShown": "브라우저 시작됨, 화면에 연결 중",
+        "appIme": "입력기 기다리는 중",
+        "firstFrame": "첫 프레임 기다리는 중",
+        "connected": "연결됨, 첫 프레임 기다리는 중",
+        "waitingResources": "서버 리소스를 기다리는 중입니다. 사용하지 않는 앱을 닫고 다시 시도하세요",
+        "stopping": "그래픽 세션이 종료되는 중입니다. 잠시 후 다시 시도하세요"
+      },
+      "waiting": "{{stage}} ({{seconds}}초)",
+      "reconnecting": "연결이 끊어져 다시 연결 중… ClaudeDesktop이 아직 실행 중입니다 ({{seconds}}초)",
+      "ended": "ClaudeDesktop 연결이 종료되었습니다. 다시 열거나 관리자에게 로그 확인을 요청하세요.",
+      "unavailable": "ClaudeDesktop 또는 디스플레이 종속 항목이 없습니다. 서버에서 sudo claudeweb download-claudedesktop을 실행하세요.",
+      "reopen": "다시 열기",
+      "clipboardInput": "원격 클립보드 입력",
+      "closeNotice": "닫기",
+      "copyText": "복사된 텍스트",
+      "copyImage": "복사된 이미지",
+      "refusals": {
+        "gui_capacity": "서버가 리소스가 허용하는 최대 개수의 그래픽 앱을 실행 중입니다. 데스크톱에서 앱 하나를 닫고 다시 시도하세요.",
+        "browser_running": "ClaudeDesktop이 이미 다른 ClaudeWeb 탭이나 창에서 열려 있습니다.",
+        "resource_budget": "ClaudeDesktop에 필요한 메모리 예산이 부족합니다. 다른 그래픽 앱을 닫고 다시 시도하세요.",
+        "resource_pressure": "현재 서버 메모리 사용량이 높습니다. 사용하지 않는 앱을 닫고 다시 시도하세요.",
+        "telemetry_unavailable": "리소스 상태를 확인할 수 없습니다. 잠시 후 다시 시도하세요."
+      },
+      "failures": {
+        "lease_start_timeout": "그래픽 서비스 시작이 너무 오래 걸립니다. 잠시 후 다시 시도하세요.",
+        "display_start_timeout": "디스플레이 시작이 너무 오래 걸립니다. 잠시 후 다시 시도하세요.",
+        "application_start_timeout": "ClaudeDesktop이 제시간에 창을 표시하지 않았습니다. 잠시 후 다시 시도하세요.",
+        "display_exited": "디스플레이 서비스가 시작 중에 종료되었습니다. 관리자에게 서비스 로그 확인을 요청하세요.",
+        "application_exited": "ClaudeDesktop 프로세스가 종료되었습니다. 관리자에게 로그 확인을 요청하세요.",
+        "browser_closed": "ClaudeDesktop이 닫혔습니다. 다시 여세요. 이 문제가 계속되면 관리자에게 메모리와 로그 확인을 요청하세요.",
+        "display_closed": "디스플레이 연결이 종료되었습니다. ClaudeDesktop을 다시 여세요.",
+        "lease_closed": "그래픽 세션이 종료되었습니다. ClaudeDesktop을 다시 여세요.",
+        "disconnected_timeout": "연결이 너무 오래 끊겨 ClaudeDesktop이 닫혔습니다. 다시 여세요.",
+        "authentication_revoked": "로그인이 만료되었습니다. 다시 로그인하세요.",
+        "browser_moved": "ClaudeDesktop이 데스크톱에서 열렸습니다. 여기서 계속하려면 다시 여세요 (데스크톱의 ClaudeDesktop 창은 연결이 끊어집니다).",
+        "websocket_attach_timeout": "연결 시간이 초과되었습니다. 네트워크를 확인하고 다시 여세요.",
+        "upgrade_aborted": "여는 중에 연결이 중단되었습니다. 네트워크를 확인하고 다시 여세요.",
+        "initialization_failed": "그래픽 세션을 시작할 수 없습니다. 관리자에게 그래픽 서비스 로그 확인을 요청하세요."
+      },
+      "clip": {
+        "EMPTY": "원격 클립보드가 비어 있거나 붙여넣을 텍스트가 없습니다.",
+        "NON_TEXT": "원격 클립보드 내용이 일반 텍스트나 PNG 이미지가 아니어서 복사되지 않았습니다.",
+        "TOO_LARGE": "텍스트가 16 KiB 한도를 초과하여 거부되었습니다 (잘리지 않음).",
+        "INVALID_UTF8": "텍스트 인코딩이 올바르지 않아 거부되었습니다.",
+        "CONTROL_CHARACTERS": "텍스트에 지원되지 않는 제어 문자가 포함되어 거부되었습니다.",
+        "BUSY": "이전 클립보드 작업이 아직 끝나지 않았습니다. 잠시 후 다시 시도하세요.",
+        "RATE_LIMITED": "클립보드 작업이 너무 많습니다. 잠시 후 다시 시도하세요.",
+        "GUI_INACTIVE": "브라우저 세션이 종료되었거나 더 이상 현재 세션이 아닙니다.",
+        "UNAUTHORIZED": "로그인이 만료되었습니다. 다시 로그인하세요.",
+        "TIMEOUT": "원격 클립보드 시간이 초과되었습니다. 다시 시도하세요.",
+        "UNAVAILABLE": "지금은 원격 클립보드를 사용할 수 없습니다.",
+        "INVALID_REQUEST": "잘못된 요청입니다.",
+        "LOCAL_DENIED": "이 브라우저에서 컴퓨터로 복사하는 것을 허용하지 않았습니다. 텍스트 상자가 나타나면 그 안에서 Ctrl+C를 누르거나, HTTPS를 사용하고 클립보드 접근을 허용하세요.",
+        "LOCAL_IMAGE_DENIED": "이 브라우저에서 이미지 복사를 허용하지 않았습니다. 이미지를 마우스 오른쪽 버튼으로 클릭하여 복사하거나, HTTPS를 사용하고 클립보드 접근을 허용하세요.",
+        "NON_IMAGE": "클립보드에 이미지가 없습니다.",
+        "UNSUPPORTED_FORMAT": "정적 PNG 이미지만 지원됩니다. 다른 형식, 애니메이션 PNG 및 파일은 지원되지 않습니다.",
+        "INVALID_IMAGE": "이미지 데이터가 올바르지 않거나 손상되어 거부되었습니다.",
+        "IMAGE_EMPTY": "클립보드가 비어 있습니다.",
+        "IMAGE_TOO_LARGE": "이미지가 한도(PNG 최대 1000 KiB, 한 변 최대 4096픽셀, 전체 최대 3840×2160)를 초과하여 거부되었습니다.",
+        "IMAGE_RATE_LIMITED": "이미지 작업이 너무 많습니다. 잠시 후 다시 시도하세요 (분당 최대 6회).",
+        "FILES_UNSUPPORTED": "여기에는 파일을 붙여넣을 수 없습니다. 텍스트와 PNG 이미지 한 장만 지원됩니다. 파일은 데스크톱 파일 관리자를 사용하세요.",
+        "PASTE_TIMEOUT": "아무것도 붙여넣지 않았습니다. 먼저 브라우저 화면을 클릭한 다음 Ctrl+V를 누르거나, 오른쪽 아래의 텍스트 붙여넣기를 사용하세요."
+      },
+      "title": "ClaudeDesktop",
+      "maximize": "전체 화면",
+      "restore": "전체 화면 종료",
+      "minimize": "최소화",
+      "close": "ClaudeDesktop 닫기",
+      "pasteButton": "텍스트 붙여넣기",
+      "pasteTitle": "아래에 텍스트를 붙여넣은 다음 내장 브라우저로 보내세요. 주소 표시줄 등 브라우저에서 입력 중인 위치에 입력됩니다.",
+      "pastePlaceholder": "여기서 Ctrl+V를 누르거나, 마우스 오른쪽 버튼 클릭 또는 길게 눌러 붙여넣기",
+      "pasteSend": "브라우저로 보내기",
+      "pasteCancel": "취소",
+      "pasted": "내장 브라우저에 붙여넣었습니다 ({{count}}자)",
+      "pastedImage": "내장 브라우저에 이미지를 붙여넣었습니다"
+    }
+  },
+  "projectMemory": {
+    "title": "메모리",
+    "write": "프로젝트 메모리에 저장",
+    "edit": "메모리 편집",
+    "delete": "메모리 삭제",
+    "content": "메모리 내용",
+    "project": "프로젝트: {{name}}",
+    "close": "메모리 편집기 닫기",
+    "activation": "이 프로젝트의 이후 대화에서 사용할 수 있습니다. 이미 생성 중인 응답은 바뀌지 않습니다.",
+    "scope": "이 프로젝트의 모든 대화에서 공유됩니다. ClaudeWeb을 통해 저장된 항목만 표시됩니다.",
+    "saved": "프로젝트 메모리에 저장되었습니다",
+    "deleted": "프로젝트 메모리가 삭제되었습니다",
+    "cancel": "취소",
+    "save": "메모리 저장",
+    "saving": "저장 중…",
+    "loading": "프로젝트 메모리 불러오는 중…",
+    "empty": "프로젝트 메모리가 없습니다. 메시지 텍스트를 선택한 다음 '프로젝트 메모리에 저장'을 선택하세요.",
+    "chooseProject": "프로젝트 메모리를 저장하거나 보려면 Code 프로젝트를 여세요.",
+    "original": "원본 인용문",
+    "jump": "원본 메시지로 이동",
+    "reload": "다시 불러오기",
+    "openFile": "CLAUDE.md 열기",
+    "confirmDelete": "이 프로젝트 메모리를 삭제하시겠습니까?",
+    "currentFileText": "현재 파일 내용 (작성 중인 초안은 위에 유지됩니다)",
+    "entryRemoved": "이 메모리는 삭제되었습니다.",
+    "errors": {
+      "default": "작업에 실패했습니다. 초안은 유지되었으니 다시 시도하세요.",
+      "MEMORY_VERSION_CONFLICT": "다른 기기나 편집기에서 파일을 변경했습니다. 저장하기 전에 다시 불러와 확인하세요.",
+      "MEMORY_BUSY": "다른 기기에서 프로젝트 메모리를 저장하는 중입니다. 잠시 후 다시 불러오세요.",
+      "MEMORY_FORMAT_CONFLICT": "CLAUDE.md의 관리 섹션이 수동으로 편집되었습니다. 저장하기 전에 파일을 열어 확인하세요.",
+      "MEMORY_INDEX_CONFLICT": "메모리 출처를 읽을 수 없습니다. .claude/claudeweb-memory-sources.json을 확인하세요.",
+      "MEMORY_UNSAFE_PATH": "메모리 파일 또는 .claude 디렉토리가 심볼릭 링크이거나 예상치 못한 파일 형식입니다.",
+      "MEMORY_FILE_TOO_LARGE": "메모리 파일이 너무 큽니다. 먼저 검토하여 줄이세요.",
+      "INVALID_MEMORY_TEXT": "ClaudeWeb 내부 메모리 표식 없이 1–20000자로 입력하세요.",
+      "MEMORY_NOT_FOUND": "이 메모리는 삭제되었습니다. 목록을 다시 불러오세요.",
+      "MEMORY_DUPLICATE": "동일한 프로젝트 메모리가 이미 있습니다.",
+      "MEMORY_LIMIT_REACHED": "이 프로젝트는 메모리 200개 한도에 도달했습니다. 먼저 기존 항목을 검토하세요.",
+      "MEMORY_PROJECT_NOT_FOUND": "프로젝트를 찾을 수 없습니다. 다시 선택하세요."
+    }
+  },
+  "sideChat": {
+    "quoteOriginMissing": "원본 텍스트가 변경 또는 삭제되었거나 위치를 찾을 수 없습니다. 인용된 텍스트는 계속 사용할 수 있습니다.",
+    "title": "사이드 채팅",
+    "quote": "인용",
+    "quotes": "인용된 발췌문",
+    "quoteNumber": "인용 {{number}}",
+    "ordinals": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "removeQuote": "인용 제거",
+    "fromThinking": "표시된 생각에서 (선택 스냅샷)",
+    "fromAssistant": "이전 어시스턴트 응답에서",
+    "fromUser": "사용자 메시지에서",
+    "loading": "사이드 채팅 불러오는 중…",
+    "loadFailed": "사이드 채팅을 불러올 수 없습니다.",
+    "retry": "재시도",
+    "empty": "아직 사이드 채팅이 없습니다. 메시지 텍스트를 선택하여 시작하세요.",
+    "jump": "이 위치로 이동",
+    "more": "추가 작업",
+    "expand": "사이드 채팅 펼치기",
+    "copyQuote": "원본 발췌문 복사",
+    "export": "채팅 내보내기",
+    "questions": "내 사이드 채팅 메시지",
+    "user": "사용자",
+    "delete": "사이드 채팅 삭제",
+    "confirmDelete": "이 사이드 채팅을 삭제하시겠습니까?",
+    "deleteDescription": "사이드 대화를 삭제하고 실행 중인 응답을 중지합니다. 기본 채팅은 유지됩니다.",
+    "yes": "예",
+    "no": "아니요",
+    "minimize": "최소화",
+    "resize": "사이드 채팅 크기 조정",
+    "input": "선택한 텍스트에 대해 질문하세요…",
+    "send": "보내기",
+    "stop": "생성 중지",
+    "generating": "생각 중…",
+    "startHint": "기본 대화와 별도로 여기에서 선택한 내용을 논의하세요.",
+    "selectionActions": "선택한 텍스트 작업",
+    "originMissing": "원본이 편집, 삭제 또는 접혀서 위치를 찾을 수 없습니다. 사이드 채팅은 유지됩니다.",
+    "createFailed": "사이드 채팅을 만들 수 없습니다. 다시 시도하세요.",
+    "saveFailed": "사이드 채팅을 저장할 수 없습니다. 다시 시도하세요.",
+    "sendFailed": "메시지를 보낼 수 없습니다. 다시 시도하세요.",
+    "deleteFailed": "삭제할 수 없습니다. 다시 시도하세요.",
+    "restarted": "서버가 다시 시작되어 이전 응답이 중지되었습니다. 다른 질문을 할 수 있습니다.",
+    "unsupported": "사이드 채팅은 현재 Claude 모델을 지원합니다.",
+    "actionFailed": "작업에 실패했습니다. 다시 시도하세요."
+  },
+  "sudo": {
+    "title": "Claude가 관리자 권한으로 명령어를 실행하려고 합니다",
+    "where": "위치: {{cwd}} · {{seconds}}초 대기",
+    "passwordPlaceholder": "sudo 비밀번호",
+    "passwordRequired": "허용하려면 sudo 비밀번호를 입력하세요.",
+    "allow": "허용",
+    "deny": "거부",
+    "gone": "이 요청은 더 이상 대기 중이 아닙니다.",
+    "failed": "응답이 ClaudeWeb에 전달되지 않았습니다. 다시 시도하세요.",
+    "note": "비밀번호는 이 명령어에 대해서만 sudo로 전달됩니다. Claude에게 표시되거나 저장되지 않습니다. root 권한으로 `claudeweb sudo-password`를 실행하면 확인할 수 있습니다."
+  },
+  "clawd": {
+    "bubbleHint": "클릭하여 메시지 상자에 넣기",
+    "greetings": {
+      "newYear": {
+        "text": "새해 복 많이 받으세요! 올해 목표를 몇 가지 세워 볼까요?",
+        "prompt": "올해의 목표 몇 가지를 세우고, 각각을 바로 시작할 수 있는 작은 단계로 나누는 것을 도와줘."
+      },
+      "valentine": {
+        "text": "해피 밸런타인데이! 작은 서프라이즈를 함께 계획해 볼까요?",
+        "prompt": "저예산이지만 정성 어린 밸런타인데이 서프라이즈 아이디어를 몇 가지 알려줘."
+      },
+      "aprilFools": {
+        "text": "즐거운 만우절! 악의 없는 장난을 생각해 볼까요?",
+        "prompt": "친구나 동료에게 할 수 있는 악의 없는 만우절 장난을 몇 가지 추천해줘."
+      },
+      "easter": {
+        "text": "해피 이스터! 달걀 찾으러 가요.",
+        "prompt": "부활절 달걀이 어디서 유래했는지 알려주고, 달걀 찾기 아이디어도 몇 가지 알려줘."
+      },
+      "mothersDay": {
+        "text": "어머니께 감사한 날이에요! 어머니께 드릴 글을 함께 써 볼까요?",
+        "prompt": "어머니께 드릴 감사 메시지를 써줘. 진심이 담기되 너무 오글거리지 않게."
+      },
+      "fathersDay": {
+        "text": "아버지께 감사한 날이에요! 아버지께 드릴 글을 함께 써 볼까요?",
+        "prompt": "아버지께 드릴 감사 메시지를 써줘. 진심이 담기되 너무 오글거리지 않게."
+      },
+      "halloween": {
+        "text": "해피 핼러윈! 트릭 오어 트릿! 코스튬 아이디어가 필요하세요?",
+        "prompt": "쉽게 준비할 수 있는 창의적인 핼러윈 코스튬 아이디어를 몇 가지 알려줘."
+      },
+      "thanksgiving": {
+        "text": "해피 땡스기빙! 고마운 사람이 있나요?",
+        "prompt": "늘 나를 도와준 사람에게 보낼 추수감사절 감사 편지를 써줘."
+      },
+      "christmasEve": {
+        "text": "메리 크리스마스 이브! 선물은 준비하셨나요?",
+        "prompt": "크리스마스 선물 아이디어를 예산별로 묶어서 알려줘."
+      },
+      "christmas": {
+        "text": "메리 크리스마스! 선물을 열어 봐요!",
+        "prompt": "친구와 동료에게 보낼 크리스마스 인사말을 몇 가지 써줘."
+      },
+      "newYearsEve": {
+        "text": "올해의 마지막 날이에요! 함께 한 해를 돌아볼까요?",
+        "prompt": "올해를 돌아보는 걸 도와줘. 하이라이트, 아쉬운 점, 내년 계획으로 연말 회고의 틀을 잡아줘."
+      },
+      "laborDay": {
+        "text": "근로자의 날이에요! 오늘은 푹 쉬세요.",
+        "prompt": "너무 빡빡하지 않은 여유로운 휴일 계획을 짜줘."
+      },
+      "childrensDay": {
+        "text": "어린이날이에요! 오늘은 다시 아이가 되어 봐요.",
+        "prompt": "따뜻하고 재미있는 동화를 하나 들려줘."
+      },
+      "nationalDay": {
+        "text": "즐거운 국경절! 이번 연휴에는 어디로 가세요?",
+        "prompt": "국경절 연휴 여행 계획을 세워줘. 가능하면 인파를 피해서."
+      },
+      "programmersDay": {
+        "text": "1024 프로그래머의 날 축하해요! 오늘은 버그 없는 하루 되세요.",
+        "prompt": "프로그래머만 알아들을 수 있는 농담을 몇 개 해줘."
+      },
+      "chuxi": {
+        "text": "설 전날이에요! 함께 새해를 맞이해요.",
+        "prompt": "가족과 친구에게 보낼 새해 덕담을 각기 다른 스타일로 몇 가지 써줘."
+      },
+      "springFestival": {
+        "text": "새해 복 많이 받으세요! 세뱃돈은요?",
+        "prompt": "설 인사말을 몇 가지 써줘. 격식 있는 것과 재치 있는 것을 섞어서."
+      },
+      "lantern": {
+        "text": "즐거운 정월 대보름! 등불 수수께끼를 풀어 봐요.",
+        "prompt": "풀어 볼 등불 수수께끼를 몇 개 내줘. 답은 아직 알려주지 마."
+      },
+      "dragonBoat": {
+        "text": "즐거운 단오! 쭝쯔는 단맛파인가요, 짠맛파인가요?",
+        "prompt": "단오절의 유래와 지역별로 어떻게 기념하는지 알려줘."
+      },
+      "qixi": {
+        "text": "즐거운 칠석! 자신을 사랑하는 것도 잊지 마세요.",
+        "prompt": "너무 느끼하지 않은 다정한 칠석 연애편지를 써줘."
+      },
+      "midAutumn": {
+        "text": "즐거운 한가위! 오늘 밤엔 보름달이 뜨겠네요.",
+        "prompt": "가족과 친구에게 보낼 추석 인사말을 몇 가지 써줘."
+      },
+      "chongyang": {
+        "text": "중양절이에요. 어르신께 안부 전화 한 통 드려요.",
+        "prompt": "중양절에 집안 어르신을 위해 할 수 있는 일을 몇 가지 추천해줘."
+      },
+      "laba": {
+        "text": "즐거운 납팔절! 따뜻한 납팔죽 한 그릇 드세요.",
+        "prompt": "집에 있을 법한 재료로 납팔죽을 만드는 방법을 알려줘."
+      },
+      "chatMorning": {
+        "text": "좋은 아침이에요! 오늘은 무엇부터 할까요? 계획을 세워 볼까요?",
+        "prompt": "오늘 할 일을 우선순위에 따라 계획으로 정리해줘."
+      },
+      "chatAfternoon": {
+        "text": "좋은 오후예요! 차 한 잔 하세요. 고민해 보고 싶은 게 있나요?",
+        "prompt": "생각을 정리해 보고 싶은 게 있어: "
+      },
+      "chatEvening": {
+        "text": "좋은 저녁이에요! 오늘 하루를 돌아볼까요?",
+        "prompt": "오늘 하루를 돌아보는 걸 도와줘. 한 일, 배운 것, 내일 하고 싶은 것."
+      },
+      "chatNight": {
+        "text": "늦었네요. 아직 안 주무세요? 무슨 생각을 하고 있는지 들려주세요.",
+        "prompt": "아직 잘 생각이 없어. 이야기해 보자: "
+      },
+      "chatIdea": {
+        "text": "아이디어가 있나요? 들려주세요.",
+        "prompt": "아이디어가 하나 있어. 실현 가능한지 봐줘: "
+      },
+      "chatLearn": {
+        "text": "새로운 걸 배워 보고 싶나요? 제가 설명해 드릴게요.",
+        "prompt": "이걸 쉬운 말로 설명해줘: "
+      },
+      "chatWrite": {
+        "text": "함께 글을 써 볼까요?",
+        "prompt": "이 주제로 글 쓰는 걸 도와줘: "
+      },
+      "chatHello": {
+        "text": "안녕하세요! 오늘은 무슨 이야기를 할까요?",
+        "prompt": "이야기해 보자: "
+      },
+      "codeMorning": {
+        "text": "좋은 아침이에요! 오늘은 어떤 기능을 다뤄 볼까요?",
+        "prompt": "오늘의 기능 작업을 계획해 보자. 먼저 프로젝트가 어떤 상태인지 확인해줘."
+      },
+      "codeAfternoon": {
+        "text": "좋은 오후예요! 함께 코드를 작성해 볼까요?",
+        "prompt": "새 기능을 만들고 싶어: "
+      },
+      "codeEvening": {
+        "text": "좋은 저녁이에요! 오늘 할 일이 얼마나 남았나요?",
+        "prompt": "이 프로젝트에서 아직 끝나지 않은 일을 우선순위 순으로 나열해줘."
+      },
+      "codeNight": {
+        "text": "이렇게 늦게까지 코딩 중이세요? 이것만 마무리하고 쉬어요.",
+        "prompt": "마무리를 도와줘. 오늘의 변경 사항을 요약하고 남은 일을 나열해줘."
+      },
+      "codeBug": {
+        "text": "잡아야 할 버그가 있나요? 함께 찾아봐요.",
+        "prompt": "이 버그를 추적하는 걸 도와줘: "
+      },
+      "codeReview": {
+        "text": "함께 코드 리뷰를 해 볼까요?",
+        "prompt": "이 프로젝트의 최근 변경 사항을 리뷰하고 문제점과 개선점을 짚어줘."
+      },
+      "codeTests": {
+        "text": "테스트가 모두 통과했나요? 몇 개 더 추가해 볼까요?",
+        "prompt": "이 프로젝트에 빠진 테스트를 확인하고 가장 중요한 것부터 추가해줘."
+      },
+      "codeRefactor": {
+        "text": "거슬리는 코드가 있나요? 깔끔하게 정리해 봐요.",
+        "prompt": "이 프로젝트에서 리팩터링할 가치가 가장 큰 부분을 찾고 어떻게 바꿀지 설명해줘."
+      },
+      "codeExplore": {
+        "text": "이 프로젝트가 처음이세요? 제가 안내해 드릴게요.",
+        "prompt": "이 프로젝트의 구조와 주요 모듈을 설명해줘."
+      },
+      "codeHello": {
+        "text": "Hello, world! 오늘은 무엇을 만들어 볼까요?",
+        "prompt": "새 기능을 만들고 싶어: "
+      }
     }
   }
 }

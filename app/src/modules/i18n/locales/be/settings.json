@@ -1,0 +1,1180 @@
+{
+  "title": "Налады",
+  "tabs": {
+    "account": "Уліковы запіс",
+    "permissions": "Дазволы",
+    "mcpServers": "Серверы MCP",
+    "skills": "Skills",
+    "appearance": "Выгляд"
+  },
+  "account": {
+    "title": "Уліковы запіс",
+    "language": "Мова",
+    "languageLabel": "Мова інтэрфейсу",
+    "languageDescription": "Выберыце мову інтэрфейсу",
+    "username": "Імя карыстальніка",
+    "email": "Email",
+    "profile": "Профіль",
+    "changePassword": "Змяніць пароль"
+  },
+  "mcp": {
+    "title": "Серверы MCP",
+    "addServer": "Дадаць сервер",
+    "editServer": "Рэдагаваць сервер",
+    "deleteServer": "Выдаліць сервер",
+    "serverName": "Назва сервера",
+    "serverType": "Тып сервера",
+    "config": "Канфігурацыя",
+    "testConnection": "Праверыць падключэнне",
+    "status": "Стан",
+    "connected": "Падключана",
+    "disconnected": "Адключана",
+    "scope": {
+      "label": "Вобласць",
+      "user": "Карыстальнік",
+      "project": "Праект"
+    }
+  },
+  "appearance": {
+    "title": "Выгляд",
+    "theme": "Тэма",
+    "codeEditor": "Рэдактар кода",
+    "editorTheme": "Тэма рэдактара",
+    "wordWrap": "Перанос радкоў",
+    "showMinimap": "Паказваць мінікарту",
+    "lineNumbers": "Нумары радкоў",
+    "fontSize": "Памер шрыфту"
+  },
+  "actions": {
+    "saveChanges": "Захаваць змены",
+    "resetToDefaults": "Скінуць да прадвызначаных",
+    "cancelChanges": "Скасаваць змены"
+  },
+  "quickSettings": {
+    "title": "Хуткія налады",
+    "sections": {
+      "appearance": "Выгляд",
+      "toolDisplay": "Адлюстраванне інструментаў",
+      "inputSettings": "Налады ўводу"
+    },
+    "darkMode": "Цёмны рэжым",
+    "showRawParameters": "Паказваць сырыя параметры",
+    "showThinking": "Паказваць разважанні",
+    "sendByCtrlEnter": "Адпраўляць праз Ctrl+Enter",
+    "sendByCtrlEnterDescription": "Калі ўключана, паведамленне адпраўляецца па Ctrl+Enter, а не па Enter. Карысна для тых, хто карыстаецца IME, каб пазбегнуць выпадковай адпраўкі.",
+    "dragHandle": {
+      "dragging": "Перацягванне ручкі",
+      "closePanel": "Закрыць панэль налад",
+      "openPanel": "Адкрыць панэль налад",
+      "draggingStatus": "Перацягванне...",
+      "toggleAndMove": "Націсніце, каб пераключыць, перацягніце, каб перамясціць"
+    },
+    "tabs": {
+      "settings": "Налады",
+      "commands": "Каманды"
+    },
+    "pin": "Замацаваць панэль",
+    "unpin": "Адмацаваць панэль",
+    "close": "Закрыць панэль",
+    "commands": {
+      "searchPlaceholder": "Пошук каманд…",
+      "noProject": "Выберыце праект, каб убачыць яго каманды.",
+      "loading": "Загрузка каманд…",
+      "empty": "Для гэтага праекта няма даступных каманд.",
+      "noMatches": "Няма каманд, што адпавядаюць пошуку.",
+      "loadError": "Не ўдалося загрузіць каманды.",
+      "groups": {
+        "builtIn": "Убудаваныя",
+        "custom": "Карыстальніцкія",
+        "skills": "Skills"
+      },
+      "insertTitle": "Уставіць {{command}} у чат"
+    }
+  },
+  "terminalShortcuts": {
+    "title": "Спалучэнні клавіш тэрмінала",
+    "sectionKeys": "Клавішы",
+    "sectionNavigation": "Навігацыя",
+    "escape": "Esc",
+    "tab": "Tab",
+    "shiftTab": "Shift+Tab",
+    "arrowUp": "Стрэлка ўверх",
+    "arrowDown": "Стрэлка ўніз",
+    "scrollDown": "Пракруціць уніз",
+    "handle": {
+      "closePanel": "Закрыць панэль спалучэнняў",
+      "openPanel": "Адкрыць панэль спалучэнняў"
+    }
+  },
+  "mainTabs": {
+    "label": "Налады",
+    "agents": "Уліковы запіс",
+    "appearance": "Выгляд",
+    "usage": "Выкарыстанне",
+    "yourClaude": "Ваш Claude",
+    "apiTokens": "API і токены",
+    "tasks": "Задачы і сеансы",
+    "notifications": "Апавяшчэнні",
+    "plugins": "Плагіны",
+    "backup": "Рэзервовае капіраванне",
+    "about": "Пра праграму"
+  },
+  "notifications": {
+    "title": "Апавяшчэнні",
+    "description": "Выберыце, пра якія падзеі атрымліваць апавяшчэнні.",
+    "webPush": {
+      "title": "Апавяшчэнні ў гэтым браўзеры",
+      "enable": "Уключыць апавяшчэнні",
+      "disable": "Выключыць апавяшчэнні",
+      "enabled": "Апавяшчэнні для гэтага браўзера ўключаны",
+      "loading": "Абнаўленне...",
+      "unsupported": "Push-апавяшчэнні недаступныя ў гэтым браўзеры або па гэтым адрасе. Выкарыстоўвайце HTTPS або localhost.",
+      "denied": "Push-апавяшчэнні заблакаваны. Дазвольце іх у наладах браўзера.",
+      "failed": "Не ўдалося абнавіць апавяшчэнні: {{message}}",
+      "missingKey": "На серверы не наладжаны push-ключ.",
+      "unsubscribeFailed": "Браўзеру не ўдалося адпісацца. Паспрабуйце яшчэ раз."
+    },
+    "desktop": {
+      "title": "Апавяшчэнні ў гэтай настольнай праграме",
+      "enable": "Уключыць апавяшчэнні",
+      "disable": "Выключыць апавяшчэнні",
+      "enabled": "Апавяшчэнні для гэтай настольнай праграмы ўключаны",
+      "unsupported": "Апавяшчэнні на працоўным стале не падтрымліваюцца ў гэтай сістэме."
+    },
+    "sound": {
+      "title": "Гук",
+      "description": "Прайграваць кароткі сігнал, калі запуск у чаце завяршаецца або патрабуе дазволу на інструмент.",
+      "enabled": "Уключана",
+      "test": "Праверыць гук"
+    },
+    "events": {
+      "title": "Тыпы падзей",
+      "actionRequired": "Патрабуецца дзеянне",
+      "stop": "Запуск спынены",
+      "error": "Запуск завяршыўся з памылкай"
+    }
+  },
+  "appearanceSettings": {
+    "claudeDesktop": {
+      "label": "Паказваць ClaudeDesktop",
+      "ready": "Паказваць значок ClaudeDesktop на панэлі інструментаў працоўнай прасторы.",
+      "checking": "Праверка наяўнасці ClaudeDesktop на серверы…",
+      "notInstalled": "ClaudeDesktop не ўсталяваны. Выканайце на серверы ад root: claudeweb download-claudedesktop",
+      "notReady": "ClaudeDesktop усталяваны, але не хапае залежнасцей для адлюстравання. Выканайце ад root claudeweb download-claudedesktop, каб іх аднавіць.",
+      "checkFailed": "Не ўдалося праверыць усталёўку ClaudeDesktop."
+    },
+    "darkMode": {
+      "label": "Цёмны рэжым",
+      "description": "Пераключэнне паміж светлай і цёмнай тэмамі"
+    },
+    "theme": {
+      "label": "Тэма",
+      "description": "Выберыце светлы або цёмны выгляд ці выгляд аперацыйнай сістэмы",
+      "light": "Светлая",
+      "dark": "Цёмная",
+      "system": "Як у сістэме"
+    },
+    "projectSorting": {
+      "label": "Сартаванне праектаў",
+      "description": "Парадак праектаў на бакавой панэлі",
+      "alphabetical": "Па алфавіце",
+      "recentActivity": "Па апошняй актыўнасці"
+    },
+    "codeEditor": {
+      "title": "Рэдактар кода",
+      "theme": {
+        "label": "Тэма рэдактара",
+        "description": "Прадвызначаная тэма рэдактара кода"
+      },
+      "wordWrap": {
+        "label": "Перанос радкоў",
+        "description": "Уключаць перанос радкоў у рэдактары па змаўчанні"
+      },
+      "showMinimap": {
+        "label": "Паказваць мінікарту",
+        "description": "Паказваць мінікарту для зручнай навігацыі ў праглядзе змен"
+      },
+      "lineNumbers": {
+        "label": "Паказваць нумары радкоў",
+        "description": "Паказваць нумары радкоў у рэдактары"
+      },
+      "fontSize": {
+        "label": "Памер шрыфту",
+        "description": "Памер шрыфту рэдактара ў пікселях"
+      }
+    },
+    "fonts": {
+      "title": "Шрыфты",
+      "pluginGroup": "Шрыфты плагінаў",
+      "ui": {
+        "label": "Шрыфт інтэрфейсу",
+        "description": "Для кітайскага тэксту заўсёды выкарыстоўваецца сістэмны шрыфт.",
+        "inter": "Inter",
+        "system": "Сістэмны шрыфт"
+      },
+      "chat": {
+        "label": "Шрыфт адказаў",
+        "description": "Выкарыстоўваецца для адказаў Claude. Для кітайскага тэксту заўсёды выкарыстоўваецца сістэмны шрыфт.",
+        "serif": "З засечкамі (Source Serif 4)",
+        "sans": "Без засечак (Inter)",
+        "system": "Сістэмны шрыфт"
+      }
+    },
+    "reading": {
+      "title": "Чытанне",
+      "textSize": "Памер тэксту",
+      "lineSpacing": "Міжрадковы інтэрвал",
+      "width": "Шырыня перапіскі",
+      "options": {
+        "small": "Малы",
+        "medium": "Сярэдні",
+        "large": "Вялікі",
+        "compact": "Кампактны",
+        "standard": "Стандартны",
+        "relaxed": "Свабодны",
+        "narrow": "Вузкая",
+        "wide": "Шырокая",
+        "auto": "На крок меншы, чым у асноўным чаце"
+      },
+      "sideChatTextSize": "Памер тэксту ў бакавым чаце"
+    },
+    "transcriptView": {
+      "label": "Прадвызначаны выгляд перапіскі",
+      "normal": "Звычайны",
+      "thinking": "Разважанні",
+      "verbose": "Падрабязны",
+      "normalDescription": "Адказы і крокі інструментаў; разважанні Claude схаваны.",
+      "thinkingDescription": "Таксама паказвае разважанні Claude.",
+      "verboseDescription": "Таксама паказвае разважанні і сырыя параметры кожнага выкліку інструмента."
+    },
+    "clawd": {
+      "title": "Clawd",
+      "onHome": {
+        "label": "Паказваць у новых размовах",
+        "description": "У новай размове Chat або Code Clawd вітаецца або адзначае свята. Націсніце на яго воблачка, каб уставіць прапанову ў поле паведамлення."
+      },
+      "aboveComposer": {
+        "label": "Паказваць над полем паведамлення",
+        "description": "Clawd паказвае, што робіць Claude: разважае, піша код, выконвае каманды, чакае вашага дазволу, святкуе завяршэнне."
+      },
+      "doubleClick": {
+        "label": "Пераключэнне падвойнай пстрычкай",
+        "description": "Двойчы пстрыкніце (або тапніце) па Clawd, каб убачыць іншую анімацыю таго ж стану."
+      },
+      "festivals": {
+        "label": "Святочныя віншаванні",
+        "description": "На кітайскія і заходнія святы Clawd у новай размове віншуе вас са святам."
+      },
+      "still": {
+        "label": "Нерухомая выява",
+        "description": "Паказваць нерухомую выяву замест анімацыі. Clawd таксама нерухомы, калі ў сістэме ўключана памяншэнне руху."
+      }
+    }
+  },
+  "mcpForm": {
+    "title": {
+      "add": "Дадаць сервер MCP",
+      "edit": "Рэдагаваць сервер MCP"
+    },
+    "importMode": {
+      "form": "Увод праз форму",
+      "json": "Імпарт JSON"
+    },
+    "scope": {
+      "label": "Вобласць",
+      "userGlobal": "Карыстальнік (глабальна)",
+      "projectLocal": "Праект (лакальна)",
+      "userDescription": "Вобласць карыстальніка: даступны ва ўсіх праектах на вашай машыне",
+      "projectDescription": "Лакальная вобласць: даступны толькі ў выбраным праекце",
+      "cannotChange": "Вобласць нельга змяніць пры рэдагаванні існуючага сервера"
+    },
+    "fields": {
+      "serverName": "Назва сервера",
+      "transportType": "Тып транспарту",
+      "command": "Каманда",
+      "arguments": "Аргументы (па адным у радку)",
+      "jsonConfig": "Канфігурацыя JSON",
+      "url": "URL",
+      "envVars": "Зменныя асяроддзя (KEY=value, па адной у радку)",
+      "headers": "Загалоўкі (KEY=value, па адным у радку)",
+      "selectProject": "Выберыце праект..."
+    },
+    "placeholders": {
+      "serverName": "my-server"
+    },
+    "validation": {
+      "missingType": "Адсутнічае абавязковае поле: type",
+      "stdioRequiresCommand": "Для тыпу stdio патрэбна поле command",
+      "httpRequiresUrl": "Для тыпу {{type}} патрэбна поле url",
+      "invalidJson": "Няправільны фармат JSON",
+      "jsonHelp": "Устаўце канфігурацыю сервера MCP у фармаце JSON. Прыклады фарматаў:",
+      "jsonExampleStdio": "• stdio: {\"type\":\"stdio\",\"command\":\"npx\",\"args\":[\"@upstash/context7-mcp\"]}",
+      "jsonExampleHttp": "• http/sse: {\"type\":\"http\",\"url\":\"https://api.example.com/mcp\"}"
+    },
+    "configDetails": "Падрабязнасці канфігурацыі (з {{configFile}})",
+    "projectPath": "Шлях: {{path}}",
+    "actions": {
+      "cancel": "Скасаваць",
+      "saving": "Захаванне...",
+      "addServer": "Дадаць сервер",
+      "updateServer": "Абнавіць сервер"
+    },
+    "scopes": {
+      "userGlobal": "Карыстальнік (глабальна)",
+      "userAllProviders": "Карыстальнік (усе правайдары)",
+      "local": "Claude Local",
+      "project": "Праект",
+      "projectAllProviders": "Праект (усе правайдары)",
+      "userGlobalDesc": "Даступны ва ўсіх праектах на вашай машыне",
+      "userAllProvidersDesc": "Запісваецца ў карыстальніцкую канфігурацыю кожнага правайдара і даступны ва ўсіх праектах на гэтай машыне",
+      "localDesc": "Захоўваецца ў карыстальніцкіх наладах Claude для выбранага праекта",
+      "projectDesc": "Захоўваецца ў працоўнай прасторы выбранага праекта",
+      "projectAllProvidersDesc": "Запісваецца ў працоўную прастору выбранага праекта для кожнага правайдара"
+    },
+    "unsupportedTransport": "Дадаванне сервера MCP для ўсіх правайдараў падтрымлівае толькі stdio і http, а не {{transport}}.",
+    "addToProvider": "{{action}} у {{provider}}",
+    "workingDirectory": "Працоўны каталог",
+    "envVarNames": "Назвы зменных асяроддзя",
+    "bearerTokenEnvVar": "Зменная асяроддзя з Bearer-токенам"
+  },
+  "saveStatus": {
+    "success": "Налады паспяхова захаваны!",
+    "error": "Не ўдалося захаваць налады",
+    "saving": "Захаванне..."
+  },
+  "footerActions": {
+    "save": "Захаваць налады",
+    "cancel": "Скасаваць"
+  },
+  "apiKeys": {
+    "title": "Ключы API",
+    "description": "Стварайце ключы API для доступу да знешняга API з іншых праграм.",
+    "newKey": {
+      "alertTitle": "⚠️ Захавайце ключ API",
+      "alertMessage": "Гэты ключ паказваецца толькі адзін раз. Захоўвайце яго ў надзейным месцы.",
+      "iveSavedIt": "Я яго захаваў"
+    },
+    "form": {
+      "placeholder": "Назва ключа API (напрыклад, Production Server)",
+      "createButton": "Стварыць",
+      "cancelButton": "Скасаваць"
+    },
+    "newButton": "Новы ключ API",
+    "empty": "Ключы API яшчэ не створаны.",
+    "list": {
+      "created": "Створаны:",
+      "lastUsed": "Апошняе выкарыстанне:"
+    },
+    "confirmDelete": "Вы сапраўды хочаце выдаліць гэты ключ API?",
+    "status": {
+      "active": "Актыўны",
+      "inactive": "Неактыўны"
+    },
+    "github": {
+      "title": "Токены GitHub",
+      "description": "Дадайце персанальныя токены доступу GitHub, каб кланаваць прыватныя рэпазіторыі праз знешні API.",
+      "descriptionAlt": "Дадайце персанальныя токены доступу GitHub, каб кланаваць прыватныя рэпазіторыі. Токены можна таксама перадаваць непасрэдна ў запытах API, не захоўваючы іх.",
+      "addButton": "Дадаць токен",
+      "form": {
+        "namePlaceholder": "Назва токена (напрыклад, Асабістыя рэпазіторыі)",
+        "tokenPlaceholder": "Персанальны токен доступу GitHub (ghp_...)",
+        "descriptionPlaceholder": "Апісанне (неабавязкова)",
+        "addButton": "Дадаць токен",
+        "cancelButton": "Скасаваць",
+        "howToCreate": "Як стварыць персанальны токен доступу GitHub →"
+      },
+      "empty": "Токены GitHub яшчэ не дададзены.",
+      "added": "Дададзены:",
+      "confirmDelete": "Вы сапраўды хочаце выдаліць гэты токен GitHub?"
+    },
+    "apiDocsLink": "Дакументацыя API",
+    "documentation": {
+      "title": "Дакументацыя знешняга API",
+      "description": "Даведайцеся, як выкарыстоўваць знешні API, каб запускаць сеансы Claude/Cursor з вашых праграм.",
+      "viewLink": "Глядзець дакументацыю API →"
+    },
+    "loading": "Загрузка...",
+    "version": {
+      "updateAvailable": "Даступна абнаўленне: v{{version}}"
+    }
+  },
+  "tasks": {
+    "checking": "Праверка ўсталёўкі TaskMaster...",
+    "notInstalled": {
+      "title": "TaskMaster AI CLI не ўсталяваны",
+      "description": "Для кіравання задачамі патрэбны TaskMaster CLI. Усталюйце яго, каб пачаць:",
+      "installCommand": "npm install -g task-master-ai",
+      "viewOnGitHub": "Глядзець на GitHub",
+      "afterInstallation": "Пасля ўсталёўкі:",
+      "steps": {
+        "restart": "Перазапусціце гэту праграму",
+        "autoAvailable": "Функцыі TaskMaster стануць даступнымі аўтаматычна",
+        "initCommand": "Выканайце task-master init у каталогу праекта"
+      }
+    },
+    "settings": {
+      "enableLabel": "Уключыць інтэграцыю з TaskMaster",
+      "enableDescription": "Паказваць задачы TaskMaster, банеры і індыкатары на бакавой панэлі па ўсім інтэрфейсе"
+    },
+    "sectionTitle": "Задачы",
+    "autoArchive": {
+      "label": "Архіваваць неактыўныя сеансы",
+      "description": "Сеансы без новай актыўнасці на працягу гэтага часу пераносяцца ў архіў ніжэй. Сеансы, што выконваюцца, замацаваныя і з запланаваным паведамленнем, захоўваюцца. Праверка — кожную гадзіну.",
+      "never": "Ніколі",
+      "days_one": "Праз {{count}} дзень",
+      "days_few": "Праз {{count}} дні",
+      "days_many": "Праз {{count}} дзён",
+      "days_other": "Праз {{count}} дня"
+    },
+    "changeSummary": {
+      "label": "Картка зводкі змен",
+      "description": "Пасля ходу, у якім змяняліся файлы, паказваць, якія файлы зменены і на колькі радкоў. Націсніце на файл, каб убачыць яго змены на правай панэлі."
+    }
+  },
+  "agents": {
+    "authStatus": {
+      "checking": "Праверка...",
+      "connected": "Падключана",
+      "notConnected": "Не падключана",
+      "disconnected": "Адключана",
+      "checkingAuth": "Праверка стану аўтэнтыфікацыі...",
+      "loggedInAs": "Уваход выкананы як {{email}}",
+      "authenticatedUser": "аўтэнтыфікаваны карыстальнік",
+      "loginInTerminal": "Уваход не выкананы. Увайдзіце праз тэрмінал."
+    },
+    "account": {
+      "claude": {
+        "description": "AI-асістэнт Anthropic Claude"
+      },
+      "cursor": {
+        "description": "Рэдактар кода Cursor з AI"
+      },
+      "codex": {
+        "description": "AI-асістэнт OpenAI Codex"
+      },
+      "opencode": {
+        "description": "CLI-асістэнт OpenCode"
+      }
+    },
+    "connectionStatus": "Стан падключэння",
+    "cli": {
+      "title": "Версія CLI",
+      "checking": "Праверка версіі…",
+      "installed": "Усталявана: v{{version}}",
+      "installedUnknown": "Усталявана (версія невядомая)",
+      "versionUnavailable": "Не ўдалося прачытаць версію",
+      "updateAvailable": "Даступна абнаўленне: v{{version}}",
+      "upToDate": "Актуальная версія",
+      "bundled": "Пастаўляецца з ClaudeWeb і абнаўляецца разам з ім.",
+      "platform": "Кіруецца хостынг-платформай.",
+      "updateTo": "Абнавіць да v{{version}}",
+      "runUpdater": "Запусціць абнаўленне",
+      "updating": "Абнаўленне…",
+      "updatingHint": "На серверы выконваецца {{command}}. Гэта можа заняць некалькі хвілін.",
+      "runsCommand": "Выконвае {{command}} на серверы",
+      "output": "Вывад {{command}}",
+      "result": {
+        "updated": "Абноўлена да v{{version}}.",
+        "alreadyUpToDate": "Ужо актуальная версія (v{{version}}).",
+        "unchanged": "Абнаўленне завяршылася, але версія ўсё яшчэ v{{version}}. Прычына — у вывадзе ніжэй.",
+        "unchangedUnknown": "Абнаўленне завяршылася. Яго вывад ніжэй.",
+        "permissionDenied": "Карыстальнік сервера не мае права запісваць туды, дзе ўсталяваны гэты CLI. Выканайце {{command}} на серверы ад імя ўладальніка ўсталёўкі (напрыклад, праз sudo).",
+        "timedOut": "Абнаўленне не завяршылася своечасова і было спынена. Выканайце {{command}} на серверы, каб завяршыць яго.",
+        "failed": "Абнаўленне не ўдалося (код выхаду {{exitCode}}). Яго вывад ніжэй.",
+        "failedQuietly": "Абнаўленне паведаміла пра памылку. Яго вывад ніжэй.",
+        "notStarted": "Не ўдалося запусціць абнаўленне.",
+        "busy": "Гэты агент працуе ў сеансе. Дачакайцеся завяршэння або спыніце яго, а потым абнаўляйце.",
+        "requestFailed": "Абнаўленне не запусцілася: {{error}}",
+        "unconfirmed": "Сервер не адказаў ({{error}}). Абнаўленне магло ўсё ж выканацца; версія вышэй — апошняя, пра якую паведаміў сервер."
+      }
+    },
+    "subscriptionOverride": {
+      "title": "Уваход па падпісцы не выкарыстоўваецца",
+      "description": "{{variable}} зададзена ў {{source}}, таму Claude Code налічвае аплату за кожны запыт на гэты ключ як за выкарыстанне API з пагадзіннай аплатай, а не выкарыстоўвае ўваход па падпісцы.",
+      "descriptionWithEmail": "{{variable}} зададзена ў {{source}}, таму Claude Code налічвае аплату за кожны запыт на гэты ключ як за выкарыстанне API з аплатай па факце, а не выкарыстоўвае ўваход па падпісцы ({{email}}).",
+      "source": {
+        "process_env": "асяроддзі сервера",
+        "settings_file": "~/.claude/settings.json"
+      },
+      "fix": {
+        "process_env": "Каб выкарыстоўваць падпіску, выдаліце {{variable}} там, дзе запускаецца сервер (.env, профіль абалонкі, юніт сэрвісу), і перазапусціце сервер.",
+        "settings_file": "Каб выкарыстоўваць падпіску, выдаліце {{variable}} з блока \"env\" у ~/.claude/settings.json."
+      }
+    },
+    "error": "Памылка: {{error}}"
+  },
+  "permissions": {
+    "title": "Налады дазволаў",
+    "skipSensitiveAccess": {
+      "label": "Прапускаць пацверджанні прыватнасці",
+      "description": "Дзейнічае для ўсіх інтэрактыўных сеансаў. ClaudeWeb аўтаматычна праходзіць праверку прыватнасці. Звычайныя налады дазволаў інструментаў па-ранейшаму дзейнічаюць.",
+      "loadError": "Не ўдалося загрузіць наладу пацверджання прыватнасці. Адкрыйце Налады зноў, каб паўтарыць.",
+      "saveError": "Не ўдалося захаваць наладу пацверджання прыватнасці. Паспрабуйце яшчэ раз."
+    },
+    "skipPermissions": {
+      "label": "Прапускаць запыты дазволаў (асцярожна)",
+      "globalScope": "Дзейнічае глабальна.",
+      "claudeDescription": "Адпавядае сцягу --dangerously-skip-permissions",
+      "cursorDescription": "Адпавядае сцягу -f у Cursor CLI"
+    },
+    "allowedTools": {
+      "title": "Дазволеныя інструменты",
+      "description": "Інструменты, якія аўтаматычна дазваляюцца без запыту дазволу",
+      "placeholder": "напрыклад, \"Bash(git log:*)\" або \"Write\"",
+      "quickAdd": "Хутка дадаць распаўсюджаныя інструменты:",
+      "empty": "Дазволеныя інструменты не наладжаны"
+    },
+    "blockedTools": {
+      "title": "Заблакаваныя інструменты",
+      "description": "Інструменты, якія аўтаматычна блакуюцца без запыту дазволу",
+      "placeholder": "напрыклад, \"Bash(rm:*)\"",
+      "empty": "Заблакаваныя інструменты не наладжаны"
+    },
+    "settingsFiles": {
+      "title": "Правілы з файлаў налад Claude",
+      "description": "Гэтыя правілы толькі для чытання ўзяты з файлаў налад Claude CLI. Ужо захаваныя правілы інструментаў па-ранейшаму дзейнічаюць; дазволы з файлаў рэдагуйце непасрэдна ў саміх файлах.",
+      "sources": {
+        "user": "Вашы налады",
+        "managed": "Кіраваныя налады (адміністратар)"
+      },
+      "groups": {
+        "allow": "Дазволіць",
+        "ask": "Пытаць",
+        "deny": "Забараніць"
+      },
+      "missing": "Файл не знойдзены, таму ён не дадае правілаў.",
+      "invalid": "Не ўдалося прачытаць гэты файл. Праверце, ці сапраўдны ў ім JSON.",
+      "empty": "У гэтым файле няма правілаў дазволаў.",
+      "loading": "Загрузка правілаў…",
+      "loadFailed": "Не ўдалося загрузіць правілы з файлаў налад Claude.",
+      "projectNote": "Уласныя .claude/settings.json і .claude/settings.local.json праекта таксама дзейнічаюць для чатаў у гэтым праекце. Claude CLI ігнаруе правілы allow у .claude/settings.json, пакуль папцы не дадзены давер: адзін раз запусціце там Claude Code інтэрактыўна і пацвердзіце давер у дыялогу."
+    },
+    "allowedCommands": {
+      "title": "Дазволеныя каманды абалонкі",
+      "description": "Каманды абалонкі, якія аўтаматычна дазваляюцца без запыту",
+      "placeholder": "напрыклад, \"Shell(ls)\" або \"Shell(git status)\"",
+      "quickAdd": "Хутка дадаць распаўсюджаныя каманды:",
+      "empty": "Дазволеныя каманды не наладжаны"
+    },
+    "blockedCommands": {
+      "title": "Заблакаваныя каманды абалонкі",
+      "description": "Каманды абалонкі, якія аўтаматычна блакуюцца",
+      "placeholder": "напрыклад, \"Shell(rm -rf)\" або \"Shell(sudo)\"",
+      "empty": "Заблакаваныя каманды не наладжаны"
+    },
+    "toolExamples": {
+      "title": "Прыклады шаблонаў інструментаў:",
+      "bashGitLog": "- Дазволіць усе каманды git log",
+      "bashGitDiff": "- Дазволіць усе каманды git diff",
+      "write": "- Дазволіць любое выкарыстанне інструмента Write",
+      "bashRm": "- Блакаваць усе каманды rm (небяспечна)"
+    },
+    "shellExamples": {
+      "title": "Прыклады каманд абалонкі:",
+      "ls": "- Дазволіць каманду ls",
+      "gitStatus": "- Дазволіць git status",
+      "npmInstall": "- Дазволіць npm install",
+      "rmRf": "- Блакаваць рэкурсіўнае выдаленне"
+    },
+    "codex": {
+      "permissionMode": "Рэжым дазволаў",
+      "description": "Вызначае, як Codex апрацоўвае змяненні файлаў і выкананне каманд",
+      "modes": {
+        "default": {
+          "title": "Прадвызначаны",
+          "description": "Выконвае каманды ў пясочніцы працоўнай прасторы. Codex сам вырашае, калі патрэбна пацверджанне; у гэтай неінтэрактыўнай інтэграцыі запыты пацвердзіць нельга."
+        },
+        "acceptEdits": {
+          "title": "Прымаць праўкі",
+          "description": "Усе каманды выконваюцца аўтаматычна ў межах працоўнай прасторы. Поўнасцю аўтаматычны рэжым з выкананнем у пясочніцы."
+        },
+        "bypassPermissions": {
+          "title": "Абыход дазволаў",
+          "description": "Поўны доступ да сістэмы без абмежаванняў. Усе каманды выконваюцца аўтаматычна з поўным доступам да дыска і сеткі. Карыстайцеся асцярожна."
+        }
+      },
+      "technicalDetails": "Тэхнічныя падрабязнасці",
+      "technicalInfo": {
+        "default": "sandboxMode=workspace-write, approvalPolicy=on-request. Выконвае каманды ў пясочніцы працоўнай прасторы. Codex сам вырашае, калі патрэбна пацверджанне; у гэтай неінтэрактыўнай інтэграцыі запыты пацвердзіць нельга.",
+        "acceptEdits": "sandboxMode=workspace-write, approvalPolicy=never. Усе каманды выконваюцца аўтаматычна ў каталогу праекта.",
+        "bypassPermissions": "sandboxMode=danger-full-access, approvalPolicy=never. Поўны доступ да сістэмы, выкарыстоўвайце толькі ў давераных асяроддзях.",
+        "overrideNote": "Гэта можна змяніць для асобнага сеанса кнопкай рэжыму ў інтэрфейсе чата."
+      }
+    },
+    "actions": {
+      "add": "Дадаць"
+    }
+  },
+  "mcpServers": {
+    "title": "Серверы MCP",
+    "description": {
+      "claude": "Серверы Model Context Protocol даюць Claude дадатковыя інструменты і крыніцы даных",
+      "cursor": "Серверы Model Context Protocol даюць Cursor дадатковыя інструменты і крыніцы даных",
+      "codex": "Серверы Model Context Protocol даюць Codex дадатковыя інструменты і крыніцы даных",
+      "opencode": "Серверы Model Context Protocol даюць OpenCode дадатковыя інструменты і крыніцы даных"
+    },
+    "addButton": "Дадаць сервер MCP",
+    "empty": "Серверы MCP не наладжаны",
+    "serverType": "Тып",
+    "scope": {
+      "local": "лакальны",
+      "user": "карыстальнік"
+    },
+    "config": {
+      "command": "Каманда",
+      "url": "URL",
+      "args": "Аргументы",
+      "environment": "Асяроддзе"
+    },
+    "tools": {
+      "title": "Інструменты",
+      "count": "({{count}}):",
+      "more": "яшчэ +{{count}}"
+    },
+    "actions": {
+      "edit": "Рэдагаваць сервер",
+      "delete": "Выдаліць сервер"
+    },
+    "managed": {
+      "badge": "Кіруецца",
+      "hint": "Кіруецца ClaudeWeb."
+    },
+    "help": {
+      "title": "Пра Codex MCP",
+      "description": "Codex падтрымлівае серверы MCP на аснове stdio. Можна дадаваць серверы, якія пашыраюць магчымасці Codex дадатковымі інструментамі і рэсурсамі."
+    }
+  },
+  "pluginSettings": {
+    "title": "Плагіны",
+    "description": "Пашырайце інтэрфейс уласнымі плагінамі. Усталюйце з git або пакладзіце папку ў ~/.claude-code-ui/plugins/",
+    "installPlaceholder": "https://github.com/user/my-plugin",
+    "installButton": "Усталяваць",
+    "installing": "Усталёўка…",
+    "securityWarning": "Усталёўвайце толькі плагіны, зыходны код якіх вы праверылі, або ад аўтараў, якім давяраеце.",
+    "scanningPlugins": "Сканаванне плагінаў…",
+    "noPluginsInstalled": "Плагіны не ўсталяваны",
+    "pullLatest": "Атрымаць апошнюю версію з git",
+    "noGitRemote": "Няма git remote — абнаўленне недаступнае",
+    "uninstallPlugin": "Выдаліць плагін",
+    "confirmUninstall": "Націсніце яшчэ раз для пацверджання",
+    "confirmUninstallMessage": "Выдаліць {{name}}? Гэта дзеянне нельга адрабіць.",
+    "cancel": "Скасаваць",
+    "remove": "Выдаліць",
+    "updateFailed": "Не ўдалося абнавіць",
+    "installFailed": "Не ўдалося ўсталяваць",
+    "uninstallFailed": "Не ўдалося выдаліць",
+    "toggleFailed": "Не ўдалося пераключыць",
+    "enable": "Уключыць",
+    "disable": "Выключыць",
+    "installAriaLabel": "URL git-рэпазіторыя плагіна",
+    "tab": "укладка",
+    "runningStatus": "працуе",
+    "customPlugins": "Карыстальніцкія плагіны",
+    "openPanel": "Адкрыць панэль",
+    "enableToOpenPanel": "Уключыце плагін, каб адкрыць яго панэль",
+    "closePanel": "Закрыць панэль плагіна",
+    "loadingPanel": "Загрузка панэлі плагіна…",
+    "panelLoadFailed": "Не ўдалося адкрыць панэль плагіна",
+    "noSettingsEntry": "Гэты плагін не экспартуе панэль mountSettings().",
+    "unsavedPanelTitle": "Незахаваныя змены прагляду",
+    "unsavedPanelPrompt": "Адкінуць незахаваныя змены прагляду і закрыць гэту панэль?",
+    "keepEditing": "Працягнуць рэдагаванне",
+    "discardAndClose": "Адкінуць і закрыць",
+    "activeBackgroundBadge": "Актыўны фон",
+    "useAsBackground": "Зрабіць актыўным фонам",
+    "useAsBackgroundShort": "Ужыць фон",
+    "backgroundConflictMessage": "Зараз фон працоўнай прасторы дае «{{current}}». Пераключыць фон на «{{next}}»?",
+    "switchBackground": "Пераключыць фон",
+    "incompatibleBadge": "Несумяшчальны",
+    "incompatible": "Несумяшчальны з гэтай версіяй ClaudeWeb.",
+    "circuitOpenMessage": "Сервер плагіна некалькі разоў перазапускаўся і быў прыпынены.",
+    "bootBlockedMessage": "Прапушчаны пасля збою пры папярэднім запуску. Націсніце «Перазапусціць», каб паспрабаваць зноў.",
+    "retryRestart": "Перазапусціць",
+    "restartFailed": "Не ўдалося перазапусціць",
+    "removePluginData": "Таксама выдаліць захаваныя даныя плагіна (шпалеры і налады)",
+    "safeModeBanner": "Уключаны бяспечны рэжым плагінаў — пабочныя плагіны прыпынены.",
+    "safeModeTabBlocked": "Уключаны бяспечны рэжым плагінаў. Аднавіце плагіны, каб адкрыць гэту ўкладку.",
+    "exitSafeMode": "Аднавіць плагіны",
+    "fontsBadge": "шрыфты"
+  },
+  "skillsPage": {
+    "description": "Кіруйце Skills {{provider}} з лакальных файлаў, цэлых папак і месцаў, звязаных з праектамі.",
+    "searchPlaceholder": "Пошук Skills...",
+    "searchAriaLabel": "Пошук Skills",
+    "clearSearch": "Ачысціць пошук Skills",
+    "addSkill": "Дадаць Skill",
+    "refresh": "Абнавіць",
+    "scanningProjectSkills": "Сканаванне Skills праекта...",
+    "addDialogTitle": "Дадаць Skill для {{provider}}",
+    "addDialogDescription": "Загрузіце файл SKILL.md або цэлую папку Skill.",
+    "closeDialog": "Закрыць дыялог дадавання Skill",
+    "savedSuccessfully": "Skills паспяхова захаваны.",
+    "footerHint": "Пры загрузцы папкі захоўваецца назва выбранай папкі; асобныя файлы выкарыстоўваюць `name` з `SKILL.md`.",
+    "installWithCount_one": "Усталяваць {{count}} Skill",
+    "installWithCount_few": "Усталяваць {{count}} Skills",
+    "installWithCount_many": "Усталяваць {{count}} Skills",
+    "installWithCount_other": "Усталяваць {{count}} Skills",
+    "installPlain": "Усталяваць Skill",
+    "loading": "Загрузка Skills {{provider}}…",
+    "emptyTitle": "Skills яшчэ не знойдзены",
+    "emptyDescription": "Дадайце глабальны Skill вышэй або стварыце папкі Skills для праекта ў працоўнай прасторы.",
+    "noMatchTitle": "Няма адпаведных Skills",
+    "noMatchDescription": "Паспрабуйце іншую каманду, назву, вобласць, праект або шлях да крыніцы.",
+    "count_one": "{{count}} Skill",
+    "count_few": "{{count}} Skills",
+    "count_many": "{{count}} Skills",
+    "count_other": "{{count}} Skills",
+    "noDescription": "У front matter Skill няма апісання.",
+    "pluginBadge": "Плагін: {{name}}",
+    "projectBadge": "Праект: {{name}}",
+    "source": "Крыніца",
+    "upload": {
+      "dropTitle": "Перацягніце папку Skill або SKILL.md",
+      "dropHint": "Папкі могуць змяшчаць скрыпты, даведачныя матэрыялы і рэсурсы.",
+      "chooseFiles": "Выбраць файлы",
+      "chooseFolder": "Выбраць папку",
+      "readyToInstall": "Гатова да ўсталёўкі",
+      "filesCount_one": "{{count}} файл",
+      "filesCount_few": "{{count}} файлы",
+      "filesCount_many": "{{count}} файлаў",
+      "filesCount_other": "{{count}} файла",
+      "markdownFile": "Файл Markdown",
+      "removeFile": "Выдаліць {{name}}",
+      "hideInstallLocation": "Схаваць месца ўсталёўкі",
+      "whereToInstall": "Куды гэта ўсталюецца?"
+    },
+    "errors": {
+      "tooManyFiles": "Папка Skill можа змяшчаць не больш за {{max}} файлаў.",
+      "tooLarge": "Агульны памер выбраных папак Skills павінен быць меншы за 30 МБ.",
+      "noSkillMd": "Выбраная папка не змяшчае файла SKILL.md.",
+      "couldNotReadSkillMd": "Не ўдалося прачытаць SKILL.md з {{folder}}.",
+      "readFailed": "Не ўдалося прачытаць папку Skill",
+      "dropMarkdown": "Перацягніце адзін або некалькі файлаў Markdown ці папку з SKILL.md.",
+      "addFirst": "Спачатку дадайце адзін або некалькі файлаў Markdown.",
+      "importFailed": "Не ўдалося імпартаваць Skills"
+    },
+    "scopes": {
+      "user": "Карыстальнік",
+      "plugin": "Плагін",
+      "repo": "Рэпазіторый",
+      "project": "Праект",
+      "admin": "Адміністратар",
+      "system": "Сістэма"
+    },
+    "link": {
+      "label": "Дадаць па спасылцы",
+      "add": "Дадаць",
+      "hint": "Падтрымліваюцца публічныя рэпазіторыі GitHub, папкі Skills і спасылкі на SKILL.md."
+    }
+  },
+  "mcpServersAdd": {
+    "menuLabel": "Дадаць сервер MCP",
+    "globalButtonLabel": "Дадаць глабальны сервер MCP",
+    "providerButtonLabel": "Дадаць сервер MCP для {{provider}}",
+    "globalAddDescription": "«Дадаць глабальны сервер MCP» запісвае адзін агульны сервер stdio або HTTP у Claude, Cursor, Codex і OpenCode.",
+    "providerAddDescription": "{{button}} змяняе толькі {{provider}}.",
+    "globalModalDescription": "Дадае гэты сервер MCP для ўсіх правайдараў: Claude, Cursor, Codex і OpenCode. Падтрымліваюцца толькі транспарты stdio і HTTP, бо адна і тая ж канфігурацыя павінна працаваць ва ўсіх правайдараў.",
+    "refreshingScopes": "Абнаўленне абласцей праектаў...",
+    "loadingServers": "Загрузка сервераў MCP...",
+    "configCwd": "Cwd",
+    "configEnvVars": "Зменныя асяроддзя"
+  },
+  "mcpServersAddErrors": {
+    "loadFailedProvider": "Не ўдалося загрузіць серверы MCP {{provider}}",
+    "deleteFailed": "Не ўдалося выдаліць сервер MCP",
+    "saveFailed": "Не ўдалося захаваць сервер MCP",
+    "saveGlobalFailed": "Не ўдалося захаваць сервер MCP для ўсіх правайдараў",
+    "selectProjectRequired": "Выберыце праект для сервераў MCP з вобласцю праекта",
+    "globalScopeUnsupported": "Дадаванне сервера MCP для ўсіх правайдараў падтрымлівае толькі вобласць карыстальніка або праекта.",
+    "globalAddFailed": "Не ўдалося дадаць сервер MCP для ўсіх правайдараў. {{details}}",
+    "deleteConfirm": "Вы сапраўды хочаце выдаліць гэты сервер MCP?",
+    "unknownError": "Невядомая памылка"
+  },
+  "about": {
+    "devices": {
+      "title": "Прылады, на якіх выкананы ўваход ({{count}}/{{max}})",
+      "description": "Адначасова можа быць выкананы ўваход на {{max}} прыладах. Асноўная прылада — тая, на якой уваход выкананы даўжэй за ўсё (або тая, што апошняй перахапіла сеанс); толькі яна можа абнаўляць ClaudeWeb. Калі яна выходзіць, яе месца займае наступная па старшынстве.",
+      "main": "Асноўная прылада",
+      "current": "Гэта прылада",
+      "unknown": "Прылада",
+      "kick": "Выйсці",
+      "cancel": "Скасаваць",
+      "confirm": "Выйсці на гэтай прыладзе? Каб увайсці зноў, спатрэбіцца пароль.",
+      "confirmCmcp": "Выйсці на гэтай прыладзе? Яе падключэнне CMCP таксама закрыецца, і Claude не зможа карыстацца файламі і інструментамі гэтага камп'ютара, пакуль яно не падключыцца зноў.",
+      "kickFailed": "Не ўдалося выйсці на гэтай прыладзе. Магчыма, яна ўжо адключана.",
+      "justNow": "толькі што",
+      "minutesAgo": "{{count}} хв таму",
+      "earlier": "раней",
+      "via": {
+        "claudeweb": "Claude web",
+        "cmcp": "CMCP"
+      },
+      "notice": {
+        "title": "Новы ўваход з прылады: {{device}}",
+        "dismiss": "OK"
+      }
+    },
+    "licensed": "Распаўсюджваецца па ліцэнзіі AGPL-3.0",
+    "modifiedVersion": "ClaudeWeb — мадыфікаваная версія CloudCLI UI (https://github.com/siteboon/claudecodeui), заснаваная на upstream-каміце 58a28e0. Гэта не арыгінальны CloudCLI UI.",
+    "sourceChanges": "Глядзець зыходны код ClaudeWeb",
+    "title": "Пра праграму",
+    "basedOn": "ClaudeWeb пабудаваны на праекце з адкрытым зыходным кодам CloudCLI UI (Claude Code UI).",
+    "githubLink": "CloudCLI UI на GitHub",
+    "update": {
+      "notification": "Даступна абнаўленне ClaudeWeb",
+      "title": "Версія ClaudeWeb",
+      "installed": "Усталяваная версія",
+      "builtOnServer": "У гэтай усталёўкі няма запісу пра версію.",
+      "unknown": "Невядома",
+      "check": "Праверыць абнаўленні",
+      "upToDate": "ClaudeWeb абноўлены да апошняй версіі.",
+      "available": "Даступна версія {{version}} (спампоўка {{size}} МБ).",
+      "notCompatible": "Версію {{version}} немагчыма ўсталяваць на гэты сервер.",
+      "install": "Абнавіць да {{version}}",
+      "running_one": "Зараз выконваецца {{count}} размова (уключаючы запланаваныя задачы); перазапуск яе спыніць. Дачакайцеся яе завяршэння або абнавіце ўсё роўна.",
+      "running_few": "Зараз выконваюцца {{count}} размовы (уключаючы запланаваныя задачы); перазапуск іх спыніць. Дачакайцеся іх завяршэння або абнавіце ўсё роўна.",
+      "running_many": "Зараз выконваецца {{count}} размоў (уключаючы запланаваныя задачы); перазапуск іх спыніць. Дачакайцеся іх завяршэння або абнавіце ўсё роўна.",
+      "running_other": "Зараз выконваецца {{count}} размовы (уключаючы запланаваныя задачы); перазапуск іх спыніць. Дачакайцеся іх завяршэння або абнавіце ўсё роўна.",
+      "noneRunning": "Зараз не выконваецца ніводная размова.",
+      "confirm": "Падчас абнаўлення ClaudeWeb перазапускаецца, таму размовы, што выконваюцца зараз, будуць перапынены. Гісторыя размоў і налады захоўваюцца, а база даных спачатку рэзервуецца.",
+      "confirmButton": "Абнавіць да {{version}} зараз",
+      "cancel": "Скасаваць",
+      "updated": "ClaudeWeb {{version}} усталяваны. Перазагрузіце старонку, каб пачаць ім карыстацца.",
+      "reload": "Перазагрузіць старонку",
+      "progress": {
+        "queued": "Запуск абнаўлення да {{version}}…",
+        "checking": "Праверка выпуску…",
+        "downloading": "Спампоўка {{version}}…",
+        "installing": "Усталёўка {{version}}…",
+        "restarting": "Перазапуск ClaudeWeb…",
+        "done": "Абнаўленне завершана. Перазагрузка…",
+        "reloading": "Абнаўленне завершана. Перазагрузка…",
+        "idle": "Чаканне праграмы абнаўлення…",
+        "failed": "Абнаўленне не ўдалося."
+      },
+      "errors": {
+        "CLAUDEWEB_DISK_REQUIRED": "Недастаткова вольнага месца на дыску для абнаўлення. Вызваліце месца і паспрабуйце яшчэ раз.",
+        "CLAUDEWEB_UPDATE_TOO_SOON": "Абнаўленне было запытана толькі што. Пачакайце дзве хвіліны і паспрабуйце яшчэ раз.",
+        "CLAUDEWEB_UPDATE_RUNNING": "Абнаўленне ўжо выконваецца.",
+        "CLAUDEWEB_START_FAILED_ROLLED_BACK": "Новая версія не запусцілася, таму зноў запушчана папярэдняя версія. Вашы даныя захаваны.",
+        "CLAUDEWEB_DOWNLOAD_FAILED": "Спампоўка не ўдалася. Праверце падключэнне сервера да GitHub і паспрабуйце яшчэ раз.",
+        "CLAUDEWEB_PLATFORM_INCOMPATIBLE": "Гэта абнаўленне не можа працаваць у сістэме гэтага сервера. Бягучая версія па-ранейшаму працуе, вашы даныя захаваны.",
+        "CLAUDEWEB_CATALOGUE_UNAVAILABLE": "Не ўдалося загрузіць спіс версій. Паспрабуйце пазней.",
+        "CLAUDEWEB_UPDATER_UNAVAILABLE": "Праграма абнаўлення ClaudeWeb не адказала. Паспрабуйце пазней.",
+        "other": "Абнаўленне не ўдалося ({{code}}).",
+        "NOT_MAIN_DEVICE": "Абнаўляць ClaudeWeb можа толькі асноўная прылада. Гл. «Прылады, на якіх выкананы ўваход» ніжэй."
+      }
+    },
+    "openRepository": "Адкрыць рэпазіторый"
+  },
+  "workspaceThemes": {
+    "system": "Як у сістэме",
+    "warm": "Цёплы белы",
+    "light": "Светла-шэры",
+    "dark": "Цёмны"
+  },
+  "chatMcp": {
+    "label": "MCP у рэжыме чата",
+    "description": "Па змаўчанні выключана. Размовы ў праектах захоўваюць канфігурацыю свайго праекта."
+  },
+  "profile": {
+    "title": "Профіль",
+    "description": "Паказваецца толькі ў левым ніжнім куце гэтага інтэрфейсу. Не сінхранізуецца з Claude Desktop або вашым уліковым запісам Claude.",
+    "avatar": {
+      "label": "Фота профілю",
+      "hint": "PNG, JPEG або WebP, да 10 МБ.",
+      "change": "Загрузіць фота",
+      "remove": "Выдаліць",
+      "invalidType": "Выберыце выяву PNG, JPEG або WebP.",
+      "tooLarge": "Выява большая за 10 МБ.",
+      "failed": "Не ўдалося прачытаць выяву."
+    },
+    "name": {
+      "label": "Імя",
+      "placeholder": "Паказваецца ў левым ніжнім куце"
+    },
+    "saveFailed": "Не ўдалося захаваць. Паспрабуйце яшчэ раз."
+  },
+  "backup": {
+    "export": {
+      "title": "Экспарт",
+      "description": "Перад пераўсталёўкай гэтага сервера спампуйце ўсе размовы з Claude адным файлам.",
+      "encrypt": "Абараніць паролем",
+      "encryptDescription": "Файл змяшчае ўсю вашу гісторыю чатаў. Абаронены файл можна імпартаваць толькі сюды і толькі з паролем; забыты пароль аднавіць немагчыма.",
+      "password_one": "Пароль (не менш за {{count}} сімвал)",
+      "password_few": "Пароль (не менш за {{count}} сімвалы)",
+      "password_many": "Пароль (не менш за {{count}} сімвалаў)",
+      "password_other": "Пароль (не менш за {{count}} сімвала)",
+      "confirm": "Паўтарыце пароль",
+      "button": "Экспартаваць усе размовы",
+      "preparing": "Падрыхтоўка…",
+      "started": "Спампоўваецца {{fileName}}. Вялікая гісторыя можа заняць некаторы час.",
+      "passwordTooShort_one": "Пароль павінен мець не менш за {{count}} сімвал.",
+      "passwordTooShort_few": "Пароль павінен мець не менш за {{count}} сімвалы.",
+      "passwordTooShort_many": "Пароль павінен мець не менш за {{count}} сімвалаў.",
+      "passwordTooShort_other": "Пароль павінен мець не менш за {{count}} сімвала.",
+      "passwordMismatch": "Паролі не супадаюць.",
+      "includes": "Уключана: перапіскі Claude, памяць праектаў, кантрольныя пункты кода, спісы задач, выявы, далучаныя да чатаў, назвы чатаў, архіў, чарнавікі, запланаваныя паведамленні і перавагі, артэфакты (табліцы, дакументы і дошкі), а таксама карыстальніцкія налады Claude (settings.json без ключоў, CLAUDE.md, каманды, агенты, Skills, стылі вываду).",
+      "excludes": "Не ўключана: уваход у Claude, уліковыя запісы і ключы ClaudeWeb, код і ключы плагінаў (толькі спіс плагінаў, каб усталяваць іх зноў) і папкі праектаў, калі вы не выберыце іх ніжэй.",
+      "projectFiles": "Уключыць папкі праектаў",
+      "projectFilesDescription": "Дадае выбраныя папкі ў бягучым стане разам з гісторыяй Git. Вялікія папкі робяць рэзервовую копію вялікай; пры імпарце існуючыя файлы ніколі не замяняюцца.",
+      "projectFilesNone": "У хатняй папцы няма папак праектаў.",
+      "projectFilesCount_one": "Выбрана {{count}} папка",
+      "projectFilesCount_few": "Выбраны {{count}} папкі",
+      "projectFilesCount_many": "Выбрана {{count}} папак",
+      "projectFilesCount_other": "Выбрана {{count}} папкі"
+    },
+    "import": {
+      "title": "Імпарт",
+      "description": "Перацягніце сюды рэзервовую копію ClaudeWeb або сціснутую лакальную папку .claude з Claude Code (.zip або .tar.gz). Існуючыя размовы прапускаюцца і ніколі не перазапісваюцца; перапыненыя вялікія загрузкі аднаўляюцца аўтаматычна.",
+      "drop": "Перацягніце файл рэзервовай копіі сюды або націсніце, каб выбраць яго",
+      "dropActive": "Адпусціце, каб загрузіць",
+      "dropHint": "Рэзервовая копія ClaudeWeb (.tar.gz / .tar.gz.enc) або сціснутая лакальная папка .claude (.zip / .tar.gz)",
+      "uploading": "Загружана {{sent}} з {{total}}",
+      "resumedUpload": "Папярэдняя загрузка працягваецца з месца, дзе яна спынілася.",
+      "keepOpen": "Не закрывайце гэту старонку, пакуль загрузка не завершыцца. Калі яна перапынілася, перацягніце той жа файл зноў, каб працягнуць.",
+      "reading": "Чытанне рэзервовай копіі…",
+      "passwordTitle": "Гэта рэзервовая копія абаронена паролем",
+      "passwordPlaceholder": "Пароль рэзервовай копіі",
+      "unlock": "Разблакаваць",
+      "createdAt": "Копія створана {{date}}",
+      "encrypted": "Абаронена паролем",
+      "empty": "Гэта рэзервовая копія не змяшчае размоў.",
+      "sessions_one": "Для імпарту: {{count}} размова",
+      "sessions_few": "Для імпарту: {{count}} размовы",
+      "sessions_many": "Для імпарту: {{count}} размоў",
+      "sessions_other": "Для імпарту: {{count}} размовы",
+      "existing_one": "{{count}} ужо ёсць тут, прапушчана",
+      "existing_few": "{{count}} ужо ёсць тут, прапушчаны",
+      "existing_many": "{{count}} ужо ёсць тут, прапушчана",
+      "existing_other": "{{count}} ужо ёсць тут, прапушчана",
+      "relocated": "Створана на серверы з хатняй папкай {{from}}. Шляхі ўнутры яе аднаўляюцца ўнутры {{to}}, каб размовы можна было там працягнуць.",
+      "files_one": "Для аднаўлення: {{count}} файл праекта ({{size}})",
+      "files_few": "Для аднаўлення: {{count}} файлы праекта ({{size}})",
+      "files_many": "Для аднаўлення: {{count}} файлаў праекта ({{size}})",
+      "files_other": "Для аднаўлення: {{count}} файла праекта ({{size}})",
+      "userSettings": "Карыстальніцкія налады Claude",
+      "userSettingsFiles_one": "Для аднаўлення: {{count}} файл ({{size}}): settings.json, CLAUDE.md, каманды, агенты, Skills, стылі вываду. Файлы, што ўжо ёсць тут, захоўваюцца.",
+      "userSettingsFiles_few": "Для аднаўлення: {{count}} файлы ({{size}}): settings.json, CLAUDE.md, каманды, агенты, Skills, стылі вываду. Файлы, што ўжо ёсць тут, захоўваюцца.",
+      "userSettingsFiles_many": "Для аднаўлення: {{count}} файлаў ({{size}}): settings.json, CLAUDE.md, каманды, агенты, Skills, стылі вываду. Файлы, што ўжо ёсць тут, захоўваюцца.",
+      "userSettingsFiles_other": "Для аднаўлення: {{count}} файла ({{size}}): settings.json, CLAUDE.md, каманды, агенты, Skills, стылі вываду. Файлы, што ўжо ёсць тут, захоўваюцца.",
+      "userSettingsExisting": "Усе гэтыя файлы ўжо ёсць тут і захоўваюцца.",
+      "pathMissing": "Гэтай папкі няма на гэтым серверы. Размовы можна будзе прачытаць пасля імпарту, але каб іх працягнуць, спачатку стварыце папку (або вярніце код).",
+      "pathUnknown": "Зыходная папка гэтых файлаў не запісана ў рэзервовай копіі.",
+      "space": "Дадасць каля {{required}}; на гэтым серверы вольна {{free}}.",
+      "apply_one": "Імпартаваць {{count}} праект",
+      "apply_few": "Імпартаваць {{count}} праекты",
+      "apply_many": "Імпартаваць {{count}} праектаў",
+      "apply_other": "Імпартаваць {{count}} праекта",
+      "cancel": "Скасаваць",
+      "importing": "Імпарт…",
+      "importingHint": "Імпарт працягнецца на серверы, нават калі вы закрыеце гэту старонку.",
+      "done_one": "Імпартавана {{count}} размова.",
+      "done_few": "Імпартаваны {{count}} размовы.",
+      "done_many": "Імпартавана {{count}} размоў.",
+      "done_other": "Імпартавана {{count}} размовы.",
+      "skipped_one": "Прапушчана {{count}} размова, якая ўжо была тут.",
+      "skipped_few": "Прапушчаны {{count}} размовы, якія ўжо былі тут.",
+      "skipped_many": "Прапушчана {{count}} размоў, якія ўжо былі тут.",
+      "skipped_other": "Прапушчана {{count}} размовы, якія ўжо былі тут.",
+      "doneHint": "Цяпер яны на бакавой панэлі, і іх таксама можна працягнуць у тэрмінале праз claude --resume.",
+      "plugins": "Плагіны з рэзервовай копіі",
+      "pluginsHint": "Плагіны не капіруюцца; кожны ўсталёўваецца зноў з яго крыніцы. Яго ключы і налады трэба будзе ўвесці зноў.",
+      "pluginInstall": "Усталяваць",
+      "pluginInstalling": "Усталёўка…",
+      "pluginInstalled": "Усталявана",
+      "pluginRetry": "Памылка, паўтарыць",
+      "finish": "Гатова",
+      "chooseAgain": "Выбраць файл зноў",
+      "artefacts": "Артэфакты",
+      "artefactsNew_one": "Для аднаўлення: {{count}} артэфакт ({{size}}). Артэфакты, што ўжо ёсць тут, застаюцца без змен.",
+      "artefactsNew_few": "Для аднаўлення: {{count}} артэфакты ({{size}}). Артэфакты, што ўжо ёсць тут, застаюцца без змен.",
+      "artefactsNew_many": "Для аднаўлення: {{count}} артэфактаў ({{size}}). Артэфакты, што ўжо ёсць тут, застаюцца без змен.",
+      "artefactsNew_other": "Для аднаўлення: {{count}} артэфакта ({{size}}). Артэфакты, што ўжо ёсць тут, застаюцца без змен.",
+      "artefactsExisting": "Усе гэтыя артэфакты ўжо ёсць тут і застаюцца без змен.",
+      "artefactsDone_one": "Адноўлены {{count}} артэфакт.",
+      "artefactsDone_few": "Адноўлены {{count}} артэфакты.",
+      "artefactsDone_many": "Адноўлена {{count}} артэфактаў.",
+      "artefactsDone_other": "Адноўлена {{count}} артэфакта.",
+      "localClaudeDetected": "Выяўлена лакальная папка Claude Code (.claude)",
+      "localIgnored_one": "Аўтаматычна прапушчаны {{count}} файл кэша, уліковых даных або сістэмы.",
+      "localIgnored_few": "Аўтаматычна прапушчаны {{count}} файлы кэша, уліковых даных і сістэмы.",
+      "localIgnored_many": "Аўтаматычна прапушчана {{count}} файлаў кэша, уліковых даных і сістэмы.",
+      "localIgnored_other": "Аўтаматычна прапушчана {{count}} файла кэша, уліковых даных і сістэмы.",
+      "useRecommendedTargets": "Выкарыстаць рэкамендаваныя месцы",
+      "allToChat": "Імпартаваць усё ў Chat",
+      "localUserMemory": "Глабальная памяць і пашырэнні лакальнага Claude",
+      "localUserMemoryFiles_one": "Для імпарту: {{count}} файл ({{size}}): CLAUDE.md, каманды, агенты, Skills, стылі вываду (лакальны settings.json прапускаецца). Да існуючага CLAUDE.md змесціва дадаецца ў канец, без перазапісу.",
+      "localUserMemoryFiles_few": "Для імпарту: {{count}} файлы ({{size}}): CLAUDE.md, каманды, агенты, Skills, стылі вываду (лакальны settings.json прапускаецца). Да існуючага CLAUDE.md змесціва дадаецца ў канец, без перазапісу.",
+      "localUserMemoryFiles_many": "Для імпарту: {{count}} файлаў ({{size}}): CLAUDE.md, каманды, агенты, Skills, стылі вываду (лакальны settings.json прапускаецца). Да існуючага CLAUDE.md змесціва дадаецца ў канец, без перазапісу.",
+      "localUserMemoryFiles_other": "Для імпарту: {{count}} файла ({{size}}): CLAUDE.md, каманды, агенты, Skills, стылі вываду (лакальны settings.json прапускаецца). Да існуючага CLAUDE.md змесціва дадаецца ў канец, без перазапісу.",
+      "localSourcePath": "З: {{path}}",
+      "memoryFiles_one": "{{count}} файл памяці",
+      "memoryFiles_few": "{{count}} файлы памяці",
+      "memoryFiles_many": "{{count}} файлаў памяці",
+      "memoryFiles_other": "{{count}} файла памяці",
+      "targetPrefix": "Імпартаваць у:",
+      "targetLabel": "Месца прызначэння для {{name}}",
+      "targetChatOption": "Chat ({{path}})",
+      "targetImportedOption": "Новы архіўны праект ({{path}})",
+      "targetExistingOption": "Існуючы праект: {{name}} ({{path}})",
+      "targetWillCreate": "Папка будзе створана аўтаматычна пры імпарце.",
+      "partialSaved": "Да перапынку былі надзейна захаваны размовы ({{sessions}}) і файлы ({{files}}). Паўтор або паўторнае перацягванне таго ж архіва прапусціць іх і працягне астатняе.",
+      "retryImport": "Працягнуць імпарт"
+    },
+    "errors": {
+      "generic": "Нешта пайшло не так. Паспрабуйце яшчэ раз.",
+      "BACKUP_NETWORK": "Падключэнне перапынілася. Перацягніце той жа файл зноў, каб працягнуць.",
+      "BACKUP_REQUEST_FAILED": "Сервер адхіліў запыт. Паспрабуйце яшчэ раз.",
+      "BACKUP_DISK_FULL": "На гэтым серверы недастаткова вольнага месца на дыску.",
+      "BACKUP_SIZE_INVALID": "Гэты файл пусты або занадта вялікі.",
+      "BACKUP_FORMAT_UNKNOWN": "Гэта не рэзервовая копія ClaudeWeb і не архіў лакальнай папкі .claude.",
+      "BACKUP_ZIP_ENCRYPTED": "ZIP-файлы з паролем не падтрымліваюцца. Сцісніце .claude ў звычайны незашыфраваны .zip або .tar.gz.",
+      "BACKUP_VERSION_UNSUPPORTED": "Гэта рэзервовая копія створана навейшай версіяй. Спачатку абнавіцеся.",
+      "BACKUP_CORRUPTED": "Файл рэзервовай копіі пашкоджаны або няпоўны. Спампуйце яго зноў, калі магчыма.",
+      "BACKUP_UNSAFE_ENTRY": "Рэзервовая копія змяшчае файлы, якія немагчыма бяспечна аднавіць, таму нічога не імпартавана.",
+      "BACKUP_PASSWORD_WRONG": "Няправільны пароль.",
+      "BACKUP_PASSWORD_INVALID": "Пароль павінен мець не менш за 8 сімвалаў.",
+      "BACKUP_IMPORT_NOT_FOUND": "Тэрмін гэтай загрузкі скончыўся. Выберыце файл зноў.",
+      "BACKUP_IMPORT_STATE": "Гэты крок зараз немагчымы. Выберыце файл зноў.",
+      "BACKUP_CHUNK_INVALID": "Частка загрузкі пашкоджана. Выберыце файл зноў.",
+      "BACKUP_CHUNK_OUT_OF_ORDER": "Частка загрузкі страчана. Выберыце файл зноў.",
+      "BACKUP_IMPORT_FAILED": "Імпарт не ўдаўся. Паспрабуйце яшчэ раз."
+    }
+  },
+  "archive": {
+    "title": "Архіваваныя сеансы",
+    "description": "Архіваваныя сеансы і праекты не паказваюцца на бакавой панэлі. Аднавіце, каб вярнуць, або выдаліце назаўсёды.",
+    "loading": "Загрузка архіва…",
+    "empty": "Архіў пусты.",
+    "loadFailed": "Не ўдалося загрузіць архіў.",
+    "restoreFailed": "Не ўдалося аднавіць. Паспрабуйце яшчэ раз.",
+    "deleteFailed": "Не ўдалося выдаліць. Паспрабуйце яшчэ раз.",
+    "restore": "Разархіваваць",
+    "delete": "Выдаліць",
+    "cancel": "Скасаваць",
+    "project": "Праект",
+    "untitled": "Сеанс без назвы",
+    "deleteTitle": "Выдаліць сеанс",
+    "deleteConfirm": "Выдаліць «{{title}}» назаўсёды? Гісторыя размовы будзе выдалена, і аднавіць яе будзе немагчыма.",
+    "deleteProjectTitle": "Выдаліць праект",
+    "deleteProjectConfirm": "Назаўсёды выдаліць праект «{{title}}»? Усе яго размовы будуць выдалены без магчымасці аднаўлення. Папка праекта і яе файлы не закранаюцца."
+  },
+  "promptSuggestions": {
+    "section": "Размова",
+    "label": "Падказкі наступнага запыту",
+    "description": "Паказваць бледную падказку пасля адказу. Tab або стрэлка ўправа прымае яе; адпраўка ўсё роўна патрабуе пацверджання. Генерацыя падказак выдаткоўвае дадатковыя токены."
+  },
+  "yourClaude": {
+    "profileTitle": "Профіль",
+    "nameLabel": "Як Claude павінен да вас звяртацца?",
+    "namePlaceholder": "Ваша імя",
+    "memoryTitle": "Памяць",
+    "autoMemoryLabel": "Аўтаматычная памяць",
+    "autoMemoryDescription": "Claude захоўвае карысныя звесткі з вашых сеансаў і чытае іх у наступных.",
+    "directoryLabel": "Папка памяці",
+    "directoryDescription": "Пакіньце пустым для прадвызначанай: ~/.claude/projects/<project>/memory/. Выкарыстоўвайце абсалютны шлях або шлях, што пачынаецца з ~/.",
+    "directoryPlaceholder": "Па змаўчанні",
+    "autoDreamLabel": "Упарадкоўваць памяць у фоне",
+    "autoDreamDescription": "Аб'ядноўвае і ўпарадкоўвае захаваную памяць, пакуль вас няма. Выдаткоўвае частку ліміту вашага плана.",
+    "autoDreamDefault": "Не зададзена: па змаўчанні вырашае Claude.",
+    "useDefault": "Па змаўчанні",
+    "save": "Захаваць",
+    "saving": "Захаванне…",
+    "saved": "Захавана",
+    "loading": "Загрузка…",
+    "loadFailed": "Не ўдалося прачытаць налады Claude.",
+    "saveFailed": "Не ўдалося захаваць: {{error}}",
+    "settingsInvalid": "{{path}} не з'яўляецца сапраўдным JSON, таму пераключальнікі памяці даступныя толькі для чытання. Спачатку выпраўце або выдаліце файл.",
+    "footnote": "Пераключальнікі памяці захоўваюцца ў {{path}} — тым жа файле, які выкарыстоўвае экран /memory у CLI. Змены дзейнічаюць з наступнага паведамлення.",
+    "responsesTitle": "Адказы",
+    "outputStyleLabel": "Стыль вываду",
+    "outputStyleNote": "Як Claude структуруе адказы ва ўсіх чатах; захоўваецца як outputStyle у settings.json Claude (тая ж налада, што /output-style у CLI). Уласныя стылі кладзіце ў output-styles/ у папцы Claude. Дзейнічае з наступнага паведамлення.",
+    "styleMissing": "Гэтага стылю няма ў спісе; CLI можа яго не знайсці.",
+    "styles": {
+      "default": {
+        "label": "Прадвызначаны",
+        "description": "Стандартныя адказы Claude Code."
+      },
+      "Explanatory": {
+        "label": "Тлумачальны",
+        "description": "Claude тлумачыць свае рашэнні па рэалізацыі і шаблоны ў кодзе."
+      },
+      "Learning": {
+        "label": "Навучальны",
+        "description": "Claude робіць паўзы і просіць вас напісаць невялікія фрагменты кода для практыкі."
+      },
+      "Proactive": {
+        "label": "Ініцыятыўны",
+        "description": "Claude дзейнічае адразу, мінімальна перапыняе вас і аддае перавагу дзеянням, а не планаванню."
+      }
+    }
+  },
+  "extensions": {
+    "connectorExists": "Канектар з такой назвай ужо існуе. Выберыце іншую назву.",
+    "pluginUrl": "URL рэпазіторыя плагіна",
+    "search": "Фільтр пашырэнняў",
+    "filter": "Катэгорыі пашырэнняў",
+    "filters": {
+      "all": "Усе",
+      "mcp": "Канектары",
+      "skill": "Skills"
+    },
+    "types": {
+      "plugin": "Плагін",
+      "mcp": "MCP",
+      "skill": "Skills"
+    },
+    "enabled": "Уключана",
+    "disabled": "Выключана",
+    "add": "Дадаць пашырэнне",
+    "back": "Назад да пашырэнняў",
+    "installType": "Тып усталёўкі",
+    "refresh": "Абнавіць",
+    "remove": "Выдаліць",
+    "enable": "Уключыць",
+    "edit": "Рэдагаваць",
+    "removeTitle": "Выдаліць «{{name}}»?",
+    "actionFailed": "Аперацыя не ўдалася. Паспрабуйце яшчэ раз.",
+    "switchBackground": "Змяніць плагін фону",
+    "backgroundConflict": "Зараз фон дае «{{name}}». Пераключыцца на гэты плагін?",
+    "localFilesDescription": "Доступ да файлаў і лакальных інструментаў вашага камп'ютара",
+    "mcpDescription": "Дадатковыя інструменты і даныя для Claude",
+    "loading": "Загрузка пашырэнняў…",
+    "noMatches": "Няма адпаведных пашырэнняў",
+    "empty": "Націсніце кнопку ＋ вышэй, каб дадаць пашырэнне",
+    "connectorName": "Назва канектара",
+    "connectorNamePlaceholder": "Па змаўчанні — назва сервера",
+    "connectorUrl": "URL канектара",
+    "advancedConnector": "Дадаць праз форму канфігурацыі",
+    "invalidConnectorUrl": "Увядзіце URL канектара HTTP або HTTPS.",
+    "yourExtensions": "Вашы пашырэнні",
+    "popular": "Самыя папулярныя",
+    "connectorBy": "Канектар · Ад {{provider}}",
+    "connectName": "Падключыць {{name}}",
+    "recommended": {
+      "drive": "Пошук, чытанне і кіраванне файламі ў Google Drive.",
+      "gmail": "Пошук па ўваходных, зводкі ланцужкоў і чарнавікі адказаў.",
+      "calendar": "Кіраванне раскладам і каардынацыя сустрэч.",
+      "microsoft": "Пошук у Outlook, календарах і файлах Microsoft 365."
+    },
+    "accountConnectorIntro": "Гэты канектар працуе праз ваш уліковы запіс Claude. Ён не патрабуе ўсталёўкі дадатковага сэрвісу на ваш VPS.",
+    "accountConnectStep": "Адкрыйце канектары Claude ніжэй, знайдзіце {{name}} і завяршыце аўтарызацыю ўліковага запісу.",
+    "cliLoginStep": "У вэб-тэрмінале VPS запусціце claude і ўвайдзіце ў той жа ўліковы запіс Claude:",
+    "cliVerifyStep": "Для Chat уключыце MCP у Налады → Задачы і сеансы. Пачніце новую размову; у CLI праверце канектар камандай",
+    "accountConnectorLimits": "Патрабуецца ўваход па падпісцы Claude. Ключы API, пабочныя правайдары API і ўліковыя даныя setup-token не атрымліваюць канектары ўліковага запісу. Гэта старонка не можа пацвердзіць аўтарызацыю; рэкамендаваныя пункты не лічацца ўсталяванымі.",
+    "microsoftAccount": "Microsoft 365 падтрымлівае асабістыя, працоўныя і навучальныя ўліковыя запісы ў залежнасці ад вашага плана Claude. Для ўліковых запісаў арганізацый можа спатрэбіцца адабрэнне адміністратара.",
+    "connectionDocs": "Кіраўніцтва па падключэнні Claude CLI",
+    "openConnectors": "Адкрыць канектары Claude",
+    "connectionLink": "Спасылка для падключэння",
+    "copyConnectionLink": "Скапіяваць спасылку",
+    "openWorkspaceBrowser": "Адкрыць убудаваны браўзер",
+    "linkCopied": "Спасылка скапіявана.",
+    "copyLinkFailed": "Капіраванне заблакавана. Вылучыце спасылку вышэй і скапіюйце яе ўручную.",
+    "manualConnectionHint": "Спасылкі тут адкрываюцца ва ўбудаваным браўзеры на серверы. Каб адкрыць спасылку ў іншым месцы, скапіюйце яе кнопкай побач. Завяршыце аўтарызацыю на афіцыйным сайце; гэта ўваходная спасылка не з'яўляецца часовым OAuth URL.",
+    "linkCopiedShort": "Спасылка скапіявана",
+    "copyLinkBlocked": "Капіраванне заблакавана. Спасылка: {{url}}",
+    "opensInBuiltInBrowser": "Адкрываецца ва ўбудаваным браўзеры на серверы: {{url}}",
+    "copyLinkTo": "Скапіяваць спасылку: {{url}}"
+  }
+}

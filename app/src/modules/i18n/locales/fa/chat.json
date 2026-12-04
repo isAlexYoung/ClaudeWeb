@@ -1,0 +1,661 @@
+{
+  "turnNavigator": {
+    "label": "پیمایش گفت‌وگو",
+    "jump": "رفتن به پیام کاربر {{number}}",
+    "loading": "در حال بارگیری پیش‌نمایش پیام",
+    "attachments": "{{count}} پیوست",
+    "empty": "پیام خالی",
+    "historyUnavailable": "پیام‌های قبلی بارگیری نشدند. برای تلاش دوباره، نشانگر را دوباره روی آن ببرید."
+  },
+  "codeBlock": {
+    "copy": "کپی",
+    "copied": "کپی شد",
+    "copyCode": "کپی کد"
+  },
+  "copyMessage": {
+    "copy": "کپی پیام",
+    "copied": "پیام کپی شد",
+    "selectFormat": "انتخاب قالب کپی",
+    "copyAsMarkdown": "کپی به‌صورت Markdown",
+    "copyAsText": "کپی به‌صورت متن"
+  },
+  "messageTypes": {
+    "user": "ک",
+    "error": "خطا",
+    "tool": "ابزار",
+    "claude": "Claude",
+    "cursor": "Cursor",
+    "codex": "Codex",
+    "opencode": "OpenCode"
+  },
+  "responseProcess": {
+    "label": "تفکر و کار",
+    "running": "در حال تفکر و کار…"
+  },
+  "searchNavigation": {
+    "loading": "در حال بارگیری و یافتن پیام منطبق…",
+    "failed": "بارگیری پیام منطبق ممکن نشد. لطفاً از جست‌وجو دوباره تلاش کنید.",
+    "notFound": "پیام منطبق دیگر در این گفت‌وگو موجود نیست."
+  },
+  "tools": {
+    "settings": "تنظیمات ابزار",
+    "error": "خطای ابزار",
+    "result": "نتیجهٔ ابزار",
+    "viewParams": "مشاهدهٔ پارامترهای ورودی",
+    "viewRawParams": "مشاهدهٔ پارامترهای خام",
+    "viewDiff": "مشاهدهٔ diff ویرایش برای",
+    "creatingFile": "ایجاد فایل جدید:",
+    "updatingTodo": "به‌روزرسانی فهرست کارها",
+    "read": "خواندن",
+    "readFile": "خواندن فایل",
+    "updateTodo": "به‌روزرسانی فهرست کارها",
+    "readTodo": "خواندن فهرست کارها",
+    "searchResults": "نتیجه"
+  },
+  "search": {
+    "found": "{{count}} {{type}} یافت شد",
+    "file": "فایل",
+    "files": "فایل",
+    "pattern": "الگو:",
+    "in": "در:"
+  },
+  "fileOperations": {
+    "updated": "فایل با موفقیت به‌روزرسانی شد",
+    "created": "فایل با موفقیت ایجاد شد",
+    "written": "فایل با موفقیت نوشته شد",
+    "diff": "Diff",
+    "newFile": "فایل جدید",
+    "viewContent": "مشاهدهٔ محتوای فایل",
+    "viewFullOutput": "مشاهدهٔ خروجی کامل ({{count}} نویسه)",
+    "contentDisplayed": "محتوای فایل در نمای diff بالا نمایش داده شده است"
+  },
+  "bashEditDiff": {
+    "created": "ایجاد شد",
+    "updated": "به‌روزرسانی شد",
+    "deleted": "حذف شد",
+    "emptyFile": "فایل خالی",
+    "moreLines_one": "… {{count}} خط دیگر",
+    "moreLines_other": "… {{count}} خط دیگر",
+    "moreFiles_one": "… {{count}} فایل تغییریافتهٔ دیگر",
+    "moreFiles_other": "… {{count}} فایل تغییریافتهٔ دیگر",
+    "filesNotShown_one": "{{count}} فایل تغییر کرد (دودویی، فقط تغییر مجوز یا بزرگ‌تر از حد نمایش)",
+    "filesNotShown_other": "{{count}} فایل تغییر کردند (دودویی، فقط تغییر مجوز یا بزرگ‌تر از حد نمایش)",
+    "filesUnavailable_one": "{{count}} فایل تغییر کرد (diff در دسترس نیست)",
+    "filesUnavailable_other": "{{count}} فایل تغییر کردند (diff در دسترس نیست)",
+    "filesChanged_one": "{{count}} فایل تغییر کرد",
+    "filesChanged_other": "{{count}} فایل تغییر کردند",
+    "morePaths_one": "+{{count}} مورد دیگر",
+    "morePaths_other": "+{{count}} مورد دیگر",
+    "diffUnavailable": "(diff فایل برای این فرمان در دسترس نیست)",
+    "partUnavailable": "(بخشی از diff در دسترس نیست)",
+    "skipped": "(diff فایل برای این فرمان Git رد شد)",
+    "shared": "(فرمان دیگری هم‌زمان در این مخزن اجرا شد؛ تغییرات هر یک ممکن است زیر نتیجهٔ هر کدام نمایش داده شود)"
+  },
+  "interactive": {
+    "title": "اعلان تعاملی",
+    "waiting": "در انتظار پاسخ شما در CLI",
+    "instruction": "لطفاً در ترمینالی که Claude در آن اجرا می‌شود، یک گزینه انتخاب کنید.",
+    "selectedOption": "✓ Claude گزینهٔ {{number}} را انتخاب کرد",
+    "instructionDetail": "در CLI، این گزینه را به‌صورت تعاملی با کلیدهای جهت‌نما یا با تایپ شماره انتخاب می‌کنید."
+  },
+  "thinking": {
+    "title": "در حال تفکر...",
+    "emoji": "💭 در حال تفکر...",
+    "process": "تفکر"
+  },
+  "json": {
+    "response": "پاسخ JSON"
+  },
+  "agentPrompts": {
+    "needsInput": "{{agent}} به پاسخ شما نیاز دارد",
+    "dismiss": "بستن",
+    "alwaysAllow": "همیشه اجازه بده",
+    "alwaysAllowCovers": "«همیشه اجازه بده» شامل این موارد است"
+  },
+  "mcpElicitation": {
+    "asks": "{{server}} از شما ورودی می‌خواهد",
+    "submit": "ارسال",
+    "decline": "رد کردن",
+    "openLink": "باز کردن پیوند",
+    "unsafeUrl": "از اینجا فقط پیوندهای http و https باز می‌شوند.",
+    "optional": "اختیاری",
+    "choose": "انتخاب کنید…",
+    "required": "الزامی",
+    "notANumber": "یک عدد وارد کنید",
+    "notAnInteger": "یک عدد صحیح وارد کنید",
+    "tooSmall": "دست‌کم {{value}}",
+    "tooLarge": "حداکثر {{value}}",
+    "tooShort": "دست‌کم {{count}} نویسه",
+    "tooLong": "حداکثر {{count}} نویسه",
+    "tooFew": "دست‌کم {{count}} مورد انتخاب کنید",
+    "tooMany": "حداکثر {{count}} مورد انتخاب کنید",
+    "notAnEmail": "یک نشانی ایمیل وارد کنید",
+    "notAUri": "یک نشانی کامل وارد کنید، مانند https://example.com",
+    "notADate": "یک تاریخ وارد کنید",
+    "notADateTime": "تاریخ و زمان وارد کنید",
+    "notTheFormat": "{{format}} معتبر نیست"
+  },
+  "permissions": {
+    "grant": "اعطای مجوز برای {{tool}}",
+    "added": "مجوز افزوده شد",
+    "addTo": "{{entry}} را به ابزارهای مجاز می‌افزاید.",
+    "retry": "مجوز ذخیره شد. برای استفاده از ابزار، درخواست را دوباره بفرستید.",
+    "error": "به‌روزرسانی مجوزها ممکن نشد. لطفاً دوباره تلاش کنید.",
+    "openSettings": "باز کردن تنظیمات"
+  },
+  "todo": {
+    "updated": "فهرست کارها با موفقیت به‌روزرسانی شد",
+    "current": "فهرست کارهای فعلی"
+  },
+  "plan": {
+    "viewPlan": "📋 مشاهدهٔ برنامهٔ پیاده‌سازی",
+    "title": "برنامهٔ پیاده‌سازی"
+  },
+  "usageLimit": {
+    "resetAt": "به سقف استفاده از Claude رسیده‌اید. سقف شما در **{{time}} {{timezone}}** - {{date}} بازنشانی می‌شود",
+    "title": {
+      "fiveHour": "به سقف ۵ ساعتهٔ خود رسیده‌اید",
+      "weekly": "به سقف هفتگی خود رسیده‌اید",
+      "opusWeekly": "به سقف هفتگی Opus خود رسیده‌اید",
+      "sonnetWeekly": "به سقف هفتگی Sonnet خود رسیده‌اید",
+      "opus": "به سقف Opus خود رسیده‌اید",
+      "named": "به سقف {{label}} خود رسیده‌اید",
+      "generic": "به سقف استفادهٔ خود رسیده‌اید"
+    },
+    "resetsAt": "بازنشانی",
+    "timeLeft": "زمان باقی‌مانده",
+    "hasReset": "سقف شما بازنشانی شد",
+    "unknownReset": "نامشخص",
+    "duration": {
+      "days": "{{count}} روز",
+      "hours": "{{count}} ساعت",
+      "minutes": "{{count}} دقیقه",
+      "lessThanMinute": "کمتر از یک دقیقه",
+      "separator": " و "
+    },
+    "resume": {
+      "label": "پس از بازنشانی سقف، خودکار ادامه بده",
+      "message": "سقف استفادهٔ من چند لحظه پیش تمام شد و اکنون بازنشانی شده است. لطفاً کار قبلی را ادامه بده.",
+      "sent": "پیام ادامه در {{time}} ارسال شد.",
+      "failed": "پیام ادامه ارسال نشد: {{reason}}",
+      "scheduleFailed": "زمان‌بندی پیام ادامه ممکن نشد. دوباره تلاش کنید."
+    }
+  },
+  "codex": {
+    "permissionMode": "حالت مجوز",
+    "modes": {
+      "default": "حالت پیش‌فرض",
+      "auto": "حالت خودکار",
+      "acceptEdits": "پذیرش ویرایش‌ها",
+      "bypassPermissions": "دور زدن مجوزها",
+      "plan": "حالت برنامه‌ریزی"
+    },
+    "descriptions": {
+      "default": "فقط فرمان‌های مورد اعتماد (ls، cat، grep، git status و غیره) خودکار اجرا می‌شوند. فرمان‌های دیگر نادیده گرفته می‌شوند. امکان نوشتن در فضای کاری وجود دارد.",
+      "auto": "یک دسته‌بند مدل‌محور برای هر فراخوانی ابزار تصمیم می‌گیرد که تأیید یا رد شود. بدون دخالت شما، اما امن‌تر از دور زدن — همچنان ممکن است درخواست‌ها رد شوند.",
+      "acceptEdits": "همهٔ فرمان‌ها در فضای کاری خودکار اجرا می‌شوند. حالت کاملاً خودکار با اجرای ایزوله (sandbox).",
+      "bypassPermissions": "دسترسی کامل به سیستم بدون هیچ محدودیتی. همهٔ فرمان‌ها با دسترسی کامل به دیسک و شبکه خودکار اجرا می‌شوند. با احتیاط استفاده کنید.",
+      "plan": "حالت برنامه‌ریزی - هیچ فرمانی اجرا نمی‌شود"
+    },
+    "technicalDetails": "جزئیات فنی"
+  },
+  "input": {
+    "dropFiles": "فایل‌ها را برای پیوست کردن رها کنید",
+    "placeholder": "برای فرمان‌ها / و برای فایل‌ها @ را تایپ کنید، یا هر چیزی از {{provider}} بپرسید...",
+    "placeholderDefault": "پیام خود را بنویسید...",
+    "disabled": "ورودی غیرفعال است",
+    "attachFiles": "پیوست فایل‌ها",
+    "fileTooLarge": "«{{name}}» بزرگ‌تر از ۲۵۶ مگابایت است و پیوست نشد.",
+    "uploading": "در حال بارگذاری پیوست‌ها…",
+    "cancelUpload": "لغو",
+    "attachImages": "پیوست تصاویر",
+    "send": "ارسال",
+    "stop": "توقف",
+    "stopping": "در حال توقف…",
+    "stopErrors": {
+      "timeout": "توقف تأیید نشده است؛ ممکن است کار هنوز در حال اجرا باشد. می‌توانید دوباره توقف را بزنید.",
+      "failed": "درخواست توقف تأیید نشد. جلسه را بررسی و دوباره تلاش کنید.",
+      "disconnected": "اتصال قطع شد؛ توقف تأیید نشده است. پس از اتصال دوباره، جلسه را بررسی کنید."
+    },
+    "hintText": {
+      "ctrlEnter": "Ctrl+Enter برای ارسال • Shift+Enter برای خط جدید • Tab برای تغییر حالت • / برای فرمان‌های اسلش",
+      "enter": "Enter برای ارسال • Shift+Enter برای خط جدید • Tab برای تغییر حالت • / برای فرمان‌های اسلش",
+      "queue": "Enter برای قرار دادن پیام بعدی در صف",
+      "appendQueued": "Enter برای افزودن به پیام در صف"
+    },
+    "clickToChangeMode": "برای تغییر حالت مجوز کلیک کنید (یا در کادر ورودی Tab را بزنید)",
+    "showAllCommands": "نمایش همهٔ فرمان‌ها",
+    "clearInput": "پاک کردن ورودی",
+    "scrollToBottom": "رفتن به پایین",
+    "queue": {
+      "sendNext": "قرار دادن پیام بعدی در صف",
+      "append": "افزودن به پیام در صف",
+      "notCombinable": "قرار دادن پیام در صف ناموفق بود: فرمان اسلش به‌صورت یک نوبت مستقل اجرا می‌شود و نمی‌توان آن را با پیام در صف ترکیب کرد. پس از ارسال پیام در صف، آن را بفرستید.",
+      "label": "در صف",
+      "willSend": "پس از پایان پاسخ فعلی ارسال می‌شود",
+      "edit": "ویرایش",
+      "delete": "حذف پیام در صف",
+      "cancel": "لغو پیام در صف",
+      "sendNow": "قطع و ارسال",
+      "sendNowDescription": "پاسخ فعلی را متوقف و پیام در صف را همین حالا ارسال کن",
+      "attachments": "{{count}} پیوست",
+      "save": "ذخیره",
+      "discard": "دور ریختن تغییرات",
+      "editHint": "تغییرات پس از ذخیره اعمال می‌شوند؛ تا آن زمان پیام اصلی در صف باقی می‌ماند."
+    }
+  },
+  "composer": {
+    "reasoning": "استدلال",
+    "model": "مدل",
+    "effortDefault": "پیش‌فرض",
+    "loadingModels": "در حال بارگیری مدل‌ها…",
+    "modelMenu": "انتخاب مدل و سطح استدلال",
+    "permissionHeading": "اقدامات {{provider}} چگونه تأیید شوند؟",
+    "permissionCycleHint": "برای تغییر حالت، در کادر پیام Tab را بزنید",
+    "permissionTriggerLabel": "{{mode}}: {{heading}}",
+    "editing": {
+      "title": "جایگزینی یک پیام قبلی",
+      "filesNotReverted": "فایل‌هایی که عامل قبلاً تغییر داده است بازگردانده نمی‌شوند",
+      "cancel": "لغو"
+    }
+  },
+  "providerSelection": {
+    "title": "دستیار هوش مصنوعی خود را انتخاب کنید",
+    "description": "برای شروع گفت‌وگوی جدید، یک ارائه‌دهنده انتخاب کنید",
+    "selectModel": "انتخاب مدل",
+    "providerInfo": {
+      "anthropic": "از Anthropic",
+      "openai": "از OpenAI",
+      "cursorEditor": "ویرایشگر کد هوش مصنوعی",
+      "google": "از Google"
+    },
+    "readyPrompt": {
+      "claude": "Claude با {{model}} آمادهٔ استفاده است. پیام خود را در پایین بنویسید.",
+      "cursor": "Cursor با {{model}} آمادهٔ استفاده است. پیام خود را در پایین بنویسید.",
+      "codex": "Codex با {{model}} آمادهٔ استفاده است. پیام خود را در پایین بنویسید.",
+      "opencode": "OpenCode با {{model}} آمادهٔ استفاده است. پیام خود را در پایین بنویسید.",
+      "default": "برای شروع، یک ارائه‌دهنده را در بالا انتخاب کنید"
+    },
+    "pressToSearch": "برای جست‌وجوی جلسه‌ها، فایل‌ها و کامیت‌ها <kbd>{{shortcut}}</kbd> را بزنید",
+    "chooseModel": "انتخاب مدل",
+    "chooseModelDescription": "مدل‌های داخلی و سفارشی در یک فهرست",
+    "chooseModelDescriptionCustomOnly": "برای {{providers, list}} فقط مدل‌های شما فهرست شده‌اند",
+    "addModel": "افزودن مدل",
+    "searchModels": "جست‌وجوی مدل‌ها...",
+    "manageModels": "مدیریت مدل‌ها",
+    "noModelsFound": "مدلی یافت نشد.",
+    "loadingModels": "در حال بارگیری مدل‌ها…",
+    "clickToChange": "برای تغییر مدل کلیک کنید"
+  },
+  "session": {
+    "continue": {
+      "title": "گفت‌وگوی خود را ادامه دهید",
+      "description": "دربارهٔ کد خود سؤال بپرسید، تغییر بخواهید یا برای کارهای توسعه کمک بگیرید"
+    },
+    "loading": {
+      "olderMessages": "در حال بارگیری پیام‌های قدیمی‌تر...",
+      "sessionMessages": "در حال بارگیری پیام‌های جلسه..."
+    },
+    "messages": {
+      "showingOf": "نمایش {{shown}} از {{total}} پیام",
+      "scrollToLoad": "برای بارگیری بیشتر به بالا بروید",
+      "showingLast": "نمایش {{count}} پیام آخر (در مجموع {{total}})",
+      "loadEarlier": "بارگیری پیام‌های قبلی",
+      "loadAll": "بارگیری همهٔ پیام‌ها",
+      "loadingAll": "در حال بارگیری همهٔ پیام‌ها...",
+      "allLoaded": "همهٔ پیام‌ها بارگیری شدند",
+      "perfWarning": "همهٔ پیام‌ها بارگیری شدند — ممکن است پیمایش کندتر شود. برای بازگرداندن کارایی روی «رفتن به پایین» کلیک کنید."
+    }
+  },
+  "shell": {
+    "selectProject": {
+      "title": "انتخاب پروژه",
+      "description": "یک پروژه انتخاب کنید تا یک پوستهٔ تعاملی در آن پوشه باز شود"
+    },
+    "status": {
+      "newSession": "جلسهٔ جدید",
+      "initializing": "در حال راه‌اندازی...",
+      "restarting": "در حال راه‌اندازی مجدد...",
+      "themeRestartHint": "برای اعمال پوستهٔ جدید در Claude Code، راه‌اندازی مجدد کنید"
+    },
+    "actions": {
+      "disconnect": "قطع اتصال",
+      "disconnectTitle": "قطع اتصال از پوسته",
+      "restart": "راه‌اندازی مجدد",
+      "restartTitle": "راه‌اندازی مجدد پوسته",
+      "connect": "ادامه در پوسته",
+      "connectTitle": "اتصال به پوسته",
+      "bypass": "دور زدن",
+      "bypassOnTitle": "دور زدن مجوزها روشن است — برای غیرفعال کردن کلیک کنید (CLI دوباره راه‌اندازی می‌شود)",
+      "bypassOffTitle": "دور زدن مجوزها خاموش است — برای فعال کردن کلیک کنید (CLI دوباره راه‌اندازی می‌شود)"
+    },
+    "loading": "در حال بارگیری ترمینال...",
+    "connecting": "در حال اتصال به پوسته...",
+    "startSession": "شروع یک جلسهٔ جدید Claude",
+    "resumeSession": "ازسرگیری جلسه: {{displayName}}...",
+    "runCommand": "اجرای {{command}} در {{projectName}}",
+    "startCli": "در حال اجرای Claude CLI در {{projectName}}",
+    "defaultCommand": "فرمان"
+  },
+  "claudeStatus": {
+    "actions": {
+      "thinking": "در حال تفکر",
+      "processing": "در حال پردازش",
+      "analyzing": "در حال تحلیل",
+      "working": "در حال کار",
+      "computing": "در حال محاسبه",
+      "reasoning": "در حال استدلال"
+    },
+    "state": {
+      "live": "زنده",
+      "paused": "متوقف"
+    },
+    "elapsed": {
+      "seconds": "{{count}} ث",
+      "minutesSeconds": "{{minutes}} د {{seconds}} ث",
+      "label": "{{time}} گذشته",
+      "startingNow": "در حال شروع"
+    },
+    "stop": "توقف",
+    "backgroundWork": "کارهای پس‌زمینه",
+    "backgroundTask": {
+      "workflow": "گردش کار {{name}}",
+      "agent": "عامل {{description}}",
+      "command": "فرمان {{description}}",
+      "count": "{{count}} کار"
+    },
+    "controls": {
+      "stopGeneration": "توقف تولید",
+      "pressEscToStop": "هر زمان برای توقف Esc را بزنید"
+    },
+    "providers": {
+      "assistant": "دستیار"
+    }
+  },
+  "projectSelection": {
+    "startChatWithProvider": "برای شروع گفت‌وگو با {{provider}}، یک پروژه انتخاب کنید"
+  },
+  "tasks": {
+    "nextTaskPrompt": "کار بعدی را شروع کن"
+  },
+  "message": {
+    "editAndResend": "ویرایش و ارسال دوباره",
+    "forkFromHere": "انشعاب از اینجا",
+    "answeredBy": "پاسخ از {{model}}"
+  },
+  "export": {
+    "trigger": "خروجی گرفتن از گفت‌وگو",
+    "heading": "خروجی به‌صورت",
+    "untitled": "گفت‌وگو",
+    "html": {
+      "label": "صفحهٔ وب (.html)",
+      "description": "خودبسنده، شبیه به برنامه، قابل چاپ به PDF."
+    },
+    "markdown": {
+      "label": "Markdown (.md)",
+      "description": "متن ساده همراه با فراخوانی‌های ابزار و diffها."
+    },
+    "json": {
+      "label": "JSON (.json)",
+      "description": "همهٔ پیام‌ها، بدون قالب‌بندی، برای ابزارها."
+    }
+  },
+  "schedule": {
+    "trigger": "زمان‌بندی این پیام",
+    "heading": "ارسال در زمانی دیگر",
+    "customLabel": "یا زمانی را انتخاب کنید",
+    "confirm": "زمان‌بندی",
+    "in": {
+      "15": "۱۵ دقیقهٔ دیگر",
+      "60": "یک ساعت دیگر",
+      "480": "۸ ساعت دیگر",
+      "1440": "فردا"
+    },
+    "pending": "زمان‌بندی‌شده برای {{when}}",
+    "failed": "ارسال نشد — {{reason}}",
+    "cancel": "لغو پیام زمان‌بندی‌شده",
+    "dismiss": "بستن اعلان خطا",
+    "restoredOverdue": "هنگام بازیابی نسخهٔ پشتیبان، زمان آن گذشته بود"
+  },
+  "misc": {
+    "copyToClipboard": "کپی در کلیپ‌بورد",
+    "copyCommand": "کپی فرمان",
+    "runningTask": "کار در حال اجرا",
+    "userAskedRevise": "کاربر بازبینی برنامه را درخواست کرد",
+    "typeAnswer": "پاسخ خود را بنویسید...",
+    "skipOne": "رد کردن",
+    "skipAll": "رد کردن همه",
+    "exportChat": "خروجی گرفتن از گفت‌وگو",
+    "closeImagePreview": "بستن پیش‌نمایش تصویر",
+    "availableCommands": "فرمان‌های موجود",
+    "filterCommands": "فیلتر فرمان‌ها...",
+    "closeModal": "بستن پنجرهٔ نتیجهٔ فرمان",
+    "noDescription": "توضیحی موجود نیست.",
+    "modelChangeFailed": "در حال حاضر تغییر مدل ممکن نیست.",
+    "choiceSavedHint": "انتخاب شما برای این جلسه ذخیره می‌شود و برای گفت‌وگوهای جدید پیش‌فرض خواهد بود.",
+    "docsSearchSubtitle": "فرمان‌های داخلی، الگوهای نحو و نحوهٔ استفاده از فرمان‌ها را بدون ترک گفت‌وگو جست‌وجو کنید.",
+    "enterModelInfo": "هم نام مدل و هم شناسهٔ مدل را وارد کنید.",
+    "modelSaveFailed": "ذخیرهٔ این مدل ممکن نشد.",
+    "modelDeleteFailed": "حذف این مدل ممکن نشد.",
+    "cancelEditing": "لغو ویرایش",
+    "userDeniedTool": "کاربر استفاده از ابزار را رد کرد",
+    "showTokenUsage": "نمایش مصرف Token",
+    "fallbackCommands": {
+      "models": "مرور مدل‌های موجود برای ارائه‌دهندهٔ فعال.",
+      "cost": "بررسی مصرف Token در جلسهٔ فعال.",
+      "status": "بررسی وضعیت محیط اجرا، نسخه، ارائه‌دهنده و محیط.",
+      "memory": "باز کردن فایل حافظهٔ CLAUDE.md پروژه.",
+      "config": "باز کردن تنظیمات و پیکربندی.",
+      "help": "نمایش مستندات و نحو فرمان‌ها."
+    },
+    "modalMeta": {
+      "helpEyebrow": "مرکز فرمان‌ها",
+      "helpTitle": "راهنما و میان‌برها",
+      "helpSubtitle": "فرمان‌های داخلی، الگوهای نحو و نحوهٔ استفاده از فرمان‌ها را بدون ترک گفت‌وگو جست‌وجو کنید.",
+      "modelsEyebrow": "انتخاب مدل",
+      "modelsTitle": "انتخاب مدل",
+      "modelsSubtitle": "مدلی را که این ارائه‌دهنده باید استفاده کند انتخاب کنید.",
+      "costEyebrow": "آمار جلسه",
+      "costTitle": "مصرف Token",
+      "costSubtitle": "تعداد Tokenهای ورودی، خروجی و کل در این جلسه.",
+      "statusEyebrow": "سلامت محیط اجرا",
+      "statusTitle": "وضعیت سیستم",
+      "statusSubtitle": "جزئیات نسخه، ارائه‌دهنده، محیط اجرا و محیط در یک جا.",
+      "commandResult": "نتیجهٔ فرمان"
+    },
+    "choiceSavedSession": "انتخاب شما برای این جلسه ذخیره می‌شود و برای گفت‌وگوهای جدید پیش‌فرض خواهد بود.",
+    "choiceSavedDefault": "انتخاب شما مدل پیش‌فرض گفت‌وگوهای جدید خواهد بود.",
+    "tokensUsed_one": "{{count}} Token مصرف شد",
+    "tokensUsed_other": "{{count}} Token مصرف شد",
+    "compacted": "فشرده‌شده",
+    "compactionSummary": "خلاصهٔ کامل",
+    "expandImage": "بزرگ‌نمایی {{name}}",
+    "tokensLabel_one": "Token",
+    "tokensLabel_other": "Token",
+    "escClosesModal": "Esc پنجره را می‌بندد.",
+    "close": "بستن"
+  },
+  "modelLibrary": {
+    "effortLevels": "سطوح استدلال",
+    "effortLevelsHint": "سطوح تلاش استدلالی را که این مدل می‌پذیرد انتخاب کنید. اگر هیچ‌کدام انتخاب نشود، در کادر نوشتن نمی‌توان برای این مدل سطح تلاش انتخاب کرد.",
+    "effortSummary": "استدلال: {{levels}}",
+    "customModelsOnly": "فقط از مدل‌های من استفاده شود",
+    "customModelsOnlyHint": "مدل‌های داخلی {{provider}} را از همهٔ انتخابگرهای مدل پنهان کن و اولین مدل شما را پیش‌فرض قرار بده. تا زمانی که مدلی اضافه نکنید، مدل‌های داخلی فهرست می‌مانند.",
+    "builtInModelsHidden": "تا زمانی که «فقط از مدل‌های من استفاده شود» روشن است، از انتخابگرهای مدل پنهان است.",
+    "customModelsOnlyFailed": "تغییر این تنظیم ممکن نشد."
+  },
+  "workspace": {
+    "greeting": "امروز روی چه چیزی کار کنیم؟",
+    "greetings": {
+      "happyDay": "{{name}}، {{weekday}} خوبی داشته باشید",
+      "happyDayAnonymous": "{{weekday}} خوبی داشته باشید",
+      "coffee": "وقت قهوه و Claude است؟",
+      "moonlight": "گفت‌وگویی در نور مهتاب",
+      "ideas": "{{name}}، به چه فکر می‌کنید؟",
+      "ideasAnonymous": "به چه فکر می‌کنید؟",
+      "thinkThrough": "دربارهٔ چه چیزی فکر کنیم؟",
+      "lateNight": "وقت بداهه‌پردازی آخر شب"
+    },
+    "quotaTitle": "مصرف",
+    "modelMenu": {
+      "modelHeading": "مدل · این جلسه",
+      "effort": "سطح تلاش",
+      "effortHint": "سطح تلاش بالاتر معمولاً زمان بیشتری می‌برد و سهمیهٔ بیشتری مصرف می‌کند.",
+      "fastModeHeading": "حالت سریع",
+      "fastMode": "فعال کردن حالت سریع",
+      "fastModeDescription": "پاسخ‌های سریع‌تر؛ سهمیهٔ بیشتری مصرف می‌کند و هزینهٔ بیشتری دارد.",
+      "ultracode": "Ultracode",
+      "ultracodeDescription": "سطح تلاش Xhigh با هماهنگ‌سازی پویای گردش کار؛ حساب شما باید از گردش کار پشتیبانی کند.",
+      "ultracodeTrigger": "Xhigh · Ultracode",
+      "bestAvailable": "بهترین گزینهٔ موجود",
+      "defaultModel": "پیش‌فرض (توصیه‌شده)",
+      "fastBadge": "سریع",
+      "levels": {
+        "low": "کم",
+        "medium": "متوسط",
+        "high": "زیاد",
+        "xhigh": "خیلی زیاد",
+        "max": "حداکثر"
+      },
+      "unavailable": {
+        "subscription": "در طرح شما نیست؛ به Claude Max نیاز دارد",
+        "seat": "در صندلی استاندارد در دسترس نیست"
+      }
+    },
+    "permissionModes": {
+      "auto": "خودکار",
+      "default": "دستی",
+      "acceptEdits": "پذیرش ویرایش‌ها",
+      "plan": "برنامه‌ریزی",
+      "bypassPermissions": "دور زدن مجوزها"
+    },
+    "permissionHeading": "اقدامات {{provider}} چگونه تأیید شوند؟",
+    "composer": {
+      "homePlaceholder": "امروز چطور می‌توانم کمکتان کنم؟",
+      "placeholder": "برای فرمان‌ها / را تایپ کنید",
+      "add": "افزودن",
+      "commands": "فرمان‌ها و Skills",
+      "noCommands": "در این فضای کاری فرمانی موجود نیست",
+      "tasks": "کارها",
+      "taskBoard": "باز کردن تختهٔ کارها",
+      "nextTask": "کار روی کار بعدی",
+      "noNextTask": "کار در انتظاری وجود ندارد",
+      "tasksFromPrd": "تولید کارها از یک PRD",
+      "loadingPrds": "در حال بارگیری PRDها…",
+      "noPrds": "هنوز PRDی وجود ندارد. یکی را در تختهٔ کارها ایجاد کنید.",
+      "initTaskMaster": "راه‌اندازی TaskMaster",
+      "initTaskMasterHint": "راه‌اندازی مدیریت کارها برای این پروژه",
+      "moreModels": "مدل‌های بیشتر",
+      "acceptSuggestion": "پذیرش پیشنهاد"
+    }
+  },
+  "toolGroup": {
+    "usedSource": "{{name}} {{count}} بار استفاده شد",
+    "usedTools": "ابزارها {{count}} بار استفاده شدند",
+    "failed": " ({{count}} ناموفق)",
+    "callLabel": "{{source}}: {{action}}",
+    "callFailed": "ناموفق"
+  },
+  "generatedFiles": {
+    "preview": "برای پیش‌نمایش کلیک کنید",
+    "open": "پیش‌نمایش {{name}}"
+  },
+  "messageTime": {
+    "justNow": "همین حالا"
+  },
+  "regenerate": {
+    "label": "تولید دوباره"
+  },
+  "changes": {
+    "edited_one": "{{count}} فایل ویرایش شد",
+    "edited_other": "{{count}} فایل ویرایش شد",
+    "showMore_one": "نمایش {{count}} فایل دیگر",
+    "showMore_other": "نمایش {{count}} فایل دیگر",
+    "showLess": "نمایش کمتر",
+    "unmodified_one": "{{count}} خط بدون تغییر",
+    "unmodified_other": "{{count}} خط بدون تغییر",
+    "laterEdit": "ویرایش بعدی این فایل",
+    "created": "فایل جدید"
+  },
+  "visual": {
+    "title": "تصویر تعاملی",
+    "stop": "توقف تصویر",
+    "run": "اجرای تصویر",
+    "refresh": "اجرای دوبارهٔ تصویر",
+    "source": "مشاهدهٔ کد منبع تصویر",
+    "download": "بارگیری تصویر",
+    "fullscreen": "بزرگ کردن تصویر",
+    "exitFullscreen": "بستن تصویر بزرگ‌شده",
+    "libraries": "اجازهٔ کتابخانه‌های خارجی (Chart.js، Three.js، React)",
+    "paused": "هنگام خارج بودن از دید متوقف است",
+    "stopped": "متوقف شد — برای شروع دوباره اجرا کنید",
+    "error": "خطای تصویر: {{message}}",
+    "usePrompt": "افزودن به پیام",
+    "dismiss": "بستن",
+    "filePreview": "پیش‌نمایش تعاملی: {{name}}",
+    "reloadFile": "بارگیری دوبارهٔ فایل",
+    "tooLarge": "این فایل یا منابع آن از حد پیش‌نمایش بیشتر است. فایل اصلی را باز یا بارگیری کنید.",
+    "fileError": "بارگیری تصویر ممکن نشد: {{message}}",
+    "loading": "در حال بارگیری تصویر…"
+  },
+  "commandUi": {
+    "syntax": "نحو",
+    "allArgs": "همهٔ آرگومان‌ها را ارسال می‌کند.",
+    "positionalArgs": "آرگومان‌های موقعیتی را ارسال می‌کنند.",
+    "fileContents": "محتوای فایل را درج می‌کند.",
+    "quickTip": "نکتهٔ سریع",
+    "quickTipText": "در کادر نوشتن / را تایپ کنید تا فرمان‌ها باز شوند، سپس با کلیدهای جهت‌نما و Enter انتخاب کنید.",
+    "noCommands": "هیچ فرمانی با این فیلتر منطبق نیست.",
+    "unknown": "نامشخص",
+    "sessionUses": "این جلسه اکنون از {{model}} استفاده می‌کند.",
+    "defaultUses": "مدل پیش‌فرض {{provider}} روی {{model}} تنظیم شد.",
+    "activeModel": "مدل فعال",
+    "next": "بعدی",
+    "manageModels": "مدیریت مدل‌ها",
+    "searchModels": "جست‌وجوی مدل‌های {{provider}}…",
+    "selectModel": "انتخاب مدل {{model}}",
+    "custom": "سفارشی",
+    "currentSelection": "انتخاب فعلی",
+    "sessionModel": "مدل جلسه",
+    "noModels": "هیچ مدلی با این جست‌وجو منطبق نیست.",
+    "totalTokens": "کل Tokenهای مصرف‌شده",
+    "inputTokens": "Tokenهای ورودی",
+    "outputTokens": "Tokenهای خروجی",
+    "breakdown": "جزئیات",
+    "unavailable": "در دسترس نیست",
+    "contextWindow": "پنجرهٔ زمینه",
+    "provider": "ارائه‌دهنده",
+    "model": "مدل",
+    "package": "بسته",
+    "version": "نسخه",
+    "uptime": "مدت فعالیت",
+    "platform": "سکو",
+    "memory": "حافظه",
+    "runtimeOnline": "محیط اجرا برخط است",
+    "processResponding": "فرایند {{pid}} پاسخ می‌دهد.",
+    "healthy": "سالم",
+    "namespaces": {
+      "builtin": "داخلی",
+      "skill": "Skill",
+      "custom": "سفارشی",
+      "project": "پروژه",
+      "user": "کاربر"
+    }
+  },
+  "sensitiveAccess": {
+    "title": "این اطلاعات حساس کاربر است",
+    "description": "Claude می‌خواهد این را بخواند یا ارسال کند:",
+    "kinds": {
+      "claudeCredentials": "اطلاعات ورود Claude",
+      "browserData": "کوکی‌ها و داده‌های ورود مرورگر داخلی",
+      "claudewebData": "پایگاه دادهٔ ClaudeWeb",
+      "claudewebSettings": "تنظیمات ClaudeWeb و فایل گذرواژهٔ ورود",
+      "signingKey": "کلید امضای نسخه‌های انتشار"
+    },
+    "tool": "ابزار:",
+    "limits": "فقط فراخوانی‌هایی که نام این فایل‌ها را می‌آورند شناسایی می‌شوند؛ برنامه‌ای که روی سرور اجرا شود همچنان می‌تواند آن‌ها را بخواند.",
+    "allowOnce": "فقط این بار اجازه بده",
+    "refuse": "رد کردن",
+    "refused": "کاربر دسترسی به اطلاعات حساس خود را رد کرد."
+  }
+}

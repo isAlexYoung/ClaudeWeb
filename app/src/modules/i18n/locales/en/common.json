@@ -437,7 +437,11 @@
     "backgroundCommand": "Command",
     "stopTask": "Stop",
     "taskRowNotLoaded": "Launched earlier in this conversation; click to load it",
-    "taskOfAgent": "Launched by one of this session's agents"
+    "taskOfAgent": "Launched by one of this session's agents",
+    "showAllTasks": "Show all ({{total}})",
+    "showFewerTasks": "Show fewer",
+    "hideTasks": "Hide background tasks",
+    "showTasks": "Show background tasks"
   },
   "cancel": "Cancel",
   "workspace": {
@@ -512,7 +516,25 @@
       "browser": "Browser",
       "closeBrowser": "Close browser",
       "changes": "Changes",
-      "noChanges": "Click a file in a change summary to see its changes here."
+      "noChanges": "Click a file in a change summary to see its changes here.",
+      "cron": {
+        "title": "Scheduled",
+        "once": "Once",
+        "wakeup": "Wake-up",
+        "everyMinutes_one": "Every minute",
+        "everyMinutes_other": "Every {{count}} min",
+        "everyHours_one": "Every hour",
+        "everyHours_other": "Every {{count}} hr",
+        "hourlyAt": "Hourly at :{{minute}}",
+        "dailyAt": "Daily at {{time}}",
+        "weekdaysAt": "Weekdays at {{time}}",
+        "nextRun": "next {{time}} ({{until}})",
+        "dormant": "Paused: resumes with the next message",
+        "cancelling": "Cancelling…",
+        "cancel": "Cancel {{name}}",
+        "busy": "Claude is replying. Cancel it again once the reply ends.",
+        "cancelPrompt": "Cancel scheduled task {{id}} ({{name}}) with CronDelete. Do nothing else."
+      }
     },
     "home": {
       "chooseProject": "Choose a project",

@@ -1,0 +1,1220 @@
+{
+  "title": "الإعدادات",
+  "tabs": {
+    "account": "الحساب",
+    "permissions": "الأذونات",
+    "mcpServers": "خوادم MCP",
+    "skills": "Skills",
+    "appearance": "المظهر"
+  },
+  "account": {
+    "title": "الحساب",
+    "language": "اللغة",
+    "languageLabel": "لغة العرض",
+    "languageDescription": "اختر اللغة المفضلة للواجهة",
+    "username": "اسم المستخدم",
+    "email": "البريد الإلكتروني",
+    "profile": "الملف الشخصي",
+    "changePassword": "تغيير كلمة المرور"
+  },
+  "mcp": {
+    "title": "خوادم MCP",
+    "addServer": "إضافة خادم",
+    "editServer": "تعديل الخادم",
+    "deleteServer": "حذف الخادم",
+    "serverName": "اسم الخادم",
+    "serverType": "نوع الخادم",
+    "config": "الإعداد",
+    "testConnection": "اختبار الاتصال",
+    "status": "الحالة",
+    "connected": "متصل",
+    "disconnected": "غير متصل",
+    "scope": {
+      "label": "النطاق",
+      "user": "المستخدم",
+      "project": "المشروع"
+    }
+  },
+  "appearance": {
+    "title": "المظهر",
+    "theme": "السمة",
+    "codeEditor": "محرر الشيفرة",
+    "editorTheme": "سمة المحرر",
+    "wordWrap": "التفاف الأسطر",
+    "showMinimap": "إظهار الخريطة المصغّرة",
+    "lineNumbers": "أرقام الأسطر",
+    "fontSize": "حجم الخط"
+  },
+  "actions": {
+    "saveChanges": "حفظ التغييرات",
+    "resetToDefaults": "استعادة الإعدادات الافتراضية",
+    "cancelChanges": "إلغاء التغييرات"
+  },
+  "quickSettings": {
+    "title": "إعدادات سريعة",
+    "sections": {
+      "appearance": "المظهر",
+      "toolDisplay": "عرض الأدوات",
+      "inputSettings": "إعدادات الإدخال"
+    },
+    "darkMode": "الوضع الداكن",
+    "showRawParameters": "إظهار المعاملات الخام",
+    "showThinking": "إظهار التفكير",
+    "sendByCtrlEnter": "الإرسال بـ Ctrl+Enter",
+    "sendByCtrlEnterDescription": "عند التفعيل، يُرسل الضغط على Ctrl+Enter الرسالة بدلًا من Enter وحده. هذا مفيد لمستخدمي محررات طرق الإدخال (IME) لتجنّب الإرسال غير المقصود.",
+    "dragHandle": {
+      "dragging": "مقبض السحب",
+      "closePanel": "إغلاق لوحة الإعدادات",
+      "openPanel": "فتح لوحة الإعدادات",
+      "draggingStatus": "جارٍ السحب...",
+      "toggleAndMove": "انقر للتبديل، واسحب للتحريك"
+    },
+    "tabs": {
+      "settings": "الإعدادات",
+      "commands": "الأوامر"
+    },
+    "pin": "تثبيت اللوحة مفتوحة",
+    "unpin": "إلغاء تثبيت اللوحة",
+    "close": "إغلاق اللوحة",
+    "commands": {
+      "searchPlaceholder": "ابحث في الأوامر…",
+      "noProject": "اختر مشروعًا لعرض أوامره.",
+      "loading": "جارٍ تحميل الأوامر…",
+      "empty": "لا توجد أوامر متاحة لهذا المشروع.",
+      "noMatches": "لا توجد أوامر تطابق بحثك.",
+      "loadError": "تعذّر تحميل الأوامر.",
+      "groups": {
+        "builtIn": "مدمجة",
+        "custom": "مخصّصة",
+        "skills": "Skills"
+      },
+      "insertTitle": "إدراج {{command}} في المحادثة"
+    }
+  },
+  "terminalShortcuts": {
+    "title": "اختصارات الطرفية",
+    "sectionKeys": "المفاتيح",
+    "sectionNavigation": "التنقّل",
+    "escape": "Escape",
+    "tab": "Tab",
+    "shiftTab": "Shift+Tab",
+    "arrowUp": "السهم لأعلى",
+    "arrowDown": "السهم لأسفل",
+    "scrollDown": "التمرير لأسفل",
+    "handle": {
+      "closePanel": "إغلاق لوحة الاختصارات",
+      "openPanel": "فتح لوحة الاختصارات"
+    }
+  },
+  "mainTabs": {
+    "label": "الإعدادات",
+    "agents": "الحساب",
+    "appearance": "المظهر",
+    "usage": "الاستخدام",
+    "yourClaude": "Claude الخاص بك",
+    "apiTokens": "API والرموز المميزة",
+    "tasks": "المهام والجلسات",
+    "notifications": "الإشعارات",
+    "plugins": "الإضافات",
+    "backup": "النسخ الاحتياطي والاستعادة",
+    "about": "حول"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "description": "تحكّم في أحداث الإشعارات التي تتلقّاها.",
+    "webPush": {
+      "title": "إشعار هذا المتصفح",
+      "enable": "تفعيل الإشعارات",
+      "disable": "تعطيل الإشعارات",
+      "enabled": "الإشعارات مفعّلة لهذا المتصفح",
+      "loading": "جارٍ التحديث...",
+      "unsupported": "الإشعارات الفورية غير متاحة في هذا المتصفح أو على هذا العنوان. استخدم HTTPS أو localhost.",
+      "denied": "الإشعارات الفورية محظورة. يُرجى السماح بها من إعدادات المتصفح.",
+      "failed": "تعذّر تحديث الإشعارات: {{message}}",
+      "missingKey": "لم يُضبط مفتاح للإشعارات الفورية على الخادم.",
+      "unsubscribeFailed": "تعذّر على المتصفح إلغاء الاشتراك. يُرجى إعادة المحاولة."
+    },
+    "desktop": {
+      "title": "إشعار تطبيق سطح المكتب هذا",
+      "enable": "تفعيل الإشعارات",
+      "disable": "تعطيل الإشعارات",
+      "enabled": "الإشعارات مفعّلة لتطبيق سطح المكتب هذا",
+      "unsupported": "إشعارات سطح المكتب غير مدعومة على هذا النظام."
+    },
+    "sound": {
+      "title": "الصوت",
+      "description": "تشغيل نغمة قصيرة عند انتهاء تشغيل في المحادثة أو عند حاجته إلى الموافقة على أداة.",
+      "enabled": "مفعّل",
+      "test": "اختبار الصوت"
+    },
+    "events": {
+      "title": "أنواع الأحداث",
+      "actionRequired": "إجراء مطلوب",
+      "stop": "توقّف التشغيل",
+      "error": "فشل التشغيل"
+    }
+  },
+  "appearanceSettings": {
+    "claudeDesktop": {
+      "label": "إظهار ClaudeDesktop",
+      "ready": "إظهار أيقونة ClaudeDesktop في شريط أدوات مساحة العمل.",
+      "checking": "جارٍ البحث عن ClaudeDesktop على الخادم…",
+      "notInstalled": "ClaudeDesktop غير مثبّت. نفّذ claudeweb download-claudedesktop بصلاحيات root على الخادم.",
+      "notReady": "ClaudeDesktop مثبّت، لكن اعتماديات العرض الخاصة به مفقودة. نفّذ claudeweb download-claudedesktop بصلاحيات root لإصلاحها.",
+      "checkFailed": "تعذّر التحقق من تثبيت ClaudeDesktop."
+    },
+    "darkMode": {
+      "label": "الوضع الداكن",
+      "description": "التبديل بين السمتين الفاتحة والداكنة"
+    },
+    "theme": {
+      "label": "السمة",
+      "description": "اختر مظهرًا فاتحًا أو داكنًا، أو اتبع نظام التشغيل",
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "اتباع مظهر النظام"
+    },
+    "projectSorting": {
+      "label": "ترتيب المشاريع",
+      "description": "كيفية ترتيب المشاريع في الشريط الجانبي",
+      "alphabetical": "أبجديًا",
+      "recentActivity": "النشاط الأخير"
+    },
+    "codeEditor": {
+      "title": "محرر الشيفرة",
+      "theme": {
+        "label": "سمة المحرر",
+        "description": "السمة الافتراضية لمحرر الشيفرة"
+      },
+      "wordWrap": {
+        "label": "التفاف الأسطر",
+        "description": "تفعيل التفاف الأسطر افتراضيًا في المحرر"
+      },
+      "showMinimap": {
+        "label": "إظهار الخريطة المصغّرة",
+        "description": "عرض خريطة مصغّرة لتسهيل التنقّل في عرض الفروقات"
+      },
+      "lineNumbers": {
+        "label": "إظهار أرقام الأسطر",
+        "description": "عرض أرقام الأسطر في المحرر"
+      },
+      "fontSize": {
+        "label": "حجم الخط",
+        "description": "حجم خط المحرر بالبكسل"
+      }
+    },
+    "fonts": {
+      "title": "الخطوط",
+      "pluginGroup": "خطوط الإضافات",
+      "ui": {
+        "label": "خط الواجهة",
+        "description": "يستخدم النص الصيني دائمًا خط النظام.",
+        "inter": "Inter",
+        "system": "خط النظام"
+      },
+      "chat": {
+        "label": "خط الردود",
+        "description": "يُستخدم لردود Claude. يستخدم النص الصيني دائمًا خط النظام.",
+        "serif": "مذيَّل (Source Serif 4)",
+        "sans": "غير مذيَّل (Inter)",
+        "system": "خط النظام"
+      }
+    },
+    "reading": {
+      "title": "القراءة",
+      "textSize": "حجم النص",
+      "lineSpacing": "تباعد الأسطر",
+      "width": "عرض سجل المحادثة",
+      "options": {
+        "small": "صغير",
+        "medium": "متوسط",
+        "large": "كبير",
+        "compact": "مضغوط",
+        "standard": "قياسي",
+        "relaxed": "مريح",
+        "narrow": "ضيّق",
+        "wide": "عريض",
+        "auto": "أصغر بدرجة واحدة من المحادثة الرئيسية"
+      },
+      "sideChatTextSize": "حجم نص المحادثة الجانبية"
+    },
+    "transcriptView": {
+      "label": "العرض الافتراضي لسجل المحادثة",
+      "normal": "عادي",
+      "thinking": "التفكير",
+      "verbose": "مفصّل",
+      "normalDescription": "الردود وخطوات الأدوات؛ تفكير Claude مخفي.",
+      "thinkingDescription": "يُظهر أيضًا تفكير Claude.",
+      "verboseDescription": "يُظهر أيضًا التفكير والمعاملات الخام لكل استدعاء أداة."
+    },
+    "clawd": {
+      "title": "Clawd",
+      "onHome": {
+        "label": "الإظهار في المحادثات الجديدة",
+        "description": "في محادثة Chat أو Code جديدة، يُلقي Clawd التحية أو يحتفل بمناسبة. انقر على فقاعته لوضع الاقتراح في مربع الرسالة."
+      },
+      "aboveComposer": {
+        "label": "الإظهار فوق مربع الرسالة",
+        "description": "يُمثّل Clawd ما يفعله Claude: التفكير، وكتابة الشيفرة، وتشغيل الأوامر، وانتظار موافقتك، والاحتفال عند الانتهاء."
+      },
+      "doubleClick": {
+        "label": "النقر المزدوج للتبديل",
+        "description": "انقر نقرًا مزدوجًا (أو المس مرتين) على Clawd لعرض رسم متحرك آخر للحالة نفسها."
+      },
+      "festivals": {
+        "label": "تهاني المناسبات",
+        "description": "في المناسبات الصينية والغربية، يُهنّئك Clawd في المحادثات الجديدة بمناسبة اليوم."
+      },
+      "still": {
+        "label": "صورة ثابتة",
+        "description": "عرض صورة ثابتة بدلًا من الرسوم المتحركة. يكون Clawd ثابتًا أيضًا عند تفعيل إعداد تقليل الحركة في النظام."
+      }
+    }
+  },
+  "mcpForm": {
+    "title": {
+      "add": "إضافة خادم MCP",
+      "edit": "تعديل خادم MCP"
+    },
+    "importMode": {
+      "form": "إدخال عبر النموذج",
+      "json": "استيراد JSON"
+    },
+    "scope": {
+      "label": "النطاق",
+      "userGlobal": "المستخدم (عام)",
+      "projectLocal": "المشروع (محلي)",
+      "userDescription": "نطاق المستخدم: متاح في جميع المشاريع على جهازك",
+      "projectDescription": "النطاق المحلي: متاح في المشروع المحدد فقط",
+      "cannotChange": "لا يمكن تغيير النطاق عند تعديل خادم موجود"
+    },
+    "fields": {
+      "serverName": "اسم الخادم",
+      "transportType": "نوع النقل",
+      "command": "الأمر",
+      "arguments": "الوسائط (واحد في كل سطر)",
+      "jsonConfig": "إعداد JSON",
+      "url": "URL",
+      "envVars": "متغيرات البيئة (KEY=value، واحد في كل سطر)",
+      "headers": "الترويسات (KEY=value، واحدة في كل سطر)",
+      "selectProject": "اختر مشروعًا..."
+    },
+    "placeholders": {
+      "serverName": "my-server"
+    },
+    "validation": {
+      "missingType": "حقل مطلوب مفقود: type",
+      "stdioRequiresCommand": "النوع stdio يتطلب الحقل command",
+      "httpRequiresUrl": "النوع {{type}} يتطلب الحقل url",
+      "invalidJson": "تنسيق JSON غير صالح",
+      "jsonHelp": "الصق إعداد خادم MCP بتنسيق JSON. أمثلة على التنسيقات:",
+      "jsonExampleStdio": "• stdio: {\"type\":\"stdio\",\"command\":\"npx\",\"args\":[\"@upstash/context7-mcp\"]}",
+      "jsonExampleHttp": "• http/sse: {\"type\":\"http\",\"url\":\"https://api.example.com/mcp\"}"
+    },
+    "configDetails": "تفاصيل الإعداد (من {{configFile}})",
+    "projectPath": "المسار: {{path}}",
+    "actions": {
+      "cancel": "إلغاء",
+      "saving": "جارٍ الحفظ...",
+      "addServer": "إضافة خادم",
+      "updateServer": "تحديث الخادم"
+    },
+    "scopes": {
+      "userGlobal": "المستخدم (عام)",
+      "userAllProviders": "المستخدم (جميع المزوّدين)",
+      "local": "Claude محلي",
+      "project": "المشروع",
+      "projectAllProviders": "المشروع (جميع المزوّدين)",
+      "userGlobalDesc": "متاح في جميع المشاريع على جهازك",
+      "userAllProvidersDesc": "يُكتب في إعداد المستخدم لكل مزوّد ويكون متاحًا في جميع المشاريع على هذا الجهاز",
+      "localDesc": "يُخزَّن في إعدادات مستخدم Claude للمشروع المحدد",
+      "projectDesc": "يُخزَّن في مساحة عمل المشروع المحدد",
+      "projectAllProvidersDesc": "يُكتب في مساحة عمل المشروع المحدد لكل مزوّد"
+    },
+    "unsupportedTransport": "تدعم إضافة خادم MCP النوعين stdio وhttp فقط لدى جميع المزوّدين، وليس {{transport}}.",
+    "addToProvider": "{{action}} إلى {{provider}}",
+    "workingDirectory": "مجلد العمل",
+    "envVarNames": "أسماء متغيرات البيئة",
+    "bearerTokenEnvVar": "متغير البيئة لرمز Bearer"
+  },
+  "saveStatus": {
+    "success": "تم حفظ الإعدادات بنجاح!",
+    "error": "تعذّر حفظ الإعدادات",
+    "saving": "جارٍ الحفظ..."
+  },
+  "footerActions": {
+    "save": "حفظ الإعدادات",
+    "cancel": "إلغاء"
+  },
+  "apiKeys": {
+    "title": "مفاتيح API",
+    "description": "أنشئ مفاتيح API للوصول إلى الـ API الخارجي من تطبيقات أخرى.",
+    "newKey": {
+      "alertTitle": "⚠️ احفظ مفتاح API",
+      "alertMessage": "هذه هي المرة الوحيدة التي سترى فيها هذا المفتاح. خزّنه في مكان آمن.",
+      "iveSavedIt": "لقد حفظته"
+    },
+    "form": {
+      "placeholder": "اسم مفتاح API (مثلًا: خادم الإنتاج)",
+      "createButton": "إنشاء",
+      "cancelButton": "إلغاء"
+    },
+    "newButton": "مفتاح API جديد",
+    "empty": "لم يُنشأ أي مفتاح API بعد.",
+    "list": {
+      "created": "أُنشئ:",
+      "lastUsed": "آخر استخدام:"
+    },
+    "confirmDelete": "هل أنت متأكد أنك تريد حذف مفتاح API هذا؟",
+    "status": {
+      "active": "نشط",
+      "inactive": "غير نشط"
+    },
+    "github": {
+      "title": "رموز GitHub",
+      "description": "أضف رموز الوصول الشخصية (Personal Access Tokens) من GitHub لاستنساخ المستودعات الخاصة عبر الـ API الخارجي.",
+      "descriptionAlt": "أضف رموز الوصول الشخصية (Personal Access Tokens) من GitHub لاستنساخ المستودعات الخاصة. يمكنك أيضًا تمرير الرموز مباشرة في طلبات API دون تخزينها.",
+      "addButton": "إضافة رمز",
+      "form": {
+        "namePlaceholder": "اسم الرمز (مثلًا: المستودعات الشخصية)",
+        "tokenPlaceholder": "رمز الوصول الشخصي من GitHub (ghp_...)",
+        "descriptionPlaceholder": "الوصف (اختياري)",
+        "addButton": "إضافة رمز",
+        "cancelButton": "إلغاء",
+        "howToCreate": "كيفية إنشاء رمز وصول شخصي من GitHub ←"
+      },
+      "empty": "لم يُضف أي رمز GitHub بعد.",
+      "added": "أُضيف:",
+      "confirmDelete": "هل أنت متأكد أنك تريد حذف رمز GitHub هذا؟"
+    },
+    "apiDocsLink": "توثيق API",
+    "documentation": {
+      "title": "توثيق الـ API الخارجي",
+      "description": "تعرّف على كيفية استخدام الـ API الخارجي لبدء جلسات Claude/Cursor من تطبيقاتك.",
+      "viewLink": "عرض توثيق API ←"
+    },
+    "loading": "جارٍ التحميل...",
+    "version": {
+      "updateAvailable": "يتوفر تحديث: v{{version}}"
+    }
+  },
+  "tasks": {
+    "checking": "جارٍ التحقق من تثبيت TaskMaster...",
+    "notInstalled": {
+      "title": "TaskMaster AI CLI غير مثبّت",
+      "description": "يلزم TaskMaster CLI لاستخدام ميزات إدارة المهام. ثبّته للبدء:",
+      "installCommand": "npm install -g task-master-ai",
+      "viewOnGitHub": "عرض على GitHub",
+      "afterInstallation": "بعد التثبيت:",
+      "steps": {
+        "restart": "أعد تشغيل هذا التطبيق",
+        "autoAvailable": "ستصبح ميزات TaskMaster متاحة تلقائيًا",
+        "initCommand": "استخدم task-master init في مجلد مشروعك"
+      }
+    },
+    "settings": {
+      "enableLabel": "تفعيل تكامل TaskMaster",
+      "enableDescription": "إظهار مهام TaskMaster ولافتاتها ومؤشراتها في الشريط الجانبي عبر الواجهة"
+    },
+    "sectionTitle": "المهام",
+    "autoArchive": {
+      "label": "أرشفة الجلسات غير النشطة",
+      "description": "الجلسات التي لم يطرأ عليها نشاط جديد طوال هذه المدة تُنقل إلى الأرشيف أدناه. تُستثنى الجلسات قيد التشغيل والمثبّتة، والجلسات التي تنتظر رسالة مجدولة. يجري التحقق كل ساعة.",
+      "never": "أبدًا",
+      "days_zero": "بعد {{count}} يوم",
+      "days_one": "بعد {{count}} يوم",
+      "days_two": "بعد {{count}} يومين",
+      "days_few": "بعد {{count}} أيام",
+      "days_many": "بعد {{count}} يومًا",
+      "days_other": "بعد {{count}} يوم"
+    },
+    "changeSummary": {
+      "label": "بطاقة ملخّص التغييرات",
+      "description": "بعد كل دور عدّل ملفات، تُعرض الملفات التي تغيّرت وعدد الأسطر المتغيّرة. انقر على ملف لعرض تغييراته في اللوحة اليمنى."
+    }
+  },
+  "agents": {
+    "authStatus": {
+      "checking": "جارٍ التحقق...",
+      "connected": "متصل",
+      "notConnected": "غير متصل",
+      "disconnected": "منقطع",
+      "checkingAuth": "جارٍ التحقق من حالة المصادقة...",
+      "loggedInAs": "مسجَّل الدخول باسم {{email}}",
+      "authenticatedUser": "مستخدم موثَّق",
+      "loginInTerminal": "لم تسجّل الدخول. سجّل الدخول من الطرفية."
+    },
+    "account": {
+      "claude": {
+        "description": "مساعد الذكاء الاصطناعي Claude من Anthropic"
+      },
+      "cursor": {
+        "description": "محرر الشيفرة Cursor المدعوم بالذكاء الاصطناعي"
+      },
+      "codex": {
+        "description": "مساعد الذكاء الاصطناعي Codex من OpenAI"
+      },
+      "opencode": {
+        "description": "مساعد OpenCode CLI"
+      }
+    },
+    "connectionStatus": "حالة الاتصال",
+    "cli": {
+      "title": "إصدار CLI",
+      "checking": "جارٍ التحقق من الإصدار…",
+      "installed": "مثبّت: v{{version}}",
+      "installedUnknown": "مثبّت (الإصدار غير معروف)",
+      "versionUnavailable": "تعذّرت قراءة الإصدار",
+      "updateAvailable": "يتوفر تحديث: v{{version}}",
+      "upToDate": "محدَّث",
+      "bundled": "يأتي مع ClaudeWeb ويُحدَّث معه.",
+      "platform": "تديره منصة الاستضافة.",
+      "updateTo": "التحديث إلى v{{version}}",
+      "runUpdater": "تشغيل أداة التحديث",
+      "updating": "جارٍ التحديث…",
+      "updatingHint": "جارٍ تنفيذ {{command}} على الخادم. قد يستغرق ذلك بضع دقائق.",
+      "runsCommand": "ينفّذ {{command}} على الخادم",
+      "output": "مخرجات {{command}}",
+      "result": {
+        "updated": "تم التحديث إلى v{{version}}.",
+        "alreadyUpToDate": "محدَّث بالفعل (v{{version}}).",
+        "unchanged": "انتهت أداة التحديث ولا يزال الإصدار v{{version}}. توضّح المخرجات أدناه السبب.",
+        "unchangedUnknown": "انتهت أداة التحديث. مخرجاتها أدناه.",
+        "permissionDenied": "لا يُسمح لمستخدم الخادم بالكتابة في موقع تثبيت هذه الـ CLI. نفّذ {{command}} على الخادم بصفتك مالك ذلك التثبيت (مثلًا باستخدام sudo).",
+        "timedOut": "لم ينتهِ التحديث في الوقت المحدد فأُوقف. نفّذ {{command}} على الخادم لإكماله.",
+        "failed": "فشل التحديث (رمز الخروج {{exitCode}}). مخرجاته أدناه.",
+        "failedQuietly": "أبلغت أداة التحديث عن فشل. مخرجاتها أدناه.",
+        "notStarted": "تعذّر بدء أداة التحديث.",
+        "busy": "هذا الوكيل يعمل في جلسة. انتظر حتى ينتهي أو أوقفه، ثم حدّث.",
+        "requestFailed": "لم يُنفَّذ التحديث: {{error}}",
+        "unconfirmed": "لم يصل أي رد من الخادم ({{error}}). ربما نُفّذ التحديث على أي حال؛ الإصدار أعلاه هو آخر إصدار أبلغ عنه الخادم."
+      }
+    },
+    "subscriptionOverride": {
+      "title": "لا يُستخدم تسجيل الدخول عبر اشتراكك",
+      "description": "المتغير {{variable}} معيَّن في {{source}}، لذا يحتسب Claude Code كل طلب على ذلك المفتاح كاستخدام API بالدفع حسب الاستخدام بدلًا من تسجيل الدخول عبر اشتراكك.",
+      "descriptionWithEmail": "المتغير {{variable}} معيَّن في {{source}}، لذا يحتسب Claude Code كل طلب على ذلك المفتاح كاستخدام API بالدفع حسب الاستخدام بدلًا من تسجيل الدخول عبر اشتراكك ({{email}}).",
+      "source": {
+        "process_env": "بيئة الخادم",
+        "settings_file": "~/.claude/settings.json"
+      },
+      "fix": {
+        "process_env": "لاستخدام الاشتراك، احذف تعيين {{variable}} حيث يُشغَّل الخادم (‎.env، أو ملف تعريف الصدفة، أو وحدة الخدمة) ثم أعد تشغيل الخادم.",
+        "settings_file": "لاستخدام الاشتراك، احذف {{variable}} من الكتلة \"env\" في ~/.claude/settings.json."
+      }
+    },
+    "error": "خطأ: {{error}}"
+  },
+  "permissions": {
+    "title": "إعدادات الأذونات",
+    "skipSensitiveAccess": {
+      "label": "تخطّي تأكيدات الخصوصية",
+      "description": "ينطبق على جميع الجلسات التفاعلية. يجتاز ClaudeWeb فحص الخصوصية تلقائيًا. تظل إعدادات أذونات الأدوات العادية سارية.",
+      "loadError": "تعذّر تحميل إعداد تأكيد الخصوصية. أعد فتح الإعدادات لإعادة المحاولة.",
+      "saveError": "تعذّر حفظ إعداد تأكيد الخصوصية. حاول مرة أخرى."
+    },
+    "skipPermissions": {
+      "label": "تخطّي طلبات الأذونات (استخدمه بحذر)",
+      "globalScope": "ينطبق على المستوى العام.",
+      "claudeDescription": "مكافئ للخيار --dangerously-skip-permissions",
+      "cursorDescription": "مكافئ للخيار -f في Cursor CLI"
+    },
+    "allowedTools": {
+      "title": "الأدوات المسموح بها",
+      "description": "أدوات يُسمح بها تلقائيًا دون طلب إذن",
+      "placeholder": "مثلًا: \"Bash(git log:*)\" أو \"Write\"",
+      "quickAdd": "إضافة سريعة للأدوات الشائعة:",
+      "empty": "لم تُضبط أي أدوات مسموح بها"
+    },
+    "blockedTools": {
+      "title": "الأدوات المحظورة",
+      "description": "أدوات تُحظر تلقائيًا دون طلب إذن",
+      "placeholder": "مثلًا: \"Bash(rm:*)\"",
+      "empty": "لم تُضبط أي أدوات محظورة"
+    },
+    "settingsFiles": {
+      "title": "قواعد من ملفات إعدادات Claude",
+      "description": "هذه القواعد للقراءة فقط وتأتي من ملفات إعدادات Claude CLI. تظل قواعد الأدوات المحفوظة سارية؛ عدّل الأذونات المعرّفة في الملفات مباشرة داخل ملفاتها.",
+      "sources": {
+        "user": "إعداداتك",
+        "managed": "الإعدادات المُدارة (المسؤول)"
+      },
+      "groups": {
+        "allow": "سماح",
+        "ask": "سؤال",
+        "deny": "رفض"
+      },
+      "missing": "الملف غير موجود، لذا لا يضيف أي قواعد.",
+      "invalid": "تعذّرت قراءة هذا الملف. تحقّق من أنه JSON صالح.",
+      "empty": "لا توجد قواعد أذونات في هذا الملف.",
+      "loading": "جارٍ تحميل القواعد…",
+      "loadFailed": "تعذّر تحميل القواعد من ملفات إعدادات Claude.",
+      "projectNote": "تنطبق أيضًا ملفات ‎.claude/settings.json و‎.claude/settings.local.json الخاصة بالمشروع على المحادثات في ذلك المشروع. يتجاهل Claude CLI قواعد السماح في ‎.claude/settings.json حتى يُوثَق بالمجلد: شغّل Claude Code تفاعليًا هناك مرة واحدة واقبل مربع حوار الثقة."
+    },
+    "allowedCommands": {
+      "title": "أوامر الصدفة المسموح بها",
+      "description": "أوامر صدفة يُسمح بها تلقائيًا دون طلب",
+      "placeholder": "مثلًا: \"Shell(ls)\" أو \"Shell(git status)\"",
+      "quickAdd": "إضافة سريعة للأوامر الشائعة:",
+      "empty": "لم تُضبط أي أوامر مسموح بها"
+    },
+    "blockedCommands": {
+      "title": "أوامر الصدفة المحظورة",
+      "description": "أوامر صدفة تُحظر تلقائيًا",
+      "placeholder": "مثلًا: \"Shell(rm -rf)\" أو \"Shell(sudo)\"",
+      "empty": "لم تُضبط أي أوامر محظورة"
+    },
+    "toolExamples": {
+      "title": "أمثلة على أنماط الأدوات:",
+      "bashGitLog": "- السماح بجميع أوامر git log",
+      "bashGitDiff": "- السماح بجميع أوامر git diff",
+      "write": "- السماح بكل استخدامات أداة Write",
+      "bashRm": "- حظر جميع أوامر rm (خطيرة)"
+    },
+    "shellExamples": {
+      "title": "أمثلة على أوامر الصدفة:",
+      "ls": "- السماح بالأمر ls",
+      "gitStatus": "- السماح بـ git status",
+      "npmInstall": "- السماح بـ npm install",
+      "rmRf": "- حظر الحذف التكراري"
+    },
+    "codex": {
+      "permissionMode": "وضع الأذونات",
+      "description": "يتحكّم في كيفية تعامل Codex مع تعديلات الملفات وتنفيذ الأوامر",
+      "modes": {
+        "default": {
+          "title": "افتراضي",
+          "description": "ينفّذ الأوامر داخل بيئة العزل (sandbox) لمساحة العمل. يقرّر Codex متى تلزم الموافقة؛ ولا يمكن الموافقة على الطلبات في هذا التكامل غير التفاعلي."
+        },
+        "acceptEdits": {
+          "title": "قبول التعديلات",
+          "description": "تُنفَّذ جميع الأوامر تلقائيًا داخل مساحة العمل. وضع تلقائي كامل مع تنفيذ معزول."
+        },
+        "bypassPermissions": {
+          "title": "تجاوز الأذونات",
+          "description": "وصول كامل إلى النظام دون قيود. تُنفَّذ جميع الأوامر تلقائيًا مع وصول كامل إلى القرص والشبكة. استخدمه بحذر."
+        }
+      },
+      "technicalDetails": "التفاصيل التقنية",
+      "technicalInfo": {
+        "default": "sandboxMode=workspace-write، approvalPolicy=on-request. ينفّذ الأوامر داخل بيئة العزل لمساحة العمل. يقرّر Codex متى تلزم الموافقة؛ ولا يمكن الموافقة على الطلبات في هذا التكامل غير التفاعلي.",
+        "acceptEdits": "sandboxMode=workspace-write، approvalPolicy=never. تُنفَّذ جميع الأوامر تلقائيًا داخل مجلد المشروع.",
+        "bypassPermissions": "sandboxMode=danger-full-access، approvalPolicy=never. وصول كامل إلى النظام، استخدمه في البيئات الموثوقة فقط.",
+        "overrideNote": "يمكنك تجاوز هذا لكل جلسة باستخدام زر الوضع في واجهة المحادثة."
+      }
+    },
+    "actions": {
+      "add": "إضافة"
+    }
+  },
+  "mcpServers": {
+    "title": "خوادم MCP",
+    "description": {
+      "claude": "توفّر خوادم Model Context Protocol أدوات ومصادر بيانات إضافية لـ Claude",
+      "cursor": "توفّر خوادم Model Context Protocol أدوات ومصادر بيانات إضافية لـ Cursor",
+      "codex": "توفّر خوادم Model Context Protocol أدوات ومصادر بيانات إضافية لـ Codex",
+      "opencode": "توفّر خوادم Model Context Protocol أدوات ومصادر بيانات إضافية لـ OpenCode"
+    },
+    "addButton": "إضافة خادم MCP",
+    "empty": "لم يُضبط أي خادم MCP",
+    "serverType": "النوع",
+    "scope": {
+      "local": "محلي",
+      "user": "المستخدم"
+    },
+    "config": {
+      "command": "الأمر",
+      "url": "URL",
+      "args": "الوسائط",
+      "environment": "البيئة"
+    },
+    "tools": {
+      "title": "الأدوات",
+      "count": "({{count}}):",
+      "more": "+{{count}} أخرى"
+    },
+    "actions": {
+      "edit": "تعديل الخادم",
+      "delete": "حذف الخادم"
+    },
+    "managed": {
+      "badge": "مُدار",
+      "hint": "يديره ClaudeWeb."
+    },
+    "help": {
+      "title": "حول Codex MCP",
+      "description": "يدعم Codex خوادم MCP المعتمدة على stdio. يمكنك إضافة خوادم توسّع قدرات Codex بأدوات وموارد إضافية."
+    }
+  },
+  "pluginSettings": {
+    "title": "الإضافات",
+    "description": "وسّع الواجهة بإضافات مخصّصة. ثبّتها من git أو ضع مجلدًا في ~/.claude-code-ui/plugins/",
+    "installPlaceholder": "https://github.com/user/my-plugin",
+    "installButton": "تثبيت",
+    "installing": "جارٍ التثبيت…",
+    "securityWarning": "لا تثبّت إلا الإضافات التي راجعت شيفرتها المصدرية أو التي يكتبها مؤلفون تثق بهم.",
+    "scanningPlugins": "جارٍ فحص الإضافات…",
+    "noPluginsInstalled": "لا توجد إضافات مثبّتة",
+    "pullLatest": "سحب أحدث نسخة من git",
+    "noGitRemote": "لا يوجد git remote — التحديث غير متاح",
+    "uninstallPlugin": "إلغاء تثبيت الإضافة",
+    "confirmUninstall": "انقر مرة أخرى للتأكيد",
+    "confirmUninstallMessage": "هل تريد إزالة {{name}}؟ لا يمكن التراجع عن هذا الإجراء.",
+    "cancel": "إلغاء",
+    "remove": "إزالة",
+    "updateFailed": "فشل التحديث",
+    "installFailed": "فشل التثبيت",
+    "uninstallFailed": "فشل إلغاء التثبيت",
+    "toggleFailed": "فشل التبديل",
+    "enable": "تفعيل",
+    "disable": "تعطيل",
+    "installAriaLabel": "URL مستودع git للإضافة",
+    "tab": "علامة تبويب",
+    "runningStatus": "قيد التشغيل",
+    "customPlugins": "إضافات مخصّصة",
+    "openPanel": "فتح اللوحة",
+    "enableToOpenPanel": "فعّل الإضافة لفتح لوحتها",
+    "closePanel": "إغلاق لوحة الإضافة",
+    "loadingPanel": "جارٍ تحميل لوحة الإضافة…",
+    "panelLoadFailed": "تعذّر فتح لوحة الإضافة",
+    "noSettingsEntry": "لا تُصدّر هذه الإضافة لوحة mountSettings().",
+    "unsavedPanelTitle": "تغييرات معاينة غير محفوظة",
+    "unsavedPanelPrompt": "هل تريد تجاهل تغييرات المعاينة غير المحفوظة وإغلاق هذه اللوحة؟",
+    "keepEditing": "متابعة التحرير",
+    "discardAndClose": "تجاهل وإغلاق",
+    "activeBackgroundBadge": "الخلفية النشطة",
+    "useAsBackground": "استخدام كخلفية نشطة",
+    "useAsBackgroundShort": "استخدام الخلفية",
+    "backgroundConflictMessage": "\"{{current}}\" يوفّر حاليًا خلفية مساحة العمل. هل تريد تبديل الخلفية إلى \"{{next}}\"؟",
+    "switchBackground": "تبديل الخلفية",
+    "incompatibleBadge": "غير متوافقة",
+    "incompatible": "غير متوافقة مع إصدار ClaudeWeb هذا.",
+    "circuitOpenMessage": "أُعيد تشغيل خادم الإضافة مرارًا فأُوقف مؤقتًا.",
+    "bootBlockedMessage": "تم تخطّيها بعد تعطّل سابق عند بدء التشغيل. انقر على إعادة التشغيل للمحاولة مجددًا.",
+    "retryRestart": "إعادة التشغيل",
+    "restartFailed": "فشلت إعادة التشغيل",
+    "removePluginData": "حذف بيانات الإضافة المحفوظة أيضًا (الخلفيات والإعدادات)",
+    "safeModeBanner": "الوضع الآمن للإضافات نشط — إضافات الجهات الخارجية متوقفة مؤقتًا.",
+    "safeModeTabBlocked": "الوضع الآمن للإضافات نشط. استأنف الإضافات لفتح علامة التبويب هذه.",
+    "exitSafeMode": "استئناف الإضافات",
+    "fontsBadge": "خطوط"
+  },
+  "skillsPage": {
+    "description": "أدِر Skills الخاصة بـ {{provider}} من الملفات المحلية والمجلدات الكاملة والمواقع المرتبطة بالمشاريع.",
+    "searchPlaceholder": "ابحث في Skills...",
+    "searchAriaLabel": "البحث في Skills",
+    "clearSearch": "مسح البحث في Skills",
+    "addSkill": "إضافة Skill",
+    "refresh": "تحديث",
+    "scanningProjectSkills": "جارٍ فحص Skills الخاصة بالمشروع...",
+    "addDialogTitle": "إضافة Skill لـ {{provider}}",
+    "addDialogDescription": "ارفع ملف SKILL.md أو مجلد Skill كاملًا.",
+    "closeDialog": "إغلاق مربع حوار إضافة Skill",
+    "savedSuccessfully": "تم حفظ Skills بنجاح.",
+    "footerHint": "عند رفع مجلد يُحتفظ باسم المجلد المحدد؛ وتستخدم الملفات المستقلة قيمة `name` في `SKILL.md`.",
+    "installWithCount_zero": "تثبيت {{count}} Skills",
+    "installWithCount_one": "تثبيت {{count}} Skill",
+    "installWithCount_two": "تثبيت {{count}} Skills",
+    "installWithCount_few": "تثبيت {{count}} Skills",
+    "installWithCount_many": "تثبيت {{count}} Skills",
+    "installWithCount_other": "تثبيت {{count}} Skills",
+    "installPlain": "تثبيت Skill",
+    "loading": "جارٍ تحميل Skills الخاصة بـ {{provider}}…",
+    "emptyTitle": "لم يُعثر على أي Skills بعد",
+    "emptyDescription": "أضف Skill عامة أعلاه أو أنشئ مجلدات Skills خاصة بالمشروع في مساحة عملك.",
+    "noMatchTitle": "لا توجد Skills مطابقة",
+    "noMatchDescription": "جرّب أمرًا أو اسمًا أو نطاقًا أو مشروعًا أو مسار مصدر مختلفًا.",
+    "count_zero": "{{count}} Skills",
+    "count_one": "{{count}} Skill",
+    "count_two": "{{count}} Skills",
+    "count_few": "{{count}} Skills",
+    "count_many": "{{count}} Skills",
+    "count_other": "{{count}} Skills",
+    "noDescription": "لا يوجد وصف في الترويسة (front matter) الخاصة بالـ Skill.",
+    "pluginBadge": "الإضافة: {{name}}",
+    "projectBadge": "المشروع: {{name}}",
+    "source": "المصدر",
+    "upload": {
+      "dropTitle": "أفلت مجلد Skill أو ملف SKILL.md",
+      "dropHint": "يمكن أن تتضمن المجلدات نصوصًا برمجية ومراجع وأصولًا.",
+      "chooseFiles": "اختيار ملفات",
+      "chooseFolder": "اختيار مجلد",
+      "readyToInstall": "جاهز للتثبيت",
+      "filesCount_zero": "{{count}} ملف",
+      "filesCount_one": "{{count}} ملف",
+      "filesCount_two": "{{count}} ملفان",
+      "filesCount_few": "{{count}} ملفات",
+      "filesCount_many": "{{count}} ملفًا",
+      "filesCount_other": "{{count}} ملف",
+      "markdownFile": "ملف Markdown",
+      "removeFile": "إزالة {{name}}",
+      "hideInstallLocation": "إخفاء موقع التثبيت",
+      "whereToInstall": "أين سيُثبَّت هذا؟"
+    },
+    "errors": {
+      "tooManyFiles": "يمكن أن يحتوي مجلد Skill على {{max}} ملف كحد أقصى.",
+      "tooLarge": "يجب أن يكون الحجم الإجمالي لمجلدات Skills المحددة أقل من 30 ميغابايت.",
+      "noSkillMd": "لا يحتوي المجلد المحدد على ملف SKILL.md.",
+      "couldNotReadSkillMd": "تعذّرت قراءة SKILL.md من {{folder}}.",
+      "readFailed": "تعذّرت قراءة مجلد Skill",
+      "dropMarkdown": "أفلت ملف Markdown واحدًا أو أكثر أو مجلدًا يحتوي على SKILL.md.",
+      "addFirst": "أضف ملف Markdown واحدًا أو أكثر أولًا.",
+      "importFailed": "تعذّر استيراد Skills"
+    },
+    "scopes": {
+      "user": "المستخدم",
+      "plugin": "الإضافة",
+      "repo": "المستودع",
+      "project": "المشروع",
+      "admin": "المسؤول",
+      "system": "النظام"
+    },
+    "link": {
+      "label": "إضافة من رابط",
+      "add": "إضافة",
+      "hint": "يدعم مستودعات GitHub العامة ومجلدات Skills وروابط SKILL.md."
+    }
+  },
+  "mcpServersAdd": {
+    "menuLabel": "إضافة خادم MCP",
+    "globalButtonLabel": "إضافة خادم MCP عام",
+    "providerButtonLabel": "إضافة خادم MCP لـ {{provider}}",
+    "globalAddDescription": "يكتب خيار «إضافة خادم MCP عام» خادم stdio أو HTTP مشتركًا واحدًا في Claude وCursor وCodex وOpenCode.",
+    "providerAddDescription": "{{button}} يغيّر {{provider}} فقط.",
+    "globalModalDescription": "يضيف خادم MCP هذا إلى كل المزوّدين: Claude وCursor وCodex وOpenCode. لا يُدعم إلا نوعا النقل stdio وHTTP لأن الإعداد نفسه يجب أن يعمل لدى جميع المزوّدين.",
+    "refreshingScopes": "جارٍ تحديث نطاقات المشاريع...",
+    "loadingServers": "جارٍ تحميل خوادم MCP...",
+    "configCwd": "مجلد العمل",
+    "configEnvVars": "متغيرات البيئة"
+  },
+  "mcpServersAddErrors": {
+    "loadFailedProvider": "تعذّر تحميل خوادم MCP لـ {{provider}}",
+    "deleteFailed": "تعذّر حذف خادم MCP",
+    "saveFailed": "تعذّر حفظ خادم MCP",
+    "saveGlobalFailed": "تعذّر حفظ خادم MCP لدى جميع المزوّدين",
+    "selectProjectRequired": "اختر مشروعًا لخوادم MCP ذات نطاق المشروع",
+    "globalScopeUnsupported": "تدعم إضافة خادم MCP لدى جميع المزوّدين نطاق المستخدم أو المشروع فقط.",
+    "globalAddFailed": "تعذّرت إضافة خادم MCP إلى جميع المزوّدين. {{details}}",
+    "deleteConfirm": "هل أنت متأكد أنك تريد حذف خادم MCP هذا؟",
+    "unknownError": "خطأ غير معروف"
+  },
+  "about": {
+    "devices": {
+      "title": "الأجهزة المسجَّلة الدخول ({{count}}/{{max}})",
+      "description": "يمكن تسجيل الدخول على {{max}} أجهزة كحد أقصى في وقت واحد. الجهاز الرئيسي هو الأطول مدةً في تسجيل الدخول (أو آخر جهاز استحوذ)؛ وهو وحده يستطيع تحديث ClaudeWeb. عند تسجيل خروجه، يحل محله الأقدم التالي.",
+      "main": "الجهاز الرئيسي",
+      "current": "هذا الجهاز",
+      "unknown": "جهاز",
+      "kick": "تسجيل الخروج",
+      "cancel": "إلغاء",
+      "confirm": "هل تريد تسجيل خروج هذا الجهاز؟ سيحتاج إلى كلمة المرور لتسجيل الدخول مجددًا.",
+      "confirmCmcp": "هل تريد تسجيل خروج هذا الجهاز؟ سيُغلق اتصال CMCP الخاص به أيضًا، فلن يتمكن Claude من استخدام ملفات ذلك الحاسوب وأدواته حتى يعاود الاتصال.",
+      "kickFailed": "تعذّر تسجيل خروج ذلك الجهاز. ربما لم يعد موجودًا.",
+      "justNow": "الآن",
+      "minutesAgo": "منذ {{count}} دقيقة",
+      "earlier": "سابقًا",
+      "via": {
+        "claudeweb": "Claude web",
+        "cmcp": "CMCP"
+      },
+      "notice": {
+        "title": "سُجّل الدخول على جهاز جديد: {{device}}",
+        "dismiss": "حسنًا"
+      }
+    },
+    "licensed": "مرخّص بموجب AGPL-3.0",
+    "modifiedVersion": "ClaudeWeb نسخة معدّلة من CloudCLI UI (https://github.com/siteboon/claudecodeui)، مبنية على الـ commit الأصلي 58a28e0. وهي ليست CloudCLI UI الأصلي.",
+    "sourceChanges": "عرض الشيفرة المصدرية لـ ClaudeWeb",
+    "title": "حول",
+    "basedOn": "ClaudeWeb مبني على المشروع مفتوح المصدر CloudCLI UI (Claude Code UI).",
+    "githubLink": "CloudCLI UI على GitHub",
+    "update": {
+      "notification": "يتوفر تحديث لـ ClaudeWeb",
+      "title": "إصدار ClaudeWeb",
+      "installed": "الإصدار المثبّت",
+      "builtOnServer": "لا يوجد سجل إصدار لهذا التثبيت.",
+      "unknown": "غير معروف",
+      "check": "التحقق من وجود تحديثات",
+      "upToDate": "ClaudeWeb محدَّث.",
+      "available": "الإصدار {{version}} متاح (حجم التنزيل {{size}} ميغابايت).",
+      "notCompatible": "لا يمكن تثبيت الإصدار {{version}} على هذا الخادم.",
+      "install": "التحديث إلى {{version}}",
+      "running_zero": "توجد {{count}} محادثة قيد التشغيل الآن (بما فيها المهام المجدولة)؛ وستوقفها إعادة التشغيل. انتظر حتى تنتهي، أو حدّث على أي حال.",
+      "running_one": "توجد {{count}} محادثة قيد التشغيل الآن (بما فيها المهام المجدولة)؛ وستوقفها إعادة التشغيل. انتظر حتى تنتهي، أو حدّث على أي حال.",
+      "running_two": "توجد {{count}} محادثة قيد التشغيل الآن (بما فيها المهام المجدولة)؛ وستوقفها إعادة التشغيل. انتظر حتى تنتهي، أو حدّث على أي حال.",
+      "running_few": "توجد {{count}} محادثات قيد التشغيل الآن (بما فيها المهام المجدولة)؛ وستوقفها إعادة التشغيل. انتظر حتى تنتهي، أو حدّث على أي حال.",
+      "running_many": "توجد {{count}} محادثةً قيد التشغيل الآن (بما فيها المهام المجدولة)؛ وستوقفها إعادة التشغيل. انتظر حتى تنتهي، أو حدّث على أي حال.",
+      "running_other": "توجد {{count}} محادثة قيد التشغيل الآن (بما فيها المهام المجدولة)؛ وستوقفها إعادة التشغيل. انتظر حتى تنتهي، أو حدّث على أي حال.",
+      "noneRunning": "لا توجد أي محادثة قيد التشغيل حاليًا.",
+      "confirm": "يُعاد تشغيل ClaudeWeb أثناء التحديث، لذا ستنقطع المحادثات الجارية الآن. يُحتفظ بسجل محادثاتك وإعداداتك، وتُنسخ قاعدة البيانات احتياطيًا أولًا.",
+      "confirmButton": "التحديث إلى {{version}} الآن",
+      "cancel": "إلغاء",
+      "updated": "تم تثبيت ClaudeWeb {{version}}. أعد تحميل الصفحة لاستخدامه.",
+      "reload": "إعادة تحميل الصفحة",
+      "progress": {
+        "queued": "جارٍ بدء التحديث إلى {{version}}…",
+        "checking": "جارٍ التحقق من الإصدار…",
+        "downloading": "جارٍ تنزيل {{version}}…",
+        "installing": "جارٍ تثبيت {{version}}…",
+        "restarting": "جارٍ إعادة تشغيل ClaudeWeb…",
+        "done": "انتهى التحديث. جارٍ إعادة التحميل…",
+        "reloading": "انتهى التحديث. جارٍ إعادة التحميل…",
+        "idle": "في انتظار أداة التحديث…",
+        "failed": "فشل التحديث."
+      },
+      "errors": {
+        "CLAUDEWEB_DISK_REQUIRED": "لا توجد مساحة قرص حرة كافية للتحديث. حرّر بعض المساحة وحاول مرة أخرى.",
+        "CLAUDEWEB_UPDATE_TOO_SOON": "طُلب تحديث قبل لحظات. انتظر دقيقتين وحاول مرة أخرى.",
+        "CLAUDEWEB_UPDATE_RUNNING": "هناك تحديث قيد التشغيل بالفعل.",
+        "CLAUDEWEB_START_FAILED_ROLLED_BACK": "لم يبدأ الإصدار الجديد، فأُعيد تشغيل الإصدار السابق. تم الاحتفاظ ببياناتك.",
+        "CLAUDEWEB_DOWNLOAD_FAILED": "فشل التنزيل. تحقّق من اتصال الخادم بـ GitHub وحاول مرة أخرى.",
+        "CLAUDEWEB_PLATFORM_INCOMPATIBLE": "لا يمكن تشغيل هذا التحديث على نظام هذا الخادم. لا يزال الإصدار الحالي يعمل وتم الاحتفاظ ببياناتك.",
+        "CLAUDEWEB_CATALOGUE_UNAVAILABLE": "تعذّر تحميل قائمة الإصدارات. حاول مرة أخرى لاحقًا.",
+        "CLAUDEWEB_UPDATER_UNAVAILABLE": "لم تستجب أداة تحديث ClaudeWeb. حاول مرة أخرى لاحقًا.",
+        "other": "فشل التحديث ({{code}}).",
+        "NOT_MAIN_DEVICE": "وحده الجهاز الرئيسي يستطيع تحديث ClaudeWeb. راجع «الأجهزة المسجَّلة الدخول» أدناه."
+      }
+    },
+    "openRepository": "فتح المستودع"
+  },
+  "workspaceThemes": {
+    "system": "اتباع النظام",
+    "warm": "أبيض دافئ",
+    "light": "رمادي فاتح",
+    "dark": "داكن"
+  },
+  "chatMcp": {
+    "label": "MCP في وضع المحادثة",
+    "description": "معطّل افتراضيًا. تحتفظ محادثات المشاريع بإعدادات مشاريعها."
+  },
+  "profile": {
+    "title": "الملف الشخصي",
+    "description": "يظهر فقط في الزاوية السفلية اليسرى من هذه الواجهة. لا تتم مزامنته مع Claude Desktop أو حسابك في Claude.",
+    "avatar": {
+      "label": "صورة الملف الشخصي",
+      "hint": "PNG أو JPEG أو WebP، حتى 10 ميغابايت.",
+      "change": "رفع صورة",
+      "remove": "إزالة",
+      "invalidType": "اختر صورة PNG أو JPEG أو WebP.",
+      "tooLarge": "حجم الصورة أكبر من 10 ميغابايت.",
+      "failed": "تعذّرت قراءة الصورة."
+    },
+    "name": {
+      "label": "الاسم",
+      "placeholder": "يظهر في الزاوية السفلية اليسرى"
+    },
+    "saveFailed": "تعذّر الحفظ. يُرجى المحاولة مرة أخرى."
+  },
+  "backup": {
+    "export": {
+      "title": "تصدير",
+      "description": "قبل إعادة تثبيت هذا الخادم، نزّل جميع محادثات Claude في ملف واحد.",
+      "encrypt": "الحماية بكلمة مرور",
+      "encryptDescription": "يحتوي الملف على سجل محادثاتك الكامل. لا يمكن استيراد الملف المحمي إلا هنا وبكلمة المرور؛ ولا يمكن استرداد كلمة المرور المنسية.",
+      "password_zero": "كلمة المرور ({{count}} حرف على الأقل)",
+      "password_one": "كلمة المرور ({{count}} حرف على الأقل)",
+      "password_two": "كلمة المرور ({{count}} حرفان على الأقل)",
+      "password_few": "كلمة المرور ({{count}} أحرف على الأقل)",
+      "password_many": "كلمة المرور ({{count}} حرفًا على الأقل)",
+      "password_other": "كلمة المرور ({{count}} حرف على الأقل)",
+      "confirm": "أعد إدخال كلمة المرور",
+      "button": "تصدير جميع المحادثات",
+      "preparing": "جارٍ التحضير…",
+      "started": "جارٍ تنزيل {{fileName}}. قد يستغرق السجل الكبير بعض الوقت.",
+      "passwordTooShort_zero": "يجب أن تتكون كلمة المرور من {{count}} حرف على الأقل.",
+      "passwordTooShort_one": "يجب أن تتكون كلمة المرور من {{count}} حرف على الأقل.",
+      "passwordTooShort_two": "يجب أن تتكون كلمة المرور من {{count}} حرفين على الأقل.",
+      "passwordTooShort_few": "يجب أن تتكون كلمة المرور من {{count}} أحرف على الأقل.",
+      "passwordTooShort_many": "يجب أن تتكون كلمة المرور من {{count}} حرفًا على الأقل.",
+      "passwordTooShort_other": "يجب أن تتكون كلمة المرور من {{count}} حرف على الأقل.",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+      "includes": "المُضمَّن: سجلات محادثات Claude، وذاكرة المشاريع، ونقاط حفظ الشيفرة، وقوائم المهام، والصور المرفقة بالمحادثات، وعناوين المحادثات، والأرشيف، والمسودات، والرسائل المجدولة والتفضيلات، والعناصر المُنشأة (جداول البيانات والمستندات واللوحات البيضاء)، وإعدادات مستخدم Claude (settings.json دون المفاتيح، وCLAUDE.md، والأوامر، والوكلاء، وSkills، وأنماط المخرجات).",
+      "excludes": "غير المُضمَّن: تسجيل الدخول إلى Claude، وحسابات ClaudeWeb ومفاتيحه، وشيفرة الإضافات ومفاتيحها (قائمة الإضافات فقط، لإعادة تثبيتها)، ومجلدات المشاريع ما لم تخترها أدناه.",
+      "projectFiles": "تضمين مجلدات المشاريع",
+      "projectFilesDescription": "يضيف المجلدات المختارة بحالتها الحالية مع سجل Git الخاص بها. المجلدات الكبيرة تجعل النسخة الاحتياطية كبيرة؛ ولا تُستبدل الملفات الموجودة أبدًا عند الاستيراد.",
+      "projectFilesNone": "لا توجد مجلدات مشاريع في المجلد الرئيسي.",
+      "projectFilesCount_zero": "تم اختيار {{count}} مجلد",
+      "projectFilesCount_one": "تم اختيار {{count}} مجلد",
+      "projectFilesCount_two": "تم اختيار {{count}} مجلدين",
+      "projectFilesCount_few": "تم اختيار {{count}} مجلدات",
+      "projectFilesCount_many": "تم اختيار {{count}} مجلدًا",
+      "projectFilesCount_other": "تم اختيار {{count}} مجلد"
+    },
+    "import": {
+      "title": "استيراد",
+      "description": "أفلت هنا نسخة احتياطية من ClaudeWeb أو مجلد ‎.claude محليًا مضغوطًا من Claude Code (‎.zip أو ‎.tar.gz). تُتخطى المحادثات الموجودة ولا يُكتب فوقها أبدًا؛ وتُستأنف عمليات الرفع الكبيرة المنقطعة تلقائيًا.",
+      "drop": "أفلت ملف النسخة الاحتياطية هنا، أو انقر لاختياره",
+      "dropActive": "أفلت للرفع",
+      "dropHint": "نسخة ClaudeWeb احتياطية (‎.tar.gz / ‎.tar.gz.enc) أو مجلد ‎.claude محلي مضغوط (‎.zip / ‎.tar.gz)",
+      "uploading": "جارٍ رفع {{sent}} من {{total}}",
+      "resumedUpload": "جارٍ استئناف الرفع السابق من حيث توقف.",
+      "keepOpen": "أبقِ هذه الصفحة مفتوحة حتى ينتهي الرفع. إذا انقطع، أفلت الملف نفسه مجددًا للاستئناف.",
+      "reading": "جارٍ قراءة النسخة الاحتياطية…",
+      "passwordTitle": "هذه النسخة الاحتياطية محمية بكلمة مرور",
+      "passwordPlaceholder": "كلمة مرور النسخة الاحتياطية",
+      "unlock": "فتح القفل",
+      "createdAt": "نُسخت احتياطيًا في {{date}}",
+      "encrypted": "محمية بكلمة مرور",
+      "empty": "لا تحتوي هذه النسخة الاحتياطية على أي محادثات.",
+      "sessions_zero": "{{count}} محادثة للاستيراد",
+      "sessions_one": "{{count}} محادثة للاستيراد",
+      "sessions_two": "{{count}} محادثتان للاستيراد",
+      "sessions_few": "{{count}} محادثات للاستيراد",
+      "sessions_many": "{{count}} محادثةً للاستيراد",
+      "sessions_other": "{{count}} محادثة للاستيراد",
+      "existing_zero": "{{count}} محادثة موجودة هنا بالفعل، تم تخطّيها",
+      "existing_one": "{{count}} محادثة موجودة هنا بالفعل، تم تخطّيها",
+      "existing_two": "{{count}} محادثتان موجودة هنا بالفعل، تم تخطّيها",
+      "existing_few": "{{count}} محادثات موجودة هنا بالفعل، تم تخطّيها",
+      "existing_many": "{{count}} محادثةً موجودة هنا بالفعل، تم تخطّيها",
+      "existing_other": "{{count}} محادثة موجودة هنا بالفعل، تم تخطّيها",
+      "relocated": "أُنشئت على خادم مجلده الرئيسي {{from}}. تُستعاد المسارات التابعة له تحت {{to}}، لتستمر المحادثات هناك.",
+      "files_zero": "{{count}} ملف مشروع للاستعادة ({{size}})",
+      "files_one": "{{count}} ملف مشروع للاستعادة ({{size}})",
+      "files_two": "{{count}} ملفا مشروع للاستعادة ({{size}})",
+      "files_few": "{{count}} ملفات مشروع للاستعادة ({{size}})",
+      "files_many": "{{count}} ملفًا من ملفات المشروع للاستعادة ({{size}})",
+      "files_other": "{{count}} ملف مشروع للاستعادة ({{size}})",
+      "userSettings": "إعدادات مستخدم Claude",
+      "userSettingsFiles_zero": "{{count}} ملف للاستعادة ({{size}}): settings.json وCLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات. يُحتفظ بالملفات الموجودة هنا.",
+      "userSettingsFiles_one": "{{count}} ملف للاستعادة ({{size}}): settings.json وCLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات. يُحتفظ بالملفات الموجودة هنا.",
+      "userSettingsFiles_two": "{{count}} ملفان للاستعادة ({{size}}): settings.json وCLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات. يُحتفظ بالملفات الموجودة هنا.",
+      "userSettingsFiles_few": "{{count}} ملفات للاستعادة ({{size}}): settings.json وCLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات. يُحتفظ بالملفات الموجودة هنا.",
+      "userSettingsFiles_many": "{{count}} ملفًا للاستعادة ({{size}}): settings.json وCLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات. يُحتفظ بالملفات الموجودة هنا.",
+      "userSettingsFiles_other": "{{count}} ملف للاستعادة ({{size}}): settings.json وCLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات. يُحتفظ بالملفات الموجودة هنا.",
+      "userSettingsExisting": "جميع هذه الملفات موجودة هنا بالفعل وسيُحتفظ بها.",
+      "pathMissing": "هذا المجلد غير موجود على هذا الخادم. يمكن قراءة المحادثات بعد الاستيراد، لكن لمتابعتها أنشئ المجلد (أو استعد الشيفرة) أولًا.",
+      "pathUnknown": "المجلد الأصلي لهذه الملفات غير مسجَّل في النسخة الاحتياطية.",
+      "space": "يضيف نحو {{required}}؛ والمساحة الحرة على هذا الخادم {{free}}.",
+      "apply_zero": "استيراد {{count}} مشروع",
+      "apply_one": "استيراد {{count}} مشروع",
+      "apply_two": "استيراد {{count}} مشروعين",
+      "apply_few": "استيراد {{count}} مشاريع",
+      "apply_many": "استيراد {{count}} مشروعًا",
+      "apply_other": "استيراد {{count}} مشروع",
+      "cancel": "إلغاء",
+      "importing": "جارٍ الاستيراد…",
+      "importingHint": "يستمر هذا على الخادم حتى لو أغلقت هذه الصفحة.",
+      "done_zero": "تم استيراد {{count}} محادثة.",
+      "done_one": "تم استيراد {{count}} محادثة.",
+      "done_two": "تم استيراد {{count}} محادثتين.",
+      "done_few": "تم استيراد {{count}} محادثات.",
+      "done_many": "تم استيراد {{count}} محادثةً.",
+      "done_other": "تم استيراد {{count}} محادثة.",
+      "skipped_zero": "تم تخطّي {{count}} محادثة كانت موجودة هنا بالفعل.",
+      "skipped_one": "تم تخطّي {{count}} محادثة كانت موجودة هنا بالفعل.",
+      "skipped_two": "تم تخطّي {{count}} محادثتين كانتا موجودتين هنا بالفعل.",
+      "skipped_few": "تم تخطّي {{count}} محادثات كانت موجودة هنا بالفعل.",
+      "skipped_many": "تم تخطّي {{count}} محادثةً كانت موجودة هنا بالفعل.",
+      "skipped_other": "تم تخطّي {{count}} محادثة كانت موجودة هنا بالفعل.",
+      "doneHint": "أصبحت في الشريط الجانبي الآن، ويمكن أيضًا متابعتها في الطرفية باستخدام claude --resume.",
+      "plugins": "الإضافات من النسخة الاحتياطية",
+      "pluginsHint": "لا تُنسخ الإضافات؛ بل تُثبَّت كل واحدة منها مجددًا من مصدرها. يجب إدخال مفاتيحها وإعداداتها مرة أخرى.",
+      "pluginInstall": "تثبيت",
+      "pluginInstalling": "جارٍ التثبيت…",
+      "pluginInstalled": "مثبّتة",
+      "pluginRetry": "فشل، حاول مرة أخرى",
+      "finish": "تم",
+      "chooseAgain": "اختيار ملف مرة أخرى",
+      "artefacts": "العناصر المُنشأة",
+      "artefactsNew_zero": "{{count}} عنصر مُنشأ للاستعادة ({{size}}). تبقى العناصر المُنشأة الموجودة هنا كما هي.",
+      "artefactsNew_one": "{{count}} عنصر مُنشأ للاستعادة ({{size}}). تبقى العناصر المُنشأة الموجودة هنا كما هي.",
+      "artefactsNew_two": "{{count}} عنصران مُنشآن للاستعادة ({{size}}). تبقى العناصر المُنشأة الموجودة هنا كما هي.",
+      "artefactsNew_few": "{{count}} عناصر مُنشأة للاستعادة ({{size}}). تبقى العناصر المُنشأة الموجودة هنا كما هي.",
+      "artefactsNew_many": "{{count}} عنصرًا مُنشأً للاستعادة ({{size}}). تبقى العناصر المُنشأة الموجودة هنا كما هي.",
+      "artefactsNew_other": "{{count}} عنصر مُنشأ للاستعادة ({{size}}). تبقى العناصر المُنشأة الموجودة هنا كما هي.",
+      "artefactsExisting": "جميع هذه العناصر المُنشأة موجودة هنا بالفعل وتبقى كما هي.",
+      "artefactsDone_zero": "تمت استعادة {{count}} عنصر مُنشأ.",
+      "artefactsDone_one": "تمت استعادة {{count}} عنصر مُنشأ.",
+      "artefactsDone_two": "تمت استعادة {{count}} عنصرين مُنشأين.",
+      "artefactsDone_few": "تمت استعادة {{count}} عناصر مُنشأة.",
+      "artefactsDone_many": "تمت استعادة {{count}} عنصرًا مُنشأً.",
+      "artefactsDone_other": "تمت استعادة {{count}} عنصر مُنشأ.",
+      "localClaudeDetected": "تم اكتشاف مجلد Claude Code محلي (‎.claude)",
+      "localIgnored_zero": "تم تجاهل {{count}} ملف تلقائيًا من ملفات ذاكرة التخزين المؤقت وبيانات الاعتماد والنظام.",
+      "localIgnored_one": "تم تجاهل {{count}} ملف تلقائيًا من ملفات ذاكرة التخزين المؤقت أو بيانات الاعتماد أو النظام.",
+      "localIgnored_two": "تم تجاهل {{count}} ملفين تلقائيًا من ملفات ذاكرة التخزين المؤقت وبيانات الاعتماد والنظام.",
+      "localIgnored_few": "تم تجاهل {{count}} ملفات تلقائيًا من ملفات ذاكرة التخزين المؤقت وبيانات الاعتماد والنظام.",
+      "localIgnored_many": "تم تجاهل {{count}} ملفًا تلقائيًا من ملفات ذاكرة التخزين المؤقت وبيانات الاعتماد والنظام.",
+      "localIgnored_other": "تم تجاهل {{count}} ملف تلقائيًا من ملفات ذاكرة التخزين المؤقت وبيانات الاعتماد والنظام.",
+      "useRecommendedTargets": "استخدام الوجهات الموصى بها",
+      "allToChat": "استيراد الكل إلى Chat",
+      "localUserMemory": "الذاكرة العامة والامتدادات المحلية لـ Claude",
+      "localUserMemoryFiles_zero": "{{count}} ملف للاستيراد ({{size}}): CLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات (يُتخطّى settings.json المحلي). يُضاف المحتوى إلى CLAUDE.md الموجود ولا يُكتب فوقه أبدًا.",
+      "localUserMemoryFiles_one": "{{count}} ملف للاستيراد ({{size}}): CLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات (يُتخطّى settings.json المحلي). يُضاف المحتوى إلى CLAUDE.md الموجود ولا يُكتب فوقه أبدًا.",
+      "localUserMemoryFiles_two": "{{count}} ملفان للاستيراد ({{size}}): CLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات (يُتخطّى settings.json المحلي). يُضاف المحتوى إلى CLAUDE.md الموجود ولا يُكتب فوقه أبدًا.",
+      "localUserMemoryFiles_few": "{{count}} ملفات للاستيراد ({{size}}): CLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات (يُتخطّى settings.json المحلي). يُضاف المحتوى إلى CLAUDE.md الموجود ولا يُكتب فوقه أبدًا.",
+      "localUserMemoryFiles_many": "{{count}} ملفًا للاستيراد ({{size}}): CLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات (يُتخطّى settings.json المحلي). يُضاف المحتوى إلى CLAUDE.md الموجود ولا يُكتب فوقه أبدًا.",
+      "localUserMemoryFiles_other": "{{count}} ملف للاستيراد ({{size}}): CLAUDE.md والأوامر والوكلاء وSkills وأنماط المخرجات (يُتخطّى settings.json المحلي). يُضاف المحتوى إلى CLAUDE.md الموجود ولا يُكتب فوقه أبدًا.",
+      "localSourcePath": "من: {{path}}",
+      "memoryFiles_zero": "{{count}} ملف ذاكرة",
+      "memoryFiles_one": "{{count}} ملف ذاكرة",
+      "memoryFiles_two": "{{count}} ملفا ذاكرة",
+      "memoryFiles_few": "{{count}} ملفات ذاكرة",
+      "memoryFiles_many": "{{count}} ملفًا للذاكرة",
+      "memoryFiles_other": "{{count}} ملف ذاكرة",
+      "targetPrefix": "الاستيراد إلى:",
+      "targetLabel": "وجهة {{name}}",
+      "targetChatOption": "Chat ({{path}})",
+      "targetImportedOption": "مشروع أرشيف جديد ({{path}})",
+      "targetExistingOption": "مشروع موجود: {{name}} ({{path}})",
+      "targetWillCreate": "سيُنشأ المجلد تلقائيًا عند الاستيراد.",
+      "partialSaved": "قبل الانقطاع، حُفظ بأمان ما يلي: المحادثات ({{sessions}})، والملفات ({{files}}). ستتخطّاها إعادة المحاولة أو إفلات الأرشيف نفسه مجددًا وتُكمل الباقي.",
+      "retryImport": "استئناف الاستيراد"
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. حاول مرة أخرى.",
+      "BACKUP_NETWORK": "انقطع الاتصال. أفلت الملف نفسه مجددًا للاستئناف.",
+      "BACKUP_REQUEST_FAILED": "رفض الخادم الطلب. حاول مرة أخرى.",
+      "BACKUP_DISK_FULL": "لا توجد مساحة قرص حرة كافية على هذا الخادم.",
+      "BACKUP_SIZE_INVALID": "هذا الملف فارغ أو كبير جدًا.",
+      "BACKUP_FORMAT_UNKNOWN": "هذا الملف ليس نسخة احتياطية من ClaudeWeb ولا أرشيفًا لمجلد ‎.claude محلي.",
+      "BACKUP_ZIP_ENCRYPTED": "ملفات ZIP المحمية بكلمة مرور غير مدعومة. اضغط ‎.claude كملف ‎.zip أو ‎.tar.gz عادي غير مشفّر.",
+      "BACKUP_VERSION_UNSUPPORTED": "أُنشئت هذه النسخة الاحتياطية بإصدار أحدث. حدّث أولًا.",
+      "BACKUP_CORRUPTED": "ملف النسخة الاحتياطية تالف أو غير مكتمل. نزّله مجددًا إن أمكن.",
+      "BACKUP_UNSAFE_ENTRY": "تحتوي النسخة الاحتياطية على ملفات لا يمكن استعادتها بأمان، لذا لم يُستورد أي شيء.",
+      "BACKUP_PASSWORD_WRONG": "كلمة المرور غير صحيحة.",
+      "BACKUP_PASSWORD_INVALID": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      "BACKUP_IMPORT_NOT_FOUND": "انتهت صلاحية عملية الرفع هذه. اختر الملف مرة أخرى.",
+      "BACKUP_IMPORT_STATE": "هذه الخطوة غير ممكنة حاليًا. اختر الملف مرة أخرى.",
+      "BACKUP_CHUNK_INVALID": "تلف جزء من الملف المرفوع. اختر الملف مرة أخرى.",
+      "BACKUP_CHUNK_OUT_OF_ORDER": "فُقد جزء من الملف المرفوع. اختر الملف مرة أخرى.",
+      "BACKUP_IMPORT_FAILED": "فشل الاستيراد. حاول مرة أخرى."
+    }
+  },
+  "archive": {
+    "title": "الجلسات المؤرشفة",
+    "description": "لا تظهر الجلسات والمشاريع المؤرشفة في الشريط الجانبي. استعد أحدها لإعادته، أو احذفه نهائيًا.",
+    "loading": "جارٍ تحميل الأرشيف…",
+    "empty": "لا يوجد شيء مؤرشف.",
+    "loadFailed": "تعذّر تحميل الأرشيف.",
+    "restoreFailed": "تعذّرت الاستعادة. حاول مرة أخرى.",
+    "deleteFailed": "تعذّر الحذف. حاول مرة أخرى.",
+    "restore": "إلغاء الأرشفة",
+    "delete": "حذف",
+    "cancel": "إلغاء",
+    "project": "المشروع",
+    "untitled": "جلسة بلا عنوان",
+    "deleteTitle": "حذف الجلسة",
+    "deleteConfirm": "هل تريد حذف \"{{title}}\" نهائيًا؟ سيُزال سجل محادثتها ولا يمكن استعادته.",
+    "deleteProjectTitle": "حذف المشروع",
+    "deleteProjectConfirm": "هل تريد حذف المشروع \"{{title}}\" نهائيًا؟ ستُحذف جميع محادثاته ولا يمكن استردادها. لن يُمسّ مجلد المشروع وملفاته."
+  },
+  "promptSuggestions": {
+    "section": "المحادثة",
+    "label": "اقتراحات الطلب التالي",
+    "description": "إظهار اقتراح باهت بعد الرد. يقبله الضغط على Tab أو السهم الأيمن؛ ويظل الإرسال بحاجة إلى تأكيد. يستهلك توليد الاقتراحات Tokens إضافية."
+  },
+  "yourClaude": {
+    "profileTitle": "الملف الشخصي",
+    "nameLabel": "بماذا يناديك Claude؟",
+    "namePlaceholder": "اسمك",
+    "memoryTitle": "الذاكرة",
+    "autoMemoryLabel": "الذاكرة التلقائية",
+    "autoMemoryDescription": "يحفظ Claude التفاصيل المفيدة من جلساتك ويعيد قراءتها في الجلسات اللاحقة.",
+    "directoryLabel": "مجلد الذاكرة",
+    "directoryDescription": "اتركه فارغًا لاستخدام الافتراضي: ~/.claude/projects/<project>/memory/. استخدم مسارًا مطلقًا أو مسارًا يبدأ بـ ~/.",
+    "directoryPlaceholder": "افتراضي",
+    "autoDreamLabel": "ترتيب الذاكرة في الخلفية",
+    "autoDreamDescription": "يدمج الذاكرة المحفوظة وينظّفها أثناء غيابك. يستهلك جزءًا من حصة استخدام خطتك.",
+    "autoDreamDefault": "غير معيّن: يقرّر Claude افتراضيًا.",
+    "useDefault": "استخدام الافتراضي",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم الحفظ",
+    "loading": "جارٍ التحميل…",
+    "loadFailed": "تعذّرت قراءة إعدادات Claude.",
+    "saveFailed": "تعذّر الحفظ: {{error}}",
+    "settingsInvalid": "{{path}} ليس JSON صالحًا، لذا مفاتيح الذاكرة للقراءة فقط. أصلح الملف أو احذفه أولًا.",
+    "footnote": "تُخزَّن مفاتيح الذاكرة في {{path}}، وهو الملف نفسه الذي تستخدمه شاشة ‎/memory في الـ CLI. تسري التغييرات بدءًا من الرسالة التالية.",
+    "responsesTitle": "الردود",
+    "outputStyleLabel": "نمط المخرجات",
+    "outputStyleNote": "كيفية هيكلة Claude لردوده في كل محادثة، ويُحفظ بوصفه outputStyle في ملف settings.json الخاص بـ Claude (الإعداد نفسه لـ ‎/output-style في الـ CLI). ضع أنماطك الخاصة في output-styles/ داخل مجلد Claude. يسري بدءًا من الرسالة التالية.",
+    "styleMissing": "هذا النمط غير موجود في القائمة؛ وقد لا تعثر عليه الـ CLI.",
+    "styles": {
+      "default": {
+        "label": "افتراضي",
+        "description": "ردود Claude Code القياسية."
+      },
+      "Explanatory": {
+        "label": "توضيحي",
+        "description": "يشرح Claude خيارات التنفيذ التي يتخذها وأنماط قاعدة الشيفرة."
+      },
+      "Learning": {
+        "label": "تعليمي",
+        "description": "يتوقف Claude ويطلب منك كتابة أجزاء صغيرة من الشيفرة للتدرّب العملي."
+      },
+      "Proactive": {
+        "label": "استباقي",
+        "description": "يتصرف Claude فورًا، ويقلّل المقاطعات إلى الحد الأدنى، ويفضّل التنفيذ على التخطيط."
+      }
+    }
+  },
+  "extensions": {
+    "connectorExists": "يوجد موصّل بهذا الاسم بالفعل. اختر اسمًا آخر.",
+    "pluginUrl": "URL مستودع الإضافة",
+    "search": "تصفية امتداداتك",
+    "filter": "فئات الامتدادات",
+    "filters": {
+      "all": "الكل",
+      "mcp": "الموصّلات",
+      "skill": "Skills"
+    },
+    "types": {
+      "plugin": "إضافة",
+      "mcp": "MCP",
+      "skill": "Skills"
+    },
+    "enabled": "مفعّل",
+    "disabled": "معطّل",
+    "add": "إضافة امتداد",
+    "back": "العودة إلى الامتدادات",
+    "installType": "نوع التثبيت",
+    "refresh": "تحديث",
+    "remove": "إلغاء التثبيت",
+    "enable": "تفعيل",
+    "edit": "تعديل",
+    "removeTitle": "هل تريد إلغاء تثبيت «{{name}}»؟",
+    "actionFailed": "فشلت العملية. يُرجى المحاولة مرة أخرى.",
+    "switchBackground": "تبديل إضافة الخلفية",
+    "backgroundConflict": "«{{name}}» يوفّر الخلفية حاليًا. هل تريد التبديل إلى هذه الإضافة؟",
+    "localFilesDescription": "الوصول إلى ملفات حاسوبك وأدواتك المحلية",
+    "mcpDescription": "أدوات وبيانات إضافية لـ Claude",
+    "loading": "جارٍ تحميل الامتدادات…",
+    "noMatches": "لا توجد امتدادات مطابقة",
+    "empty": "استخدم الزر ＋ أعلاه لإضافة امتداد",
+    "connectorName": "اسم الموصّل",
+    "connectorNamePlaceholder": "يُستخدم اسم الخادم افتراضيًا",
+    "connectorUrl": "URL الموصّل",
+    "advancedConnector": "الإضافة باستخدام نموذج الإعداد",
+    "invalidConnectorUrl": "أدخل URL موصّل يبدأ بـ HTTP أو HTTPS.",
+    "yourExtensions": "امتداداتك",
+    "popular": "الأكثر شيوعًا",
+    "connectorBy": "موصّل · من {{provider}}",
+    "connectName": "ربط {{name}}",
+    "recommended": {
+      "drive": "ابحث في الملفات واقرأها وأدِرها في Google Drive.",
+      "gmail": "ابحث في بريدك الوارد، ولخّص سلاسل الرسائل، واكتب مسودات الردود.",
+      "calendar": "أدِر جدولك ونسّق الاجتماعات.",
+      "microsoft": "ابحث في Outlook والتقويمات والملفات في Microsoft 365."
+    },
+    "accountConnectorIntro": "استخدم هذا الموصّل عبر حسابك في Claude. لا يتطلب تثبيت خدمة إضافية على الخادم الافتراضي (VPS).",
+    "accountConnectStep": "افتح موصّلات Claude أدناه، وابحث عن {{name}}، وأكمل تفويض الحساب.",
+    "cliLoginStep": "في الطرفية على الويب الخاصة بالخادم الافتراضي (VPS)، شغّل claude وسجّل الدخول إلى حساب Claude نفسه:",
+    "cliVerifyStep": "بالنسبة إلى Chat، فعّل MCP من الإعدادات ← المهام والجلسات. ابدأ محادثة جديدة؛ وفي الـ CLI، تحقّق من الموصّل باستخدام",
+    "accountConnectorLimits": "يتطلب تسجيل الدخول باشتراك Claude. لا ترث مفاتيح API ومزوّدو API من جهات خارجية وبيانات اعتماد setup-token موصّلات الحساب. لا يمكن لهذه الصفحة تأكيد التفويض؛ ولا تُحتسب العناصر الموصى بها كمثبّتة.",
+    "microsoftAccount": "يدعم Microsoft 365 الحسابات الشخصية وحسابات العمل أو المؤسسات التعليمية، بحسب خطة Claude الخاصة بك. قد تتطلب حسابات المؤسسات موافقة المسؤول.",
+    "connectionDocs": "دليل الاتصال في Claude CLI",
+    "openConnectors": "فتح موصّلات Claude",
+    "connectionLink": "رابط الاتصال",
+    "copyConnectionLink": "نسخ الرابط",
+    "openWorkspaceBrowser": "فتح المتصفح المدمج",
+    "linkCopied": "تم نسخ الرابط.",
+    "copyLinkFailed": "تم حظر النسخ. حدّد الرابط أعلاه وانسخه يدويًا.",
+    "manualConnectionHint": "تُفتح الروابط هنا في المتصفح المدمج على الخادم. لفتح أحدها في مكان آخر، انسخه بالزر المجاور له. أكمل التفويض على الموقع الرسمي؛ رابط الدخول هذا ليس URL مؤقتًا لـ OAuth.",
+    "linkCopiedShort": "تم نسخ الرابط",
+    "copyLinkBlocked": "تم حظر النسخ. الرابط هو {{url}}",
+    "opensInBuiltInBrowser": "يُفتح في المتصفح المدمج على الخادم: {{url}}",
+    "copyLinkTo": "نسخ الرابط: {{url}}"
+  }
+}

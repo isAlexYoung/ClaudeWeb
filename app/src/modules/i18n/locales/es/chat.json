@@ -94,7 +94,8 @@
   },
   "thinking": {
     "title": "Pensando...",
-    "emoji": "💭 Pensando..."
+    "emoji": "💭 Pensando...",
+    "process": "Razonamiento"
   },
   "json": {
     "response": "Respuesta JSON"
@@ -122,7 +123,34 @@
     "title": "Plan de implementación"
   },
   "usageLimit": {
-    "resetAt": "Se alcanzó el límite de uso de Claude. Tu límite se restablecerá a las **{{time}} {{timezone}}** - {{date}}"
+    "resetAt": "Se alcanzó el límite de uso de Claude. Tu límite se restablecerá a las **{{time}} {{timezone}}** - {{date}}",
+    "title": {
+      "fiveHour": "Alcanzaste tu límite de 5 horas",
+      "weekly": "Alcanzaste tu límite semanal",
+      "opusWeekly": "Alcanzaste tu límite semanal de Opus",
+      "sonnetWeekly": "Alcanzaste tu límite semanal de Sonnet",
+      "opus": "Alcanzaste tu límite de Opus",
+      "named": "Alcanzaste tu límite de {{label}}",
+      "generic": "Alcanzaste tu límite de uso"
+    },
+    "resetsAt": "Se restablece",
+    "timeLeft": "Tiempo restante",
+    "hasReset": "Tu límite se restableció",
+    "unknownReset": "Desconocido",
+    "duration": {
+      "days": "{{count}} d",
+      "hours": "{{count}} h",
+      "minutes": "{{count}} min",
+      "lessThanMinute": "menos de un minuto",
+      "separator": " "
+    },
+    "resume": {
+      "label": "Continuar automáticamente cuando se restablezca el límite",
+      "message": "Mi límite de uso se agotó hace un momento y ya se restableció. Continúa con la tarea anterior.",
+      "sent": "El mensaje para continuar se envió a las {{time}}.",
+      "failed": "No se envió el mensaje para continuar: {{reason}}",
+      "scheduleFailed": "No se pudo programar el mensaje para continuar. Inténtalo de nuevo."
+    }
   },
   "codex": {
     "permissionMode": "Modo de permisos",
@@ -167,7 +195,24 @@
       "label": "En cola",
       "willSend": "Se enviará cuando esto termine",
       "edit": "Editar mensaje en cola",
-      "delete": "Eliminar mensaje en cola"
+      "delete": "Eliminar mensaje en cola",
+      "cancel": "Cancelar mensaje en cola",
+      "sendNow": "Interrumpir y enviar",
+      "sendNowDescription": "Detener la respuesta actual y enviar ahora el mensaje en cola",
+      "attachments": "{{count}} adjuntos",
+      "save": "Guardar",
+      "discard": "Descartar cambios",
+      "editHint": "Los cambios se aplican al guardar; hasta entonces, el mensaje original sigue en cola."
+    },
+    "dropFiles": "Suelta los archivos para adjuntarlos",
+    "fileTooLarge": "«{{name}}» pesa más de 256 MB y no se adjuntó.",
+    "uploading": "Subiendo adjuntos…",
+    "cancelUpload": "Cancelar",
+    "stopping": "Deteniendo…",
+    "stopErrors": {
+      "timeout": "No se confirmó la detención; puede que la tarea siga en ejecución. Puedes volver a intentar Detener.",
+      "failed": "No se pudo confirmar la solicitud de detención. Revisa la sesión e inténtalo de nuevo.",
+      "disconnected": "Se perdió la conexión; no se confirmó la detención. Revisa la sesión después de reconectar."
     }
   },
   "composer": {
@@ -346,7 +391,8 @@
     "pending": "Programado para {{when}}",
     "failed": "No enviado — {{reason}}",
     "cancel": "Cancelar mensaje programado",
-    "dismiss": "Descartar el aviso de fallo"
+    "dismiss": "Descartar el aviso de fallo",
+    "restoredOverdue": "su hora ya había pasado cuando se restauró la copia de seguridad"
   },
   "misc": {
     "copyToClipboard": "Copiar al portapapeles",
@@ -416,5 +462,222 @@
     "customModelsOnlyHint": "Oculta los modelos integrados de {{provider}} en todos los selectores de modelos y convierte tu primer modelo en el predeterminado. Los integrados siguen visibles hasta que añadas un modelo.",
     "builtInModelsHidden": "Ocultos en los selectores de modelos mientras «Usar solo mis modelos» esté activado.",
     "customModelsOnlyFailed": "No se pudo cambiar este ajuste."
+  },
+  "turnNavigator": {
+    "label": "Navegación de la conversación",
+    "jump": "Ir al mensaje del usuario {{number}}",
+    "loading": "Cargando vista previa del mensaje",
+    "attachments": "{{count}} adjunto(s)",
+    "empty": "Mensaje vacío",
+    "historyUnavailable": "No se pudieron cargar los mensajes anteriores. Vuelve a pasar el cursor para reintentar."
+  },
+  "responseProcess": {
+    "label": "Razonamiento y trabajo",
+    "running": "Pensando y trabajando…"
+  },
+  "searchNavigation": {
+    "loading": "Cargando y localizando el mensaje coincidente…",
+    "failed": "No se pudo cargar el mensaje coincidente. Vuelve a intentarlo desde la búsqueda.",
+    "notFound": "El mensaje coincidente ya no está disponible en esta conversación."
+  },
+  "mcpElicitation": {
+    "asks": "{{server}} solicita tu respuesta",
+    "submit": "Enviar",
+    "decline": "Rechazar",
+    "openLink": "Abrir enlace",
+    "unsafeUrl": "Desde aquí solo se pueden abrir enlaces http y https.",
+    "optional": "opcional",
+    "choose": "Elegir…",
+    "required": "Obligatorio",
+    "notANumber": "Introduce un número",
+    "notAnInteger": "Introduce un número entero",
+    "tooSmall": "Como mínimo {{value}}",
+    "tooLarge": "Como máximo {{value}}",
+    "tooShort": "Como mínimo {{count}} caracteres",
+    "tooLong": "Como máximo {{count}} caracteres",
+    "tooFew": "Elige al menos {{count}}",
+    "tooMany": "Elige como máximo {{count}}",
+    "notAnEmail": "Introduce una dirección de correo electrónico",
+    "notAUri": "Introduce una dirección completa, como https://example.com",
+    "notADate": "Introduce una fecha",
+    "notADateTime": "Introduce una fecha y hora",
+    "notTheFormat": "No es un {{format}} válido"
+  },
+  "workspace": {
+    "greeting": "¿En qué trabajamos hoy?",
+    "greetings": {
+      "happyDay": "Feliz {{weekday}}, {{name}}",
+      "happyDayAnonymous": "Feliz {{weekday}}",
+      "coffee": "¿Un café con Claude?",
+      "moonlight": "Una conversación a la luz de la luna",
+      "ideas": "¿Qué tienes en mente, {{name}}?",
+      "ideasAnonymous": "¿Qué tienes en mente?",
+      "thinkThrough": "¿Qué pensamos juntos?",
+      "lateNight": "Hora de improvisar de madrugada"
+    },
+    "quotaTitle": "Uso",
+    "modelMenu": {
+      "modelHeading": "Modelo · esta sesión",
+      "effort": "Esfuerzo",
+      "effortHint": "Un esfuerzo mayor suele tardar más y consumir más cuota.",
+      "fastModeHeading": "Modo rápido",
+      "fastMode": "Activar modo rápido",
+      "fastModeDescription": "Respuestas más rápidas; consume cuota adicional y cuesta más.",
+      "ultracode": "Ultracode",
+      "ultracodeDescription": "Esfuerzo extra alto con orquestación dinámica de flujos; tu cuenta debe admitir flujos.",
+      "ultracodeTrigger": "Extra alto · Ultracode",
+      "bestAvailable": "El mejor disponible",
+      "defaultModel": "Por defecto (recomendado)",
+      "fastBadge": "Rápido",
+      "levels": {
+        "low": "Bajo",
+        "medium": "Medio",
+        "high": "Alto",
+        "xhigh": "Extra alto",
+        "max": "Máximo"
+      },
+      "unavailable": {
+        "subscription": "No incluido en tu plan; requiere Claude Max",
+        "seat": "No disponible con una licencia estándar"
+      }
+    },
+    "permissionModes": {
+      "auto": "Automático",
+      "default": "Manual",
+      "acceptEdits": "Aceptar ediciones",
+      "plan": "Plan",
+      "bypassPermissions": "Omitir permisos"
+    },
+    "permissionHeading": "¿Cómo se deben aprobar las acciones de {{provider}}?",
+    "composer": {
+      "homePlaceholder": "¿En qué puedo ayudarte hoy?",
+      "placeholder": "Escribe / para ver comandos",
+      "add": "Añadir",
+      "commands": "Comandos y Skills",
+      "noCommands": "No hay comandos disponibles en este espacio de trabajo",
+      "tasks": "Tareas",
+      "taskBoard": "Abrir tablero de tareas",
+      "nextTask": "Trabajar en la siguiente tarea",
+      "noNextTask": "No hay tareas pendientes",
+      "tasksFromPrd": "Generar tareas a partir de un PRD",
+      "loadingPrds": "Cargando PRD…",
+      "noPrds": "Aún no hay PRD. Crea uno en el tablero de tareas.",
+      "initTaskMaster": "Inicializar TaskMaster",
+      "initTaskMasterHint": "Configurar la gestión de tareas para este proyecto",
+      "moreModels": "Más modelos",
+      "acceptSuggestion": "Aceptar sugerencia"
+    }
+  },
+  "toolGroup": {
+    "usedSource": "Usó {{name}} {{count}} veces",
+    "usedTools": "Usó herramientas {{count}} veces",
+    "failed": " ({{count}} con error)",
+    "callLabel": "{{source}}: {{action}}",
+    "callFailed": "Falló"
+  },
+  "generatedFiles": {
+    "preview": "Haz clic para obtener una vista previa",
+    "open": "Vista previa de {{name}}"
+  },
+  "messageTime": {
+    "justNow": "Justo ahora"
+  },
+  "regenerate": {
+    "label": "Regenerar"
+  },
+  "changes": {
+    "edited_one": "Editó {{count}} archivo",
+    "edited_many": "Editó {{count}} archivos",
+    "edited_other": "Editó {{count}} archivos",
+    "showMore_one": "Mostrar {{count}} archivo más",
+    "showMore_many": "Mostrar {{count}} archivos más",
+    "showMore_other": "Mostrar {{count}} archivos más",
+    "showLess": "Mostrar menos",
+    "unmodified_one": "{{count}} línea sin cambios",
+    "unmodified_many": "{{count}} líneas sin cambios",
+    "unmodified_other": "{{count}} líneas sin cambios",
+    "laterEdit": "Una edición posterior de este archivo",
+    "created": "archivo nuevo"
+  },
+  "visual": {
+    "title": "Visualización interactiva",
+    "stop": "Detener visualización",
+    "run": "Ejecutar visualización",
+    "refresh": "Reiniciar visualización",
+    "source": "Ver código fuente de la visualización",
+    "download": "Descargar visualización",
+    "fullscreen": "Expandir visualización",
+    "exitFullscreen": "Cerrar visualización expandida",
+    "libraries": "Permitir bibliotecas externas (Chart.js, Three.js, React)",
+    "paused": "En pausa mientras está fuera de la vista",
+    "stopped": "Detenida: ejecútala para reiniciarla",
+    "error": "Error de visualización: {{message}}",
+    "usePrompt": "Añadir al mensaje",
+    "dismiss": "Descartar",
+    "filePreview": "Vista previa interactiva: {{name}}",
+    "reloadFile": "Recargar archivo",
+    "tooLarge": "Este archivo o sus recursos superan el límite de vista previa. Abre o descarga el archivo original.",
+    "fileError": "No se pudo cargar la visualización: {{message}}",
+    "loading": "Cargando visualización…"
+  },
+  "commandUi": {
+    "syntax": "Sintaxis",
+    "allArgs": "pasa todos los argumentos.",
+    "positionalArgs": "pasan argumentos posicionales.",
+    "fileContents": "incluye el contenido del archivo.",
+    "quickTip": "Consejo rápido",
+    "quickTipText": "Escribe / en el editor de mensajes para abrir los comandos y luego usa las flechas y Enter para seleccionar.",
+    "noCommands": "Ningún comando coincide con ese filtro.",
+    "unknown": "Desconocido",
+    "sessionUses": "Esta sesión ahora usa {{model}}.",
+    "defaultUses": "Modelo predeterminado de {{provider}} establecido en {{model}}.",
+    "activeModel": "Modelo activo",
+    "next": "siguiente",
+    "manageModels": "Administrar modelos",
+    "searchModels": "Buscar modelos de {{provider}}…",
+    "selectModel": "Seleccionar el modelo {{model}}",
+    "custom": "Personalizado",
+    "currentSelection": "Selección actual",
+    "sessionModel": "Modelo de la sesión",
+    "noModels": "Ningún modelo coincide con esa búsqueda.",
+    "totalTokens": "Total de tokens usados",
+    "inputTokens": "Tokens de entrada",
+    "outputTokens": "Tokens de salida",
+    "breakdown": "Desglose",
+    "unavailable": "No disponible",
+    "contextWindow": "Ventana de contexto",
+    "provider": "Proveedor",
+    "model": "Modelo",
+    "package": "Paquete",
+    "version": "Versión",
+    "uptime": "Tiempo activo",
+    "platform": "Plataforma",
+    "memory": "Memoria",
+    "runtimeOnline": "Entorno de ejecución en línea",
+    "processResponding": "El proceso {{pid}} está respondiendo.",
+    "healthy": "En buen estado",
+    "namespaces": {
+      "builtin": "Integrado",
+      "skill": "Skill",
+      "custom": "Personalizado",
+      "project": "Proyecto",
+      "user": "Usuario"
+    }
+  },
+  "sensitiveAccess": {
+    "title": "Esta es información confidencial del usuario",
+    "description": "Claude quiere leer o enviar:",
+    "kinds": {
+      "claudeCredentials": "las credenciales de inicio de sesión de Claude",
+      "browserData": "las cookies y los datos de inicio de sesión del navegador integrado",
+      "claudewebData": "la base de datos de ClaudeWeb",
+      "claudewebSettings": "los ajustes de ClaudeWeb y el archivo de contraseña de inicio de sesión",
+      "signingKey": "la clave de firma de versiones"
+    },
+    "tool": "Herramienta:",
+    "limits": "Solo se detectan las llamadas que nombran estos archivos; un programa ejecutado en el servidor aún puede leerlos.",
+    "allowOnce": "Permitir esta vez",
+    "refuse": "Rechazar",
+    "refused": "El usuario denegó el acceso a su información confidencial."
   }
 }

@@ -589,7 +589,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
         </button>
         <button className="workspace-icon-button workspace-rail-settings relative" aria-label={t('workspace.settings')} onClick={() => props.onSettings()}>
           <SettingsIcon size={19} />
-          <ClaudeWebUpdateDot className="absolute right-0.5 top-0.5" />
+          <ClaudeWebUpdateDot className="absolute end-0.5 top-0.5" />
         </button>
         <SidebarSearchDialog {...props} open={searchOpen} onOpenChange={setSearchOpen} projects={projects} onOpenSession={openSession} />
         <RenameDialogs list={list} />

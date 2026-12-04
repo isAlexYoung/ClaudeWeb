@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 
-import type { ContextUsageDetails, ServerEvent,MarkSessionIdle,MarkSessionProcessing,PendingPermissionRequest,ProjectSession,LLMProvider,NormalizedMessage,GetSessionActivity,MarkSessionBackground } from '@/shared/types';
+import type { ContextUsageDetails, ServerEvent,MarkSessionIdle,MarkSessionProcessing,PendingPermissionRequest,ProjectSession,LLMProvider,NormalizedMessage,GetSessionActivity,MarkSessionBackground,SessionCronSummary } from '@/shared/types';
+import { publishSessionCrons } from '@/shared/sessionCrons';
 import { showCompletionTitleIndicator } from '@/modules/chat/utils/pageTitleNotification';
 import { playChatCompletionSound, playNotificationSound } from '@/shared/utils';
-import type { SessionStore } from '@/modules/chat/hooks/useSessionStore';
+import type { SessionStore, StreamBlockType } from '@/modules/chat/hooks/useSessionStore';
 import { normalizedToChatMessages } from '@/modules/chat/hooks/useChatMessages';
 import { collectRunningBackgroundTasks, listRunningBackgroundLaunches, readBackgroundTaskId, readBackgroundTaskStatus } from '@/modules/chat/utils/backgroundTasks';
 
@@ -95,6 +96,11 @@ export function useChatRealtimeHandlers({
   // listener so back-to-back permission events can dedupe and re-arm the
   // notification sound before React finishes a rerender.
   const pendingPermissionRequestsRef = useRef(pendingPermissionRequests);
+  // Streamed text so far, per session and block type (`sid\u0000text` or
+  // `sid\u0000thinking`), and the timer that copies it into the store. Kept
+  // apart per session: two conversations can stream at once.
+  const liveStreamsRef = useRef(new Map<string, string>());
+  const liveStreamTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     pendingPermissionRequestsRef.current = pendingPermissionRequests;
@@ -105,6 +111,34 @@ export function useChatRealtimeHandlers({
     // launched that are still running, or nothing, which marks it idle. The
     // store's records are what the transcript's cards fold their live status
     // from, so this reads the same answer they draw.
+    const streamKey = (sid: string, blockType: StreamBlockType) => `${sid}\u0000${blockType}`;
+    const flushLiveStreams = () => {
+      if (liveStreamTimerRef.current) {
+        clearTimeout(liveStreamTimerRef.current);
+        liveStreamTimerRef.current = null;
+      }
+      for (const [key, text] of liveStreamsRef.current) {
+        const [streamSid, blockType] = key.split('\u0000') as [string, StreamBlockType];
+        sessionStore.updateStreaming(streamSid, text, provider, blockType);
+      }
+    };
+    // The complete block has arrived: its streamed preview goes, so the reply is not shown twice.
+    const dropLiveStream = (sid: string, blockType: StreamBlockType) => {
+      if (liveStreamsRef.current.delete(streamKey(sid, blockType))) {
+        sessionStore.clearStreaming(sid, blockType);
+      }
+    };
+    // The turn is over: whatever is still streaming stays as it got (an
+    // interrupted reply keeps what it said) as an ordinary row.
+    const settleLiveStreams = (sid: string) => {
+      flushLiveStreams();
+      for (const blockType of ['thinking', 'text'] as const) {
+        if (liveStreamsRef.current.delete(streamKey(sid, blockType))) {
+          sessionStore.finalizeStreaming(sid, blockType);
+        }
+      }
+    };
+
     const reportRemainingBackgroundWork = (sid: string) => {
       onSessionBackground?.(sid, collectRunningBackgroundTasks(normalizedToChatMessages(sessionStore.getMessages(sid))));
     };
@@ -226,6 +260,15 @@ export function useChatRealtimeHandlers({
           return;
         }
 
+        // The jobs the session scheduled for itself, for the workspace
+        // inspector. Says nothing about whether a reply is being produced.
+        case 'session_crons': {
+          if (sid && Array.isArray(msg.crons)) {
+            publishSessionCrons(sid, msg.crons as SessionCronSummary[]);
+          }
+          return;
+        }
+
         // Sidebar/global events — owned by useProjectsState.
         case 'session_upserted':
         case 'loading_progress':
@@ -243,23 +286,26 @@ export function useChatRealtimeHandlers({
       /* -------------------------------------------------------------- */
 
       // --- Streaming: buffer for performance ---
+      // Live previews of the reply and of the thinking summary, gathered and
+      // copied into the store every 100ms. Each lives until the complete block
+      // replaces it (below) or the turn ends.
       if (msg.kind === 'stream_delta') {
         const text = (msg.content as string) || '';
-        if (!text) return;
-        accumulatedStreamRef.current += text;
-        if (!streamTimerRef.current) {
-          streamTimerRef.current = window.setTimeout(() => {
-            streamTimerRef.current = null;
-            if (sid) {
-              sessionStore.updateStreaming(sid, accumulatedStreamRef.current, provider);
-            }
-          }, 100);
-        }
-        // Also route to store for non-active sessions
-        if (sid && sid !== activeViewSessionId) {
-          sessionStore.appendRealtime(sid, msg as unknown as NormalizedMessage);
+        if (!text || !sid) return;
+        const key = streamKey(sid, msg.blockType === 'thinking' ? 'thinking' : 'text');
+        liveStreamsRef.current.set(key, (liveStreamsRef.current.get(key) ?? '') + text);
+        if (!liveStreamTimerRef.current) {
+          liveStreamTimerRef.current = window.setTimeout(flushLiveStreams, 100);
         }
         return;
+      }
+
+      if (sid && !msg.parentToolUseId) {
+        if (msg.kind === 'thinking') {
+          dropLiveStream(sid, 'thinking');
+        } else if (msg.kind === 'text' && msg.role === 'assistant') {
+          dropLiveStream(sid, 'text');
+        }
       }
 
       if (msg.kind === 'stream_end') {
@@ -293,6 +339,9 @@ export function useChatRealtimeHandlers({
       switch (msg.kind) {
         case 'complete': {
           // Flush any remaining streaming state
+          if (sid) {
+            settleLiveStreams(sid);
+          }
           if (streamTimerRef.current) {
             clearTimeout(streamTimerRef.current);
             streamTimerRef.current = null;

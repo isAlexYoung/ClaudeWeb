@@ -13,6 +13,7 @@ import type {
   FetchHistoryResult,
   LLMProvider,
   NormalizedMessage,
+  SessionCronSummary,
   WorkflowAgentActivity,
 } from '@/shared/types.js';
 import { AppError, sliceTailPage } from '@/shared/utils.js';
@@ -157,6 +158,14 @@ export const sessionsService = {
    */
   listProviderIds(): LLMProvider[] {
     return providerRegistry.listProviders().map((provider) => provider.id);
+  },
+
+  /**
+   * The jobs a session has scheduled for itself (cron jobs, wake-ups) in
+   * whichever runtime holds them, for the workspace inspector.
+   */
+  listSessionCrons(sessionId: string): SessionCronSummary[] {
+    return providerRegistry.listProviders().flatMap((provider) => provider.runtime.listSessionCrons?.(sessionId) ?? []);
   },
 
   /**

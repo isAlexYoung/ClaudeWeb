@@ -109,7 +109,7 @@ export default function GeneratedFilePreview({ file, onClose, onContinueEditing,
       <footer className="flex flex-wrap items-center gap-2 border-t border-border p-3">
         <button type="button" className={buttonClass} disabled={!preview || loading} onClick={download}><Download size={16} />{t('generatedPreview.download')}</button>
         {preview && TEXT_EXTENSIONS.test(file.name) && onOpenSource && <button type="button" className={buttonClass} onClick={() => onOpenSource(file.path)}><Code size={16} />{t('generatedPreview.source')}</button>}
-        {onContinueEditing && <button type="button" className={buttonClass + ' ml-auto'} onClick={() => onContinueEditing(file.path)}><MessageSquare size={16} />{t('generatedPreview.continue')}</button>}
+        {onContinueEditing && <button type="button" className={buttonClass + ' ms-auto'} onClick={() => onContinueEditing(file.path)}><MessageSquare size={16} />{t('generatedPreview.continue')}</button>}
       </footer>
     </section>
   );

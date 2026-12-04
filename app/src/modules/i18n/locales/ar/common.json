@@ -1,0 +1,1045 @@
+{
+  "usageDashboard": {
+    "title": "استخدام Code",
+    "greeting": "على ماذا سنعمل الآن؟",
+    "greetingNamed": "على ماذا سنعمل الآن يا {{name}}؟",
+    "overview": "نظرة عامة",
+    "models": "النماذج",
+    "quota": "الحدود",
+    "period": "فترة السجل",
+    "rangeall": "كل الأوقات",
+    "range30": "30 يومًا",
+    "range7": "7 أيام",
+    "sessions": "الجلسات",
+    "messages": "رسائل النموذج",
+    "total": "إجمالي Tokens",
+    "activeDays": "الأيام النشطة",
+    "peakHour": "ساعة الذروة",
+    "topModel": "النموذج الأكثر استخدامًا",
+    "activity": "نشاط Tokens اليومي",
+    "activityWindow": "النشاط · حتى آخر 26 أسبوعًا",
+    "less": "أقل",
+    "more": "أكثر",
+    "dayUsage": "{{date}}: {{tokens}} Tokens، {{count}} من رسائل النموذج",
+    "modelChart": "Tokens حسب التاريخ والنموذج",
+    "modelBreakdown": "توزيع Tokens حسب النموذج",
+    "inputOutput": "{{input}} إدخال · {{output}} إخراج",
+    "cacheCounts": "ذاكرة التخزين المؤقت: {{read}} قراءة · {{write}} كتابة",
+    "tokenCounts": "{{input}} إدخال · {{output}} إخراج · {{cache}} Tokens من ذاكرة التخزين المؤقت",
+    "groupedDays": "يجمع كل عمود ما يصل إلى {{count}} أيام؛ وتشمل حصص النماذج Tokens ذاكرة التخزين المؤقت.",
+    "scope": "سجل Code المحلي · {{timeZone}}. لا يشمل مساحة عمل الدردشة. تُحتسب فقط رسائل النموذج التي تتضمن بيانات استخدام؛ وتشمل الإجماليات قراءات ذاكرة التخزين المؤقت وكتاباتها.",
+    "quotaNote": "حدود الحساب المباشرة مشتركة بين أجهزتك ومستقلة عن فترة السجل المحددة.",
+    "loading": "جارٍ تحميل سجل الاستخدام",
+    "loadingQuota": "جارٍ تحميل حدود الحساب…",
+    "error": "سجل الاستخدام غير متاح مؤقتًا. لا يزال بإمكانك اختيار مشروع وبدء العمل.",
+    "empty": "لم يُسجَّل أي استخدام لـ Code في هذه الفترة. ابدأ محادثة في مشروع لترى النشاط هنا.",
+    "folders": "مجلدات المشاريع",
+    "hideUsage": "الطي إلى مجلدات المشاريع",
+    "showUsage": "عرض الاستخدام",
+    "showMoreFolders_zero": "عرض {{count}} مجلد إضافي",
+    "showMoreFolders_one": "عرض {{count}} مجلد إضافي",
+    "showMoreFolders_two": "عرض {{count}} مجلدين إضافيين",
+    "showMoreFolders_few": "عرض {{count}} مجلدات إضافية",
+    "showMoreFolders_many": "عرض {{count}} مجلدًا إضافيًا",
+    "showMoreFolders_other": "عرض {{count}} مجلد إضافي",
+    "showFewerFolders": "عرض أقل",
+    "filterFolders": "تصفية المجلدات",
+    "noFolders": "لا توجد مجلدات مطابقة"
+  },
+  "buttons": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "create": "إنشاء",
+    "edit": "تعديل",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "submit": "إرسال",
+    "retry": "إعادة المحاولة",
+    "refresh": "تحديث",
+    "search": "بحث",
+    "clear": "مسح",
+    "copy": "نسخ",
+    "download": "تنزيل",
+    "upload": "رفع",
+    "browse": "استعراض"
+  },
+  "tabs": {
+    "chat": "الدردشة",
+    "shell": "سطر الأوامر",
+    "files": "الملفات",
+    "git": "التحكم بالمصدر",
+    "tasks": "المهام",
+    "computer": "الحاسوب"
+  },
+  "status": {
+    "loading": "جارٍ التحميل...",
+    "success": "تم بنجاح",
+    "error": "خطأ",
+    "failed": "فشل",
+    "pending": "قيد الانتظار",
+    "completed": "مكتمل",
+    "inProgress": "قيد التنفيذ",
+    "reconnecting": "جارٍ إعادة الاتصال...",
+    "chatConnectionLost": "انقطع اتصال الدردشة. جارٍ إعادة الاتصال..."
+  },
+  "messages": {
+    "savedSuccessfully": "تم الحفظ بنجاح",
+    "deletedSuccessfully": "تم الحذف بنجاح",
+    "updatedSuccessfully": "تم التحديث بنجاح",
+    "operationFailed": "فشلت العملية",
+    "networkError": "خطأ في الشبكة. يُرجى التحقق من اتصالك.",
+    "unauthorized": "غير مصرّح. يُرجى تسجيل الدخول.",
+    "notFound": "غير موجود",
+    "invalidInput": "إدخال غير صالح",
+    "requiredField": "هذا الحقل مطلوب",
+    "unknownError": "حدث خطأ غير معروف"
+  },
+  "navigation": {
+    "settings": "الإعدادات",
+    "home": "الرئيسية",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "logout": "تسجيل الخروج"
+  },
+  "common": {
+    "language": "اللغة",
+    "theme": "المظهر",
+    "darkMode": "الوضع الداكن",
+    "lightMode": "الوضع الفاتح",
+    "name": "الاسم",
+    "description": "الوصف",
+    "enabled": "مفعّل",
+    "disabled": "معطّل",
+    "optional": "اختياري",
+    "version": "الإصدار",
+    "select": "تحديد",
+    "selectAll": "تحديد الكل",
+    "deselectAll": "إلغاء تحديد الكل"
+  },
+  "time": {
+    "justNow": "الآن",
+    "minutesAgo": "منذ {{count}} دقيقة",
+    "hoursAgo": "منذ {{count}} ساعة",
+    "daysAgo": "منذ {{count}} يوم",
+    "yesterday": "أمس"
+  },
+  "fileOperations": {
+    "newFile": "ملف جديد",
+    "newFolder": "مجلد جديد",
+    "rename": "إعادة تسمية",
+    "move": "نقل",
+    "copyPath": "نسخ المسار",
+    "openInEditor": "فتح في المحرر"
+  },
+  "mainContent": {
+    "loading": "جارٍ تحميل ClaudeWeb",
+    "settingUpWorkspace": "جارٍ إعداد مساحة العمل...",
+    "chooseProject": "اختر مشروعك",
+    "selectProjectDescription": "اختر مشروعًا من الشريط الجانبي لبدء البرمجة مع Claude. يحتوي كل مشروع على جلسات الدردشة وسجل الملفات الخاصة بك.",
+    "tip": "تلميح",
+    "createProjectMobile": "اضغط على زر القائمة أعلاه للوصول إلى المشاريع",
+    "createProjectDesktop": "أنشئ مشروعًا جديدًا بالنقر على أيقونة المجلد في الشريط الجانبي",
+    "newSession": "جلسة جديدة",
+    "untitledSession": "جلسة بلا عنوان",
+    "projectFiles": "ملفات المشروع",
+    "renameSessionHint": "{{title}} (انقر مرتين لإعادة التسمية)",
+    "renameSessionLabel": "عنوان الجلسة"
+  },
+  "fileTree": {
+    "loading": "جارٍ تحميل الملفات...",
+    "files": "الملفات",
+    "simpleView": "عرض بسيط",
+    "compactView": "عرض مضغوط",
+    "detailedView": "عرض مفصّل",
+    "searchPlaceholder": "ابحث في الملفات والمجلدات...",
+    "clearSearch": "مسح البحث",
+    "name": "الاسم",
+    "size": "الحجم",
+    "modified": "تاريخ التعديل",
+    "permissions": "الأذونات",
+    "noFilesFound": "لم يُعثر على ملفات",
+    "checkProjectPath": "تحقّق من إمكانية الوصول إلى مسار المشروع",
+    "loadFailed": "تعذّر تحميل الملفات",
+    "noMatchesFound": "لا توجد نتائج مطابقة",
+    "tryDifferentSearch": "جرّب عبارة بحث أخرى أو امسح البحث",
+    "justNow": "الآن",
+    "minAgo": "منذ {{count}} دقيقة",
+    "hoursAgo": "منذ {{count}} ساعة",
+    "daysAgo": "منذ {{count}} يوم",
+    "newFile": "ملف جديد (Cmd+N)",
+    "newFolder": "مجلد جديد (Cmd+Shift+N)",
+    "refresh": "تحديث",
+    "collapseAll": "طي كل المجلدات الموسّعة",
+    "parentDirectory": "الانتقال إلى المجلد الأب",
+    "folderLoadFailed": "تعذّر فتح «{{folder}}»",
+    "backToProject": "العودة إلى مجلد المشروع",
+    "outsideProjectReadOnly": "خارج هذا المشروع: يمكنك استعراض الملفات وتنزيلها هنا؛ عُد إلى المشروع لإنشاء الملفات أو تغييرها.",
+    "uploadFiles": "رفع ملفات (بحد أقصى {{size}} لكل ملف)",
+    "uploadingFiles": "جارٍ رفع الملفات",
+    "uploadComplete": "اكتمل الرفع",
+    "uploadFailed": "فشل الرفع",
+    "uploadedCount": "تم رفع {{uploaded}} من {{total}} ملفات",
+    "dropToUpload": "أفلت الملفات لرفعها",
+    "dropToUploadTo": "أفلت الملفات لرفعها إلى «{{folder}}»",
+    "uploadToFolder": "رفع ملفات إلى «{{folder}}»",
+    "validation": {
+      "emptyName": "لا يمكن أن يكون اسم الملف فارغًا",
+      "invalidChars": "يحتوي اسم الملف على أحرف غير صالحة",
+      "reserved": "اسم الملف محجوز",
+      "dotsOnly": "لا يمكن أن يتكون اسم الملف من نقاط فقط"
+    },
+    "errors": {
+      "alreadyExists": "يوجد ملف أو مجلد بهذا الاسم في هذا المجلد بالفعل",
+      "createFailed": "تعذّر إنشاء العنصر. تحقّق من أذونات المجلد وحاول مرة أخرى.",
+      "downloadFailed": "تعذّر تنزيل الملف أو حفظه. تحقّق من الأذونات وحاول مرة أخرى."
+    },
+    "toast": {
+      "fileCreated": "تم إنشاء الملف بنجاح",
+      "folderCreated": "تم إنشاء المجلد بنجاح",
+      "fileDeleted": "تم حذف الملف",
+      "folderDeleted": "تم حذف المجلد",
+      "renamed": "تمت إعادة التسمية بنجاح",
+      "pathCopied": "تم نسخ المسار إلى الحافظة",
+      "copyFailed": "فشل نسخ المسار",
+      "fileDownloaded": "تم حفظ الملف",
+      "folderDownloaded": "تم حفظ المجلد بصيغة ZIP",
+      "browserDownloadSettings": "لا يستطيع هذا المتصفح اختيار مجلد للحفظ، لذا استُخدمت إعدادات التنزيل في المتصفح؛ فعّل خيار السؤال عن مكان حفظ كل تنزيل في إعدادات المتصفح."
+    },
+    "context": {
+      "rename": "إعادة تسمية",
+      "delete": "حذف",
+      "copyPath": "نسخ المسار",
+      "download": "تنزيل",
+      "newFile": "ملف جديد",
+      "newFolder": "مجلد جديد",
+      "upload": "رفع ملفات",
+      "refresh": "تحديث",
+      "menuLabel": "قائمة سياق الملف",
+      "loading": "جارٍ التحميل..."
+    }
+  },
+  "projectWizard": {
+    "title": "إنشاء مشروع جديد",
+    "steps": {
+      "type": "النوع",
+      "configure": "الإعداد",
+      "confirm": "التأكيد"
+    },
+    "step1": {
+      "question": "هل لديك مساحة عمل بالفعل، أم تريد إنشاء مساحة جديدة؟",
+      "existing": {
+        "title": "مساحة عمل موجودة",
+        "description": "لدي مساحة عمل على الخادم بالفعل وأحتاج فقط إلى إضافتها إلى قائمة المشاريع"
+      },
+      "new": {
+        "title": "مساحة عمل جديدة",
+        "description": "إنشاء مساحة عمل جديدة، مع إمكانية الاستنساخ من مستودع GitHub"
+      }
+    },
+    "step2": {
+      "existingPath": "مسار مساحة العمل",
+      "newPath": "مسار مساحة العمل",
+      "existingPlaceholder": "/path/to/existing/workspace",
+      "newPlaceholder": "/path/to/new/workspace",
+      "existingHelp": "المسار الكامل لمجلد مساحة العمل الموجودة",
+      "newHelp": "المسار الكامل لمجلد مساحة العمل",
+      "githubUrl": "عنوان URL على GitHub (اختياري)",
+      "githubPlaceholder": "https://github.com/username/repository",
+      "githubHelp": "اختياري: أدخل عنوان URL على GitHub لاستنساخ مستودع",
+      "githubAuth": "مصادقة GitHub (اختياري)",
+      "githubAuthHelp": "مطلوبة فقط للمستودعات الخاصة. يمكن استنساخ المستودعات العامة دون مصادقة.",
+      "loadingTokens": "جارٍ تحميل رموز الوصول المحفوظة...",
+      "storedToken": "رمز وصول محفوظ",
+      "newToken": "رمز وصول جديد",
+      "nonePublic": "بلا (عام)",
+      "selectToken": "اختر رمز الوصول",
+      "selectTokenPlaceholder": "-- اختر رمز وصول --",
+      "tokenPlaceholder": "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "tokenHelp": "سيُستخدم رمز الوصول هذا لهذه العملية فقط",
+      "publicRepoInfo": "لا تتطلب المستودعات العامة مصادقة. يمكنك تخطي إدخال رمز الوصول عند استنساخ مستودع عام.",
+      "noTokensHelp": "لا توجد رموز وصول محفوظة. يمكنك إضافتها من الإعدادات ← مفاتيح API لإعادة استخدامها بسهولة.",
+      "optionalTokenPublic": "رمز وصول GitHub (اختياري للمستودعات العامة)",
+      "tokenPublicPlaceholder": "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (اتركه فارغًا للمستودعات العامة)"
+    },
+    "step3": {
+      "reviewConfig": "راجع إعداداتك",
+      "existingWorkspace": "مساحة عمل موجودة",
+      "newWorkspace": "مساحة عمل جديدة",
+      "path": "المسار:",
+      "cloneFrom": "الاستنساخ من:",
+      "authentication": "المصادقة:",
+      "usingStoredToken": "باستخدام رمز الوصول المحفوظ:",
+      "usingProvidedToken": "باستخدام رمز الوصول المُدخل",
+      "noAuthentication": "بدون مصادقة",
+      "sshKey": "مفتاح SSH",
+      "existingInfo": "ستُضاف مساحة العمل إلى قائمة مشاريعك وستكون متاحة لجلسات Claude/Cursor.",
+      "newWithClone": "سيُستنسخ المستودع من هذا المجلد.",
+      "newEmpty": "ستُضاف مساحة العمل إلى قائمة مشاريعك وستكون متاحة لجلسات Claude/Cursor.",
+      "cloningRepository": "جارٍ استنساخ المستودع..."
+    },
+    "buttons": {
+      "cancel": "إلغاء",
+      "back": "رجوع",
+      "next": "التالي",
+      "createProject": "إنشاء المشروع",
+      "creating": "جارٍ الإنشاء...",
+      "cloning": "جارٍ الاستنساخ..."
+    },
+    "errors": {
+      "selectType": "يُرجى تحديد ما إذا كانت لديك مساحة عمل موجودة أو تريد إنشاء مساحة جديدة",
+      "providePath": "يُرجى إدخال مسار مساحة العمل",
+      "failedToCreate": "فشل إنشاء مساحة العمل",
+      "failedToCreateFolder": "فشل إنشاء المجلد"
+    }
+  },
+  "notifications": {
+    "genericTool": "أداة",
+    "codes": {
+      "generic": {
+        "info": {
+          "title": "إشعار"
+        }
+      },
+      "permission": {
+        "required": {
+          "title": "مطلوب إجراء",
+          "body": "{{toolName}} بانتظار قرارك."
+        }
+      },
+      "run": {
+        "stopped": {
+          "title": "توقف التشغيل",
+          "body": "السبب: {{reason}}"
+        },
+        "failed": {
+          "title": "فشل التشغيل"
+        }
+      },
+      "agent": {
+        "notification": {
+          "title": "إشعار من الوكيل"
+        }
+      }
+    }
+  },
+  "versionUpdate": {
+    "ariaLabels": {
+      "closeSidebar": "إغلاق الشريط الجانبي",
+      "resizeSidebar": "تغيير حجم الشريط الجانبي"
+    }
+  },
+  "commandPalette": {
+    "title": "لوحة الأوامر",
+    "pages": {
+      "actions": "الإجراءات",
+      "files": "الملفات",
+      "sessions": "الجلسات",
+      "commits": "الإيداعات",
+      "branches": "الفروع"
+    },
+    "backToAll": "العودة إلى الكل",
+    "backspaceHint": "اضغط Backspace للرجوع",
+    "searchPage": "البحث في {{page}}…",
+    "searchAnything": "اكتب للبحث عن أي شيء…",
+    "noResults": "لا توجد نتائج.",
+    "groupActions": "الإجراءات",
+    "groupNavigate": "التنقل",
+    "groupGit": "Git",
+    "groupSettings": "الإعدادات",
+    "groupSessions": "الجلسات",
+    "groupFiles": "الملفات",
+    "groupCommits": "الإيداعات",
+    "groupBranches": "الفروع",
+    "startNewChat": "بدء دردشة جديدة",
+    "selectProjectFirst": "اختر مشروعًا أولًا",
+    "openSettings": "فتح الإعدادات",
+    "toggleTheme": "تبديل المظهر",
+    "navChat": "الانتقال إلى الدردشة",
+    "navFiles": "الانتقال إلى الملفات",
+    "navShell": "الانتقال إلى سطر الأوامر",
+    "navGit": "الانتقال إلى Git",
+    "navTasks": "الانتقال إلى المهام",
+    "gitFetch": "Git: جلب (Fetch)",
+    "gitPull": "Git: سحب (Pull)",
+    "gitPush": "Git: دفع (Push)",
+    "settingsItem": "الإعدادات: {{label}}",
+    "browseAllSessions": "استعراض كل الجلسات ({{count}})",
+    "browseAllFiles": "استعراض كل الملفات ({{count}})",
+    "browseAllCommits": "استعراض كل الإيداعات ({{count}})",
+    "browseAllBranches": "استعراض كل الفروع ({{count}})",
+    "switchTo": "التبديل إلى: {{name}}"
+  },
+  "folderBrowser": {
+    "title": "اختيار مجلد",
+    "hideHidden": "إخفاء المجلدات المخفية",
+    "showHidden": "إظهار المجلدات المخفية",
+    "createNew": "إنشاء مجلد جديد",
+    "newFolderPlaceholder": "اسم المجلد الجديد",
+    "create": "إنشاء",
+    "loadFailed": "فشل تحميل المجلدات",
+    "createFailed": "فشل إنشاء المجلد",
+    "noSubfolders": "لا توجد مجلدات فرعية",
+    "select": "تحديد",
+    "pathLabel": "المسار:",
+    "useThisFolder": "استخدام هذا المجلد"
+  },
+  "misc": {
+    "errorTitle": "حدث خطأ ما",
+    "errorDescription": "حدث خطأ أثناء تحميل واجهة الدردشة.",
+    "errorDetails": "تفاصيل الخطأ",
+    "tryAgain": "حاول مرة أخرى",
+    "projectFallback": "مشروع",
+    "openMenu": "فتح القائمة",
+    "noProjectSelected": "لم يُحدَّد أي مشروع",
+    "projectRequiredForShell": "يلزم وجود مشروع لفتح سطر الأوامر",
+    "completedBadge": "(مكتمل)",
+    "close": "إغلاق",
+    "hideToken": "إخفاء رمز الوصول",
+    "showToken": "إظهار رمز الوصول",
+    "unknownProvider": "غير معروف",
+    "browseFolders": "استعراض المجلدات",
+    "closeLoginModal": "إغلاق نافذة تسجيل الدخول",
+    "pluginLoadFailed": "فشل تحميل الإضافة: {{error}}"
+  },
+  "workflow": {
+    "title": "سير العمل",
+    "status": {
+      "running": "قيد التشغيل",
+      "completed": "تم",
+      "failed": "فشل",
+      "stopped": "بلا نتيجة"
+    },
+    "stoppedHint": "انتهى التشغيل قبل أن يُبلغ سير العمل هذا بنتيجته",
+    "phases": "المراحل",
+    "agents": "الوكلاء",
+    "agentsFinished_zero": "انتهى {{finished}} من {{count}} وكيل",
+    "agentsFinished_one": "انتهى {{finished}} من {{count}} وكيل",
+    "agentsFinished_two": "انتهى {{finished}} من {{count}} وكيلين",
+    "agentsFinished_few": "انتهى {{finished}} من {{count}} وكلاء",
+    "agentsFinished_many": "انتهى {{finished}} من {{count}} وكيلًا",
+    "agentsFinished_other": "انتهى {{finished}} من {{count}} وكيل",
+    "agentsFailed": "فشل {{count}}",
+    "agentsProgress_zero": "{{finished}}/{{count}} وكيل",
+    "agentsProgress_one": "{{finished}}/{{count}} وكيل",
+    "agentsProgress_two": "{{finished}}/{{count}} وكيلين",
+    "agentsProgress_few": "{{finished}}/{{count}} وكلاء",
+    "agentsProgress_many": "{{finished}}/{{count}} وكيلًا",
+    "agentsProgress_other": "{{finished}}/{{count}} وكيل",
+    "agentStatus": {
+      "queued": "في قائمة الانتظار",
+      "running": "قيد التشغيل",
+      "completed": "تم",
+      "failed": "فشل",
+      "stopped": "بلا نتيجة"
+    },
+    "agentTokens": "{{tokens}} Tokens",
+    "agentToolCalls_zero": "{{count}} استدعاء للأدوات",
+    "agentToolCalls_one": "{{count}} استدعاء للأدوات",
+    "agentToolCalls_two": "{{count}} استدعاءان للأدوات",
+    "agentToolCalls_few": "{{count}} استدعاءات للأدوات",
+    "agentToolCalls_many": "{{count}} استدعاءً للأدوات",
+    "agentToolCalls_other": "{{count}} استدعاء للأدوات",
+    "agentTimelineLoading": "جارٍ قراءة خطوات الوكيل…",
+    "agentTimelineEmpty": "لم يُسجَّل شيء بعد",
+    "agentTimelineUnavailable": "الخطوات غير متاحة: {{reason}}",
+    "usage": "{{toolUses}} استخدام للأدوات · {{elapsed}}",
+    "currentAgent": "الحالي: {{label}}",
+    "result": "النتيجة",
+    "script": "البرنامج النصي",
+    "backgroundTasks": "مهام الخلفية",
+    "backgroundAgent": "وكيل",
+    "backgroundCommand": "أمر",
+    "stopTask": "إيقاف",
+    "taskRowNotLoaded": "بدأ في وقت سابق من هذه المحادثة؛ انقر لتحميله",
+    "taskOfAgent": "بدأه أحد وكلاء هذه الجلسة",
+    "showAllTasks": "عرض الكل ({{total}})",
+    "showFewerTasks": "عرض أقل",
+    "hideTasks": "إخفاء مهام الخلفية",
+    "showTasks": "إظهار مهام الخلفية"
+  },
+  "cancel": "إلغاء",
+  "workspace": {
+    "codeHome": {
+      "preparing": "جارٍ تجهيز مجلد Code الافتراضي…",
+      "unavailable": "تعذّر تجهيز المجلد الافتراضي. أعد المحاولة أو اختر مشروعًا.",
+      "chooseFolder": "اختيار مجلد",
+      "defaultFolder": "المجلد الافتراضي"
+    },
+    "header": {
+      "newChat": "دردشة جديدة",
+      "openNavigation": "إظهار الشريط الجانبي",
+      "terminal": "الطرفية",
+      "files": "الملفات",
+      "more": "إجراءات أخرى",
+      "tasks": "المهام",
+      "context": "الشريط الجانبي",
+      "copyConversation": "نسخ المحادثة",
+      "export": {
+        "html": "تصدير كصفحة ويب",
+        "markdown": "تصدير بصيغة Markdown",
+        "json": "تصدير بصيغة JSON"
+      },
+      "copied": "تم نسخ المحادثة",
+      "exported": "تم تنزيل الملف المُصدَّر",
+      "actionFailed": "لم ينجح ذلك. حاول مرة أخرى.",
+      "hideInspector": "إخفاء اللوحة اليمنى",
+      "showInspector": "إظهار اللوحة اليمنى",
+      "browser": "المتصفح",
+      "renameHint": "انقر لإعادة التسمية",
+      "renameLabel": "عنوان المحادثة",
+      "desktop": "فتح ClaudeDesktop"
+    },
+    "inspector": {
+      "runningTasks": "المهام قيد التشغيل",
+      "stopTask": "إيقاف {{name}}",
+      "terminal": "الطرفية",
+      "files": "الملفات",
+      "back": "العودة إلى السياق والموصِّلات",
+      "chooseProject": "اختر مشروعًا أولًا.",
+      "context": "السياق",
+      "contextWindow": "السياق",
+      "noUsage": "لا يوجد استخدام بعد",
+      "inputTokens": "Tokens الإدخال",
+      "outputTokens": "Tokens الإخراج",
+      "connectors": "الموصِّلات",
+      "chatMcpOff": "MCP متوقف في الدردشات",
+      "connectorsUnavailable": "إعدادات الموصِّلات غير متاحة",
+      "noConnectors": "لم تُضبط أي موصِّلات",
+      "configured": "مضبوط",
+      "connected": "متصل",
+      "disconnected": "غير متصل",
+      "connecting": "جارٍ الاتصال",
+      "idle": "لم يبدأ",
+      "detailsUnavailable": "ستظهر تفاصيل الفئات عندما يُبلغ عنها Claude CLI قيد التشغيل.",
+      "resize": "تغيير حجم الشريط الجانبي الأيمن",
+      "categories": {
+        "messages": "الرسائل",
+        "systemTools": "أدوات النظام",
+        "mcpTools": "أدوات MCP",
+        "systemPrompt": "موجّه النظام",
+        "skills": "Skills",
+        "memoryFiles": "ملفات الذاكرة",
+        "mcpInstructions": "تعليمات خادم MCP",
+        "buffer": "مخزن الضغط التلقائي",
+        "free": "مساحة متاحة",
+        "mcpDeferred": "أدوات MCP (مؤجلة)",
+        "systemDeferred": "أدوات النظام (مؤجلة)"
+      },
+      "terminalIn": "الطرفية · {{name}}",
+      "closeTerminal": "إغلاق الطرفية",
+      "browser": "المتصفح",
+      "closeBrowser": "إغلاق المتصفح",
+      "changes": "التغييرات",
+      "noChanges": "انقر على ملف في ملخص التغييرات لعرض تغييراته هنا.",
+      "cron": {
+        "title": "المجدولة",
+        "once": "مرة واحدة",
+        "wakeup": "تنبيه",
+        "everyMinutes_zero": "كل {{count}} دقيقة",
+        "everyMinutes_one": "كل دقيقة",
+        "everyMinutes_two": "كل {{count}} دقيقة",
+        "everyMinutes_few": "كل {{count}} دقائق",
+        "everyMinutes_many": "كل {{count}} دقيقة",
+        "everyMinutes_other": "كل {{count}} دقيقة",
+        "everyHours_zero": "كل {{count}} ساعة",
+        "everyHours_one": "كل ساعة",
+        "everyHours_two": "كل {{count}} ساعة",
+        "everyHours_few": "كل {{count}} ساعات",
+        "everyHours_many": "كل {{count}} ساعة",
+        "everyHours_other": "كل {{count}} ساعة",
+        "hourlyAt": "كل ساعة عند الدقيقة :{{minute}}",
+        "dailyAt": "يوميًا في {{time}}",
+        "weekdaysAt": "أيام العمل في {{time}}",
+        "nextRun": "التالي {{time}} ({{until}})",
+        "dormant": "متوقفة مؤقتًا: تُستأنف مع الرسالة التالية",
+        "cancelling": "جارٍ الإلغاء…",
+        "cancel": "إلغاء {{name}}",
+        "busy": "Claude يردّ الآن. ألغِها مرة أخرى بعد انتهاء الرد.",
+        "cancelPrompt": "ألغِ المهمة المجدولة {{id}} ({{name}}) باستخدام CronDelete. لا تفعل أي شيء آخر."
+      }
+    },
+    "home": {
+      "chooseProject": "اختر مشروعًا",
+      "chooseProjectHint": "تابع في مشروع موجود أو أنشئ مساحة عمل جديدة.",
+      "createProject": "إنشاء مشروع",
+      "preparingChat": "جارٍ تجهيز مساحة عمل الدردشة…",
+      "chatWorkspaceUnavailable": "تعذّر تجهيز مساحة عمل الدردشة.",
+      "retry": "إعادة المحاولة"
+    },
+    "quota": {
+      "loading": "جارٍ قراءة الحصة",
+      "unavailable": "الحصة غير متاحة",
+      "ring": "{{window}}: {{percent}}%",
+      "ringStale": "{{window}}: {{percent}}% (آخر قراءة)",
+      "resetsAt": "يُعاد التعيين {{time}}",
+      "noData": "لا توجد بيانات عن حصة الاشتراك بعد",
+      "staleNote": "تُعرض آخر قراءة إلى أن تسمح خدمة الحصص بالتحديث.",
+      "refresh": "تحديث",
+      "session": "حد 5 ساعات",
+      "weekly": "أسبوعي · كل النماذج",
+      "modelWeekly": "أسبوعي · {{model}}",
+      "planTitle": "حدود استخدام الخطة",
+      "seeAll": "عرض الكل ←",
+      "resetsToday": "يُعاد التعيين في {{time}}",
+      "resetsOn": "يُعاد التعيين {{time}}",
+      "refreshNote": "تتحدّث كل 5 دقائق. عندما تحدّ خدمة الاستخدام من الطلبات، ينتظر التحديث التالي مدة أطول (حتى ساعة)."
+    },
+    "files": {
+      "continuePrompt": "يُرجى متابعة تعديل `{{path}}`: "
+    },
+    "browser": {
+      "stages": {
+        "request": "جارٍ إرسال الطلب",
+        "authenticated": "تم تسجيل الدخول، جارٍ تجهيز الجلسة الرسومية",
+        "resources": "جارٍ التحقق من موارد الخادم",
+        "service": "جارٍ تشغيل الخدمة الرسومية",
+        "environment": "جارٍ تجهيز الجلسة الرسومية",
+        "desktop": "جارٍ تشغيل مكونات سطح المكتب",
+        "ime": "جارٍ تشغيل أسلوب الإدخال",
+        "windowManager": "جارٍ تشغيل مدير النوافذ",
+        "connecting": "جارٍ الاتصال بالشاشة",
+        "ready": "الجلسة الرسومية جاهزة",
+        "appService": "جارٍ تشغيل خدمة المتصفح",
+        "appStarting": "جارٍ تشغيل المتصفح",
+        "appWindow": "بانتظار نافذة المتصفح",
+        "appShown": "بدأ المتصفح، جارٍ الاتصال بالشاشة",
+        "appIme": "بانتظار أسلوب الإدخال",
+        "firstFrame": "بانتظار الإطار الأول",
+        "connected": "تم الاتصال، بانتظار الإطار الأول",
+        "waitingResources": "بانتظار موارد الخادم؛ أغلق التطبيقات التي لا تستخدمها وحاول مرة أخرى",
+        "stopping": "الجلسة الرسومية قيد الإيقاف؛ حاول مرة أخرى بعد قليل"
+      },
+      "waiting": "{{stage}} ({{seconds}} ث)",
+      "reconnecting": "انقطع الاتصال، جارٍ إعادة الاتصال… المتصفح لا يزال يعمل ({{seconds}} ث)",
+      "ended": "انتهى الاتصال بالمتصفح. أعد فتحه، أو اطلب من المسؤول فحص السجلات.",
+      "unavailable": "لوحة المتصفح غير متاحة على هذا الخادم بعد.",
+      "reopen": "إعادة الفتح",
+      "clipboardInput": "إدخال الحافظة البعيدة",
+      "closeNotice": "إغلاق",
+      "copyText": "النص المنسوخ",
+      "copyImage": "الصورة المنسوخة",
+      "refusals": {
+        "gui_capacity": "يشغّل الخادم أكبر عدد من التطبيقات الرسومية تسمح به موارده. أغلق أحدها على سطح المكتب وحاول مرة أخرى.",
+        "browser_running": "المتصفح مفتوح بالفعل في علامة تبويب أو نافذة أخرى من ClaudeWeb.",
+        "resource_budget": "لا تكفي ميزانية الذاكرة لتشغيل المتصفح. أغلق التطبيقات الرسومية الأخرى وحاول مرة أخرى.",
+        "resource_pressure": "استخدام ذاكرة الخادم مرتفع حاليًا. أغلق التطبيقات التي لا تستخدمها وحاول مرة أخرى.",
+        "telemetry_unavailable": "حالة الموارد غير متاحة. حاول مرة أخرى بعد قليل."
+      },
+      "failures": {
+        "lease_start_timeout": "استغرق تشغيل الخدمة الرسومية وقتًا طويلًا. حاول مرة أخرى بعد قليل.",
+        "display_start_timeout": "استغرق تشغيل الشاشة وقتًا طويلًا. حاول مرة أخرى بعد قليل.",
+        "application_start_timeout": "لم يُظهر المتصفح نافذة في الوقت المحدد. حاول مرة أخرى بعد قليل.",
+        "display_exited": "توقفت خدمة العرض أثناء التشغيل. اطلب من المسؤول فحص سجلات الخدمة.",
+        "application_exited": "توقفت عملية المتصفح. اطلب من المسؤول فحص السجلات.",
+        "browser_closed": "أُغلق المتصفح. أعد فتحه؛ وإذا تكرر ذلك، فاطلب من المسؤول فحص الذاكرة والسجلات.",
+        "display_closed": "انتهى الاتصال بالشاشة. أعد فتح المتصفح.",
+        "lease_closed": "انتهت الجلسة الرسومية. أعد فتح المتصفح.",
+        "disconnected_timeout": "ظل الاتصال منقطعًا مدة طويلة فأُغلق المتصفح. أعد فتحه.",
+        "authentication_revoked": "انتهت صلاحية تسجيل دخولك. سجّل الدخول مرة أخرى.",
+        "browser_moved": "فُتح المتصفح على سطح المكتب. أعد الفتح للمتابعة هنا (ستنقطع نافذة المتصفح على سطح المكتب).",
+        "websocket_attach_timeout": "انتهت مهلة الاتصال. تحقّق من الشبكة وأعد الفتح.",
+        "upgrade_aborted": "انقطع الاتصال أثناء الفتح. تحقّق من الشبكة وأعد الفتح.",
+        "initialization_failed": "تعذّر بدء الجلسة الرسومية. اطلب من المسؤول فحص سجلات الخدمة الرسومية."
+      },
+      "clip": {
+        "EMPTY": "الحافظة البعيدة فارغة أو لا تحتوي على نص للصق.",
+        "NON_TEXT": "محتوى الحافظة البعيدة ليس نصًا عاديًا أو صورة PNG، لذا لم يُنسخ.",
+        "TOO_LARGE": "يتجاوز النص حد 16 KiB فرُفض (ولم يُقتطع).",
+        "INVALID_UTF8": "ترميز النص غير صالح فرُفض.",
+        "CONTROL_CHARACTERS": "يحتوي النص على أحرف تحكم غير مدعومة فرُفض.",
+        "BUSY": "لم ينتهِ إجراء الحافظة السابق بعد. حاول مرة أخرى بعد قليل.",
+        "RATE_LIMITED": "إجراءات كثيرة جدًا على الحافظة. حاول مرة أخرى بعد قليل.",
+        "GUI_INACTIVE": "انتهت جلسة المتصفح أو لم تعد الجلسة الحالية.",
+        "UNAUTHORIZED": "انتهت صلاحية تسجيل دخولك. سجّل الدخول مرة أخرى.",
+        "TIMEOUT": "انتهت مهلة الحافظة البعيدة. حاول مرة أخرى.",
+        "UNAVAILABLE": "الحافظة البعيدة غير متاحة حاليًا.",
+        "INVALID_REQUEST": "طلب غير صالح.",
+        "LOCAL_DENIED": "لم يسمح هذا المتصفح بالنسخ إلى حاسوبك. إذا ظهر مربع نص، فاضغط Ctrl+C فيه؛ أو استخدم HTTPS واسمح بالوصول إلى الحافظة.",
+        "LOCAL_IMAGE_DENIED": "لم يسمح هذا المتصفح بنسخ الصورة. انقر بزر الماوس الأيمن على الصورة وانسخها، أو استخدم HTTPS واسمح بالوصول إلى الحافظة.",
+        "NON_IMAGE": "لا تحتوي الحافظة على صورة.",
+        "UNSUPPORTED_FORMAT": "تُدعم صور PNG الثابتة فقط؛ ولا تُدعم الصيغ الأخرى ولا صور PNG المتحركة ولا الملفات.",
+        "INVALID_IMAGE": "بيانات الصورة غير صالحة أو تالفة فرُفضت.",
+        "IMAGE_EMPTY": "الحافظة فارغة.",
+        "IMAGE_TOO_LARGE": "تتجاوز الصورة الحد المسموح (PNG بحجم 1000 KiB كحد أقصى، و4096 بكسل كحد أقصى لكل ضلع، و3840×2160 إجمالًا) فرُفضت.",
+        "IMAGE_RATE_LIMITED": "إجراءات كثيرة جدًا على الصور. حاول مرة أخرى بعد قليل (6 مرات في الدقيقة كحد أقصى).",
+        "FILES_UNSUPPORTED": "لا يمكن لصق الملفات هنا. يُدعم النص وصورة PNG واحدة فقط؛ استخدم مدير الملفات على سطح المكتب للملفات.",
+        "PASTE_TIMEOUT": "لم يُلصق شيء. انقر على عرض المتصفح أولًا ثم اضغط Ctrl+V، أو استخدم «لصق نص» في أسفل اليمين."
+      },
+      "pasteButton": "لصق نص",
+      "pasteTitle": "الصق النص أدناه، ثم أرسله إلى المتصفح المدمج. سيُكتب حيث يكون مؤشر الكتابة في المتصفح، مثل شريط العنوان.",
+      "pastePlaceholder": "اضغط Ctrl+V هنا، أو انقر بزر الماوس الأيمن أو اضغط مطولًا للصق",
+      "pasteSend": "إرسال إلى المتصفح",
+      "pasteCancel": "إلغاء",
+      "pasted": "تم اللصق في المتصفح المدمج ({{count}} حرفًا)",
+      "pastedImage": "تم لصق الصورة في المتصفح المدمج"
+    },
+    "desktop": {
+      "stages": {
+        "request": "جارٍ إرسال الطلب",
+        "authenticated": "تم تسجيل الدخول، جارٍ تجهيز الجلسة الرسومية",
+        "resources": "جارٍ التحقق من موارد الخادم",
+        "service": "جارٍ تشغيل الخدمة الرسومية",
+        "environment": "جارٍ تجهيز الجلسة الرسومية",
+        "desktop": "جارٍ تشغيل مكونات سطح المكتب",
+        "ime": "جارٍ تشغيل أسلوب الإدخال",
+        "windowManager": "جارٍ تشغيل مدير النوافذ",
+        "connecting": "جارٍ الاتصال بالشاشة",
+        "ready": "الجلسة الرسومية جاهزة",
+        "appService": "جارٍ تشغيل خدمة ClaudeDesktop",
+        "appStarting": "جارٍ تشغيل ClaudeDesktop",
+        "appWindow": "بانتظار نافذة ClaudeDesktop",
+        "appShown": "بدأ التطبيق، جارٍ الاتصال بالشاشة",
+        "appIme": "بانتظار أسلوب الإدخال",
+        "firstFrame": "بانتظار الإطار الأول",
+        "connected": "تم الاتصال، بانتظار الإطار الأول",
+        "waitingResources": "بانتظار موارد الخادم؛ أغلق التطبيقات التي لا تستخدمها وحاول مرة أخرى",
+        "stopping": "الجلسة الرسومية قيد الإيقاف؛ حاول مرة أخرى بعد قليل"
+      },
+      "waiting": "{{stage}} ({{seconds}} ث)",
+      "reconnecting": "انقطع الاتصال، جارٍ إعادة الاتصال… ClaudeDesktop لا يزال يعمل ({{seconds}} ث)",
+      "ended": "انتهى الاتصال بـ ClaudeDesktop. أعد فتحه، أو اطلب من المسؤول فحص السجلات.",
+      "unavailable": "ClaudeDesktop أو متطلبات العرض الخاصة به غير موجودة. شغّل sudo claudeweb download-claudedesktop على الخادم.",
+      "reopen": "إعادة الفتح",
+      "clipboardInput": "إدخال الحافظة البعيدة",
+      "closeNotice": "إغلاق",
+      "copyText": "النص المنسوخ",
+      "copyImage": "الصورة المنسوخة",
+      "refusals": {
+        "gui_capacity": "يشغّل الخادم أكبر عدد من التطبيقات الرسومية تسمح به موارده. أغلق أحدها على سطح المكتب وحاول مرة أخرى.",
+        "browser_running": "ClaudeDesktop مفتوح بالفعل في علامة تبويب أو نافذة أخرى من ClaudeWeb.",
+        "resource_budget": "لا تكفي ميزانية الذاكرة لتشغيل ClaudeDesktop. أغلق التطبيقات الرسومية الأخرى وحاول مرة أخرى.",
+        "resource_pressure": "استخدام ذاكرة الخادم مرتفع حاليًا. أغلق التطبيقات التي لا تستخدمها وحاول مرة أخرى.",
+        "telemetry_unavailable": "حالة الموارد غير متاحة. حاول مرة أخرى بعد قليل."
+      },
+      "failures": {
+        "lease_start_timeout": "استغرق تشغيل الخدمة الرسومية وقتًا طويلًا. حاول مرة أخرى بعد قليل.",
+        "display_start_timeout": "استغرق تشغيل الشاشة وقتًا طويلًا. حاول مرة أخرى بعد قليل.",
+        "application_start_timeout": "لم يُظهر ClaudeDesktop نافذة في الوقت المحدد. حاول مرة أخرى بعد قليل.",
+        "display_exited": "توقفت خدمة العرض أثناء التشغيل. اطلب من المسؤول فحص سجلات الخدمة.",
+        "application_exited": "توقفت عملية ClaudeDesktop. اطلب من المسؤول فحص السجلات.",
+        "browser_closed": "أُغلق ClaudeDesktop. أعد فتحه؛ وإذا تكرر ذلك، فاطلب من المسؤول فحص الذاكرة والسجلات.",
+        "display_closed": "انتهى الاتصال بالشاشة. أعد فتح ClaudeDesktop.",
+        "lease_closed": "انتهت الجلسة الرسومية. أعد فتح ClaudeDesktop.",
+        "disconnected_timeout": "ظل الاتصال منقطعًا مدة طويلة فأُغلق ClaudeDesktop. أعد فتحه.",
+        "authentication_revoked": "انتهت صلاحية تسجيل دخولك. سجّل الدخول مرة أخرى.",
+        "browser_moved": "فُتح ClaudeDesktop على سطح المكتب. أعد الفتح للمتابعة هنا (ستنقطع نافذة ClaudeDesktop على سطح المكتب).",
+        "websocket_attach_timeout": "انتهت مهلة الاتصال. تحقّق من الشبكة وأعد الفتح.",
+        "upgrade_aborted": "انقطع الاتصال أثناء الفتح. تحقّق من الشبكة وأعد الفتح.",
+        "initialization_failed": "تعذّر بدء الجلسة الرسومية. اطلب من المسؤول فحص سجلات الخدمة الرسومية."
+      },
+      "clip": {
+        "EMPTY": "الحافظة البعيدة فارغة أو لا تحتوي على نص للصق.",
+        "NON_TEXT": "محتوى الحافظة البعيدة ليس نصًا عاديًا أو صورة PNG، لذا لم يُنسخ.",
+        "TOO_LARGE": "يتجاوز النص حد 16 KiB فرُفض (ولم يُقتطع).",
+        "INVALID_UTF8": "ترميز النص غير صالح فرُفض.",
+        "CONTROL_CHARACTERS": "يحتوي النص على أحرف تحكم غير مدعومة فرُفض.",
+        "BUSY": "لم ينتهِ إجراء الحافظة السابق بعد. حاول مرة أخرى بعد قليل.",
+        "RATE_LIMITED": "إجراءات كثيرة جدًا على الحافظة. حاول مرة أخرى بعد قليل.",
+        "GUI_INACTIVE": "انتهت جلسة المتصفح أو لم تعد الجلسة الحالية.",
+        "UNAUTHORIZED": "انتهت صلاحية تسجيل دخولك. سجّل الدخول مرة أخرى.",
+        "TIMEOUT": "انتهت مهلة الحافظة البعيدة. حاول مرة أخرى.",
+        "UNAVAILABLE": "الحافظة البعيدة غير متاحة حاليًا.",
+        "INVALID_REQUEST": "طلب غير صالح.",
+        "LOCAL_DENIED": "لم يسمح هذا المتصفح بالنسخ إلى حاسوبك. إذا ظهر مربع نص، فاضغط Ctrl+C فيه؛ أو استخدم HTTPS واسمح بالوصول إلى الحافظة.",
+        "LOCAL_IMAGE_DENIED": "لم يسمح هذا المتصفح بنسخ الصورة. انقر بزر الماوس الأيمن على الصورة وانسخها، أو استخدم HTTPS واسمح بالوصول إلى الحافظة.",
+        "NON_IMAGE": "لا تحتوي الحافظة على صورة.",
+        "UNSUPPORTED_FORMAT": "تُدعم صور PNG الثابتة فقط؛ ولا تُدعم الصيغ الأخرى ولا صور PNG المتحركة ولا الملفات.",
+        "INVALID_IMAGE": "بيانات الصورة غير صالحة أو تالفة فرُفضت.",
+        "IMAGE_EMPTY": "الحافظة فارغة.",
+        "IMAGE_TOO_LARGE": "تتجاوز الصورة الحد المسموح (PNG بحجم 1000 KiB كحد أقصى، و4096 بكسل كحد أقصى لكل ضلع، و3840×2160 إجمالًا) فرُفضت.",
+        "IMAGE_RATE_LIMITED": "إجراءات كثيرة جدًا على الصور. حاول مرة أخرى بعد قليل (6 مرات في الدقيقة كحد أقصى).",
+        "FILES_UNSUPPORTED": "لا يمكن لصق الملفات هنا. يُدعم النص وصورة PNG واحدة فقط؛ استخدم مدير الملفات على سطح المكتب للملفات.",
+        "PASTE_TIMEOUT": "لم يُلصق شيء. انقر على عرض المتصفح أولًا ثم اضغط Ctrl+V، أو استخدم «لصق نص» في أسفل اليمين."
+      },
+      "title": "ClaudeDesktop",
+      "maximize": "ملء الشاشة",
+      "restore": "الخروج من ملء الشاشة",
+      "minimize": "تصغير",
+      "close": "إغلاق ClaudeDesktop",
+      "pasteButton": "لصق نص",
+      "pasteTitle": "الصق النص أدناه، ثم أرسله إلى المتصفح المدمج. سيُكتب حيث يكون مؤشر الكتابة في المتصفح، مثل شريط العنوان.",
+      "pastePlaceholder": "اضغط Ctrl+V هنا، أو انقر بزر الماوس الأيمن أو اضغط مطولًا للصق",
+      "pasteSend": "إرسال إلى المتصفح",
+      "pasteCancel": "إلغاء",
+      "pasted": "تم اللصق في المتصفح المدمج ({{count}} حرفًا)",
+      "pastedImage": "تم لصق الصورة في المتصفح المدمج"
+    }
+  },
+  "projectMemory": {
+    "title": "الذاكرة",
+    "write": "حفظ في ذاكرة المشروع",
+    "edit": "تعديل الذاكرة",
+    "delete": "حذف الذاكرة",
+    "content": "محتوى الذاكرة",
+    "project": "المشروع: {{name}}",
+    "close": "إغلاق محرر الذاكرة",
+    "activation": "متاحة للمحادثات المستقبلية في هذا المشروع؛ ولا تغيّر ردًّا قيد الإنشاء.",
+    "scope": "مشتركة بين محادثات هذا المشروع. لا تُعرض إلا الإدخالات المحفوظة عبر ClaudeWeb.",
+    "saved": "تم الحفظ في ذاكرة المشروع",
+    "deleted": "تم حذف ذاكرة المشروع",
+    "cancel": "إلغاء",
+    "save": "حفظ الذاكرة",
+    "saving": "جارٍ الحفظ…",
+    "loading": "جارٍ تحميل ذاكرة المشروع…",
+    "empty": "لا توجد ذكريات للمشروع. حدّد نصًا من رسالة، ثم اختر «حفظ في ذاكرة المشروع».",
+    "chooseProject": "افتح مشروع Code لحفظ ذاكرة المشروع أو عرضها.",
+    "original": "الاقتباس الأصلي",
+    "jump": "الانتقال إلى الرسالة المصدر",
+    "reload": "إعادة التحميل",
+    "openFile": "فتح CLAUDE.md",
+    "confirmDelete": "هل تريد حذف ذاكرة المشروع هذه؟",
+    "currentFileText": "محتوى الملف الحالي (مسودتك محفوظة أعلاه)",
+    "entryRemoved": "حُذفت هذه الذاكرة.",
+    "errors": {
+      "default": "فشلت العملية. مسودتك محفوظة؛ يُرجى إعادة المحاولة.",
+      "MEMORY_VERSION_CONFLICT": "غيّر جهاز أو محرر آخر الملف. أعد التحميل وراجعه قبل الحفظ.",
+      "MEMORY_BUSY": "يحفظ جهاز آخر ذاكرة المشروع. أعد التحميل بعد لحظات.",
+      "MEMORY_FORMAT_CONFLICT": "عُدّل القسم المُدار في CLAUDE.md يدويًا. افتح الملف وتحقّق منه قبل الحفظ.",
+      "MEMORY_INDEX_CONFLICT": "تعذّرت قراءة مصادر الذاكرة. تحقّق من .claude/claudeweb-memory-sources.json.",
+      "MEMORY_UNSAFE_PATH": "ملف الذاكرة أو مجلد .claude رابط رمزي أو من نوع ملف غير متوقع.",
+      "MEMORY_FILE_TOO_LARGE": "ملف الذاكرة كبير جدًا. راجعه واختصره أولًا.",
+      "INVALID_MEMORY_TEXT": "استخدم من 1 إلى 20000 حرف دون علامات الذاكرة الداخلية الخاصة بـ ClaudeWeb.",
+      "MEMORY_NOT_FOUND": "حُذفت هذه الذاكرة. أعد تحميل القائمة.",
+      "MEMORY_DUPLICATE": "توجد ذاكرة مشروع مطابقة بالفعل.",
+      "MEMORY_LIMIT_REACHED": "بلغ هذا المشروع الحد الأقصى البالغ 200 ذاكرة. راجع الإدخالات الحالية أولًا.",
+      "MEMORY_PROJECT_NOT_FOUND": "المشروع غير موجود. اختره مرة أخرى."
+    }
+  },
+  "sideChat": {
+    "quoteOriginMissing": "تغيّر النص الأصلي أو حُذف أو تعذّر تحديد موضعه. لا يزال النص المقتبس متاحًا.",
+    "title": "دردشة جانبية",
+    "quote": "اقتباس",
+    "quotes": "المقتطفات المقتبسة",
+    "quoteNumber": "اقتباس {{number}}",
+    "ordinals": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "removeQuote": "إزالة الاقتباس",
+    "fromThinking": "من التفكير المرئي (لقطة من التحديد)",
+    "fromAssistant": "من رد سابق للمساعد",
+    "fromUser": "من رسالة مستخدم",
+    "loading": "جارٍ تحميل الدردشات الجانبية…",
+    "loadFailed": "تعذّر تحميل الدردشات الجانبية.",
+    "retry": "إعادة المحاولة",
+    "empty": "لا توجد دردشات جانبية بعد. حدّد نصًا من رسالة لبدء واحدة.",
+    "jump": "الانتقال إلى هذا الموضع",
+    "more": "إجراءات أخرى",
+    "expand": "توسيع الدردشة الجانبية",
+    "copyQuote": "نسخ المقتطف الأصلي",
+    "export": "تصدير الدردشة",
+    "questions": "رسائلك في الدردشة الجانبية",
+    "user": "المستخدم",
+    "delete": "حذف الدردشة الجانبية",
+    "confirmDelete": "هل تريد حذف هذه الدردشة الجانبية؟",
+    "deleteDescription": "سيؤدي هذا إلى حذف المحادثة الجانبية وإيقاف ردّها الجاري. تبقى الدردشة الرئيسية كما هي.",
+    "yes": "نعم",
+    "no": "لا",
+    "minimize": "تصغير",
+    "resize": "تغيير حجم الدردشة الجانبية",
+    "input": "اسأل عن النص المحدد…",
+    "send": "إرسال",
+    "stop": "إيقاف الإنشاء",
+    "generating": "جارٍ التفكير…",
+    "startHint": "ناقش المحتوى المحدد هنا، بمعزل عن المحادثة الرئيسية.",
+    "selectionActions": "إجراءات النص المحدد",
+    "originMissing": "عُدّل المصدر أو حُذف أو طُوي وتعذّر تحديد موضعه. دردشتك الجانبية محفوظة.",
+    "createFailed": "تعذّر إنشاء الدردشة الجانبية. يُرجى إعادة المحاولة.",
+    "saveFailed": "تعذّر حفظ الدردشة الجانبية. يُرجى إعادة المحاولة.",
+    "sendFailed": "تعذّر إرسال الرسالة. يُرجى إعادة المحاولة.",
+    "deleteFailed": "تعذّر الحذف. يُرجى إعادة المحاولة.",
+    "restarted": "أُعيد تشغيل الخادم فتوقف الرد السابق. يمكنك طرح سؤال آخر.",
+    "unsupported": "تدعم الدردشات الجانبية حاليًا نماذج Claude فقط.",
+    "actionFailed": "فشل الإجراء. يُرجى إعادة المحاولة."
+  },
+  "sudo": {
+    "title": "يريد Claude تشغيل أمر بصلاحيات المسؤول",
+    "where": "في {{cwd}} · ينتظر {{seconds}} ث",
+    "passwordPlaceholder": "كلمة مرور sudo",
+    "passwordRequired": "أدخل كلمة مرور sudo للسماح بذلك.",
+    "allow": "سماح",
+    "deny": "رفض",
+    "gone": "لم يعد هذا الطلب بانتظار الرد.",
+    "failed": "لم تصل الإجابة إلى ClaudeWeb. حاول مرة أخرى.",
+    "note": "تُرسل كلمة المرور إلى sudo لهذا الأمر فقط، ولا تُعرض على Claude ولا تُخزَّن. يمكن للمستخدم root عرضها عبر `claudeweb sudo-password`."
+  },
+  "clawd": {
+    "bubbleHint": "انقر لوضع هذا في مربع الرسالة",
+    "greetings": {
+      "newYear": {
+        "text": "سنة جديدة سعيدة! هل نضع بعض الأهداف لهذا العام؟",
+        "prompt": "ساعدني في وضع بعض الأهداف لهذا العام، وقسّم كل هدف إلى خطوات صغيرة يمكنني البدء بها فورًا."
+      },
+      "valentine": {
+        "text": "عيد حب سعيد! هل نخطط لمفاجأة صغيرة معًا؟",
+        "prompt": "اقترح عليّ بعض أفكار المفاجآت المدروسة منخفضة التكلفة لعيد الحب."
+      },
+      "aprilFools": {
+        "text": "كذبة أبريل سعيدة! هل نفكر في مقلب بريء؟",
+        "prompt": "اقترح بعض مقالب كذبة أبريل البريئة لأمازح بها أصدقائي أو زملائي."
+      },
+      "easter": {
+        "text": "فصح سعيد! هيا نبحث عن البيض.",
+        "prompt": "أخبرني من أين جاءت عادة بيض الفصح، وأعطني بعض الأفكار للبحث عن البيض."
+      },
+      "mothersDay": {
+        "text": "عيد أم سعيد! هل نكتب شيئًا لأمك معًا؟",
+        "prompt": "ساعدني في كتابة رسالة لأمي في عيد الأم: صادقة، دون مبالغة في العاطفة."
+      },
+      "fathersDay": {
+        "text": "عيد أب سعيد! هل نكتب شيئًا لأبيك معًا؟",
+        "prompt": "ساعدني في كتابة رسالة لأبي في عيد الأب: صادقة، دون مبالغة في العاطفة."
+      },
+      "halloween": {
+        "text": "هالوين سعيد! حلوى أم خدعة؟ تحتاج فكرة لزي تنكري؟",
+        "prompt": "اقترح عليّ بعض أفكار الأزياء التنكرية المبتكرة للهالوين يسهل تجهيزها."
+      },
+      "thanksgiving": {
+        "text": "عيد شكر سعيد! هل هناك شخص تودّ أن تشكره؟",
+        "prompt": "ساعدني في كتابة رسالة شكر بمناسبة عيد الشكر لشخص طالما ساعدني."
+      },
+      "christmasEve": {
+        "text": "ليلة ميلاد سعيدة! هل جهّزت الهدايا؟",
+        "prompt": "اقترح عليّ أفكارًا لهدايا عيد الميلاد مصنفة حسب الميزانية."
+      },
+      "christmas": {
+        "text": "عيد ميلاد مجيد! هيا نفتح الهدايا!",
+        "prompt": "اكتب بعض تهاني عيد الميلاد التي يمكنني إرسالها إلى أصدقائي وزملائي."
+      },
+      "newYearsEve": {
+        "text": "آخر يوم في السنة! هل نستعرضها معًا؟",
+        "prompt": "ساعدني في مراجعة هذا العام: ضع مخططًا لحصاد السنة يتضمن أبرز اللحظات وما ندمت عليه وخطط العام القادم."
+      },
+      "laborDay": {
+        "text": "عيد عمال سعيد! خذ قسطًا من الراحة اليوم.",
+        "prompt": "خطط لي عطلة هادئة، دون جدول مزدحم."
+      },
+      "childrensDay": {
+        "text": "يوم طفل سعيد! عُد طفلًا اليوم.",
+        "prompt": "احكِ لي حكاية خيالية دافئة ومضحكة."
+      },
+      "nationalDay": {
+        "text": "يوم وطني سعيد! إلى أين ستذهب في هذه العطلة؟",
+        "prompt": "ساعدني في التخطيط لرحلة خلال عطلة اليوم الوطني، مع تجنب الزحام قدر الإمكان."
+      },
+      "programmersDay": {
+        "text": "يوم مبرمجين سعيد (1024)! لا أخطاء برمجية اليوم.",
+        "prompt": "أخبرني ببعض النكات التي لا يفهمها إلا المبرمجون."
+      },
+      "chuxi": {
+        "text": "ليلة رأس السنة القمرية سعيدة! لنسهر معًا لاستقبال العام الجديد.",
+        "prompt": "اكتب بعض أمنيات العام الجديد للعائلة والأصدقاء، كل واحدة بأسلوب مختلف."
+      },
+      "springFestival": {
+        "text": "سنة قمرية جديدة سعيدة! أين ظرفي الأحمر؟",
+        "prompt": "اكتب بعض تهاني رأس السنة القمرية، بعضها رسمي وبعضها مرح."
+      },
+      "lantern": {
+        "text": "عيد فوانيس سعيد! هيا نحلّ بعض ألغاز الفوانيس.",
+        "prompt": "أعطني بعض ألغاز الفوانيس لأحلها. لا تخبرني بالإجابات بعد."
+      },
+      "dragonBoat": {
+        "text": "مهرجان قوارب التنين سعيد! زونغزي حلو أم مالح؟",
+        "prompt": "احكِ لي قصة مهرجان قوارب التنين وكيف يُحتفل به في أماكن مختلفة."
+      },
+      "qixi": {
+        "text": "مهرجان تشيشي سعيد! لا تنسَ أن تحب نفسك أيضًا.",
+        "prompt": "اكتب لي رسالة حب رقيقة بمناسبة تشيشي، دون مبالغة."
+      },
+      "midAutumn": {
+        "text": "مهرجان منتصف الخريف سعيد! لا بد أن القمر بدر الليلة.",
+        "prompt": "اكتب بعض تهاني منتصف الخريف لعائلتي وأصدقائي."
+      },
+      "chongyang": {
+        "text": "إنه مهرجان التاسع المزدوج. اتصل بكبار السن في عائلتك.",
+        "prompt": "اقترح بعض الأشياء التي يمكنني فعلها لكبار السن في عائلتي في مهرجان التاسع المزدوج."
+      },
+      "laba": {
+        "text": "مهرجان لابا سعيد! تناول وعاءً دافئًا من عصيدة لابا.",
+        "prompt": "أخبرني كيف أحضّر عصيدة لابا بمكونات موجودة على الأرجح في منزلي."
+      },
+      "chatMorning": {
+        "text": "صباح الخير! ما أول مهمة اليوم؟ هل نضع خطة؟",
+        "prompt": "ساعدني في تحويل مهام اليوم إلى خطة مرتبة حسب الأولوية."
+      },
+      "chatAfternoon": {
+        "text": "مساء الخير! خذ كوبًا من الشاي. هل هناك ما تريد التفكير فيه؟",
+        "prompt": "أريد أن أفكر في أمر ما: "
+      },
+      "chatEvening": {
+        "text": "مساء الخير! هل نراجع يومك؟",
+        "prompt": "ساعدني في مراجعة اليوم: ما أنجزته، وما تعلمته، وما أريد فعله غدًا."
+      },
+      "chatNight": {
+        "text": "الوقت متأخر. ألا تزال مستيقظًا؟ أخبرني بما يشغل بالك.",
+        "prompt": "لست مستعدًا للنوم بعد. لنتحدث عن "
+      },
+      "chatIdea": {
+        "text": "لديك فكرة؟ أخبرني عنها.",
+        "prompt": "لدي فكرة. ساعدني في معرفة ما إذا كانت قابلة للتنفيذ: "
+      },
+      "chatLearn": {
+        "text": "تريد تعلم شيء جديد؟ سأشرحه لك.",
+        "prompt": "اشرح لي هذا بلغة بسيطة: "
+      },
+      "chatWrite": {
+        "text": "هل نكتب شيئًا معًا؟",
+        "prompt": "ساعدني في كتابة شيء عن: "
+      },
+      "chatHello": {
+        "text": "مرحبًا! عمّ نتحدث اليوم؟",
+        "prompt": "لنتحدث عن "
+      },
+      "codeMorning": {
+        "text": "صباح الخير! أي ميزة سنعمل عليها اليوم؟",
+        "prompt": "لنخطط لعمل اليوم على الميزات. ابدأ بالتحقق من حالة المشروع الحالية."
+      },
+      "codeAfternoon": {
+        "text": "مساء الخير! هل نكتب بعض الشيفرة معًا؟",
+        "prompt": "أريد بناء ميزة جديدة: "
+      },
+      "codeEvening": {
+        "text": "مساء الخير! كم مهمة متبقية لليوم؟",
+        "prompt": "اذكر ما لم يُنجز بعد في هذا المشروع، مرتبًا حسب الأولوية."
+      },
+      "codeNight": {
+        "text": "تبرمج في هذا الوقت المتأخر؟ لننهِ هذه المهمة ونرتاح.",
+        "prompt": "ساعدني في الختام: لخّص تغييرات اليوم واذكر ما تبقى."
+      },
+      "codeBug": {
+        "text": "هناك خطأ برمجي تلاحقه؟ هيا نتعقبه.",
+        "prompt": "ساعدني في تعقب هذا الخطأ البرمجي: "
+      },
+      "codeReview": {
+        "text": "هل نراجع الشيفرة معًا؟",
+        "prompt": "راجع التغييرات الأخيرة في هذا المشروع وأشر إلى المشكلات والتحسينات الممكنة."
+      },
+      "codeTests": {
+        "text": "هل نجحت كل الاختبارات؟ هل نضيف بعضها؟",
+        "prompt": "تحقّق من الاختبارات الناقصة في هذا المشروع وأضف الأهم منها أولًا."
+      },
+      "codeRefactor": {
+        "text": "هل هناك شيفرة تزعجك؟ هيا نرتبها.",
+        "prompt": "اعثر على أجزاء هذا المشروع الأجدر بإعادة الهيكلة واشرح كيف ستغيّرها."
+      },
+      "codeExplore": {
+        "text": "جديد على هذا المشروع؟ دعني أعرّفك عليه.",
+        "prompt": "عرّفني على بنية هذا المشروع ووحداته الرئيسية."
+      },
+      "codeHello": {
+        "text": "Hello, world! ماذا سنبني اليوم؟",
+        "prompt": "أريد بناء ميزة جديدة: "
+      }
+    }
+  }
+}

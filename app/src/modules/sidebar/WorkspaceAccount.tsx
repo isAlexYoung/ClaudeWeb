@@ -72,7 +72,7 @@ export default function WorkspaceAccount({ onSettings }: { onSettings: (tab?: Se
       </button>
       <button className="workspace-icon-button relative" type="button" aria-label={t('workspace.settings')} onClick={() => onSettings()}>
         <SettingsIcon size={19} />
-        <ClaudeWebUpdateDot className="absolute right-0.5 top-0.5" />
+        <ClaudeWebUpdateDot className="absolute end-0.5 top-0.5" />
       </button>
       {isPresent && (
         <div {...presenceProps} className="workspace-account-menu motion-surface" role="menu">
