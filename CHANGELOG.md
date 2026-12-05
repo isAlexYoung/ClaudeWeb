@@ -5,6 +5,18 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.0 - 2026-12-05 (stable)
+
+- Plugin API v3. Permissions are enforced and granted per plugin in a new Details dialog with Settings, Permissions, Contributions, Logs and Inspector tabs. Before an install, a review lists the permissions, build steps and effects on Claude, and nothing from the source runs until the user confirms.
+- Plugins can add views to the sidebar, inspector, header, composer, messages, tool results and Markdown code fences; commands to the palette, with shortcuts the user can rebind; themes; and their own language packs. A shared React runtime and shared UI components are available to them.
+- With the matching permissions, plugins can follow agent events (including `cron:changed`), read and send chat messages, run one-off Claude queries (counted per plugin), write into the composer and send notifications. They can also extend Claude Code itself through a native Claude Code plugin, hooks, MCP tools and system-prompt additions, everywhere or only in projects the user picks.
+- Plugin backends get a host API, server-side storage, settings forms generated from `configSchema` (secret values reach only the backend) and services shared between plugins. Dependencies take semver ranges, missing ones can be installed together, and uninstalling a plugin that others depend on asks first.
+- Plugins install from git refs and subfolders, npm packages, `.tgz` uploads and plugin indexes (Discover tab). Index entries can pin a commit or package digest, which is checked before install, and show an icon.
+- For plugin authors: `@claudeweb/plugin-sdk` and `create-claudeweb-plugin` (with React and Claude templates) in `packages/`, `claudeweb-plugin check`, development folders with live reload, `claudeweb plugins dev|list|reload` in the terminal, downloadable logs, an inspector that lists the plugin views on the page, and warnings when two plugins register a view for the same key. Example plugins are in `examples/plugins/`.
+- Thinking blocks start collapsed, and the thinking-and-actions group folds when the reply finishes; opening one block leaves the others as they are.
+- A usage limit shows one card per turn instead of duplicates, and "Continue after reset" is on by default.
+- When a background agent starts a follow-up turn on its own, the composer shows Stop and the summary card waits for that turn to finish.
+
 ## 2.3.20 - 2026-12-04 (stable)
 
 - Replies and thinking summaries stream in as the model writes them, and the complete text takes the preview's place when it lands. Thinking summaries are shown again.

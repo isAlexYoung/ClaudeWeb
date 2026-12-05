@@ -245,7 +245,11 @@ export function useChatRealtimeHandlers({
             // A refused stop request is not about the run: the task had
             // already settled, and idling here would drop a response in
             // flight on that session.
-            if (msg.code !== 'NO_SUCH_TASK' && msg.code !== 'TASK_ID_REQUIRED') {
+            // A send refused because the session is answering (its held
+            // process started a turn just before the send) leaves it running.
+            if (msg.code === 'RUN_IN_PROGRESS') {
+              onSessionProcessing?.(sid);
+            } else if (msg.code !== 'NO_SUCH_TASK' && msg.code !== 'TASK_ID_REQUIRED') {
               onSessionIdle?.(sid);
             }
             sessionStore.appendRealtime(sid, {
@@ -326,6 +330,7 @@ export function useChatRealtimeHandlers({
       // --- All other messages: route to store ---
       const shouldPersist =
         msg.kind !== 'complete'
+        && msg.kind !== 'turn_resumed'
         && msg.kind !== 'status'
         && msg.kind !== 'permission_request'
         && msg.kind !== 'permission_resolved'
@@ -391,6 +396,16 @@ export function useChatRealtimeHandlers({
             void requestLatestMessages(sid, isActiveRef.current);
           }
 
+          break;
+        }
+
+        // The session's held process started a turn of its own after its
+        // `complete` (background work reported back, a scheduled job fired):
+        // it is answering again until that turn's own `complete`.
+        case 'turn_resumed': {
+          if (sid) {
+            onSessionProcessing?.(sid);
+          }
           break;
         }
 

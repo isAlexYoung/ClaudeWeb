@@ -212,6 +212,45 @@ test('a task that reported completed keeps the hold for the turn that relays its
   });
 });
 
+test('the turn a held process starts on its own is announced and ends with its own complete', async () => {
+  await withRun(async ({ script, sent }) => {
+    const kinds = () => sent.map((message) => message.kind).filter((kind) => kind === 'complete' || kind === 'turn_resumed');
+    script.emit(init());
+    script.emit(toolUse('toolu_agent', 'Agent', { prompt: 'look around', subagent_type: 'Explore', run_in_background: true }));
+    script.emit(taskStarted('a1', 'toolu_agent', 'local_agent'));
+    script.emit(ack('toolu_agent', 'Async agent launched successfully.', { status: 'async_launched', agentId: 'a1' }));
+    script.emit(result());
+    await waitFor(() => kinds().length === 1);
+    assert.deepEqual(kinds(), ['complete']);
+
+    // The agent's own output is background work, not a new turn.
+    script.emit({
+      type: 'assistant', session_id: NATIVE_ID, parent_tool_use_id: 'toolu_agent',
+      message: { role: 'assistant', content: [{ type: 'text', text: 'searching' }] },
+    });
+    script.emit(taskNotification('a1', 'toolu_agent', 'completed'));
+    await waitFor(() => sent.some((message) => message.kind === 'task_status'));
+    await settle();
+    assert.deepEqual(kinds(), ['complete']);
+
+    // The CLI relays the result in a turn of its own: running again, once.
+    script.emit({ type: 'stream_event', session_id: NATIVE_ID, parent_tool_use_id: null, event: { type: 'message_start' } });
+    script.emit({
+      type: 'assistant', session_id: NATIVE_ID, parent_tool_use_id: null,
+      message: { role: 'assistant', content: [{ type: 'text', text: 'The agent found it.' }] },
+    });
+    await waitFor(() => sent.some((message) => message.kind === 'text' && message.content === 'The agent found it.'));
+    assert.deepEqual(kinds(), ['complete', 'turn_resumed']);
+    const resumedAt = sent.findIndex((message) => message.kind === 'turn_resumed');
+    const replyAt = sent.findIndex((message) => message.kind === 'text' && message.content === 'The agent found it.');
+    assert.ok(resumedAt >= 0 && resumedAt < replyAt, 'announced before the reply streams');
+
+    script.emit(result());
+    await waitFor(() => kinds().length === 3 && script.released());
+    assert.deepEqual(kinds(), ['complete', 'turn_resumed', 'complete']);
+  });
+});
+
 test('an agent that ran in the foreground and settled before the result does not hold the process', async () => {
   await withRun(async ({ script }) => {
     // An Agent call without `run_in_background` is scored as background by

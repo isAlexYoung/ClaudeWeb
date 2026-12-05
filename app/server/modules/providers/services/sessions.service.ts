@@ -17,6 +17,7 @@ import type {
   WorkflowAgentActivity,
 } from '@/shared/types.js';
 import { AppError, sliceTailPage } from '@/shared/utils.js';
+import { reportRunActivity } from '@/shared/agent-extensions.js';
 
 /**
  * One session the running-sessions poll reports as busy.
@@ -328,6 +329,7 @@ export const sessionsService = {
     const sessionId = randomUUID();
     const sessionName = buildClaudeWebSessionName(initialMessage);
     sessionsDb.createAppSession(sessionId, provider, normalizedProjectPath, sessionName);
+    reportRunActivity({ type: 'session', action: 'created', sessionId, title: sessionName, projectPath: normalizedProjectPath });
 
     return {
       sessionId,
@@ -718,6 +720,7 @@ export const sessionsService = {
 
     if (!options.force) {
       sessionsDb.updateSessionIsArchived(sessionId, true);
+      reportRunActivity({ type: 'session', action: 'archived', sessionId });
       return {
         sessionId,
         action: 'archived',
@@ -765,6 +768,7 @@ export const sessionsService = {
       });
     }
 
+    reportRunActivity({ type: 'session', action: 'deleted', sessionId });
     return {
       sessionId,
       action: 'deleted',
@@ -801,6 +805,7 @@ export const sessionsService = {
     }
 
     sessionsDb.updateSessionCustomName(sessionId, summary);
+    reportRunActivity({ type: 'session', action: 'renamed', sessionId, title: summary });
     return { sessionId, summary };
   },
 };

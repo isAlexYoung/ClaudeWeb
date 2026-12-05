@@ -1,0 +1,508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "title": "ClaudeWeb Plugin Manifest",
+  "description": "Schema for ClaudeWeb plugin manifest.json (plugin API v3; v1 and v2 manifests stay valid).",
+  "type": "object",
+  "required": ["name", "displayName"],
+  "anyOf": [
+    { "required": ["entry"] },
+    { "required": ["fonts"] },
+    { "required": ["contributes"] },
+    { "required": ["claudePlugin"] },
+    { "required": ["agentHooks"] },
+    { "required": ["configSchema"] },
+    { "required": ["provides"] }
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "manifestVersion": {
+      "type": "integer",
+      "enum": [1, 2, 3],
+      "default": 2,
+      "description": "Manifest schema version. 3 marks a plugin that uses API v3 features (enforced permissions, server storage); 2 is still valid."
+    },
+    "minPluginApi": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Minimum ClaudeWeb plugin API version required (current host: 3). Set 3 when using enforced permissions or host.storage.server."
+    },
+    "requiredCapabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "Host capability identifiers required by this plugin (e.g. slots:background, media-ticket, public-appearance-v1, fonts-v1, host-api-v1, storage-server-v1, permissions-enforced-v1, plugin-logs-v1, dev-mode-v1)."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]+$",
+      "description": "Unique plugin identifier."
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable name displayed in Settings -> Plugins."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Plugin version string (e.g. 1.0.0)."
+    },
+    "description": {
+      "type": "string",
+      "description": "Short summary shown on the plugin card."
+    },
+    "author": {
+      "type": "string",
+      "description": "Author name or handle."
+    },
+    "icon": {
+      "type": "string",
+      "description": "Relative path to an SVG icon inside the plugin directory (sanitized by host)."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["module", "react"],
+      "default": "module"
+    },
+    "slot": {
+      "type": ["string", "null"],
+      "enum": ["tab", "background", "overlay", "settings", null],
+      "default": "tab",
+      "description": "Primary slot (retained for v1 compatibility; combine with `slots` in v2, or omit for pure font-pack plugins)."
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["tab", "background", "overlay", "settings"]
+      },
+      "description": "All UI slots claimed by this plugin (may be empty for pure declarative font-pack plugins)."
+    },
+    "fonts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Declarative custom fonts exposed in Settings -> Appearance -> Fonts (requires host capability `fonts-v1`).",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "family", "faces"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+            "description": "Unique font identifier within this plugin."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Display label shown in the Appearance -> Fonts dropdown."
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "CSS font-family name registered when the user selects this font."
+          },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["ui", "chat"]
+            },
+            "default": ["ui", "chat"],
+            "description": "Appearance dropdowns where this font should appear (`ui` = Interface font, `chat` = Response font)."
+          },
+          "fallback": {
+            "type": "string",
+            "enum": ["serif", "sans-serif", "monospace", "system-ui"],
+            "description": "Generic fallback family appended after the plugin font."
+          },
+          "faces": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": ["src"],
+              "additionalProperties": false,
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\).+\\.(?:woff2|woff|ttf|otf)$",
+                  "description": "Relative POSIX path to a `.woff2`, `.woff`, `.ttf`, or `.otf` font file inside the plugin directory."
+                },
+                "weight": {
+                  "type": ["string", "integer"],
+                  "default": "400",
+                  "description": "CSS font-weight descriptor (single weight such as `400` or variable range such as `100 900`)."
+                },
+                "style": {
+                  "type": "string",
+                  "enum": ["normal", "italic", "oblique"],
+                  "default": "normal"
+                },
+                "unicodeRange": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "description": "Optional CSS unicode-range descriptor (e.g. `U+4E00-9FFF`)."
+                },
+                "display": {
+                  "type": "string",
+                  "enum": ["auto", "block", "swap", "fallback", "optional"],
+                  "default": "swap"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["drawer", "modal"],
+          "default": "drawer"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 280,
+          "maximum": 900,
+          "default": 420
+        }
+      }
+    },
+    "publicAppearance": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allows publishing host-verified, non-sensitive login-screen appearance snapshots."
+    },
+    "entry": {
+      "type": ["string", "null"],
+      "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\).+$",
+      "description": "Relative POSIX path to the self-contained browser ES module entry (optional for pure declarative font-pack plugins)."
+    },
+    "server": {
+      "type": ["string", "null"],
+      "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\).+$",
+      "description": "Optional relative POSIX path to the Node.js local backend entry."
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["auto", "prebuilt"],
+          "default": "auto",
+          "description": "Use \"prebuilt\" to skip npm install/build when committed artifacts exist and pass integrity verification; \"auto\" installs & builds when package.json is present."
+        },
+        "integrity": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^sha256-([a-f0-9]{64}|[A-Za-z0-9+/]{43}=)$"
+          },
+          "description": "SHA-256 integrity digests verified after install and update."
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": ["storage:server", "notifications", "sessions:read", "chat:read", "chat:write", "claude:query", "claude:plugin", "agent:hooks", "agent:tools"],
+            "description": "Enforced permission: the user grants it in Settings and the host checks it on the server."
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "description": "Informational permission shown to the user (not enforced)."
+          }
+        ]
+      },
+      "description": "Permissions the plugin asks for. Enforced names (storage:server, ...) must be granted by the user before the matching host APIs work; other strings are informational."
+    },
+    "claudePlugin": {
+      "description": "A native Claude Code plugin folder inside this plugin, with .claude-plugin/plugin.json (needs claude:plugin). Its commands, skills, agents, hooks and MCP servers load into every chat turn.",
+      "oneOf": [
+        { "$ref": "#/$defs/pluginFolder" },
+        {
+          "type": "object",
+          "required": ["path"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "$ref": "#/$defs/pluginFolder" },
+            "scope": {
+              "description": "\"projects\": all agent contributions (this folder, agentHooks, tools, systemPromptAppend) wait until the user turns them on for a project (claude-plugin-scope-v1).",
+              "enum": ["global", "projects"],
+              "default": "global"
+            }
+          }
+        }
+      ]
+    },
+    "agentHooks": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "Claude Code hooks forwarded to the backend as POST /claude-hooks/<Event> (needs agent:hooks and a server entry).",
+      "items": {
+        "type": "object",
+        "required": ["event"],
+        "additionalProperties": false,
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": ["PreToolUse", "PostToolUse", "PostToolUseFailure", "UserPromptSubmit", "SessionStart", "Stop", "SubagentStop", "PreCompact", "Notification"]
+          },
+          "matcher": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Tool name pattern for the tool events, e.g. \"Bash\" or \"Edit|Write\"." },
+          "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 30000, "default": 5000 },
+          "onError": {
+            "type": "string",
+            "enum": ["allow", "deny"],
+            "default": "allow",
+            "description": "When the backend fails or times out: deny blocks the tool call (PreToolUse) or the prompt (UserPromptSubmit)."
+          }
+        }
+      }
+    },
+    "configSchema": {
+      "type": "object",
+      "description": "API v3 (config-schema-v1): settings ClaudeWeb shows as a form. A JSON Schema subset; x-secret strings stay on the server and only the backend can read them.",
+      "required": ["type", "properties"],
+      "properties": {
+        "type": { "const": "object" },
+        "title": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "properties": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$" },
+          "additionalProperties": { "$ref": "#/$defs/configProperty" }
+        },
+        "required": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "provides": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "API v3 (services-v1): services offered to other plugins, in the page (host.services.provide) and, with server: true, to other backends.",
+      "items": {
+        "oneOf": [
+          { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", "description": "A service name; its version is the plugin's." },
+          {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+              "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$", "description": "Version of the service's interface (default: the plugin's version)." },
+              "description": { "type": "string", "maxLength": 500 },
+              "server": { "type": "boolean", "default": false, "description": "Other backends call it as POST /claudeweb-services/<name>/<method> (needs a server entry)." },
+              "maxRequestBytes": { "type": "integer", "minimum": 1, "maximum": 1048576, "default": 65536 }
+            }
+          }
+        ]
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "maxProperties": 16,
+      "description": "API v3: other plugins this one needs, as npm-style semver ranges, e.g. { \"quote-service\": \"^1.2.0\" }.",
+      "propertyNames": { "pattern": "^[a-zA-Z0-9_-]+$" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 100 }
+    },
+    "contributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "API v3: views placed in host slots, palette commands, keyboard shortcuts, zero-code theme variants, MCP tools and a system prompt addition. Titles and labels may be %key% placeholders resolved from locales/<code>.json.",
+      "properties": {
+        "tools": {
+          "type": "array",
+          "maxItems": 32,
+          "description": "MCP tools Claude can call (needs agent:tools and a server entry). Served as mcp__claudeweb-plugin-<plugin>__<tool> and forwarded to the backend as POST /claude-tools/<tool>.",
+          "items": {
+            "type": "object",
+            "required": ["name", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+              "description": { "type": "string", "minLength": 1, "maxLength": 1024 },
+              "inputSchema": {
+                "type": "object",
+                "required": ["type"],
+                "properties": { "type": { "const": "object" } },
+                "description": "JSON Schema of the tool input. Defaults to no parameters."
+              }
+            }
+          }
+        },
+        "systemPromptAppend": {
+          "type": "string",
+          "maxLength": 4096,
+          "description": "Text added to the system prompt of every chat turn (needs claude:plugin; at most 4 KiB)."
+        },
+        "views": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "required": ["id", "slot"],
+            "properties": {
+              "id": { "$ref": "#/$defs/contributionId", "description": "Key of the implementation in the entry module's `views` export." },
+              "slot": {
+                "type": "string",
+                "enum": ["inspector.section", "sidebar.section", "sidebar.session.action", "header.action", "composer.action", "composer.dock", "message.action", "tool.view", "markdown.fence", "settings.section"]
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:+#-]{0,127}$",
+                "description": "Required for tool.view (tool name) and markdown.fence (fence language)."
+              },
+              "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "icon": { "$ref": "#/$defs/iconPath" },
+              "when": { "$ref": "#/$defs/whenClause" },
+              "order": { "type": "number", "minimum": -10000, "maximum": 10000, "default": 100 }
+            },
+            "if": { "properties": { "slot": { "enum": ["tool.view", "markdown.fence"] } } },
+            "then": { "required": ["key"] }
+          }
+        },
+        "commands": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "$ref": "#/$defs/contributionId" },
+              "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "icon": { "$ref": "#/$defs/iconPath" },
+              "when": { "$ref": "#/$defs/whenClause" }
+            }
+          }
+        },
+        "keybindings": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["command", "key"],
+            "properties": {
+              "command": { "type": "string", "description": "Id of a command in contributes.commands." },
+              "key": { "type": "string", "description": "Chord such as \"mod+shift+p\"; mod is Cmd on macOS and Ctrl elsewhere. ClaudeWeb's own shortcuts always win." },
+              "mac": { "type": "string", "description": "Optional macOS-only chord such as \"meta+shift+p\"." },
+              "when": { "$ref": "#/$defs/whenClause" }
+            }
+          }
+        },
+        "themes": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "base", "tokens"],
+            "properties": {
+              "id": { "$ref": "#/$defs/contributionId" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "base": { "type": "string", "enum": ["warm", "light", "dark"] },
+              "tokens": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "description": "HSL triplets (\"30 20% 98%\") for colour tokens, a length for --radius, hex colours for --workspace-*.",
+                "patternProperties": {
+                  "^--(background|foreground|card|card-foreground|popover|popover-foreground|primary|primary-foreground|secondary|secondary-foreground|muted|muted-foreground|accent|accent-foreground|destructive|destructive-foreground|border|input|ring)$": {
+                    "type": "string",
+                    "pattern": "^\\s*-?\\d{1,3}(\\.\\d+)?(deg)?\\s+\\d{1,3}(\\.\\d+)?%\\s+\\d{1,3}(\\.\\d+)?%\\s*$"
+                  },
+                  "^--radius$": { "type": "string", "pattern": "^\\s*\\d{1,3}(\\.\\d+)?(rem|px|em)\\s*$" },
+                  "^--workspace-(sidebar|panel|bubble|hover|line)$": { "type": "string", "pattern": "^\\s*#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\\s*$" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "configProperty": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["string", "number", "integer", "boolean", "array", "object"] },
+        "title": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "default": {},
+        "enum": { "type": "array", "maxItems": 100, "items": { "type": ["string", "number"] } },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" },
+        "multipleOf": { "type": "number", "exclusiveMinimum": 0 },
+        "minLength": { "type": "integer", "minimum": 0 },
+        "maxLength": { "type": "integer", "minimum": 0, "maximum": 65536 },
+        "pattern": { "type": "string", "maxLength": 500 },
+        "format": { "enum": ["uri", "email", "color", "date"] },
+        "items": {
+          "type": "object",
+          "required": ["type", "enum"],
+          "properties": {
+            "type": { "enum": ["string", "number", "integer"] },
+            "enum": { "type": "array", "minItems": 1, "maxItems": 100 }
+          }
+        },
+        "maxItems": { "type": "integer", "minimum": 0 },
+        "properties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/configProperty" } },
+        "required": { "type": "array", "items": { "type": "string" } },
+        "x-secret": { "type": "boolean", "description": "Top-level strings only; no default. Kept on the server, never sent to the page." },
+        "x-widget": { "enum": ["color", "slider", "textarea", "password", "file"] },
+        "x-i18n": { "type": "string", "maxLength": 100, "description": "Prefix of <prefix>.title / <prefix>.description in locales/<code>.json." }
+      }
+    },
+    "pluginFolder": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![a-zA-Z]:)(?!.*(^|/)\\.\\.(/|$)).*$",
+      "description": "Relative folder inside the plugin; \".\" is the plugin root."
+    },
+    "contributionId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+    },
+    "iconPath": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\)(?![a-zA-Z][a-zA-Z0-9+.-]*:).*$",
+      "description": "Relative path to an image inside the plugin."
+    },
+    "whenClause": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Condition over isMobile, hasProject, hasSession, isRunning, themeMode and locale, e.g. \"hasProject && themeMode == dark\"."
+    }
+  }
+}

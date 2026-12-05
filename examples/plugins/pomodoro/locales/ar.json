@@ -1,0 +1,21 @@
+{
+  "meta": { "displayName": "بومودورو", "description": "مؤقّت تركيز في اللوحة الجانبية، مع أوامر واختصار لوحة مفاتيح." },
+  "strings": {
+    "name": "بومودورو",
+    "description": "مؤقّت تركيز في اللوحة الجانبية، مع أوامر واختصار لوحة مفاتيح.",
+    "view.timer": "مؤقّت التركيز",
+    "command.toggle": "تشغيل المؤقّت أو إيقافه مؤقتًا",
+    "command.reset": "إعادة ضبط المؤقّت",
+    "command.skip": "الانتقال إلى المرحلة التالية",
+    "phase.focus": "تركيز",
+    "phase.break": "استراحة",
+    "action.start": "ابدأ",
+    "action.pause": "إيقاف مؤقت",
+    "action.skip": "تخطٍّ",
+    "action.reset": "إعادة ضبط",
+    "notify.focusDone": "انتهت جلسة التركيز. حان وقت الاستراحة.",
+    "notify.breakDone": "انتهت الاستراحة. لنعد إلى العمل.",
+    "notify.started": "المؤقّت يعمل: متبقٍّ {{time}}",
+    "notify.paused": "توقّف المؤقّت عند {{time}}"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "meta": { "displayName": "Bash 视图", "description": "把 Bash 工具调用显示为终端卡片，可复制命令、折叠输出。" },
+  "strings": {
+    "name": "Bash 视图",
+    "description": "把 Bash 工具调用显示为终端卡片，可复制命令、折叠输出。",
+    "view.bash": "Bash 终端卡片",
+    "needsChatRead": "Bash 视图需要「读取对话」（chat:read）权限。请在 设置 › 扩展 › 详情 中授予，或在那里隐藏此视图。",
+    "copy": "复制",
+    "copied": "已复制",
+    "expand": "展开其余 {{count}} 行",
+    "collapse": "收起",
+    "status.running": "运行中",
+    "status.completed": "完成",
+    "status.success": "完成",
+    "status.error": "失败",
+    "status.denied": "已拒绝"
+  }
+}

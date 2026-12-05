@@ -87,10 +87,13 @@ export default function UsageLimitCard({ notice, rawText, isExporting = false }:
     [key, resume],
   );
 
-  const title = notice.kind === 'generic'
-    ? (notice.label ? t('usageLimit.title.named', { label: notice.label }) : t('usageLimit.title.generic'))
-    : t(`usageLimit.title.${notice.kind}`);
   const hasReset = resetsAtMs !== null && now >= resetsAtMs;
+  // Once the reset time has passed the card is a record of what happened, so
+  // its heading says the limit is back rather than that it is used up.
+  const titles = hasReset ? 'usageLimit.resetTitle' : 'usageLimit.title';
+  const title = notice.kind === 'generic'
+    ? (notice.label ? t(`${titles}.named`, { label: notice.label }) : t(`${titles}.generic`))
+    : t(`${titles}.${notice.kind}`);
   const pending = resumeMessage?.status === 'pending';
   const writtenReset = [notice.resetText, notice.timeZone ? `(${notice.timeZone})` : ''].filter(Boolean).join(' ');
 

@@ -16,7 +16,9 @@ import type { SessionStore } from '@/modules/chat/hooks/useSessionStore';
  * set, without waiting for the running-sessions poll.
  */
 
-type ActivityLog = Array<{ sessionId: string; tasks: BackgroundTaskSummary[] } | { sessionId: string; idle: true }>;
+type ActivityLog = Array<
+  { sessionId: string; tasks: BackgroundTaskSummary[] } | { sessionId: string; idle: true } | { sessionId: string; processing: true }
+>;
 
 const renderHandlers = () => {
   let listener: ((event: ServerEvent) => void) | null = null;
@@ -48,6 +50,11 @@ const renderHandlers = () => {
         activityBySession.delete(sessionId);
         log.push({ sessionId, idle: true });
       }
+    },
+    onSessionProcessing: (sessionId) => {
+      if (!sessionId) return;
+      activityBySession.set(sessionId, { statusText: null, canInterrupt: true, startedAt: 0 });
+      log.push({ sessionId, processing: true });
     },
     onSessionBackground: (sessionId, tasks) => {
       if (tasks.length > 0) {
@@ -281,4 +288,28 @@ test('a refused stop settles every running row of the task', () => {
     stored.filter((message) => message.status === 'stopped').map((message) => message.toolUseId),
     ['toolu_agent_1', 'toolu_agent_2'],
   );
+});
+
+test('a turn the held process starts after complete marks the session running until its own complete', () => {
+  const { dispatch, log, stored } = renderHandlers();
+
+  workflowLaunch().forEach(dispatch);
+  dispatch(event({ kind: 'complete', success: true }));
+  dispatch(event({ kind: 'task_status', event: 'notification', taskId: 'wxkj4kcvd', toolUseId: 'toolu_workflow_1', status: 'completed', summary: 'done' }));
+  assert.deepEqual(log.slice(-1), [{ sessionId: 'viewed-session', tasks: [] }]);
+
+  // The CLI relays the result in a turn of its own: Stop, not Send.
+  dispatch(event({ kind: 'turn_resumed' }));
+  assert.deepEqual(log.slice(-1), [{ sessionId: 'viewed-session', processing: true }]);
+  assert.equal(stored.some((message) => message.kind === ('turn_resumed' as never)), false, 'not a transcript row');
+
+  dispatch(event({ kind: 'text', role: 'assistant', content: 'The workflow found it.' }));
+  dispatch(event({ kind: 'complete', success: true }));
+  assert.deepEqual(log.slice(-1), [{ sessionId: 'viewed-session', tasks: [] }]);
+});
+
+test('a send refused because the session is answering leaves it running', () => {
+  const { dispatch, log } = renderHandlers();
+  dispatch(event({ kind: 'protocol_error', code: 'RUN_IN_PROGRESS', error: 'Session already has a run in progress.' }));
+  assert.deepEqual(log, [{ sessionId: 'viewed-session', processing: true }]);
 });

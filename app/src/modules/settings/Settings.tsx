@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
-import { useOptionalPlugins } from '@/modules/plugins';
+import { PluginSettingsSection, useOptionalPlugins } from '@/modules/plugins';
 import { Button } from '@/shared/ui';
 import { api } from '@/shared/api';
 import SettingsSidebar from '@/modules/settings/SettingsSidebar';
@@ -270,6 +270,8 @@ function Settings({ isOpen, onClose, projects = [], initialTab = 'agents', onArc
               {activeTab === 'backup' && <BackupSettingsTab />}
 
               {activeTab === 'about' && <AboutTab />}
+
+              {activeTab.startsWith('plugin:') && <PluginSettingsSection tab={activeTab} />}
             </div>
           </main>
         </div>

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Clock, FilePlus, FileText, ListTodo, Play, Plus, SquareKanban, Terminal, X } from 'lucide-react';
+import { Clock, FilePlus, FileText, ListTodo, Play, Plus, Puzzle, SquareKanban, Terminal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { ComposerTaskMenu, SlashCommand } from '@/shared/types';
@@ -18,10 +19,12 @@ type ComposerAddMenuProps = {
   onClear?: () => void;
   /** TaskMaster actions; the Tasks section is hidden when this is null. */
   tasks?: ComposerTaskMenu | null;
+  /** Entries plugins add (`composer.action`). */
+  pluginItems?: Array<{ key: string; label: string; icon: ReactNode; onSelect: () => void }>;
 };
 
 /** ChatComposer's single add menu for attachments, scheduled sending, TaskMaster tasks, commands and skills. */
-export default function ComposerAddMenu({ commands, onSelectCommand, onAttach, onSchedule, canSchedule, onClear, tasks = null }: ComposerAddMenuProps) {
+export default function ComposerAddMenu({ commands, onSelectCommand, onAttach, onSchedule, canSchedule, onClear, tasks = null, pluginItems = [] }: ComposerAddMenuProps) {
   const { t } = useTranslation('chat');
   // Sub-panels replace the menu body without creating overlapping portal menus.
   const [panel, setPanel] = useState<'add' | 'schedule' | 'prd' | null>(null);
@@ -52,6 +55,8 @@ export default function ComposerAddMenu({ commands, onSelectCommand, onAttach, o
           <button role="menuitem" type="button" onClick={() => choose(onAttach)}><FilePlus size={18} /><span>{t('input.attachFiles')}</span></button>
           <button role="menuitem" type="button" disabled={!canSchedule} onClick={() => setPanel('schedule')}><Clock size={18} /><span>{t('schedule.trigger')}</span></button>
           {onClear && <button role="menuitem" type="button" onClick={() => choose(onClear)}><X size={18} /><span>{t('input.clearInput')}</span></button>}
+          {pluginItems.map(item => <button role="menuitem" type="button" key={item.key} data-cw-plugin-action={item.key}
+            onClick={() => choose(item.onSelect)}>{item.icon ?? <Puzzle size={18} />}<span>{item.label}</span></button>)}
           {tasks && <>
             <p>{t('workspace.composer.tasks')}</p>
             {tasks.isReady ? <>

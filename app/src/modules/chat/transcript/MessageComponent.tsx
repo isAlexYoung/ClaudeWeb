@@ -16,6 +16,7 @@ import { Markdown } from '@/modules/chat/transcript/Markdown';
 import StreamingMarkdown from '@/modules/chat/transcript/StreamingMarkdown';
 import MessageCopyControl from '@/modules/chat/transcript/MessageCopyControl';
 import { AssistantReplyActions } from '@/modules/chat/transcript/AssistantReplyActions';
+import { PluginMessageActions } from '@/modules/plugins';
 import MessageTime from '@/modules/chat/transcript/MessageTime';
 import { useIsExportingTranscript } from '@/modules/chat/context/TranscriptRenderContext';
 import { getIntrinsicMessageKey } from '@/modules/chat/utils/messageKeys';
@@ -174,6 +175,14 @@ const MessageComponent = memo(({ message, prevMessage, createDiff, onFileOpen, s
                       <GitBranchIcon className="h-3.5 w-3.5" />
                     </button>
                   )}
+                  {!isExporting && (
+                    <PluginMessageActions
+                      messageId={message.transcriptAnchorId ?? String(message.timestamp)}
+                      role="user"
+                      text={userCopyContent}
+                      buttonClassName="rounded p-1 opacity-0 transition-opacity hover:bg-muted focus-visible:opacity-100 group-hover:opacity-100"
+                    />
+                  )}
                 </div>
               </>
             ) : (
@@ -320,8 +329,10 @@ const MessageComponent = memo(({ message, prevMessage, createDiff, onFileOpen, s
               </>
             ) : message.isThinking ? (
               /* Thinking messages — Reasoning component (ai-elements pattern) */
-              /* Open while it streams, so the thinking can be read as it is written. */
-              <Reasoning defaultOpen={isExporting || hideAssistantActions || Boolean(message.isStreaming)} isStreaming={Boolean(message.isStreaming)}>
+              /* Collapsed by default, also while it streams: the trigger shows that
+                 Claude is thinking, and opening it shows the text as it is written.
+                 An export keeps it open, since there is nothing to click there. */
+              <Reasoning defaultOpen={isExporting} isStreaming={Boolean(message.isStreaming)}>
                 <ReasoningTrigger />
                 <ReasoningContent data-quote-kind="thinking">
                   <Markdown className="prose prose-sm prose-gray max-w-none font-serif dark:prose-invert">

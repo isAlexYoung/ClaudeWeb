@@ -45,6 +45,7 @@ async function sendClaimedQueuedMessage(
       userId: candidate.userId,
       content: message.content,
       options: { ...message.options, attachments: message.attachments },
+      announceUserMessage: true,
     },
     { runtime },
   );
@@ -111,6 +112,7 @@ async function sendClaimedMessage(
         // is aborted so the scheduled message lands when it was due, instead
         // of being recorded as "not sent — session was busy".
         interruptActiveRun: true,
+        announceUserMessage: true,
       },
       { runtime },
     );
@@ -233,7 +235,7 @@ export function sendQueuedMessageNow(userId: number, sessionId: string, runtime 
   }
   // Claiming happens before abort awaits, so the idle dispatcher cannot send the same message twice.
   void runDetachedChatTurn({ sessionId, userId, content: message.content,
-    options: { ...message.options, attachments: message.attachments }, interruptActiveRun: true }, { runtime })
+    options: { ...message.options, attachments: message.attachments }, interruptActiveRun: true, announceUserMessage: true }, { runtime })
     .then(result => {
       if (!result.started) {
         sessionDraftsDb.restoreQueuedMessage(candidate);

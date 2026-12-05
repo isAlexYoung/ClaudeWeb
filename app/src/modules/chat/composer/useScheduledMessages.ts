@@ -22,6 +22,9 @@ export function useScheduledMessages(
   subscribe?: (listener: (event: ServerEvent) => void) => () => void,
 ) {
   const [scheduledMessages, setScheduledMessages] = useState<ScheduledMessage[]>([]);
+  // The session whose list has been read at least once. Until then an empty
+  // list means "not known yet", not "nothing scheduled".
+  const [loadedSessionId, setLoadedSessionId] = useState<string | null>(null);
   // Which session the list on screen belongs to. A fetch that resolves after
   // the user has moved on must not put the old session's banner on the new one.
   const activeSessionRef = useRef(sessionId);
@@ -45,6 +48,7 @@ export function useScheduledMessages(
         return;
       }
       setScheduledMessages(Array.isArray(payload?.data) ? payload.data : []);
+      if (response.ok) setLoadedSessionId(sessionId);
     } catch (error) {
       console.error('Failed to load scheduled messages:', error);
     }
@@ -57,6 +61,7 @@ export function useScheduledMessages(
   if (renderedSessionId !== sessionId) {
     setRenderedSessionId(sessionId);
     setScheduledMessages([]);
+    setLoadedSessionId(null);
   }
 
   useEffect(() => {
@@ -115,5 +120,5 @@ export function useScheduledMessages(
     await refresh();
   }, [refresh]);
 
-  return { scheduledMessages, schedule, cancel, refresh };
+  return { scheduledMessages, loaded: sessionId !== null && loadedSessionId === sessionId, schedule, cancel, refresh };
 }

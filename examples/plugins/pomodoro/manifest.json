@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["slots:inspector.section", "slots:header.action", "commands-v1", "i18n-v1"],
+  "name": "pomodoro",
+  "displayName": "%name%",
+  "version": "1.0.0",
+  "description": "%description%",
+  "type": "module",
+  "entry": "index.js",
+  "contributes": {
+    "views": [
+      { "id": "timer", "slot": "inspector.section", "title": "%view.timer%", "order": 10 },
+      { "id": "toggle", "slot": "header.action", "title": "%command.toggle%", "icon": "icon.svg", "when": "!isMobile" }
+    ],
+    "commands": [
+      { "id": "toggle", "title": "%command.toggle%", "category": "%name%" },
+      { "id": "reset", "title": "%command.reset%", "category": "%name%" },
+      { "id": "skip", "title": "%command.skip%", "category": "%name%" }
+    ],
+    "keybindings": [
+      { "command": "toggle", "key": "mod+alt+p" }
+    ]
+  }
+}

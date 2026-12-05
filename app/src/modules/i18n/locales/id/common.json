@@ -284,7 +284,8 @@
     "browseAllFiles": "Telusuri semua file ({{count}})",
     "browseAllCommits": "Telusuri semua commit ({{count}})",
     "browseAllBranches": "Telusuri semua branch ({{count}})",
-    "switchTo": "Beralih ke: {{name}}"
+    "switchTo": "Beralih ke: {{name}}",
+    "groupPlugins": "Plugin"
   },
   "folderBrowser": {
     "title": "Pilih Folder",

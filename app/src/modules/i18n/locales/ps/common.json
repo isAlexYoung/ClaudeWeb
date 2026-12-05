@@ -365,7 +365,8 @@
     "browseAllFiles": "ټول فایلونه وګورئ ({{count}})",
     "browseAllCommits": "ټول commits وګورئ ({{count}})",
     "browseAllBranches": "ټول branches وګورئ ({{count}})",
-    "switchTo": "واوړئ: {{name}}"
+    "switchTo": "واوړئ: {{name}}",
+    "groupPlugins": "پلګینونه"
   },
   "folderBrowser": {
     "title": "فولډر وټاکئ",

@@ -109,6 +109,15 @@
       "named": "{{label}} 한도에 도달했습니다",
       "generic": "사용량 한도에 도달했습니다"
     },
+    "resetTitle": {
+      "fiveHour": "5시간 한도가 초기화되었습니다",
+      "weekly": "주간 한도가 초기화되었습니다",
+      "opusWeekly": "주간 Opus 한도가 초기화되었습니다",
+      "sonnetWeekly": "주간 Sonnet 한도가 초기화되었습니다",
+      "opus": "Opus 한도가 초기화되었습니다",
+      "named": "{{label}} 한도가 초기화되었습니다",
+      "generic": "사용량 한도가 초기화되었습니다"
+    },
     "resetsAt": "초기화",
     "timeLeft": "남은 시간",
     "hasReset": "한도가 초기화되었습니다",

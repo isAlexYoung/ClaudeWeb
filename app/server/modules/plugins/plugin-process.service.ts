@@ -8,7 +8,32 @@ import spawn from 'cross-spawn';
 import { findApplicationRoot, getModuleDirectory } from '@/shared/utils.js';
 
 import { PLUGIN_API_VERSION } from './plugin-contract.js';
+import { pluginLogs } from './plugin-logs.service.js';
 import { ensurePluginDataDir, getPluginDir, getPluginsConfig, scanPlugins } from './plugin-registry.service.js';
+import { pluginTokens } from './plugin-token.service.js';
+
+// Base URL plugin backends use to reach /api/plugin-host; set once the host is listening.
+let pluginHostBaseUrl = null;
+
+/** Called by the server entrypoint after it starts listening (before plugin backends start). */
+export function setPluginHostBaseUrl(url) {
+  pluginHostBaseUrl = typeof url === 'string' && url ? url.replace(/\/$/, '') : null;
+}
+
+export function getPluginHostBaseUrl() {
+  return pluginHostBaseUrl || `http://127.0.0.1:${process.env.SERVER_PORT || '3001'}`;
+}
+
+/** Derives the loopback-reachable base URL from the listening socket's address. */
+export function hostBaseUrlFromAddress(address) {
+  if (!address || typeof address !== 'object' || typeof address.port !== 'number') return null;
+  const raw = address.address || '';
+  let host;
+  if (!raw || raw === '0.0.0.0' || raw === '::' || raw === '::ffff:0.0.0.0') host = '127.0.0.1';
+  else if (raw.includes(':')) host = `[${raw}]`;
+  else host = raw;
+  return `http://${host}:${address.port}`;
+}
 
 // Map<pluginName, { process, port }>
 const runningPlugins = new Map();
@@ -83,13 +108,15 @@ function buildPluginEnv(name) {
     CLAUDEWEB_PLUGIN_API_VERSION: String(PLUGIN_API_VERSION),
   };
 
-  // Internal workers (e.g. @claudeweb/local-history) skip user plugin data dirs.
+  // Internal workers (e.g. @claudeweb/local-history) skip user plugin data dirs and host API access.
   if (/^[a-zA-Z0-9_-]+$/.test(name)) {
     try {
       env.PLUGIN_DATA_DIR = ensurePluginDataDir(name);
     } catch (err) {
       console.warn(`[Plugins] Could not prepare PLUGIN_DATA_DIR for "${name}":`, err.message);
     }
+    env.CLAUDEWEB_HOST_URL = getPluginHostBaseUrl();
+    env.CLAUDEWEB_PLUGIN_TOKEN = pluginTokens.issue(name);
   }
 
   if (process.platform === 'win32') {
@@ -130,10 +157,14 @@ export function startPluginServer(name, pluginDir, serverEntry) {
 
   const startPromise = new Promise((resolve, reject) => {
     const serverPath = path.join(pluginDir, serverEntry);
+    const env = buildPluginEnv(name);
+    const token = env.CLAUDEWEB_PLUGIN_TOKEN;
+    const revokeToken = () => { if (token) pluginTokens.revoke(name, token); };
 
+    pluginLogs.append(name, 'host', `Starting backend ${serverEntry}`);
     const pluginProcess = spawn('node', [serverPath], {
       cwd: pluginDir,
-      env: buildPluginEnv(name),
+      env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
@@ -144,13 +175,16 @@ export function startPluginServer(name, pluginDir, serverEntry) {
       if (!resolved) {
         resolved = true;
         pluginProcess.kill();
+        revokeToken();
         const msg = 'Plugin server did not report ready within 10 seconds';
         recordFailure(name, msg);
+        pluginLogs.append(name, 'host', msg, 'error');
         reject(new Error(msg));
       }
     }, 10000);
 
     pluginProcess.stdout.on('data', (data) => {
+      pluginLogs.appendChunk(name, 'stdout', data.toString());
       if (resolved) return;
       stdout += data.toString();
 
@@ -170,11 +204,18 @@ export function startPluginServer(name, pluginDir, serverEntry) {
             pluginProcess.on('exit', (exitCode) => {
               const entry = runningPlugins.get(name);
               runningPlugins.delete(name);
+              revokeToken();
+              pluginLogs.flush(name);
               if (entry && !entry.stopping && exitCode !== 0) {
-                recordFailure(name, `Plugin server exited unexpectedly (code ${exitCode ?? 'signal'})`);
+                const message = `Plugin server exited unexpectedly (code ${exitCode ?? 'signal'})`;
+                recordFailure(name, message);
+                pluginLogs.append(name, 'host', message, 'error');
+              } else {
+                pluginLogs.append(name, 'host', `Backend stopped (code ${exitCode ?? 'signal'})`);
               }
             });
 
+            pluginLogs.append(name, 'host', `Backend ready on 127.0.0.1:${msg.port}`);
             console.log(`[Plugins] Server started for "${name}" on port ${msg.port}`);
             resolve(msg.port);
           }
@@ -185,6 +226,7 @@ export function startPluginServer(name, pluginDir, serverEntry) {
     });
 
     pluginProcess.stderr.on('data', (data) => {
+      pluginLogs.appendChunk(name, 'stderr', data.toString());
       console.warn(`[Plugin:${name}] ${data.toString().trim()}`);
     });
 
@@ -192,8 +234,10 @@ export function startPluginServer(name, pluginDir, serverEntry) {
       clearTimeout(timeout);
       if (!resolved) {
         resolved = true;
+        revokeToken();
         const msg = `Failed to start plugin server: ${err.message}`;
         recordFailure(name, msg);
+        pluginLogs.append(name, 'host', msg, 'error');
         reject(new Error(msg));
       }
     });
@@ -203,8 +247,11 @@ export function startPluginServer(name, pluginDir, serverEntry) {
       runningPlugins.delete(name);
       if (!resolved) {
         resolved = true;
+        revokeToken();
+        pluginLogs.flush(name);
         const msg = `Plugin server exited with code ${code} before reporting ready`;
         recordFailure(name, msg);
+        pluginLogs.append(name, 'host', msg, 'error');
         reject(new Error(msg));
       }
     });

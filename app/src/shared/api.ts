@@ -213,6 +213,10 @@ const pluginAssetPath = (pluginName: string, assetFile: string, version?: string
   return `/api/plugins/${encodeURIComponent(pluginName)}/assets/${encodedPath}${version ? query({ v: version }) : ''}`;
 };
 
+// Storage keys may contain '/', which the server route keeps as part of the key.
+const pluginStoragePath = (pluginName: string, key: string) =>
+  `/api/plugins/${encodeURIComponent(pluginName)}/storage/${String(key).split('/').map(encodeURIComponent).join('/')}`;
+
 // ─── API endpoints ──────────────────────────────────────────────────────────
 // Every `/api/...` path the frontend talks to is declared here; components
 // import a named method instead of assembling URLs of their own.
@@ -764,9 +768,49 @@ export const api = {
 
   plugins: {
     list: () => get('/api/plugins'),
-    install: (url: string) => post('/api/plugins/install', { url }),
-    uninstall: (name: string, options?: { removeData?: boolean }) =>
-      del(`/api/plugins/${encodeURIComponent(name)}${options?.removeData ? '?removeData=1' : ''}`),
+    install: (url: string, options?: { directory?: string }) =>
+      post('/api/plugins/install', { url, ...(options?.directory ? { directory: options.directory } : {}) }),
+    // A `.tgz` of a plugin folder (as made by `npm pack`), sent as the raw request body.
+    installUpload: (file: Blob, filename: string) =>
+      authenticatedFetch('/api/plugins/install/upload', {
+        method: 'POST',
+        body: file,
+        headers: { 'Content-Type': 'application/octet-stream', 'X-Plugin-Filename': encodeURIComponent(filename) },
+      }),
+    // Plugin indexes the user added (Settings > Extensions > Discover).
+    index: (refresh?: boolean) => get(`/api/plugins/index${refresh ? '?refresh=1' : ''}`),
+    addIndex: (url: string) => post('/api/plugins/index', { url }),
+    removeIndex: (url: string) => post('/api/plugins/index/remove', { url }),
+    installFromIndex: (name: string, indexUrl?: string) =>
+      post('/api/plugins/index/install', { name, ...(indexUrl ? { indexUrl } : {}) }),
+    // Install confirmation: the server fetches the source and describes it without running
+    // anything; the user then confirms (with the permissions they grant) or discards it.
+    reviewInstall: (url: string, options?: { directory?: string; language?: string }) =>
+      post('/api/plugins/install/review', {
+        url,
+        ...(options?.directory ? { directory: options.directory } : {}),
+        ...(options?.language ? { language: options.language } : {}),
+      }),
+    reviewUpload: (file: Blob, filename: string, language?: string) =>
+      authenticatedFetch(`/api/plugins/install/review/upload${language ? `?language=${encodeURIComponent(language)}` : ''}`, {
+        method: 'POST',
+        body: file,
+        headers: { 'Content-Type': 'application/octet-stream', 'X-Plugin-Filename': encodeURIComponent(filename) },
+      }),
+    reviewFromIndex: (name: string, indexUrl?: string, language?: string) =>
+      post('/api/plugins/index/review', { name, ...(indexUrl ? { indexUrl } : {}), ...(language ? { language } : {}) }),
+    confirmInstall: (reviewId: string, granted: string[]) =>
+      post(`/api/plugins/install/review/${encodeURIComponent(reviewId)}/confirm`, { granted }),
+    discardInstall: (reviewId: string) => del(`/api/plugins/install/review/${encodeURIComponent(reviewId)}`),
+    // Settings declared by `configSchema`; secret values never come back, only whether they are set.
+    getConfig: (name: string) => get(`/api/plugins/${encodeURIComponent(name)}/config`),
+    setConfig: (name: string, values: Record<string, unknown>) =>
+      put(`/api/plugins/${encodeURIComponent(name)}/config`, { values }),
+    uninstall: (name: string, options?: { removeData?: boolean; force?: boolean }) =>
+      del(`/api/plugins/${encodeURIComponent(name)}${query({
+        ...(options?.removeData ? { removeData: 1 } : {}),
+        ...(options?.force ? { force: 1 } : {}),
+      })}`),
     update: (name: string) => post(`/api/plugins/${encodeURIComponent(name)}/update`),
     restart: (name: string) => post(`/api/plugins/${encodeURIComponent(name)}/restart`),
     toggle: (name: string, enabled: boolean, options?: { takeoverBackground?: boolean }) =>
@@ -776,6 +820,32 @@ export const api = {
       }),
     setActiveBackground: (name: string | null) =>
       put('/api/plugins/background/active', { name }),
+    registerDev: (path: string) => post('/api/plugins/dev', { path }),
+    setPermissions: (name: string, granted: string[]) =>
+      put(`/api/plugins/${encodeURIComponent(name)}/permissions`, { granted }),
+    setContributions: (
+      name: string,
+      update: {
+        hiddenViews?: string[];
+        keybindings?: Record<string, string | null>;
+        systemPrompt?: boolean;
+        agentScope?: 'global' | 'projects' | null;
+        agentProjects?: string[];
+      },
+    ) =>
+      put(`/api/plugins/${encodeURIComponent(name)}/contributions`, update),
+    logs: (name: string, since?: number) =>
+      get(`/api/plugins/${encodeURIComponent(name)}/logs${since ? query({ since }) : ''}`),
+    clearLogs: (name: string) => del(`/api/plugins/${encodeURIComponent(name)}/logs`),
+    reportLog: (name: string, level: 'info' | 'warn' | 'error', message: string) =>
+      post(`/api/plugins/${encodeURIComponent(name)}/logs`, { level, message }),
+    storageList: (name: string) => get(`/api/plugins/${encodeURIComponent(name)}/storage`),
+    storageGet: (name: string, key: string) =>
+      get(pluginStoragePath(name, key)),
+    storageSet: (name: string, key: string, value: unknown, ifRevision?: number) =>
+      put(pluginStoragePath(name, key), { value, ...(ifRevision !== undefined ? { ifRevision } : {}) }),
+    storageDelete: (name: string, key: string, ifRevision?: number) =>
+      del(`${pluginStoragePath(name, key)}${ifRevision !== undefined ? query({ ifRevision }) : ''}`),
     createMediaTicket: (pluginName: string, path: string, ttlMs?: number) =>
       post(`/api/plugins/${encodeURIComponent(pluginName)}/media-ticket`, {
         path,
@@ -807,6 +877,30 @@ export const api = {
           ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
         },
       ),
+    // API v3 sessions, chat, agent events and claude.query; the server checks each grant.
+    sessions: (pluginName: string, params: Record<string, QueryValue> = {}) =>
+      get(`/api/plugins/${encodeURIComponent(pluginName)}/sessions${query(params)}`),
+    session: (pluginName: string, sessionId: string) =>
+      get(`/api/plugins/${encodeURIComponent(pluginName)}/sessions/${encodeURIComponent(sessionId)}`),
+    sessionMessages: (pluginName: string, sessionId: string, params: Record<string, QueryValue> = {}) =>
+      get(`/api/plugins/${encodeURIComponent(pluginName)}/sessions/${encodeURIComponent(sessionId)}/messages${query(params)}`),
+    chatSend: (pluginName: string, body: Record<string, unknown>) =>
+      post(`/api/plugins/${encodeURIComponent(pluginName)}/chat/send`, body),
+    chatCreate: (pluginName: string, body: Record<string, unknown>) =>
+      post(`/api/plugins/${encodeURIComponent(pluginName)}/chat/create`, body),
+    chatAbort: (pluginName: string, sessionId: string) =>
+      post(`/api/plugins/${encodeURIComponent(pluginName)}/chat/${encodeURIComponent(sessionId)}/abort`, {}),
+    notify: (pluginName: string, notification: { body: string; title?: string; sessionId?: string; tag?: string }) =>
+      post(`/api/plugins/${encodeURIComponent(pluginName)}/notifications`, notification),
+    agentEvents: (pluginName: string, since: number) =>
+      get(`/api/plugins/${encodeURIComponent(pluginName)}/events${query({ since })}`),
+    claudeQuery: (pluginName: string, body: Record<string, unknown>, signal?: AbortSignal) =>
+      authenticatedFetch(`/api/plugins/${encodeURIComponent(pluginName)}/claude/query`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: { Accept: 'text/event-stream' },
+        ...(signal ? { signal } : {}),
+      }),
     rpcRaw: (
       pluginName: string,
       method: string,

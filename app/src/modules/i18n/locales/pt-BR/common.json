@@ -287,7 +287,8 @@
     "browseAllFiles": "Navegar todos os arquivos ({{count}})",
     "browseAllCommits": "Navegar todos os commits ({{count}})",
     "browseAllBranches": "Navegar todas as branches ({{count}})",
-    "switchTo": "Alternar para: {{name}}"
+    "switchTo": "Alternar para: {{name}}",
+    "groupPlugins": "Plugins"
   },
   "folderBrowser": {
     "title": "Selecionar pasta",

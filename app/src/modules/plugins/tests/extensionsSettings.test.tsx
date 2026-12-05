@@ -17,6 +17,16 @@ const plugin = (name: string, enabled = true): Plugin => ({ name, displayName: n
 const connector = (name: string, enabled = true): ProviderMcpServer => ({ provider: 'claude', name, enabled, scope: 'user', transport: 'stdio', command: '/private/python', args: ['secret-argument'], env: { SECRET: 'private-value' } });
 const skill = (name: string, enabled = true): ProviderSkill => ({ provider: 'claude', name, enabled, description: 'Summarize lengthy conversations', command: `/${name}`, scope: 'user', sourcePath: `/skills/${name}/SKILL.md` });
 
+const reviewOf = (name: string) => ({
+  id: 'review-1', expiresAt: Date.now() + 60_000, source: 'https://example.test/x',
+  plugin: {
+    name, displayName: name, description: '', version: '1.0.0', author: '', icon: '', permissions: [], server: false, entry: true,
+    slots: [], views: [], commands: 0, themes: 0, provides: [], configFields: 0,
+    agent: { claudePlugin: null, hooks: [], tools: [], systemPromptAppend: '' },
+  },
+  build: { installsDependencies: false, buildScript: null }, dependencies: [],
+});
+
 beforeEach(async () => {
   await i18n.changeLanguage('en');
   localStorage.clear(); sessionStorage.clear(); rejectToggle = false;
@@ -33,7 +43,8 @@ beforeEach(async () => {
       plugins = plugins.filter(item => item.name !== 'Wallpaper');
       return Response.json({ success: true });
     }
-    if (path === '/api/plugins/install') { plugins.push(plugin('New Plugin')); return Response.json({ success: true }); }
+    if (path === '/api/plugins/install/review') return Response.json(reviewOf('New Plugin'));
+    if (path === '/api/plugins/install/review/review-1/confirm') { plugins.push(plugin('New Plugin')); return Response.json({ success: true, plugin: plugin('New Plugin'), reviewed: true }); }
     if (path.endsWith('/mcp/servers')) {
       if (options?.method === 'POST') {
         const created = { ...connector(body.name), ...body };
@@ -148,6 +159,7 @@ it('opens installation with the plus action and returns newly installed plugins 
   const input = screen.getByLabelText('Plugin git repository URL');
   fireEvent.change(input, { target: { value: 'https://example.test/new-plugin.git' } });
   fireEvent.submit(input.closest('form')!);
+  fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Install' }));
   expect(await screen.findByRole('article', { name: 'New Plugin' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'All' }).getAttribute('aria-pressed')).toBe('true');
 });
@@ -218,4 +230,110 @@ it('shows the shared browser indicator only while minimized and restores it from
   expect(onOpenBrowser).toHaveBeenCalledTimes(1);
   page.rerender(<PluginsProvider><PluginsPage currentProjects={projects} browserMinimized={false} onOpenBrowser={onOpenBrowser} /></PluginsProvider>);
   expect(screen.queryByTestId('browser-running-dot')).toBeNull();
+});
+
+it('lists the skills and MCP servers a plugin adds to Claude as coming from it, and lets its prompt text be left out', async () => {
+  const notes: Plugin = {
+    ...plugin('notes'), displayName: 'Session Notes', slot: null, slots: [], server: 'server.cjs',
+    permissions: ['claude:plugin', 'agent:tools'], grantedPermissions: ['claude:plugin'], pendingPermissions: ['agent:tools'],
+    agent: {
+      claudePlugin: { path: 'claude' },
+      hooks: [],
+      tools: [{ name: 'save_note', description: 'Saves a note' }],
+      systemPromptAppend: 'Use save_note to remember decisions.',
+    },
+    claudeInventory: { name: 'notes-cc', commands: ['note'], agents: ['summarizer'], skills: ['tidy'], mcpServers: ['memory'], hooks: false },
+    systemPromptEnabled: true,
+  };
+  plugins = [notes];
+  const contributionUpdates: unknown[] = [];
+  const baseFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+    const path = new URL(String(input), 'http://localhost').pathname;
+    if (path === '/api/plugins/notes/contributions' && options?.method === 'PUT') {
+      const body = JSON.parse(String(options.body));
+      contributionUpdates.push(body);
+      plugins = [{ ...notes, systemPromptEnabled: body.systemPrompt }];
+      return Response.json({ success: true, systemPromptEnabled: body.systemPrompt });
+    }
+    return baseFetch(input, options);
+  }));
+  openPage();
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Connectors' }));
+  const memory = await screen.findByRole('article', { name: 'memory' });
+  expect(within(memory).getByTestId('extension-provided-by').textContent).toBe('From the plugin Session Notes');
+  // On with claude:plugin granted; the tools server waits for agent:tools.
+  expect(within(memory).getByRole('switch').getAttribute('aria-checked')).toBe('true');
+  expect((within(memory).getByRole('switch') as HTMLButtonElement).disabled).toBe(true);
+  const tools = screen.getByRole('article', { name: 'claudeweb-plugin-notes' });
+  expect(within(tools).getByText('Tools: save_note')).toBeTruthy();
+  expect(within(tools).getByRole('switch').getAttribute('aria-checked')).toBe('false');
+  expect(within(memory).queryByRole('button', { name: /Remove/ })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Skills' }));
+  expect(await screen.findByRole('article', { name: 'notes-cc:tidy' })).toBeTruthy();
+
+  // The label opens the plugin's contributions, with what it adds to Claude.
+  fireEvent.click(within(screen.getByRole('article', { name: 'notes-cc:tidy' })).getByTestId('extension-provided-by'));
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByText('/notes-cc:note')).toBeTruthy();
+  expect(within(dialog).getByText('Needs agent:tools')).toBeTruthy();
+  expect(within(dialog).getByTestId('plugin-system-prompt').textContent).toBe('Use save_note to remember decisions.');
+  const include = within(dialog).getByRole('checkbox', { name: 'Add this text to the system prompt' }) as HTMLInputElement;
+  expect(include.checked).toBe(true);
+  fireEvent.click(include);
+  await waitFor(() => expect(contributionUpdates).toEqual([{ systemPrompt: false }]));
+  await waitFor(() => expect((within(screen.getByRole('dialog')).getByRole('checkbox', { name: 'Add this text to the system prompt' }) as HTMLInputElement).checked).toBe(false));
+  expect(within(screen.getByRole('dialog')).getByText('Turned off')).toBeTruthy();
+});
+
+it('limits what a plugin adds to Claude to the projects the user picks', async () => {
+  let notes: Plugin = {
+    ...plugin('notes'), displayName: 'Session Notes', slot: null, slots: [], server: 'server.cjs',
+    permissions: ['claude:plugin'], grantedPermissions: ['claude:plugin'],
+    agent: { claudePlugin: { path: 'claude', scope: 'projects' }, hooks: [], tools: [], systemPromptAppend: '' },
+    claudeInventory: { name: 'notes-cc', commands: [], agents: [], skills: ['tidy'], mcpServers: [], hooks: false },
+    agentScope: 'projects',
+    agentProjects: [],
+  };
+  plugins = [notes];
+  const updates: unknown[] = [];
+  const baseFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+    const path = new URL(String(input), 'http://localhost').pathname;
+    if (path === '/api/projects') {
+      return Response.json([
+        { projectId: 'a', displayName: 'Alpha', fullPath: '/work/alpha' },
+        { projectId: 'b', displayName: 'Beta', fullPath: '/work/beta' },
+      ]);
+    }
+    if (path === '/api/plugins/notes/contributions' && options?.method === 'PUT') {
+      const body = JSON.parse(String(options.body));
+      updates.push(body);
+      notes = { ...notes, ...body };
+      plugins = [notes];
+      return Response.json({ success: true, ...body });
+    }
+    return baseFetch(input, options);
+  }));
+  openPage();
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Skills' }));
+  fireEvent.click(within(await screen.findByRole('article', { name: 'notes-cc:tidy' })).getByTestId('extension-provided-by'));
+  const dialog = await screen.findByRole('dialog');
+  const scope = within(dialog).getByTestId('plugin-agent-scope');
+  expect(within(scope).getByText('The plugin suggests turning it on per project.')).toBeTruthy();
+  expect((within(scope).getByRole('radio', { name: 'Only the projects I pick' }) as HTMLInputElement).checked).toBe(true);
+  expect(within(scope).getByText('No project picked yet, so nothing reaches Claude.')).toBeTruthy();
+  // No open project is one of the picked ones, so nothing is in effect here.
+  expect(within(dialog).getByText('Not on in this project')).toBeTruthy();
+
+  fireEvent.click(await within(scope).findByRole('checkbox', { name: /Beta/ }));
+  await waitFor(() => expect(updates).toEqual([{ agentProjects: ['/work/beta'] }]));
+  await waitFor(() => expect((within(screen.getByTestId('plugin-agent-scope')).getByRole('checkbox', { name: /Beta/ }) as HTMLInputElement).checked).toBe(true));
+  expect((within(screen.getByTestId('plugin-agent-scope')).getByRole('checkbox', { name: /Alpha/ }) as HTMLInputElement).checked).toBe(false);
+
+  fireEvent.click(within(screen.getByTestId('plugin-agent-scope')).getByRole('radio', { name: 'Every project' }));
+  await waitFor(() => expect(updates).toEqual([{ agentProjects: ['/work/beta'] }, { agentScope: 'global' }]));
+  await waitFor(() => expect(within(screen.getByRole('dialog')).getByText('In effect')).toBeTruthy());
 });

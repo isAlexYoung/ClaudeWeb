@@ -76,6 +76,44 @@ function readSecretLine(prompt: string): Promise<string> {
 }
 
 /**
+ * Talks to the running server's /api/plugin-cli: the port comes from the marker
+ * the server writes when it listens (~/.claudeweb/local-server.json), falling
+ * back to SERVER_PORT; the token from ~/.claudeweb/cli-token. Always over loopback.
+ */
+function createPluginCliClient(homeDirectory: string, environment: NodeJS.ProcessEnv) {
+  const stateDirectory = path.join(homeDirectory, '.claudeweb');
+  return async (method: 'GET' | 'POST', requestPath: string, body?: unknown) => {
+    let token: string;
+    try {
+      token = fs.readFileSync(path.join(stateDirectory, 'cli-token'), 'utf8').trim();
+    } catch {
+      throw new Error(`No CLI token in ${path.join(stateDirectory, 'cli-token')}. Start ClaudeWeb first, and run this as the account it runs as.`);
+    }
+    let port = Number.parseInt(environment.SERVER_PORT || '', 10);
+    let host = '127.0.0.1';
+    try {
+      const marker = JSON.parse(fs.readFileSync(path.join(stateDirectory, 'local-server.json'), 'utf8')) as { port?: unknown; host?: unknown };
+      if (!environment.SERVER_PORT && typeof marker.port === 'number') port = marker.port;
+      if (marker.host === '::1') host = '[::1]';
+    } catch { /* no marker: use SERVER_PORT or the default */ }
+    if (!Number.isInteger(port) || port <= 0) port = 3001;
+    let response: Response;
+    try {
+      response = await fetch(`http://${host}:${port}/api/plugin-cli${requestPath}`, {
+        method,
+        headers: { 'x-claudeweb-cli-token': token, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        signal: AbortSignal.timeout(120_000),
+      });
+    } catch {
+      throw new Error(`ClaudeWeb is not reachable on port ${port}. Is the server running?`);
+    }
+    const data = await response.json().catch(() => ({ success: false, error: { message: `The server answered ${response.status}` } })) as Record<string, unknown>;
+    return { status: response.status, data };
+  };
+}
+
+/**
  * Creates the production CLI application for the executable entrypoint. This is
  * the CLI module's single composition root: it reads package metadata and wires
  * all concrete Node filesystem, subprocess, environment, clock, and module-start
@@ -118,6 +156,10 @@ export function createCliApplication(): CliApplication {
       describeUnusable: describeUnusablePassword,
     },
     readSecretLine,
+    pluginCli: {
+      request: createPluginCliClient(homeDirectory, process.env),
+      resolvePath: (input) => path.resolve(process.cwd(), input),
+    },
     startServer: async () => {
       // The server executable is an entrypoint rather than a feature module,
       // so it has no barrel contract to import through.

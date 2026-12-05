@@ -759,6 +759,8 @@ type MessageKind =
   | 'stream_end'
   | 'error'
   | 'complete'
+  /** The session runs again after its `complete`: a held process started a turn of its own. */
+  | 'turn_resumed'
   | 'status'
   | 'permission_request'
   | 'permission_resolved'
@@ -1326,7 +1328,9 @@ type McpImportMode = 'form' | 'json';
 export type SettingsExtensionItem =
   | { id: string; kind: 'plugin'; name: string; description: string; enabled: boolean; source: Plugin }
   | { id: string; kind: 'mcp'; name: string; description: string; enabled: boolean; source: ProviderMcpServer }
-  | { id: string; kind: 'skill'; name: string; description: string; enabled: boolean; source: ProviderSkill };
+  | { id: string; kind: 'skill'; name: string; description: string; enabled: boolean; source: ProviderSkill }
+  /** A skill or MCP server a ClaudeWeb plugin adds to Claude; `source` is that plugin. On while the plugin and its permission are. */
+  | { id: string; kind: 'provided'; providedKind: 'mcp' | 'skill'; name: string; description: string; enabled: boolean; source: Plugin };
 
 /** Supported UI placement slots for ClaudeWeb plugins. */
 export type PluginSlot = 'tab' | 'background' | 'overlay' | 'settings';
@@ -1415,6 +1419,8 @@ export type PublicAppearanceState = {
 };
 
 /** An installed ClaudeWeb plugin's manifest and runtime status (entry point, slots, permissions, enabled and server-running flags); always import this type explicitly from `@/shared/types`, because `Plugin` is also a DOM global and an unimported reference silently resolves to that instead. */
+export type PluginQueryUsage = { calls: number; failures: number; refused: number; lastAt: number | null; running: number };
+
 export type Plugin = {
   name: string;
   displayName: string;
@@ -1442,10 +1448,337 @@ export type Plugin = {
   serverRunning: boolean;
   serverError?: string | null;
   serverCircuitOpen?: boolean;
+  /** `claude.query` use since the server started; present when the plugin declares `claude:query`. */
+  queryUsage?: PluginQueryUsage;
   dirName: string;
   bundled?: boolean;
   repoUrl: string | null;
+  /** Enforced permissions the user has granted (subset of `permissions`). */
+  grantedPermissions?: string[];
+  /** Declared, grantable permissions that are not granted yet. */
+  pendingPermissions?: string[];
+  /** Loaded in place from a developer directory (hot reload, never copied or deleted). */
+  dev?: boolean;
+  devPath?: string | null;
+  /** API v3: views, commands, shortcuts and themes declared in `manifest.contributes`. */
+  contributes?: PluginContributes;
+  /** Language codes the plugin ships in `locales/<code>.json`. */
+  locales?: string[];
+  /** View ids the user hid in Settings. */
+  hiddenViews?: string[];
+  /** Shortcuts the user rebound (a chord) or turned off (`null`), by command id. */
+  keybindingOverrides?: Record<string, string | null>;
+  /** Settings the plugin declares (`configSchema`), shown as a form by ClaudeWeb. */
+  configSchema?: PluginConfigSchema | null;
+  /** Services the plugin offers to other plugins (`provides`). */
+  provides?: PluginProvidedService[];
+  /** Plugins this one needs, as semver ranges by plugin name. */
+  dependencies?: Record<string, string>;
+  /** Whether each dependency is installed in a fitting version and enabled. */
+  dependencyState?: PluginDependencyState[];
+  /** Where the plugin was installed from (`null` for bundled and developer plugins). */
+  source?: PluginInstallSource | null;
+  sourceLabel?: string | null;
+  /** Installed from a git tag, branch or commit: Update keeps that ref. */
+  pinned?: boolean;
+  /** What the plugin adds to Claude Code itself (API v3, Phase C). */
+  agent?: PluginAgentContributions;
+  /** Commands, subagents, skills and MCP servers of its native Claude Code plugin folder. */
+  claudeInventory?: ClaudePluginInventory | null;
+  /** False when the user left its system prompt text out (Details > Contributions). */
+  systemPromptEnabled?: boolean;
+  /** `projects`: its agent contributions apply only in `agentProjects` and the folders inside them. */
+  agentScope?: 'global' | 'projects';
+  agentProjects?: string[];
 };
+
+export type PluginAgentContributions = {
+  /** `scope` is what the manifest declares; `Plugin.agentScope` is what applies. */
+  claudePlugin: { path: string; scope?: 'global' | 'projects' } | null;
+  hooks: Array<{ event: string; matcher: string | null; timeoutMs: number; onError: 'allow' | 'deny' }>;
+  tools: Array<{ name: string; description: string }>;
+  systemPromptAppend: string;
+};
+
+export type PluginInstallSource =
+  | { kind: 'git'; url: string; ref: string | null; directory: string | null }
+  | { kind: 'npm'; spec: string; package: string; range: string | null }
+  | { kind: 'archive'; filename: string | null };
+
+export type PluginConfigField = {
+  key: string;
+  type: 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'object';
+  title: string | null;
+  description: string | null;
+  /** Prefix of `<prefix>.title` / `<prefix>.description` in the plugin's language packs. */
+  i18n: string | null;
+  required: boolean;
+  default?: unknown;
+  enum?: Array<string | number>;
+  minimum?: number;
+  maximum?: number;
+  multipleOf?: number;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  format?: 'uri' | 'email' | 'color' | 'date';
+  items?: { type: 'string' | 'number' | 'integer'; enum: Array<string | number> };
+  maxItems?: number;
+  properties?: PluginConfigField[];
+  secret: boolean;
+  widget: 'color' | 'slider' | 'textarea' | 'password' | 'file' | null;
+};
+
+export type PluginConfigSchema = {
+  title: string | null;
+  description: string | null;
+  fields: PluginConfigField[];
+};
+
+/** A plugin's settings as the browser sees them: secret values are never included. */
+export type PluginPublicConfig = {
+  schema: PluginConfigSchema;
+  values: Record<string, unknown>;
+  /** For each secret setting, whether it has a value. */
+  secrets: Record<string, boolean>;
+  missingRequired: string[];
+  revision: number;
+  updatedAt: number | null;
+};
+
+export type PluginConfigChange = { revision: number; keys: string[] };
+
+export type PluginProvidedService = {
+  name: string;
+  version: string;
+  description: string | null;
+  server: boolean;
+  maxRequestBytes: number;
+};
+
+export type PluginDependencyState = {
+  name: string;
+  range: string;
+  status: 'ok' | 'missing' | 'version' | 'disabled';
+  installedVersion: string | null;
+  /** Install confirmation only: an added index has a fitting version to install as well. */
+  offer?: { indexUrl: string; version: string } | null;
+};
+
+/** A dependency the user chose to install along with a plugin (from the index that offers it). */
+export type PluginDependencyChoice = { name: string; indexUrl: string; status: PluginDependencyState['status'] };
+
+/** Commands, subagents, skills, MCP servers and hooks of a native Claude Code plugin folder. */
+export type ClaudePluginInventory = {
+  name: string | null;
+  commands: string[];
+  agents: string[];
+  skills: string[];
+  mcpServers: string[];
+  hooks: boolean;
+};
+
+/** What the install confirmation shows; nothing from the source has run yet. */
+export type PluginInstallReview = {
+  id: string;
+  expiresAt: number;
+  /** The source as one line (URL with `#ref`, `npm:` spec, or upload name). */
+  source: string;
+  plugin: {
+    name: string;
+    displayName: string;
+    description: string;
+    version: string;
+    author: string;
+    icon: string;
+    permissions: string[];
+    server: boolean;
+    entry: boolean;
+    slots: string[];
+    views: string[];
+    commands: number;
+    themes: number;
+    provides: string[];
+    configFields: number;
+    agent: {
+      claudePlugin: ClaudePluginInventory | null;
+      hooks: string[];
+      tools: string[];
+      systemPromptAppend: string;
+    };
+  };
+  build: { installsDependencies: boolean; buildScript: string | null };
+  dependencies: PluginDependencyState[];
+};
+
+/** A plugin listed by an index the user added. */
+export type PluginIndexPlugin = {
+  name: string;
+  displayName: string | Record<string, string>;
+  description: string | Record<string, string>;
+  icon: string | null;
+  source: string;
+  directory: string | null;
+  version: string;
+  minPluginApi: number;
+  permissions: string[];
+  tags: string[];
+  author: string | null;
+  homepage: string | null;
+  dependencies: Record<string, string>;
+  indexUrl: string;
+  installedVersion: string | null;
+  updateAvailable: boolean;
+  compatible: boolean;
+  missingDependencies: Array<{ name: string; range: string; available: boolean }>;
+  /** Git sources pinned to a full commit; installed only at it. */
+  commit?: string | null;
+  /** npm sources pinned to a digest; checked before unpacking. */
+  integrity?: string | null;
+  /** The entry names a commit or digest. */
+  pinned?: boolean;
+};
+
+export type PluginIndexListing = {
+  indexes: Array<{ url: string; name: string | null; ok: boolean; error: string | null; fetchedAt: number | null; count: number }>;
+  plugins: PluginIndexPlugin[];
+};
+
+/** What a plugin hands to `host.services.provide`: an object of functions (or any value). */
+export type PluginServiceImplementation = Record<string, unknown>;
+
+export type PluginViewSlotName =
+  | 'inspector.section'
+  | 'sidebar.section'
+  | 'sidebar.session.action'
+  | 'header.action'
+  | 'composer.action'
+  | 'composer.dock'
+  | 'message.action'
+  | 'tool.view'
+  | 'markdown.fence'
+  | 'settings.section';
+
+export type PluginViewContribution = {
+  id: string;
+  slot: PluginViewSlotName;
+  key: string | null;
+  order: number;
+  title: string;
+  icon: string | null;
+  when: string | null;
+};
+
+export type PluginCommandContribution = {
+  id: string;
+  title: string;
+  category: string | null;
+  icon: string | null;
+  when: string | null;
+};
+
+export type PluginKeybindingContribution = {
+  command: string;
+  key: string;
+  mac: string | null;
+  when: string | null;
+};
+
+export type PluginThemeContribution = {
+  id: string;
+  label: string;
+  base: 'warm' | 'light' | 'dark';
+  tokens: Record<string, string>;
+};
+
+export type PluginContributes = {
+  views: PluginViewContribution[];
+  commands: PluginCommandContribution[];
+  keybindings: PluginKeybindingContribution[];
+  themes: PluginThemeContribution[];
+};
+
+/** Lets a composer contribution change the message being written; nothing is sent. */
+export type PluginComposerApi = {
+  insertText: (text: string) => void;
+  addAttachment: (file: File) => void;
+};
+
+/** Data each view slot passes to `mount`/`update`/`run`. */
+export type PluginViewProps = {
+  'inspector.section': { project: PluginHostContext['project']; session: PluginHostContext['session'] };
+  'sidebar.section': { project: PluginHostContext['project'] };
+  'sidebar.session.action': { sessionId: string; title: string; projectPath: string | null };
+  'header.action': { project: PluginHostContext['project']; session: PluginHostContext['session'] };
+  'composer.action': { sessionId: string | null; composer: PluginComposerApi };
+  'composer.dock': { sessionId: string | null; isRunning: boolean; composer: PluginComposerApi };
+  /** `text` is present only when the plugin holds `chat:read`. */
+  'message.action': { messageId: string; role: 'user' | 'assistant'; text?: string };
+  /** `input` and `result` are present only when the plugin holds `chat:read`. */
+  'tool.view': {
+    toolName: string;
+    mode: 'input' | 'result';
+    status: string | null;
+    input?: unknown;
+    result?: { content: unknown; isError: boolean } | null;
+  };
+  'markdown.fence': { language: string; code: string; isStreaming: boolean };
+  'settings.section': Record<string, never>;
+};
+
+/** What a plugin's entry exports under `views[id]` for each declared view. */
+export type PluginViewImplementation<P = any> = {
+  mount?: (container: HTMLElement, props: P, host: PluginHostApi) => void | Promise<void>;
+  /**
+   * Called when the props change; without it the host unmounts and mounts again. One view
+   * object serves every place it is mounted, so `container` says which mount changed.
+   */
+  update?: (props: P, container: HTMLElement) => void;
+  unmount?: (container: HTMLElement) => void | Promise<void>;
+  /** Action slots (menu items and buttons) call this when the user picks the item. */
+  run?: (props: P, host: PluginHostApi) => void | Promise<void>;
+};
+
+export type PluginPermissionState = {
+  declared: string[];
+  granted: string[];
+  pending: string[];
+};
+
+export type PluginLogEntry = {
+  seq: number;
+  timestamp: number;
+  stream: 'stdout' | 'stderr' | 'host' | 'client';
+  level: 'info' | 'warn' | 'error';
+  text: string;
+};
+
+export type PluginServerStorageEntry = {
+  key: string;
+  exists: boolean;
+  value: unknown;
+  revision: number;
+  updatedAt: number | null;
+};
+
+export type PluginServerStorageListing = {
+  revision: number;
+  totalBytes: number;
+  maxTotalBytes: number;
+  keys: Array<{ key: string; revision: number; updatedAt: number; bytes: number }>;
+};
+
+export type PluginServerStorageChange = {
+  key: string;
+  revision: number;
+  deleted: boolean;
+};
+
+/** WebSocket frames the host sends about plugins (`kind: 'plugin_host'`). */
+export type PluginHostFrame =
+  | { kind: 'plugin_host'; event: 'dev_reload'; pluginName: string; scopes: Array<'frontend' | 'server' | 'manifest'>; files: string[] }
+  | { kind: 'plugin_host'; event: 'permissions_changed'; pluginName: string }
+  | { kind: 'plugin_host'; event: 'storage_changed'; pluginName: string; key: string; revision: number; deleted: boolean };
 
 /** Lifecycle state of a frontend plugin module managed by GlobalPluginsRunner. */
 export type PluginRuntimeState = {
@@ -1518,6 +1851,144 @@ export type PluginHostEvent =
       reconnected?: boolean;
     };
 
+/**
+ * API v3 (`agent-events-v2`): what happens in every session, from the server, in order
+ * (`seq` is global; `chat:delta` is live only and carries the last stored `seq`).
+ * Without `chat:read` the content events (`chat:*`) are not delivered and `input`,
+ * `output`, `summary` and `description` are left out; session titles and project
+ * paths need `sessions:read` or `chat:read`.
+ */
+export type PluginAgentEvent = { seq: number; timestamp: number; sessionId: string } & (
+  | { type: 'run:started'; provider: string }
+  | { type: 'run:finished'; outcome: 'completed' | 'cancelled' | 'error'; exitCode: number | null }
+  | { type: 'chat:message'; messageId: string; role: 'user' | 'assistant'; text: string }
+  | { type: 'chat:delta'; text: string }
+  | { type: 'chat:error'; message: string }
+  | { type: 'tool:started'; toolId: string; toolName: string; input?: unknown }
+  | { type: 'tool:finished'; toolId: string; toolName: string | null; isError: boolean; durationMs: number | null; output?: string }
+  | { type: 'permission:requested'; requestId: string | null; toolName: string | null; input?: unknown }
+  | { type: 'permission:resolved'; requestId: string | null; outcome: 'resolved' | 'cancelled' }
+  | {
+      type: 'task:updated';
+      taskId: string | null;
+      toolUseId: string | null;
+      event: string | null;
+      status: string | null;
+      summary?: string | null;
+      description?: string | null;
+    }
+  | {
+      type: 'session:created' | 'session:renamed' | 'session:deleted' | 'session:archived';
+      title?: string | null;
+      projectPath?: string | null;
+    }
+  | {
+      /** `cron-events-v1`: the session's scheduled jobs (cron jobs and wake-ups) after each change. */
+      type: 'cron:changed';
+      crons: PluginSessionCron[];
+    }
+);
+
+/** A job a session scheduled for itself; `prompt` and `reason` need `chat:read`. */
+export type PluginSessionCron = {
+  id: string;
+  kind: 'cron' | 'wakeup';
+  schedule: string;
+  humanSchedule: string | null;
+  recurring: boolean;
+  nextFireAt: number | null;
+  expiresAt: number | null;
+  prompt?: string;
+  reason?: string;
+};
+
+export type PluginAgentEventReplay = {
+  events: PluginAgentEvent[];
+  latestSeq: number;
+  /** True when events after `since` were already dropped from the host's buffer (it keeps the last 1000). */
+  gap: boolean;
+};
+
+export type PluginSessionSummary = {
+  sessionId: string;
+  provider: string;
+  projectId: string | null;
+  projectDisplayName: string | null;
+  sessionTitle: string;
+  lastActivity: string | null;
+  createdAt: string | null;
+  isArchived: boolean;
+  isRunning: boolean;
+};
+
+export type PluginSessionPage = { conversations: PluginSessionSummary[]; total: number; hasMore: boolean };
+
+export type PluginSessionListParams = {
+  limit?: number;
+  offset?: number;
+  status?: 'active' | 'archived' | 'all';
+  sort?: 'activity' | 'created' | 'name';
+  order?: 'asc' | 'desc';
+  sinceDays?: number;
+};
+
+export type PluginSessionDetails = {
+  sessionId: string;
+  provider: string;
+  summary: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+  lastActivity: string | null;
+  isArchived: boolean;
+  isRunning: boolean;
+  project: { projectId: string; path: string; displayName: string } | null;
+};
+
+/** A notification from a plugin: `body` up to 300 characters, `title` up to 80; the same `tag` replaces the previous one. */
+export type PluginNotification = { body: string; title?: string; sessionId?: string; tag?: string };
+
+/** One transcript row as ClaudeWeb stores it (`kind`: text, tool_use, tool_result, thinking, ...). */
+export type PluginTranscriptMessage = {
+  id: string;
+  sessionId: string;
+  timestamp: string;
+  kind: string;
+  role?: 'user' | 'assistant';
+  content?: string;
+  toolName?: string;
+  toolInput?: unknown;
+  toolId?: string;
+  toolResult?: { content?: string; isError?: boolean };
+  [field: string]: unknown;
+};
+
+/** `offset` counts back from the newest message, like ClaudeWeb's own transcript loader. */
+export type PluginSessionMessages = {
+  messages: PluginTranscriptMessage[];
+  total: number;
+  hasMore: boolean;
+  offset: number;
+  limit: number | null;
+};
+
+/** Never `bypassPermissions`: tool calls still ask the user unless their settings allow them. */
+export type PluginChatOptions = { permissionMode?: 'default' | 'plan' | 'acceptEdits'; model?: string };
+
+/** `queued`: the session was busy; the message goes when it is idle, like a message typed while Claude works. */
+export type PluginChatSendResult = { sessionId: string; status: 'started' | 'queued' };
+
+export type PluginClaudeQueryOptions = {
+  /** Replaces the default system prompt for this query. */
+  systemPrompt?: string;
+  /** A model id or alias; the user's default when omitted. */
+  model?: string;
+  effort?: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+  signal?: AbortSignal;
+};
+
+/** Every event `host.events.on` can deliver. */
+export type PluginAnyEvent = PluginHostEvent | PluginAgentEvent;
+
 export type PluginHostContext = {
   theme: 'dark' | 'light';
   themeMode: 'warm' | 'light' | 'dark';
@@ -1527,6 +1998,8 @@ export type PluginHostContext = {
   session: { id: string; title: string } | null;
   reducedMotion: boolean;
   isMobile: boolean;
+  /** API v3: text direction of the interface language. */
+  dir?: 'ltr' | 'rtl';
 };
 
 export type PluginWallpaperSurfaceVars = {
@@ -1546,14 +2019,17 @@ export type PluginHostApi = {
   readonly context: PluginHostContext;
   onContextChange: (cb: (ctx: PluginHostContext) => void) => () => void;
   events: {
-    on: <T extends PluginHostEvent['type']>(
+    /** Browser-side run states (`agent:*`, `chat:user-sent`, ...) and, with `agent-events-v2`, server events ({@link PluginAgentEvent}). */
+    on: <T extends PluginAnyEvent['type']>(
       type: T,
-      cb: (event: Extract<PluginHostEvent, { type: T }>) => void,
+      cb: (event: Extract<PluginAnyEvent, { type: T }>) => void,
     ) => () => void;
     getSnapshot: () => {
       connection: 'connecting' | 'connected' | 'disconnected';
       activeRuns: PluginAgentRunSnapshot[];
     };
+    /** API v3 (`agent-events-v2`): stored server events after `since`, e.g. to catch up after a reload. */
+    replay?: (since?: number) => Promise<PluginAgentEventReplay>;
   };
   rpc: <T = unknown>(method: string, path: string, body?: unknown) => Promise<T>;
   rpcRaw: (
@@ -1584,11 +2060,28 @@ export type PluginHostApi = {
     setWallpaperVars: (vars: PluginWallpaperSurfaceVars) => void;
     clear: () => void;
   };
+  /** API v3: what the user has granted this plugin. Enforced on the server for backend and browser calls alike. */
+  permissions?: {
+    readonly declared: readonly string[];
+    readonly granted: readonly string[];
+    readonly pending: readonly string[];
+    has: (permission: string) => boolean;
+  };
   storage: {
     get: <T = unknown>(key: string) => T | null;
     set: (key: string, value: unknown) => void;
     remove: (key: string) => void;
+    /** API v3, present only when `storage:server` is granted: a key-value store kept on the server and shared across devices. */
+    server?: {
+      list: () => Promise<PluginServerStorageListing>;
+      get: <T = unknown>(key: string) => Promise<PluginServerStorageEntry & { value: T | null }>;
+      set: (key: string, value: unknown, options?: { ifRevision?: number }) => Promise<{ key: string; revision: number; updatedAt: number }>;
+      delete: (key: string, options?: { ifRevision?: number }) => Promise<{ key: string; deleted: boolean }>;
+      onChange: (cb: (change: PluginServerStorageChange) => void) => () => void;
+    };
   };
+  /** API v3: writes to this plugin's log, shown in Settings > Extensions > Details > Logs. */
+  log?: (level: 'info' | 'warn' | 'error', message: string) => void;
   publicAppearance?: {
     uploadMedia: (data: Blob | ArrayBuffer | Uint8Array, contentType?: string) => Promise<{ hash: string; mimeType: string; bytes: number }>;
     publish: (payload: Omit<PublicAppearanceState, 'schema' | 'revision'>) => Promise<{ appearance: PublicAppearanceState }>;
@@ -1599,9 +2092,87 @@ export type PluginHostApi = {
     notify: (message: string, tone?: 'info' | 'success' | 'error') => void;
     setPanelDirty?: (dirty: boolean) => void;
   };
+  /** API v3 (`commands-v1`): handlers for the commands declared in `contributes.commands`. */
+  commands?: {
+    register: (id: string, handler: (args?: unknown) => void | Promise<void>) => () => void;
+    execute: (id: string, args?: unknown) => Promise<void>;
+  };
+  /** API v3 (`i18n-v1`): strings from the plugin's `locales/<code>.json`, in the interface language. */
+  i18n?: {
+    readonly language: string;
+    readonly dir: 'ltr' | 'rtl';
+    t: (key: string, vars?: Record<string, string | number>) => string;
+  };
+  /** API v3 (`themes-v1`): read and override the host's design tokens. Overrides end when the plugin stops. */
+  theme?: {
+    tokens: () => Record<string, string>;
+    override: (tokens: Record<string, string>) => () => void;
+    clear: () => void;
+  };
+  /** API v3 (`sessions-v1`): present with `sessions:read` or `chat:read`; `messages` needs `chat:read`. */
+  sessions?: {
+    list: (params?: PluginSessionListParams) => Promise<PluginSessionPage>;
+    get: (sessionId: string) => Promise<PluginSessionDetails>;
+    messages: (sessionId: string, params?: { limit?: number; offset?: number }) => Promise<PluginSessionMessages>;
+  };
+  /** API v3 (`chat-api-v1`): present with `chat:write`. Turns run as the user, visible in the app like any other. */
+  chat?: {
+    send: (sessionId: string, text: string, options?: PluginChatOptions) => Promise<PluginChatSendResult>;
+    create: (
+      projectPath: string,
+      text: string,
+      options?: PluginChatOptions & { provider?: 'claude' | 'codex' | 'gemini' | 'cursor' },
+    ) => Promise<PluginChatSendResult & { session: { sessionId: string; projectPath: string; sessionName: string } }>;
+    abort: (sessionId: string) => Promise<{ sessionId: string; aborted: boolean; reason?: 'not-running' }>;
+  };
+  /** API v3 (`claude-query-v1`): present with `claude:query`. One stateless reply: no tools, no transcript. */
+  claude?: {
+    query: (prompt: string, options?: PluginClaudeQueryOptions) => Promise<string>;
+    stream: (prompt: string, options?: PluginClaudeQueryOptions) => AsyncIterable<string>;
+  };
+  /**
+   * `notifications-v1`: present with `notifications`. Sent through the channels the user turned on
+   * (web push, desktop), titled with the plugin's name; at most 10 a minute.
+   */
+  notifications?: {
+    send: (notification: PluginNotification) => Promise<{ sent: true }>;
+  };
+  /**
+   * `composer-api-v1`: present with `chat:write` or `chat:read`. The chat composer on screen now:
+   * write methods need `chat:write`, `getText` needs `chat:read`. Nothing is ever sent. Write
+   * methods resolve `false` (and `getText` `null`) when no chat is open.
+   */
+  composer?: {
+    sessionId: () => Promise<string | null>;
+    getText: () => Promise<string | null>;
+    insert: (text: string) => Promise<boolean>;
+    setText: (text: string) => Promise<boolean>;
+    focus: () => Promise<boolean>;
+  };
+  /** API v3 (`config-schema-v1`): present when the manifest declares `configSchema`. Secret settings are not readable here. */
+  config?: {
+    get: () => Promise<PluginPublicConfig>;
+    /** A value sets a setting, `null` resets it to its default. */
+    set: (values: Record<string, unknown>) => Promise<PluginPublicConfig>;
+    onChange: (cb: (change: PluginConfigChange) => void) => () => void;
+  };
+  /** API v3 (`services-v1`): share objects between plugins in the page. */
+  services?: {
+    /** Offers a service named in the manifest's `provides`; withdrawn when the plugin stops or on the returned dispose. */
+    provide: (name: string, implementation: PluginServiceImplementation) => () => void;
+    /** The service, or null when no running plugin offers it. */
+    get: <T = PluginServiceImplementation>(name: string) => T | null;
+    /** Waits until the service is offered (rejects after `timeoutMs`, default 10 s). */
+    whenAvailable: <T = PluginServiceImplementation>(name: string, options?: { timeoutMs?: number }) => Promise<T>;
+    /** Called with the service now (when offered) and each time it is offered again. */
+    onAvailable: <T = PluginServiceImplementation>(name: string, cb: (service: T, provider: string) => void) => () => void;
+    onUnavailable: (name: string, cb: () => void) => () => void;
+  };
 };
 
 export type ClaudeWebPluginModule = {
+  /** API v3: implementations of the views declared in `contributes.views`, by view id. */
+  views?: Record<string, PluginViewImplementation>;
   activate?: (host: PluginHostApi) => void | Promise<void>;
   deactivate?: () => void | Promise<void>;
   mountLayer?: (slot: 'background' | 'overlay', container: HTMLElement, host: PluginHostApi) => void | Promise<void>;
@@ -1772,7 +2343,8 @@ export type AgentContext = {
 };
 
 /** Identifier of a top-level section in the settings dialog; use it whenever a tab is stored, compared or requested so deep links, the sidebar and the command palette all agree on the same set of names. */
-export type SettingsMainTab = 'agents' | 'appearance' | 'usage' | 'claude' | 'tasks' | 'notifications' | 'plugins' | 'backup' | 'about';
+/** `plugin:<plugin>:<view>` is a settings page a plugin adds (`settings.section`). */
+export type SettingsMainTab = 'agents' | 'appearance' | 'usage' | 'claude' | 'tasks' | 'notifications' | 'plugins' | 'backup' | 'about' | `plugin:${string}`;
 
 //----------------- CLAUDEWEB UPDATE ------------
 /** Progress the root updater writes while it installs a ClaudeWeb version (shown on Settings > About). */

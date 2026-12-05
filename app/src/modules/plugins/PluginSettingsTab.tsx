@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
@@ -12,12 +12,15 @@ import {
   ShieldAlert,
   SlidersHorizontal,
   Trash2,
+  Upload,
 } from 'lucide-react';
 
 import { usePlugins } from '@/modules/plugins/context/PluginsContext';
+import type { InstallPluginResult } from '@/modules/plugins/context/PluginsContext';
 import PluginIcon from '@/modules/plugins/PluginIcon';
 import PluginLink from '@/modules/plugins/PluginLink';
 import { getPluginSlots } from '@/modules/plugins/pluginRuntime';
+import { pluginDependents } from '@/modules/plugins/pluginDependents';
 import type { Plugin, PluginRuntimeState } from '@/shared/types';
 
 const CUSTOM_PLUGINS_URL = 'https://github.com/isAlexYoung/ClaudeWeb/blob/main/doc/CUSTOM_PLUGINS.md';
@@ -101,6 +104,8 @@ type PluginCardProps = {
   restarting: boolean;
   confirmingUninstall: boolean;
   onCancelUninstall: () => void;
+  /** Names of enabled plugins that depend on this one, shown before it is removed. */
+  requiredBy: string[];
   backgroundConflictWith: string | null;
   onConfirmBackgroundTakeover: () => void;
   onCancelBackgroundTakeover: () => void;
@@ -122,6 +127,7 @@ function PluginCard({
   restarting,
   confirmingUninstall,
   onCancelUninstall,
+  requiredBy,
   backgroundConflictWith,
   onConfirmBackgroundTakeover,
   onCancelBackgroundTakeover,
@@ -357,6 +363,11 @@ function PluginCard({
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm text-red-600 dark:text-red-400">
                 {t('pluginSettings.confirmUninstallMessage', { name: plugin.displayName })}
+                {requiredBy.length > 0 && (
+                  <span className="mt-1 block text-xs text-amber-700 dark:text-amber-300" data-testid="plugin-required-by">
+                    {t('pluginSettings.requiredBy', { names: requiredBy.join(', ') })}
+                  </span>
+                )}
               </span>
               <div className="flex gap-1.5">
                 <button
@@ -408,7 +419,7 @@ function PluginCard({
 
 /* ─── Main Component ────────────────────────────────────────────────────── */
 /** Used by the unified extensions installer, with the legacy full manager retained for existing consumers. */
-export default function PluginSettingsTab({ installOnly = false, onInstalled }: { installOnly?: boolean; onInstalled?: () => void } = {}) {
+export default function PluginSettingsTab({ installOnly = false, onInstalled }: { installOnly?: boolean; onInstalled?: (pluginName?: string, needsPermissions?: boolean, result?: InstallPluginResult) => void } = {}) {
   const { t } = useTranslation('settings');
   const {
     plugins: allPlugins,
@@ -420,6 +431,8 @@ export default function PluginSettingsTab({ installOnly = false, onInstalled }: 
     clearBootBlocked,
     openPluginPanel,
     installPlugin,
+    installPluginUpload,
+    registerDevPlugin,
     uninstallPlugin,
     updatePlugin,
     restartPlugin,
@@ -430,6 +443,11 @@ export default function PluginSettingsTab({ installOnly = false, onInstalled }: 
 
   // Repository URL being entered for a custom plugin.
   const [gitUrl, setGitUrl] = useState('');
+  const uploadRef = useRef<HTMLInputElement>(null);
+  // Absolute path of a plugin being developed on this server (loaded in place with hot reload).
+  const [devPath, setDevPath] = useState('');
+  const [loadingDev, setLoadingDev] = useState(false);
+  const [devError, setDevError] = useState<string | null>(null);
   // Keep installation single-flight and show its progress.
   const [installing, setInstalling] = useState(false);
   // Show the latest install, toggle or removal failure on this page.
@@ -476,11 +494,36 @@ export default function PluginSettingsTab({ installOnly = false, onInstalled }: 
     const result = await installPlugin(gitUrl.trim());
     if (result.success) {
       setGitUrl('');
-      onInstalled?.();
-    } else {
+      onInstalled?.(result.pluginName, result.needsPermissions, result);
+    } else if (!result.cancelled) {
       setInstallError(result.error || t('pluginSettings.installFailed'));
     }
     setInstalling(false);
+  };
+
+  const handleUpload = async (file: File | undefined) => {
+    if (!file || installing) return;
+    setInstalling(true);
+    setInstallError(null);
+    const result = await installPluginUpload(file);
+    if (uploadRef.current) uploadRef.current.value = '';
+    if (result.success) onInstalled?.(result.pluginName, result.needsPermissions, result);
+    else if (!result.cancelled) setInstallError(result.error || t('pluginSettings.installFailed'));
+    setInstalling(false);
+  };
+
+  const handleLoadDev = async () => {
+    if (loadingDev || !devPath.trim()) return;
+    setLoadingDev(true);
+    setDevError(null);
+    const result = await registerDevPlugin(devPath.trim());
+    if (result.success) {
+      setDevPath('');
+      onInstalled?.(result.pluginName, result.needsPermissions, result);
+    } else {
+      setDevError(result.error || t('pluginDetails.dev.failed'));
+    }
+    setLoadingDev(false);
   };
 
   const handleUninstall = async (name: string, removeData: boolean) => {
@@ -488,7 +531,10 @@ export default function PluginSettingsTab({ installOnly = false, onInstalled }: 
       setConfirmUninstall(name);
       return;
     }
-    const result = await uninstallPlugin(name, removeData ? { removeData: true } : undefined);
+    // The confirmation listed the plugins that depend on it, so removing it anyway is the user's choice.
+    const force = pluginDependents(allPlugins, name).length > 0;
+    const options = removeData || force ? { ...(removeData ? { removeData: true } : {}), ...(force ? { force: true } : {}) } : undefined;
+    const result = await uninstallPlugin(name, options);
     if (result.success) {
       setConfirmUninstall(null);
     } else {
@@ -544,6 +590,7 @@ export default function PluginSettingsTab({ installOnly = false, onInstalled }: 
         restarting={restartingPlugins.has(plugin.name)}
         confirmingUninstall={confirmUninstall === plugin.name}
         onCancelUninstall={() => setConfirmUninstall(null)}
+        requiredBy={pluginDependents(allPlugins, plugin.name).map((dependent) => dependent.displayName || dependent.name)}
         backgroundConflictWith={
           backgroundConflict?.pluginName === plugin.name ? backgroundConflict.currentOwner : null
         }
@@ -555,15 +602,33 @@ export default function PluginSettingsTab({ installOnly = false, onInstalled }: 
   };
 
   if (installOnly) return (
+    <div className="space-y-6">
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); void handleInstall(); }}>
       <label htmlFor="extension-plugin-url" className="block text-sm font-medium text-foreground">{t('extensions.pluginUrl')}</label>
       <div className="flex gap-2">
         <input id="extension-plugin-url" aria-label={t('pluginSettings.installAriaLabel')} value={gitUrl} onChange={event => setGitUrl(event.target.value)} placeholder="https://github.com/owner/plugin" disabled={installing} className="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         <button type="submit" disabled={installing || !gitUrl.trim()} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50">{installing && <Loader2 className="h-4 w-4 animate-spin" />}{t('pluginSettings.installButton')}</button>
       </div>
+      <p className="text-xs leading-5 text-muted-foreground">{t('extensions.pluginSourceHint')}</p>
+      <div className="flex items-center gap-2">
+        <input ref={uploadRef} type="file" accept=".tgz,.tar.gz,application/gzip" className="hidden" data-testid="plugin-upload-input" onChange={event => void handleUpload(event.target.files?.[0])} />
+        <button type="button" disabled={installing} onClick={() => uploadRef.current?.click()} className="inline-flex items-center gap-2 rounded-lg border border-input px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"><Upload className="h-3.5 w-3.5" />{t('extensions.uploadPlugin')}</button>
+      </div>
       {installError && <p role="alert" className="text-sm text-destructive">{installError}</p>}
       <PluginLink href={CUSTOM_PLUGINS_URL} iconClassName="h-3 w-3" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><BookOpen className="h-3.5 w-3.5" />{t('pluginSettings.customPlugins')}</PluginLink>
     </form>
+    <details className="group rounded-lg border border-border/60 px-3 py-2">
+      <summary className="cursor-pointer select-none text-sm text-muted-foreground hover:text-foreground">{t('pluginDetails.dev.title')}</summary>
+      <form className="mt-3 space-y-3" onSubmit={event => { event.preventDefault(); void handleLoadDev(); }}>
+        <p className="text-xs text-muted-foreground">{t('pluginDetails.dev.description')}</p>
+        <div className="flex gap-2">
+          <input aria-label={t('pluginDetails.dev.pathLabel')} value={devPath} onChange={event => setDevPath(event.target.value)} placeholder={t('pluginDetails.dev.pathPlaceholder')} disabled={loadingDev} className="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          <button type="submit" disabled={loadingDev || !devPath.trim()} className="inline-flex items-center gap-2 rounded-lg border border-input px-3 py-2 text-sm disabled:opacity-50">{loadingDev && <Loader2 className="h-4 w-4 animate-spin" />}{t('pluginDetails.dev.load')}</button>
+        </div>
+        {devError && <p role="alert" className="text-sm text-destructive">{devError}</p>}
+      </form>
+    </details>
+    </div>
   );
 
   return (

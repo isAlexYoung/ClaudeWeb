@@ -351,7 +351,8 @@
     "browseAllBranches_few": "Procházet všechny větve ({{count}})",
     "browseAllBranches_many": "Procházet všechny větve ({{count}})",
     "browseAllBranches_other": "Procházet všechny větve ({{count}})",
-    "switchTo": "Přepnout na: {{name}}"
+    "switchTo": "Přepnout na: {{name}}",
+    "groupPlugins": "Pluginy"
   },
   "folderBrowser": {
     "title": "Vybrat složku",

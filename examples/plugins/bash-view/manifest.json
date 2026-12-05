@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["slots:tool.view", "i18n-v1"],
+  "name": "bash-view",
+  "displayName": "%name%",
+  "version": "1.0.0",
+  "description": "%description%",
+  "type": "module",
+  "entry": "index.js",
+  "permissions": ["chat:read"],
+  "contributes": {
+    "views": [
+      { "id": "bash", "slot": "tool.view", "key": "Bash", "title": "%view.bash%" }
+    ]
+  }
+}

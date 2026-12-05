@@ -365,7 +365,8 @@
     "browseAllFiles": "مرور همهٔ فایل‌ها ({{count}})",
     "browseAllCommits": "مرور همهٔ کامیت‌ها ({{count}})",
     "browseAllBranches": "مرور همهٔ شاخه‌ها ({{count}})",
-    "switchTo": "رفتن به: {{name}}"
+    "switchTo": "رفتن به: {{name}}",
+    "groupPlugins": "افزونه‌ها"
   },
   "folderBrowser": {
     "title": "انتخاب پوشه",

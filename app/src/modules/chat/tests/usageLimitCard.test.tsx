@@ -135,6 +135,8 @@ describe('the limit card', () => {
   test('after the reset: the sent message is reported, and nothing is offered when none was set', () => {
     const notice = noticeIn(-5 * MINUTE);
     const sent = renderCard(notice, { scheduledMessages: [scheduled(notice, { status: 'sent' })] });
+    // The heading no longer says the limit is used up.
+    sent.view.getByRole('group', { name: 'Your 5-hour limit has reset' });
     assert.match(sent.view.container.textContent ?? '', /Your limit has reset/);
     assert.match(sent.view.container.textContent ?? '', /The continue message was sent at/);
     assert.equal(sent.view.queryByRole('checkbox'), null);

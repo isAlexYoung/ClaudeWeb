@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["config-schema-v1", "host-api-v1", "agent-events-v2"],
+  "name": "webhook-notifier",
+  "displayName": "Webhook notifier",
+  "version": "1.0.0",
+  "description": "Posts to a webhook (Slack, Discord, ntfy, your own) when a long Claude run finishes.",
+  "server": "server.cjs",
+  "configSchema": {
+    "type": "object",
+    "description": "ClaudeWeb sends a JSON POST to the webhook when a run that took long enough ends.",
+    "required": ["webhookUrl"],
+    "properties": {
+      "webhookUrl": {
+        "type": "string",
+        "format": "uri",
+        "x-secret": true,
+        "title": "Webhook URL",
+        "description": "Often contains a token, so it is kept on the server and only this plugin's backend can read it."
+      },
+      "outcomes": {
+        "type": "array",
+        "title": "Notify when a run",
+        "items": { "type": "string", "enum": ["completed", "error", "cancelled"] },
+        "default": ["completed", "error"]
+      },
+      "minDurationSec": {
+        "type": "integer",
+        "title": "Only for runs longer than (seconds)",
+        "minimum": 0,
+        "maximum": 600,
+        "multipleOf": 5,
+        "default": 30,
+        "x-widget": "slider"
+      },
+      "format": {
+        "type": "string",
+        "title": "Message format",
+        "description": "\"text\" sends { \"text\": … } (Slack and most chat tools); \"json\" sends every field.",
+        "enum": ["text", "json"],
+        "default": "text"
+      }
+    }
+  }
+}

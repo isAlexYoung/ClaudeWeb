@@ -1,5 +1,21 @@
 import { api } from '@/shared/api';
 import { getStoredAuthToken } from '@/shared/authToken';
+import { executePluginCommand, registerPluginCommand } from '@/modules/plugins/contributions/commandRegistry';
+import { loadPluginLocale, translatePlugin } from '@/modules/plugins/contributions/pluginI18n';
+import { readThemeTokens, themeTokensCss } from '@/modules/plugins/contributions/pluginThemes';
+import {
+  getService,
+  onServiceAvailable,
+  onServiceUnavailable,
+  provideService,
+  whenServiceAvailable,
+} from '@/modules/plugins/contributions/serviceRegistry';
+import {
+  agentEventForPlugin,
+  createPluginAgentMembers,
+  isPluginAgentEvent,
+  PLUGIN_AGENT_EVENT_TYPES,
+} from '@/modules/plugins/pluginAgentApi';
 import {
   clearAllRuntimePluginFonts,
   clearRuntimePluginFonts,
@@ -11,12 +27,18 @@ import {
 import type {
   ClaudeWebPluginModule,
   Plugin,
+  PluginAgentEvent,
   PluginAgentRunSnapshot,
   PluginAgentRunState,
+  PluginAnyEvent,
+  PluginConfigChange,
   PluginHostApi,
+  PluginPublicConfig,
   PluginHostContext,
-  PluginHostEvent,
   PluginHostInfo,
+  PluginServerStorageChange,
+  PluginServerStorageEntry,
+  PluginServerStorageListing,
   PluginSlot,
   PluginWallpaperSurfaceVars,
   PublicAppearanceState,
@@ -24,8 +46,8 @@ import type {
 } from '@/shared/types';
 
 export const DEFAULT_HOST_INFO: PluginHostInfo = {
-  version: '2.3.20',
-  apiVersion: 2,
+  version: '2.4.0',
+  apiVersion: 3,
   capabilities: [
     'slots:tab',
     'slots:background',
@@ -38,11 +60,207 @@ export const DEFAULT_HOST_INFO: PluginHostInfo = {
     'style-manager',
     'surface-wallpaper-vars',
     'fonts-v1',
+    'host-api-v1',
+    'storage-server-v1',
+    'permissions-enforced-v1',
+    'plugin-logs-v1',
+    'dev-mode-v1',
+    'slots:inspector.section',
+    'slots:sidebar.section',
+    'slots:sidebar.session.action',
+    'slots:header.action',
+    'slots:composer.action',
+    'slots:composer.dock',
+    'slots:message.action',
+    'slots:tool.view',
+    'slots:markdown.fence',
+    'slots:settings.section',
+    'commands-v1',
+    'keybindings-v1',
+    'i18n-v1',
+    'themes-v1',
+    'shared-react-18',
+    'shared-ui-v2',
+    'agent-events-v2',
+    'sessions-v1',
+    'chat-api-v1',
+    'claude-query-v1',
+    'claude-plugin-v1',
+    'claude-plugin-scope-v1',
+    'agent-hooks-v1',
+    'agent-tools-v1',
+    'config-schema-v1',
+    'services-v1',
+    'notifications-v1',
+    'cron-events-v1',
+    'composer-api-v1',
   ],
   activeBackgroundPlugin: null,
 };
 
+/** Permissions the server enforces; anything else a manifest declares is informational. Keep in sync with server/modules/plugins/plugin-contract.ts. */
+export const ENFORCED_PLUGIN_PERMISSIONS: ReadonlyArray<{
+  name: string;
+  risk: 'low' | 'medium' | 'high';
+  available: boolean;
+}> = [
+  { name: 'storage:server', risk: 'low', available: true },
+  { name: 'notifications', risk: 'low', available: true },
+  { name: 'sessions:read', risk: 'medium', available: true },
+  { name: 'chat:read', risk: 'high', available: true },
+  { name: 'chat:write', risk: 'high', available: true },
+  { name: 'claude:query', risk: 'high', available: true },
+  { name: 'claude:plugin', risk: 'high', available: true },
+  { name: 'agent:hooks', risk: 'high', available: true },
+  { name: 'agent:tools', risk: 'high', available: true },
+];
+
+const ENFORCED_PERMISSION_NAMES = new Set(ENFORCED_PLUGIN_PERMISSIONS.map((permission) => permission.name));
+
+export function isEnforcedPluginPermission(name: string): boolean {
+  return ENFORCED_PERMISSION_NAMES.has(name);
+}
+
+/** Declared / granted / pending view of a plugin's permissions as listed by the server. */
+export function getPluginPermissionState(plugin: Pick<Plugin, 'permissions' | 'grantedPermissions' | 'pendingPermissions'>) {
+  const declared = Array.isArray(plugin.permissions) ? [...new Set(plugin.permissions)] : [];
+  const granted = Array.isArray(plugin.grantedPermissions)
+    ? plugin.grantedPermissions.filter((name) => declared.includes(name))
+    : [];
+  const pending = Array.isArray(plugin.pendingPermissions)
+    ? plugin.pendingPermissions.filter((name) => declared.includes(name) && !granted.includes(name))
+    : declared.filter((name) => isEnforcedPluginPermission(name) && !granted.includes(name));
+  return { declared, granted, pending };
+}
+
+type ConfigChangeListener = (change: PluginConfigChange) => void;
+const configChangeListeners = new Map<string, Set<ConfigChangeListener>>();
+
+/** Delivers a `config_changed` frame to the plugin whose settings changed. */
+export function dispatchPluginConfigChange(pluginName: string, change: PluginConfigChange): void {
+  for (const listener of [...(configChangeListeners.get(pluginName) ?? [])]) {
+    try { listener(change); } catch { /* isolate plugin listener errors */ }
+  }
+}
+
+function subscribeConfigChange(pluginName: string, listener: ConfigChangeListener, signal: AbortSignal): () => void {
+  if (signal.aborted) return () => {};
+  let bucket = configChangeListeners.get(pluginName);
+  if (!bucket) {
+    bucket = new Set();
+    configChangeListeners.set(pluginName, bucket);
+  }
+  bucket.add(listener);
+  const unsubscribe = () => {
+    const current = configChangeListeners.get(pluginName);
+    current?.delete(listener);
+    if (current && current.size === 0) configChangeListeners.delete(pluginName);
+    signal.removeEventListener('abort', unsubscribe);
+  };
+  signal.addEventListener('abort', unsubscribe, { once: true });
+  return unsubscribe;
+}
+
+/** Settings changes of one plugin, for host UI (the settings form); returns the unsubscribe function. */
+export function onPluginConfigChange(pluginName: string, listener: ConfigChangeListener): () => void {
+  const controller = new AbortController();
+  subscribeConfigChange(pluginName, listener, controller.signal);
+  return () => controller.abort();
+}
+
+type StorageChangeListener = (change: PluginServerStorageChange) => void;
+const storageChangeListeners = new Map<string, Set<StorageChangeListener>>();
+
+/** Delivers a `storage_changed` frame to the plugin that owns the key, and only to that plugin. */
+export function dispatchPluginStorageChange(pluginName: string, change: PluginServerStorageChange): void {
+  const bucket = storageChangeListeners.get(pluginName);
+  if (!bucket) return;
+  for (const listener of [...bucket]) {
+    try { listener(change); } catch { /* isolate plugin listener errors */ }
+  }
+}
+
+/** Handles `plugin_host` frames: server storage and settings changes, development reloads and permission changes. Returns true when the frame was a plugin_host frame. */
+export function handlePluginHostFrame(
+  frame: ServerEvent,
+  actions: {
+    refreshPlugins: () => Promise<void>;
+    reloadPlugin: (name: string) => void;
+    notify?: (pluginName: string, files: string[]) => void;
+  },
+): boolean {
+  if (frame.kind !== 'plugin_host' && frame.type !== 'plugin_host') return false;
+  const pluginName = typeof frame.pluginName === 'string' ? frame.pluginName : '';
+  if (!pluginName) return true;
+  if (frame.event === 'storage_changed') {
+    if (typeof frame.key === 'string') {
+      dispatchPluginStorageChange(pluginName, {
+        key: frame.key,
+        revision: typeof frame.revision === 'number' ? frame.revision : 0,
+        deleted: frame.deleted === true,
+      });
+    }
+    return true;
+  }
+  if (frame.event === 'config_changed') {
+    dispatchPluginConfigChange(pluginName, {
+      revision: typeof frame.revision === 'number' ? frame.revision : 0,
+      keys: Array.isArray(frame.keys) ? frame.keys.filter((key): key is string => typeof key === 'string') : [],
+    });
+    return true;
+  }
+  if (frame.event === 'dev_reload' || frame.event === 'permissions_changed') {
+    const files = Array.isArray(frame.files) ? frame.files.filter((file): file is string => typeof file === 'string') : [];
+    // Read the new manifest / grants first so the reloaded instance sees them.
+    void actions.refreshPlugins().catch(() => undefined).then(() => {
+      actions.reloadPlugin(pluginName);
+      if (frame.event === 'dev_reload') actions.notify?.(pluginName, files);
+    });
+  }
+  return true;
+}
+
+function subscribeStorageChange(pluginName: string, listener: StorageChangeListener, signal: AbortSignal): () => void {
+  if (signal.aborted) return () => {};
+  let bucket = storageChangeListeners.get(pluginName);
+  if (!bucket) {
+    bucket = new Set();
+    storageChangeListeners.set(pluginName, bucket);
+  }
+  bucket.add(listener);
+  const unsubscribe = () => {
+    const current = storageChangeListeners.get(pluginName);
+    current?.delete(listener);
+    if (current && current.size === 0) storageChangeListeners.delete(pluginName);
+    signal.removeEventListener('abort', unsubscribe);
+  };
+  signal.addEventListener('abort', unsubscribe, { once: true });
+  return unsubscribe;
+}
+
+/** Reads a host JSON response, turning `{ error: { code, message, details } }` into a thrown Error. */
+async function readHostResponse<T>(res: Response, label: string): Promise<T> {
+  let body: any = null;
+  try {
+    body = await res.json();
+  } catch { /* empty or non-JSON body */ }
+  if (!res.ok) {
+    const message = typeof body?.error === 'string'
+      ? body.error
+      : typeof body?.error?.message === 'string'
+        ? body.error.message
+        : `${label} failed (HTTP ${res.status})`;
+    throw Object.assign(new Error(message), {
+      status: res.status,
+      ...(typeof body?.error?.code === 'string' ? { code: body.error.code } : {}),
+      ...(body?.error?.details !== undefined ? { details: body.error.details } : {}),
+    });
+  }
+  return body as T;
+}
+
 const SAFE_MODE_STORAGE_KEY = 'claudeweb:plugin-safe-mode';
+const THEME_OVERRIDE_STYLE_ID = '__theme-override';
 const CRASH_GUARD_STORAGE_KEY = 'claudeweb:plugin-boot-guard';
 const PLUGIN_STORAGE_PREFIX = 'cw-plugin:';
 
@@ -217,6 +435,14 @@ export function purgePluginStyles(pluginName: string): void {
   });
 }
 
+/**
+ * The i18n config keeps `<html dir>` in step with the display language. Reading it here, rather than importing
+ * `@/modules/i18n`, keeps the i18n instance (a side effect of that barrel) out of every module that imports plugins.
+ */
+function readDocumentDirection(): 'ltr' | 'rtl' {
+  return typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+}
+
 /** Builds a complete PluginHostContext snapshot including reducedMotion and mobile viewport flags. */
 export function buildPluginHostContext(params: {
   isDarkMode: boolean;
@@ -232,10 +458,12 @@ export function buildPluginHostContext(params: {
     typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const isMobile =
     typeof window !== 'undefined' && Boolean(window.matchMedia?.('(max-width: 767px)').matches);
+  const locale = params.locale || 'en';
   return {
     theme: params.isDarkMode ? 'dark' : 'light',
     themeMode: resolvedThemeMode,
-    locale: params.locale || 'en',
+    locale,
+    dir: readDocumentDirection(),
     route: params.route ?? 'workspace',
     project: params.project ?? null,
     session: params.session ?? null,
@@ -302,6 +530,8 @@ export function evictPluginModuleCache(pluginName?: string): void {
 /** Semantic event bus translating raw WebSocket frames into stable, reconnect-reconcilable plugin events. */
 export type PluginEventBus = {
   ingestServerEvent: (frame: ServerEvent, focusedSessionId: string | null) => void;
+  /** Server agent events (`plugin_event` frames); every plugin gets the copy its grants allow. */
+  ingestAgentEvent: (event: PluginAgentEvent) => void;
   setConnectionStatus: (status: 'connecting' | 'connected' | 'disconnected', reconnected?: boolean) => void;
   on: PluginHostApi['events']['on'];
   getSnapshot: PluginHostApi['events']['getSnapshot'];
@@ -312,9 +542,9 @@ export function createPluginEventBus(): PluginEventBus {
   let seq = 0;
   let connection: 'connecting' | 'connected' | 'disconnected' = 'connecting';
   const activeRuns = new Map<string, PluginAgentRunSnapshot>();
-  const listeners = new Map<PluginHostEvent['type'], Set<(event: any) => void>>();
+  const listeners = new Map<PluginAnyEvent['type'], Set<(event: any) => void>>();
 
-  function emit(event: PluginHostEvent): void {
+  function emit(event: PluginAnyEvent): void {
     const bucket = listeners.get(event.type);
     if (!bucket) return;
     for (const cb of bucket) {
@@ -373,8 +603,17 @@ export function createPluginEventBus(): PluginEventBus {
   }
 
   return {
+    ingestAgentEvent(event: PluginAgentEvent) {
+      emit(event);
+    },
+
     ingestServerEvent(frame: ServerEvent, focusedSessionId: string | null) {
       const kind = typeof frame.kind === 'string' ? frame.kind : typeof frame.type === 'string' ? frame.type : '';
+
+      if (kind === 'plugin_event') {
+        if (isPluginAgentEvent(frame.event)) emit(frame.event);
+        return;
+      }
       const sid = typeof frame.sessionId === 'string' ? frame.sessionId : '';
       const now = Date.now();
 
@@ -567,12 +806,96 @@ export type CreateHostApiOptions = {
   onPanelDirtyChange?: (dirty: boolean) => void;
 };
 
-/** Constructs the standard v2 PluginHostApi (fully backward-compatible with v1 plugins). */
+/** Constructs the standard PluginHostApi (v3; fully backward-compatible with v1 and v2 plugins). */
 export function createPluginHostApi(options: CreateHostApiOptions): PluginHostApi {
   const { plugin, hostInfo, signal, getContext, subscribeContext, eventBus, styleManager, allowSurface } = options;
   const capabilities = new Set<string>(hostInfo.capabilities);
   const pluginName = plugin.name;
   const storagePrefix = `${PLUGIN_STORAGE_PREFIX}${pluginName}:`;
+  const permissionState = getPluginPermissionState(plugin);
+  const grantedSet = new Set(permissionState.granted);
+  const declaredCommands = new Set((plugin.contributes?.commands ?? []).map((command) => command.id));
+  const agentMembers = createPluginAgentMembers(pluginName, grantedSet, signal);
+  // Server agent events reach every plugin through one bus; each listener gets the copy its grants allow.
+  const onEvent: PluginHostApi['events']['on'] = (type, cb) => {
+    if (!PLUGIN_AGENT_EVENT_TYPES.has(type)) return eventBus.on(type, cb);
+    return eventBus.on(type, ((event: PluginAgentEvent) => {
+      const visible = agentEventForPlugin(event, grantedSet);
+      if (visible) (cb as (event: PluginAgentEvent) => void)(visible);
+    }) as typeof cb);
+  };
+  const permissions = Object.freeze({
+    declared: Object.freeze([...permissionState.declared]),
+    granted: Object.freeze([...permissionState.granted]),
+    pending: Object.freeze([...permissionState.pending]),
+    has: (permission: string) => grantedSet.has(permission),
+  });
+  const serverStorage: NonNullable<PluginHostApi['storage']['server']> | undefined = grantedSet.has('storage:server')
+    ? {
+        async list() {
+          return readHostResponse<PluginServerStorageListing>(await api.plugins.storageList(pluginName), 'Storage list');
+        },
+        async get<T = unknown>(key: string) {
+          return readHostResponse<PluginServerStorageEntry & { value: T | null }>(
+            await api.plugins.storageGet(pluginName, key),
+            'Storage read',
+          );
+        },
+        async set(key, value, setOptions) {
+          return readHostResponse<{ key: string; revision: number; updatedAt: number }>(
+            await api.plugins.storageSet(pluginName, key, value, setOptions?.ifRevision),
+            'Storage write',
+          );
+        },
+        async delete(key, deleteOptions) {
+          return readHostResponse<{ key: string; deleted: boolean }>(
+            await api.plugins.storageDelete(pluginName, key, deleteOptions?.ifRevision),
+            'Storage delete',
+          );
+        },
+        onChange(cb) {
+          return subscribeStorageChange(pluginName, cb, signal);
+        },
+      }
+    : undefined;
+
+  const configApi: PluginHostApi['config'] = plugin.configSchema
+    ? {
+        async get() {
+          return readHostResponse<PluginPublicConfig>(await api.plugins.getConfig(pluginName), 'Settings read');
+        },
+        async set(values) {
+          return readHostResponse<PluginPublicConfig>(await api.plugins.setConfig(pluginName, values ?? {}), 'Settings write');
+        },
+        onChange(cb) {
+          return subscribeConfigChange(pluginName, cb, signal);
+        },
+      }
+    : undefined;
+  const providable = new Set((plugin.provides ?? []).map((service) => service.name));
+  const servicesApi: NonNullable<PluginHostApi['services']> = {
+    provide(name, implementation) {
+      if (!providable.has(name)) {
+        throw new Error(`Service "${name}" is not declared in "provides" of ${pluginName}`);
+      }
+      if (!implementation || (typeof implementation !== 'object' && typeof implementation !== 'function')) {
+        throw new Error('A service must be an object (or a function)');
+      }
+      return provideService(pluginName, name, implementation, signal);
+    },
+    get<T>(name: string) {
+      return (getService(name)?.implementation ?? null) as T | null;
+    },
+    whenAvailable<T>(name: string, waitOptions?: { timeoutMs?: number }) {
+      return whenServiceAvailable(name, signal, waitOptions?.timeoutMs) as Promise<T>;
+    },
+    onAvailable<T>(name: string, cb: (service: T, provider: string) => void) {
+      return onServiceAvailable(name, cb as (service: unknown, provider: string) => void, signal);
+    },
+    onUnavailable(name, cb) {
+      return onServiceUnavailable(name, cb, signal);
+    },
+  };
 
   const hostApi: PluginHostApi = {
     pluginName,
@@ -590,8 +913,9 @@ export function createPluginHostApi(options: CreateHostApiOptions): PluginHostAp
     },
 
     events: {
-      on: eventBus.on,
+      on: onEvent,
       getSnapshot: eventBus.getSnapshot,
+      replay: agentMembers.replay,
     },
 
     async rpc<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
@@ -687,6 +1011,16 @@ export function createPluginHostApi(options: CreateHostApiOptions): PluginHostAp
           localStorage.removeItem(storagePrefix + key);
         } catch { /* ignore */ }
       },
+      ...(serverStorage ? { server: serverStorage } : {}),
+    },
+
+    permissions,
+
+    log(level, message) {
+      const text = String(message ?? '').trim().slice(0, 4000);
+      if (!text || signal.aborted) return;
+      const safeLevel = level === 'warn' || level === 'error' ? level : 'info';
+      void api.plugins.reportLog(pluginName, safeLevel, text).catch(() => { /* logging is best effort */ });
     },
 
     ...(plugin.publicAppearance
@@ -715,6 +1049,53 @@ export function createPluginHostApi(options: CreateHostApiOptions): PluginHostAp
       notify: (message, tone) => { options.onNotify?.(message, tone); },
       ...(options.onPanelDirtyChange ? { setPanelDirty: options.onPanelDirtyChange } : {}),
     },
+
+    commands: {
+      register(id, handler) {
+        if (!declaredCommands.has(id)) {
+          throw new Error(`Command "${id}" is not declared in contributes.commands of ${pluginName}`);
+        }
+        if (typeof handler !== 'function') throw new Error('A command handler must be a function');
+        return registerPluginCommand(pluginName, id, handler, signal);
+      },
+      execute(id, args) {
+        return executePluginCommand(pluginName, id, args);
+      },
+    },
+
+    i18n: {
+      get language() {
+        return getContext().locale;
+      },
+      get dir() {
+        return getContext().dir ?? 'ltr';
+      },
+      t(key, vars) {
+        return translatePlugin(plugin, getContext().locale, String(key), vars);
+      },
+    },
+
+    ...(agentMembers.sessions ? { sessions: agentMembers.sessions } : {}),
+    ...(agentMembers.chat ? { chat: agentMembers.chat } : {}),
+    ...(agentMembers.claude ? { claude: agentMembers.claude } : {}),
+    ...(agentMembers.notifications ? { notifications: agentMembers.notifications } : {}),
+    ...(agentMembers.composer ? { composer: agentMembers.composer } : {}),
+
+    theme: {
+      tokens: () => readThemeTokens(),
+      override(tokens) {
+        if (signal.aborted) return () => {};
+        // Doubling :root outranks `:root[data-theme=…]`, so the override wins over the active theme.
+        styleManager.set(THEME_OVERRIDE_STYLE_ID, themeTokensCss(':root:root[data-theme]', tokens ?? {}));
+        return () => styleManager.remove(THEME_OVERRIDE_STYLE_ID);
+      },
+      clear() {
+        styleManager.remove(THEME_OVERRIDE_STYLE_ID);
+      },
+    },
+
+    ...(configApi ? { config: configApi } : {}),
+    services: servicesApi,
   };
 
   return hostApi;
@@ -771,10 +1152,19 @@ function withLifecycleTimeout<T>(promise: Promise<T>, ms: number, label: string)
   });
 }
 
+export type PluginInstanceSnapshot = {
+  pluginName: string;
+  instanceKey: string;
+  slots: string[];
+  activated: boolean;
+};
+
 export type PluginInstanceManager = {
   acquireSlot: (params: AcquirePluginSlotParams) => Promise<AcquiredPluginSlot>;
   forceDeactivate: (pluginName: string) => void;
   deactivateAll: () => void;
+  /** Live instances and the slots they occupy, for the extension inspector. */
+  listInstances: () => PluginInstanceSnapshot[];
 };
 
 /**
@@ -889,8 +1279,12 @@ export function createPluginInstanceManager(): PluginInstanceManager {
           });
 
           currentInstance.activationPromise = (async () => {
-            const mod = await withLifecycleTimeout(
-              loadPluginModule(plugin.name, entryFile, revision),
+            const [mod] = await withLifecycleTimeout(
+              // Strings are ready before activate() runs, so host.i18n.t() works there.
+              Promise.all([
+                loadPluginModule(plugin.name, entryFile, revision),
+                plugin.locales?.length ? loadPluginLocale(plugin, getContext().locale) : Promise.resolve(),
+              ]),
               timeoutMs,
               `Loading ${plugin.name}`,
             );
@@ -969,6 +1363,15 @@ export function createPluginInstanceManager(): PluginInstanceManager {
       clearAllRuntimePluginFonts();
       unloadAllPluginFontFaces();
       evictPluginModuleCache();
+    },
+
+    listInstances() {
+      return [...instances.values()].map((instance) => ({
+        pluginName: instance.pluginName,
+        instanceKey: instance.instanceKey,
+        slots: [...instance.slots].sort(),
+        activated: instance.activated,
+      }));
     },
   };
 }

@@ -5,6 +5,7 @@
 
 import type { ChatMessage, LiveTaskStatus, NormalizedMessage, SubagentActivity } from '@/shared/types';
 import { formatUsageLimitText } from '@/modules/chat/utils/chatFormatting';
+import { usageLimitNoticeKey, usageLimitNoticeOf } from '@/modules/chat/utils/usageLimitNotice';
 
 function formatToolResultContent(content: unknown): string {
   const text = typeof content === 'string' ? content : JSON.stringify(content);
@@ -228,6 +229,32 @@ function foldTaskStatus(
     ...(agents ? { agents } : {}),
   });
   lastTaskSourceByToolUseId.set(toolUseId, msg);
+}
+
+/**
+ * A turn stopped by a usage limit can reach the client more than once: as
+ * Claude Code's own reply ("You've hit your 5-hour limit · resets …") and as the
+ * run's error event carrying the same text, which the server also replays to a
+ * page that reloads or reconnects. Each copy would draw the same limit card, so
+ * within a turn (up to the next user message) only the first card for a limit
+ * and reset is kept. A limit hit again after the user writes is a new turn.
+ */
+function dropRepeatedUsageLimitCards(rows: ChatMessage[]): ChatMessage[] {
+  let repeated: Set<ChatMessage> | null = null;
+  let seen = new Set<string>();
+  for (const row of rows) {
+    if (row.type === 'user') {
+      seen = new Set();
+      continue;
+    }
+    const notice = usageLimitNoticeOf(row);
+    if (!notice) continue;
+    const key = usageLimitNoticeKey(notice);
+    if (seen.has(key)) (repeated ??= new Set()).add(row);
+    else seen.add(key);
+  }
+  const drop = repeated;
+  return drop ? rows.filter((row) => !drop.has(row)) : rows;
 }
 
 export function normalizedToChatMessages(messages: NormalizedMessage[]): ChatMessage[] {
@@ -548,6 +575,7 @@ export function normalizedToChatMessages(messages: NormalizedMessage[]): ChatMes
       // are control events — not rendered as messages
       case 'stream_end':
       case 'complete':
+      case 'turn_resumed':
       case 'status':
       case 'permission_request':
       case 'permission_resolved':
@@ -604,5 +632,5 @@ export function normalizedToChatMessages(messages: NormalizedMessage[]): ChatMes
     });
   }
 
-  return converted;
+  return dropRepeatedUsageLimitCards(converted);
 }

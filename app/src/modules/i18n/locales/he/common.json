@@ -341,7 +341,8 @@
     "browseAllBranches_one": "עיון בכל הענפים ({{count}})",
     "browseAllBranches_two": "עיון בכל הענפים ({{count}})",
     "browseAllBranches_other": "עיון בכל הענפים ({{count}})",
-    "switchTo": "מעבר אל: {{name}}"
+    "switchTo": "מעבר אל: {{name}}",
+    "groupPlugins": "תוספים"
   },
   "folderBrowser": {
     "title": "בחירת תיקייה",

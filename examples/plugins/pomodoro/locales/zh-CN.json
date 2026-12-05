@@ -1,0 +1,21 @@
+{
+  "meta": { "displayName": "番茄钟", "description": "右侧栏的专注计时器，支持命令面板和快捷键。" },
+  "strings": {
+    "name": "番茄钟",
+    "description": "右侧栏的专注计时器，支持命令面板和快捷键。",
+    "view.timer": "专注计时",
+    "command.toggle": "开始或暂停计时",
+    "command.reset": "重置计时",
+    "command.skip": "跳到下一阶段",
+    "phase.focus": "专注",
+    "phase.break": "休息",
+    "action.start": "开始",
+    "action.pause": "暂停",
+    "action.skip": "跳过",
+    "action.reset": "重置",
+    "notify.focusDone": "专注结束，休息一下吧。",
+    "notify.breakDone": "休息结束，继续专注。",
+    "notify.started": "计时中，剩余 {{time}}",
+    "notify.paused": "已暂停，剩余 {{time}}"
+  }
+}

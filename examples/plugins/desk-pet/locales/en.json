@@ -1,0 +1,16 @@
+{
+  "meta": { "displayName": "Desk pet", "description": "A small companion in the corner that reacts to what Claude is doing, and adds a /desk-pet:pet command." },
+  "strings": {
+    "name": "Desk pet",
+    "description": "A small companion in the corner that reacts to what Claude is doing, and adds a /desk-pet:pet command.",
+    "label": "Desk pet. Click for a word of encouragement.",
+    "mood.idle": "Napping",
+    "mood.thinking": "Thinking along…",
+    "mood.working": "Watching {{tool}}",
+    "mood.oops": "{{tool}} failed. It happens.",
+    "mood.done": "Done!",
+    "mood.stopped": "Stopped.",
+    "cheer.prompt": "In one short, warm sentence, encourage a developer who is pairing with an AI assistant. Reply in this language: {{language}}.",
+    "cheer.fallback": "You've got this."
+  }
+}

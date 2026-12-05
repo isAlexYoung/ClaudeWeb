@@ -1,0 +1,58 @@
+{
+  "name": "@claudeweb/plugin-sdk",
+  "version": "0.3.0",
+  "description": "Types, manifest schema, backend host client and CLI checks for ClaudeWeb plugins (plugin API v3).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb.git",
+    "directory": "packages/plugin-sdk"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    },
+    "./server": {
+      "types": "./server.d.ts",
+      "import": "./server.mjs",
+      "require": "./server.cjs"
+    },
+    "./contract": {
+      "types": "./contract.d.ts",
+      "require": "./contract.cjs",
+      "default": "./contract.cjs"
+    },
+    "./vite": {
+      "types": "./vite.d.ts",
+      "import": "./vite.mjs",
+      "default": "./vite.mjs"
+    },
+    "./manifest.schema.json": "./manifest.schema.json",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "claudeweb-plugin": "bin/claudeweb-plugin.cjs"
+  },
+  "files": [
+    "index.d.ts",
+    "server.cjs",
+    "server.mjs",
+    "server.d.ts",
+    "contract.cjs",
+    "contract.d.ts",
+    "vite.mjs",
+    "vite.d.ts",
+    "manifest.schema.json",
+    "lib/",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/sdk.test.cjs"
+  }
+}

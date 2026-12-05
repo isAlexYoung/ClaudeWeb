@@ -12,6 +12,7 @@ import {
 
 import {
   buildNotificationPayload,
+  createNotificationEvent,
 } from '../services/notification-orchestrator.service.js';
 
 async function withIsolatedDatabase(runTest: () => void | Promise<void>): Promise<void> {
@@ -52,4 +53,24 @@ test('notification payload uses the app session id for a provider session id', a
     assert.equal(payload.data.sessionId, 'app-session-1');
     assert.match(payload.data.tag, /app-session-1/);
   });
+});
+
+test('a plugin message is titled with the plugin and keeps its own text and tag', () => {
+  const payload = buildNotificationPayload(createNotificationEvent({
+    provider: 'plugin',
+    sessionId: 'app-1',
+    kind: 'plugin',
+    code: 'plugin.notification',
+    meta: { pluginName: 'build-watch', pluginLabel: 'Build Watch', title: 'Build failed', message: '3 tests failed in api/', tag: 'ci' },
+  }));
+  assert.equal(payload.title, 'Build Watch: Build failed');
+  assert.equal(payload.body, '3 tests failed in api/');
+  assert.deepEqual(payload.data, {
+    sessionId: 'app-1', code: 'plugin.notification', provider: 'plugin', plugin: 'build-watch', sessionName: null, tag: 'plugin:build-watch:ci',
+  });
+  const plain = buildNotificationPayload(createNotificationEvent({
+    provider: 'plugin', kind: 'plugin', code: 'plugin.notification', meta: { pluginName: 'build-watch', message: 'Done' },
+  }));
+  assert.equal(plain.title, 'build-watch');
+  assert.equal(plain.data.tag, 'plugin:build-watch');
 });

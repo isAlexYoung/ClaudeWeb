@@ -19,7 +19,7 @@ import {
   TerminalSquare,
 } from 'lucide-react';
 
-import { getPluginSlots, useOptionalPlugins } from '@/modules/plugins';
+import { getPluginSlots, PluginIcon, useOptionalPlugins, usePluginActions } from '@/modules/plugins';
 import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import type { Project, ProjectSession, TranscriptExportFormat } from '@/shared/types';
@@ -56,6 +56,9 @@ const EXPORT_FORMATS: Array<{ format: TranscriptExportFormat; icon: typeof FileT
 
 // How long the copy/export result stays next to the menu button.
 const NOTICE_MS = 2500;
+// Plugin buttons shown beside the tools on a wide screen; the rest go into More.
+// A phone, or the compact split header, puts them all in More.
+const INLINE_PLUGIN_ACTIONS = 2;
 
 /** Used by WorkspaceMain for the title and the right-aligned tools approved in the HTML prototype. */
 export default function IntegratedWorkspaceHeader(props: IntegratedWorkspaceHeaderProps) {
@@ -69,7 +72,20 @@ export default function IntegratedWorkspaceHeader(props: IntegratedWorkspaceHead
       && !SYSTEM_PLUGIN_NAMES.has(plugin.name)
       && getPluginSlots(plugin).includes('tab'),
   );
-  // The More menu holds Tasks, Context and the conversation's copy/export actions.
+  // Buttons plugins add next to the workspace tools.
+  const pluginHeaderActions = usePluginActions('header.action');
+  const runHeaderAction = (action: (typeof pluginHeaderActions)[number]) => action.run({
+    project: props.project
+      ? { name: props.project.projectId, path: props.project.fullPath || props.project.path || '' }
+      : null,
+    session: props.session
+      ? { id: props.session.id, title: props.session.title || props.session.name || props.session.id }
+      : null,
+  });
+  const inlineLimit = props.compact || props.mobile ? 0 : INLINE_PLUGIN_ACTIONS;
+  const inlinePluginActions = pluginHeaderActions.slice(0, inlineLimit);
+  const menuPluginActions = pluginHeaderActions.slice(inlineLimit);
+  // The More menu holds Tasks, Context, plugin buttons that did not fit and the conversation's copy/export actions.
   const [moreOpen, setMoreOpen] = useState(false);
   // A short confirmation or failure after copy/export, since both finish out of sight.
   const [notice, setNotice] = useState<string | null>(null);
@@ -182,6 +198,20 @@ export default function IntegratedWorkspaceHeader(props: IntegratedWorkspaceHead
               <Globe size={19} />
               {props.minimizedTools?.browser && <span className="workspace-tool-running-dot" data-testid="browser-running-dot" />}
             </button>
+            {inlinePluginActions.map((action) => (
+              <button
+                key={`${action.plugin.name}:${action.id}`}
+                className="workspace-icon-button workspace-tool-button"
+                aria-label={action.label}
+                title={action.label}
+                data-cw-plugin-action={`${action.plugin.name}:${action.id}`}
+                onClick={() => runHeaderAction(action)}
+              >
+                {action.icon
+                  ? <PluginIcon pluginName={action.plugin.name} iconFile={action.icon} className="h-[19px] w-[19px]" fallbackText={action.label.slice(0, 1)} />
+                  : <Puzzle size={19} />}
+              </button>
+            ))}
           </>
         )}
         <div className="workspace-more-anchor" ref={menuRef}>
@@ -218,6 +248,24 @@ export default function IntegratedWorkspaceHeader(props: IntegratedWorkspaceHead
                     >
                       <Puzzle size={16} />
                       {plugin.displayName}
+                    </button>
+                  ))}
+                </>
+              )}
+              {menuPluginActions.length > 0 && (
+                <>
+                  <hr />
+                  {menuPluginActions.map((action) => (
+                    <button
+                      key={`${action.plugin.name}:${action.id}`}
+                      role="menuitem"
+                      data-cw-plugin-action={`${action.plugin.name}:${action.id}`}
+                      onClick={() => { setMoreOpen(false); runHeaderAction(action); }}
+                    >
+                      {action.icon
+                        ? <PluginIcon pluginName={action.plugin.name} iconFile={action.icon} className="h-4 w-4" fallbackText={action.label.slice(0, 1)} />
+                        : <Puzzle size={16} />}
+                      {action.label}
                     </button>
                   ))}
                 </>

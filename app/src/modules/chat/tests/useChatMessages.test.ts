@@ -278,3 +278,31 @@ test('quote anchors keep normalized row IDs as a streaming thought grows', () =>
   const updated = normalizedToChatMessages([{ ...thought, content: 'first thought with more visible text' }])[0];
   assert.equal(first.id, 'provider-thought-0'); assert.equal(updated.id, first.id);
 });
+
+test('a usage limit reported twice in one turn draws one card, and a later hit after the user writes draws its own', () => {
+  const limit = "You've hit your 5-hour limit · resets 2:40am (Asia/Singapore)";
+  const rows = normalizedToChatMessages([
+    message('ask', { role: 'user', content: 'Do the thing' }),
+    message('reply', { content: limit }),
+    // The run's error event carries the same text; a reload replays it after the history.
+    message('error', { kind: 'error', content: limit }),
+    message('again', { role: 'user', content: 'continue' }),
+    message('reply-2', { content: limit }),
+  ]);
+
+  assert.deepEqual(rows.map((row) => [row.type, row.content]), [
+    ['user', 'Do the thing'],
+    ['assistant', limit],
+    ['user', 'continue'],
+    ['assistant', limit],
+  ]);
+});
+
+test('an error that is not the same limit notice stays', () => {
+  const rows = normalizedToChatMessages([
+    message('reply', { content: "You've hit your 5-hour limit · resets 2:40am (Asia/Singapore)" }),
+    message('weekly', { kind: 'error', content: "You've hit your weekly limit · resets Dec 9, 9am (Asia/Singapore)" }),
+    message('other', { kind: 'error', content: 'Claude Code returned an error result.' }),
+  ]);
+  assert.deepEqual(rows.map((row) => row.type), ['assistant', 'error', 'error']);
+});

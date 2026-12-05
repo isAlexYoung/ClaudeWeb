@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import type { FocusEvent, MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { UsageDashboardData } from '@/shared/types';
@@ -5,9 +7,25 @@ import type { UsageDashboardData } from '@/shared/types';
 // Kept in a fixed order by the ranked models, shared by the chart and its legend.
 const COLORS = ['#6695ee', '#95b7f6', '#4372ba', '#aecaf6', '#345889', '#c2d4ee'];
 
+type DayTip = { label: string; left: number; top: number; align: 'left' | 'center' | 'right' };
+
 /** Used only by UsageDashboard: a compact, keyboard-accessible activity grid for the last 26 weeks. */
 export function UsageActivity({ data }: { data: UsageDashboardData }) {
   const { t, i18n } = useTranslation('common');
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  // One label for the whole grid, drawn in the theme's popover colours rather than the browser's own tooltip.
+  const [tip, setTip] = useState<DayTip | null>(null);
+  const showTip = (event: MouseEvent<HTMLButtonElement> | FocusEvent<HTMLButtonElement>, label: string) => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const area = frame.getBoundingClientRect();
+    const left = box.left - area.left + box.width / 2;
+    // Kept inside the card at either edge instead of centred over the day.
+    const share = area.width > 0 ? left / area.width : 0.5;
+    setTip({ label, left, top: box.top - area.top, align: share < 0.2 ? 'left' : share > 0.8 ? 'right' : 'center' });
+  };
+  const hideTip = () => setTip(null);
   const recent = data.daily.slice(-182);
   const byDate = new Map(recent.map((day) => [day.date, day]));
   const days = Array.from({ length: 182 }, (_, index) => {
@@ -23,16 +41,34 @@ export function UsageActivity({ data }: { data: UsageDashboardData }) {
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' });
   return (
     <>
-      <div className="usage-activity" role="group" aria-label={t('usageDashboard.activity')}>
-        {Array.from({ length: padding }, (_, index) => <span key={`pad-${index}`} aria-hidden="true" />)}
-        {days.map(({ date, day }) => {
-          if (!day) return <span className="usage-day usage-day-outside" key={date} aria-hidden="true" />;
-          const level = day.total === 0 ? 0 : Math.min(4, Math.ceil(Math.sqrt(day.total / maximum) * 4));
-          const label = t('usageDashboard.dayUsage', { date: dateFormat.format(new Date(`${day.date}T12:00:00Z`)), tokens: format.format(day.total), count: day.messages });
-          return <button key={day.date} type="button" className="usage-day" data-level={level} title={label} aria-label={label} />;
-        })}
+      <div className="usage-activity-frame" ref={frameRef} onMouseLeave={hideTip}>
+        <div className="usage-activity" role="group" aria-label={t('usageDashboard.activity')}>
+          {Array.from({ length: padding }, (_, index) => <span key={`pad-${index}`} className="usage-day-pad" aria-hidden="true" />)}
+          {days.map(({ date, day }) => {
+            if (!day) return <span className="usage-day usage-day-outside" key={date} aria-hidden="true" />;
+            const level = day.total === 0 ? 0 : Math.min(4, Math.ceil(Math.sqrt(day.total / maximum) * 4));
+            const label = t('usageDashboard.dayUsage', { date: dateFormat.format(new Date(`${day.date}T12:00:00Z`)), tokens: format.format(day.total), count: day.messages });
+            return (
+              <button
+                key={day.date}
+                type="button"
+                className="usage-day"
+                data-level={level}
+                aria-label={label}
+                onMouseEnter={(event) => showTip(event, label)}
+                onFocus={(event) => showTip(event, label)}
+                onBlur={hideTip}
+              />
+            );
+          })}
+        </div>
+        {tip && (
+          <div className="usage-day-tip" data-align={tip.align} style={{ left: tip.left, top: tip.top }} aria-hidden="true">
+            {tip.label}
+          </div>
+        )}
       </div>
-      <div className="usage-activity-caption"><span>{t('usageDashboard.activityWindow')}</span><span>{t('usageDashboard.less')} <i data-level="0" /><i data-level="2" /><i data-level="4" /> {t('usageDashboard.more')}</span></div>
+      <div className="usage-activity-caption"><span>{t('usageDashboard.activityWindow')}</span><span>{t('usageDashboard.less')} <i data-level="0" /><i data-level="1" /><i data-level="2" /><i data-level="3" /><i data-level="4" /> {t('usageDashboard.more')}</span></div>
     </>
   );
 }

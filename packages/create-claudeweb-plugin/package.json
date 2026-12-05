@@ -1,0 +1,26 @@
+{
+  "name": "create-claudeweb-plugin",
+  "version": "0.3.0",
+  "description": "Scaffold a ClaudeWeb plugin (plugin API v3).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb.git",
+    "directory": "packages/create-claudeweb-plugin"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "create-claudeweb-plugin": "index.cjs"
+  },
+  "files": [
+    "index.cjs",
+    "templates/",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@claudeweb/plugin-sdk": "^0.3.0"
+  }
+}

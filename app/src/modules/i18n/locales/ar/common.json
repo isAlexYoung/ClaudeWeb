@@ -369,7 +369,8 @@
     "browseAllFiles": "استعراض كل الملفات ({{count}})",
     "browseAllCommits": "استعراض كل الإيداعات ({{count}})",
     "browseAllBranches": "استعراض كل الفروع ({{count}})",
-    "switchTo": "التبديل إلى: {{name}}"
+    "switchTo": "التبديل إلى: {{name}}",
+    "groupPlugins": "الإضافات"
   },
   "folderBrowser": {
     "title": "اختيار مجلد",

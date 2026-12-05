@@ -232,6 +232,8 @@ export type MessageKind =
   | 'stream_end'
   | 'error'
   | 'complete'
+  /** The session runs again after its `complete`: a held process started a turn of its own. */
+  | 'turn_resumed'
   | 'status'
   | 'permission_request'
   | 'permission_resolved'

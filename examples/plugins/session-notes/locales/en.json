@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "displayName": "Session notes",
+    "description": "Claude keeps short notes of decisions per conversation (a tool and a system prompt line); a note-keeper subagent and /session-notes:notes; recap and carry notes into a new chat."
+  },
+  "strings": {
+    "name": "Session notes",
+    "description": "Claude keeps short notes of decisions per conversation (a tool and a system prompt line); a note-keeper subagent and /session-notes:notes; recap and carry notes into a new chat.",
+    "view.notes": "Notes",
+    "command.recap": "Ask Claude for a recap of the notes",
+    "command.carry": "Start a new chat with these notes",
+    "empty": "No notes yet. Claude adds them as decisions are made.",
+    "needsStorage": "Grant \"storage:server\" in the plugin's details to see notes here.",
+    "messages": "{{count}} messages in this conversation",
+    "recap": "Recap",
+    "carry": "New chat with notes",
+    "remove": "Remove",
+    "recapPrompt": "Here are the notes saved for this conversation:\n{{notes}}\nIn a few bullet points, recap what was decided and what is still open.",
+    "carryPrompt": "We continue from an earlier conversation (\"{{title}}\"). Its notes:\n{{notes}}\nRead them and tell me in one sentence where we stand.",
+    "sent": "Sent to Claude",
+    "started": "New chat started",
+    "failed": "Could not do that: {{message}}"
+  }
+}

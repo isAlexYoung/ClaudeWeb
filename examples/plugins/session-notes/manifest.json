@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": [
+    "storage-server-v1",
+    "sessions-v1",
+    "chat-api-v1",
+    "agent-tools-v1",
+    "claude-plugin-v1",
+    "slots:inspector.section",
+    "commands-v1",
+    "i18n-v1"
+  ],
+  "name": "session-notes",
+  "displayName": "%name%",
+  "version": "1.0.0",
+  "description": "%description%",
+  "type": "module",
+  "entry": "index.js",
+  "server": "server.cjs",
+  "permissions": ["storage:server", "sessions:read", "chat:read", "chat:write", "agent:tools", "claude:plugin"],
+  "claudePlugin": "claude",
+  "contributes": {
+    "views": [
+      { "id": "notes", "slot": "inspector.section", "title": "%view.notes%", "order": 20, "when": "hasSession" }
+    ],
+    "commands": [
+      { "id": "recap", "title": "%command.recap%", "category": "%name%", "when": "hasSession" },
+      { "id": "carry", "title": "%command.carry%", "category": "%name%", "when": "hasSession" }
+    ],
+    "tools": [
+      {
+        "name": "save_note",
+        "description": "Saves one short note (a decision, a fact the user stated, or a follow-up) for the current conversation, so it is not lost when the context is compacted.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string", "description": "One sentence." },
+            "kind": { "type": "string", "enum": ["decision", "fact", "todo"] }
+          },
+          "required": ["text"]
+        }
+      },
+      {
+        "name": "list_notes",
+        "description": "Lists the notes saved for the current conversation, oldest first.",
+        "inputSchema": { "type": "object", "properties": {} }
+      }
+    ],
+    "systemPromptAppend": "When the user settles a decision, states a fact you will need later, or leaves a follow-up, call the save_note tool with one short sentence. Before asking the user something they may already have told you, call list_notes."
+  }
+}

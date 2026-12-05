@@ -367,7 +367,8 @@
     "browseAllFiles": "Все файлы ({{count}})",
     "browseAllCommits": "Все коммиты ({{count}})",
     "browseAllBranches": "Все ветки ({{count}})",
-    "switchTo": "Переключиться на: {{name}}"
+    "switchTo": "Переключиться на: {{name}}",
+    "groupPlugins": "Плагины"
   },
   "folderBrowser": {
     "title": "Выбор папки",

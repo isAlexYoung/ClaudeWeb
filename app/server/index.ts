@@ -43,12 +43,19 @@ import projectModuleRoutes from './modules/projects/projects.routes.js';
 import notificationRoutes from './modules/notifications/notifications.routes.js';
 import { userRoutes } from './modules/user/index.js';
 import {
+    closePluginDevWatchers,
     getPluginPort,
+    hostBaseUrlFromAddress,
+    pluginCliRoutes,
+    pluginHostApiRoutes,
     pluginMediaRoutes,
     pluginsRoutes,
     publicAppearanceRoutes,
+    setPluginHostBaseUrl,
     startEnabledPluginServers,
     stopAllPlugins,
+    syncPluginDevWatchers,
+    writePluginCliToken,
 } from './modules/plugins/index.js';
 import providerRoutes from './modules/providers/provider.routes.js';
 import { closeSessionAutoArchive, initializeSessionAutoArchive } from './modules/providers/services/session-auto-archive.service.js';
@@ -160,6 +167,12 @@ app.get('/health', (req, res) => {
         version: RUNNING_VERSION
     });
 });
+
+// Host API for plugin backends: authenticated by their own CLAUDEWEB_PLUGIN_TOKEN and
+// reachable only from this machine, so it sits before the optional API key check.
+app.use('/api/plugin-host', pluginHostApiRoutes);
+// `claudeweb plugins …` on this machine: loopback only, authenticated by the token in ~/.claudeweb/cli-token.
+app.use('/api/plugin-cli', pluginCliRoutes);
 
 // Optional API key validation (if configured)
 app.use('/api', validateApiKey);
@@ -421,6 +434,7 @@ async function startServer() {
             await writeLocalServerMarker().catch((error) => {
                 console.warn('[WARN] Could not write local server marker:', error.message);
             });
+            writePluginCliToken();
 
             console.log('');
             console.log(terminalTextStyles.dim('═'.repeat(63)));
@@ -463,10 +477,14 @@ async function startServer() {
             });
 
 
+            // Plugin backends reach the host API through the address this server listens on.
+            setPluginHostBaseUrl(hostBaseUrlFromAddress(server.address()));
             // Start server-side plugin processes for enabled plugins
             startEnabledPluginServers().catch(err => {
                 console.error('[Plugins] Error during startup:', err.message);
             });
+            // Developer-mode plugin directories reload on change.
+            syncPluginDevWatchers();
         });
 
         await closeSessionsWatcher();
@@ -477,6 +495,7 @@ async function startServer() {
         const shutdownRuntimeServices = async () => {
             closeSideChats();
             await Promise.allSettled([browserService.shutdown(), desktopService.shutdown()]);
+            closePluginDevWatchers();
             try {
                 await stopAllPlugins();
             } catch (err) {

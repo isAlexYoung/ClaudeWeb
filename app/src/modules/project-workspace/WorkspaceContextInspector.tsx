@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronDown, ChevronRight, X } from 'lucide-react';
 
@@ -6,6 +6,7 @@ import { SideChatInspector } from '@/modules/side-chat';
 import { ProjectMemoryInspector } from '@/modules/project-memory';
 import { ChangeDiffPanel } from '@/modules/chat';
 import { FileTree } from '@/modules/file-tree';
+import { PluginContributionSections } from '@/modules/plugins';
 import { WorkspaceToolSlot, useWorkspaceTools } from '@/modules/project-workspace/context/WorkspaceToolsContext';
 import { useViewMotion } from '@/shared/hooks/useViewMotion';
 import { MotionSurface } from '@/shared/ui';
@@ -64,6 +65,15 @@ export default function WorkspaceContextInspector({ view, project, session, onBa
   const { servers, error: connectorError } = useConnectorStatus(
     project?.fullPath || project?.path, session?.id, view === 'context' && connectorsOpen && connectorsEnabled,
   );
+  // What plugin inspector sections receive; memoized so they only hear about real changes.
+  const projectId = project?.projectId ?? null;
+  const projectPath = project?.fullPath || project?.path || '';
+  const sessionId = session?.id ?? null;
+  const sessionTitle = session ? session.title || session.name || session.id : '';
+  const pluginSectionProps = useMemo(() => ({
+    project: projectId ? { name: projectId, path: projectPath } : null,
+    session: sessionId ? { id: sessionId, title: sessionTitle } : null,
+  }), [projectId, projectPath, sessionId, sessionTitle]);
 
   if (view === 'shell') {
     // The terminal stays where it was opened, even after moving to another conversation.
@@ -210,6 +220,7 @@ export default function WorkspaceContextInspector({ view, project, session, onBa
       <ProjectMemoryInspector projectId={mode === 'project' ? project?.projectId || null : null} projectName={project?.displayName || ''} sessionId={session?.id || null} onFileOpen={onFileOpen} />
       <WorkspaceTaskList sessionId={session?.id || null} />
       <WorkspaceCronList sessionId={session?.id || null} />
+      <PluginContributionSections slot="inspector.section" props={pluginSectionProps} />
     </aside>
   );
 }

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["services-v1"],
+  "name": "quote-service",
+  "displayName": "Quote service",
+  "version": "1.1.0",
+  "description": "Offers a \"quotes\" service to other plugins, in the page and to their backends. Shows nothing by itself.",
+  "type": "module",
+  "entry": "index.js",
+  "server": "server.cjs",
+  "provides": [
+    { "name": "quotes", "version": "1.1.0", "server": true, "description": "random() and all() programming quotes" }
+  ]
+}

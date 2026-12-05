@@ -13,7 +13,8 @@ import type {
 import { ArrowUpIcon, Loader2Icon, PencilIcon } from 'lucide-react';
 
 import { MCP_ELICITATION_TOOL_NAME } from '@/shared/constants';
-import type { AttachmentUploadProgress, ComposerTaskMenu, QueuedDraft, ScheduledMessage, SlashCommand,PendingPermissionRequest,PermissionMode,ProviderModelOption } from '@/shared/types';
+import type { AttachmentUploadProgress, ComposerTaskMenu, PluginComposerApi, QueuedDraft, ScheduledMessage, SlashCommand,PendingPermissionRequest,PermissionMode,ProviderModelOption } from '@/shared/types';
+import { PluginIcon, PluginViewHost, usePluginActions, usePluginViews } from '@/modules/plugins';
 import {
   PromptInput,
   PromptInputHeader,
@@ -32,6 +33,8 @@ import { ScheduledMessageList } from '@/modules/chat/composer/ScheduledMessageLi
 import ComposerModelMenu from '@/modules/chat/composer/ComposerModelMenu';
 import ComposerPermissionMenu from '@/modules/chat/composer/ComposerPermissionMenu';
 import { useComposerAuthentication } from '@/modules/chat/hooks/useComposerAuthentication';
+
+const MAX_PLUGIN_DOCKS = 2;
 
 type MentionableFile = {
   name: string;
@@ -132,6 +135,8 @@ type ChatComposerProps = {
   sendByCtrlEnter?: boolean;
   /** TaskMaster actions for the add menu, or null when tasks are unavailable. */
   taskMenu?: ComposerTaskMenu | null;
+  /** What plugin add-menu entries and docks above the input receive. */
+  pluginComposer?: { sessionId: string | null; api: PluginComposerApi };
 };
 
 /**
@@ -213,8 +218,27 @@ export default function ChatComposer({
   showQuotaRing = true,
   isTextareaExpanded,
   taskMenu = null,
+  pluginComposer,
 }: ChatComposerProps) {
   const { t } = useTranslation('chat');
+  const pluginComposerActions = usePluginActions('composer.action');
+  // At most two docks above the input, so plugins cannot push the composer off small screens.
+  const pluginDockViews = usePluginViews('composer.dock').slice(0, MAX_PLUGIN_DOCKS);
+  const pluginSessionId = pluginComposer?.sessionId ?? null;
+  const pluginComposerApi = pluginComposer?.api;
+  const pluginDockProps = useMemo(() => (pluginComposerApi
+    ? { sessionId: pluginSessionId, isRunning: isLoading, composer: pluginComposerApi }
+    : null), [isLoading, pluginComposerApi, pluginSessionId]);
+  const pluginMenuItems = useMemo(() => (pluginComposerApi
+    ? pluginComposerActions.map((action) => ({
+        key: `${action.plugin.name}:${action.id}`,
+        label: action.label,
+        icon: action.icon
+          ? <PluginIcon pluginName={action.plugin.name} iconFile={action.icon} className="h-[18px] w-[18px]" />
+          : null,
+        onSelect: () => action.run({ sessionId: pluginSessionId, composer: pluginComposerApi }),
+      }))
+    : []), [pluginComposerActions, pluginComposerApi, pluginSessionId]);
   const cliAuthenticated = useComposerAuthentication();
   const fileDropdownRef = useRef<HTMLDivElement | null>(null);
   const selectedFileRef = useRef<HTMLDivElement | null>(null);
@@ -320,6 +344,14 @@ export default function ChatComposer({
         />
       )}
 
+      {pluginDockProps && pluginDockViews.length > 0 && (
+        <div className="mx-auto mb-2 flex max-w-[54.25rem] flex-col gap-2" data-cw-plugin-slot="composer.dock">
+          {pluginDockViews.map((view) => (
+            <PluginViewHost key={`${view.plugin.name}:${view.id}`} slot="composer.dock" view={view} props={pluginDockProps} />
+          ))}
+        </div>
+      )}
+
       {!hasQuestionPanel && <div className="relative mx-auto max-w-[54.25rem]">
         {showFileDropdown && filteredFiles.length > 0 && (
           <div
@@ -400,7 +432,7 @@ export default function ChatComposer({
 
           <PromptInputBody className="workspace-input-row">
             <ComposerAddMenu commands={allSlashCommands || []} onSelectCommand={onCommandSelect} onAttach={openAttachmentPicker}
-              onSchedule={onScheduleMessage} canSchedule={Boolean(input.trim())} onClear={hasInput ? onClearInput : undefined} tasks={taskMenu} />
+              onSchedule={onScheduleMessage} canSchedule={Boolean(input.trim())} onClear={hasInput ? onClearInput : undefined} tasks={taskMenu} pluginItems={pluginMenuItems} />
             <div ref={inputHighlightRef} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
               <div className="chat-input-placeholder block w-full whitespace-pre-wrap break-words px-4 py-2 text-sm leading-6 text-transparent">
                 {renderInputWithMentions(input)}

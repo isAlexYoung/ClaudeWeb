@@ -17,6 +17,7 @@ import { PlanDisplay } from '@/modules/chat/tools/PlanDisplay';
 import { ToolStatusBadge } from '@/modules/chat/tools/ToolStatusBadge';
 import { DiffStatsBadge } from '@/modules/chat/tools/DiffStatsBadge';
 import { parseToolPayload, summarizeDiff } from '@/modules/chat/utils/messageTransforms';
+import { PluginViewHost, pluginCanReadChat, usePluginKeyedView } from '@/modules/plugins';
 
 type ToolRendererProps = {
   toolName: string;
@@ -72,11 +73,8 @@ function deriveToolStatus(toolResult: any, reportedStatus?: string): ToolStatus 
 /**
  * Main tool renderer router
  * Routes to OneLineDisplay or CollapsibleDisplay based on tool config
- *
- * Rendered by chat's MessageComponent for every tool call and tool result in
- * the transcript; it is the single entry point for tool presentation.
  */
-export const ToolRenderer: React.FC<ToolRendererProps> = memo(({
+const BuiltInToolRenderer: React.FC<ToolRendererProps> = memo(({
   toolName,
   toolInput,
   toolResult,
@@ -348,6 +346,34 @@ export const ToolRenderer: React.FC<ToolRendererProps> = memo(({
   }
 
   return null;
+});
+
+BuiltInToolRenderer.displayName = 'BuiltInToolRenderer';
+
+/**
+ * Rendered by chat's MessageComponent for every tool call and tool result in
+ * the transcript; it is the single entry point for tool presentation. A plugin
+ * `tool.view` registered for the tool replaces the built-in rendering, which
+ * stays as the fallback while the view loads or if it fails.
+ */
+export const ToolRenderer: React.FC<ToolRendererProps> = memo((props) => {
+  const { toolName, toolInput, toolResult, mode, toolStatus } = props;
+  const pluginView = usePluginKeyedView('tool.view', toolName);
+  const canRead = pluginView ? pluginCanReadChat(pluginView.plugin) : false;
+  const viewProps = useMemo(() => ({
+    toolName,
+    mode,
+    status: deriveToolStatus(toolResult, toolStatus),
+    ...(canRead
+      ? {
+          input: toolInput,
+          result: toolResult ? { content: toolResult.content, isError: Boolean(toolResult.isError) } : null,
+        }
+      : {}),
+  }), [canRead, mode, toolInput, toolName, toolResult, toolStatus]);
+  const builtIn = <BuiltInToolRenderer {...props} />;
+  if (!pluginView) return builtIn;
+  return <PluginViewHost slot="tool.view" view={pluginView} props={viewProps} fallback={builtIn} />;
 });
 
 ToolRenderer.displayName = 'ToolRenderer';

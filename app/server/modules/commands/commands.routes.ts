@@ -3,7 +3,9 @@ import path from "path";
 
 import express from "express";
 
-import { parseFrontMatter } from "../../shared/frontmatter.js";
+import { listPluginCommandDirectories } from "@/shared/agent-extensions.js";
+import { parseFrontMatter } from "@/shared/frontmatter.js";
+
 import { prepareProjectMemory } from './project-memory.service.js';
 
 type CommandsRouterDependencies = {
@@ -467,6 +469,15 @@ router.post("/list", async (req, res) => {
     );
     allCommands.push(...userCommands);
 
+    // Commands of native Claude Code plugins shipped by enabled ClaudeWeb plugins,
+    // named the way Claude Code namespaces them: /<plugin>:<command>.
+    for (const source of listPluginCommandDirectories({ cwd: projectPath || null })) {
+      const pluginCommands = await scanCommandsDirectory(source.directory, source.directory, "plugin");
+      for (const command of pluginCommands) {
+        allCommands.push({ ...command, name: `/${source.prefix}:${command.name.slice(1)}`, plugin: source.pluginName });
+      }
+    }
+
     // Separate built-in and custom commands
     const customCommands = allCommands.filter(
       (cmd) => cmd.namespace !== "builtin",
@@ -554,7 +565,8 @@ router.post("/execute", async (req, res) => {
         const rel = path.relative(base, resolvedPath);
         return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
       };
-      if (!(isUnder(userBase) || (projectBase && isUnder(projectBase)))) {
+      const pluginBases = listPluginCommandDirectories({ cwd: context?.projectPath || null }).map((source) => path.resolve(source.directory));
+      if (!(isUnder(userBase) || (projectBase && isUnder(projectBase)) || pluginBases.some(isUnder))) {
         return res.status(403).json({
           error: "Access denied",
           message: "Command must be in .claude/commands directory",

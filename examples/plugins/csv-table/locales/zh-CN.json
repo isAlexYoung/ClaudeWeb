@@ -1,0 +1,14 @@
+{
+  "meta": { "displayName": "CSV 表格", "description": "把回复中的 csv、tsv 代码块显示为可排序的表格。" },
+  "strings": {
+    "name": "CSV 表格",
+    "description": "把回复中的 csv、tsv 代码块显示为可排序的表格。",
+    "view.csv": "CSV 表格",
+    "view.tsv": "TSV 表格",
+    "empty": "还没有数据。",
+    "sortBy": "按 {{column}} 排序",
+    "rows": "{{count}} 行",
+    "truncated": "仅显示前 {{shown}} 行，共 {{total}} 行",
+    "streaming": "接收中…"
+  }
+}

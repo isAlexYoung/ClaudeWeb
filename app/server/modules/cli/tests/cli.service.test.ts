@@ -6,7 +6,15 @@ import { AppError } from '@/shared/utils.js';
 
 import { createCliService } from '../cli.service.js';
 
-function createHarness(options: { storedPassword?: string | null; typedPassword?: string } = {}) {
+type PluginRequest = { method: string; path: string; body?: unknown };
+type PluginReply = { status: number; data: Record<string, unknown> };
+
+function createHarness(options: {
+  storedPassword?: string | null;
+  typedPassword?: string;
+  pluginReply?: (request: PluginRequest) => PluginReply;
+} = {}) {
+  const pluginRequests: PluginRequest[] = [];
   const logMessages: string[] = [];
   const errorMessages: string[] = [];
   const environment: CliEnvironment = {};
@@ -43,6 +51,14 @@ function createHarness(options: { storedPassword?: string | null; typedPassword?
       describeUnusable: (password) => (password.length < 8 ? 'The password needs at least 8 characters.' : null),
     },
     readSecretLine: async () => options.typedPassword ?? '',
+    pluginCli: {
+      request: async (method, path, body) => {
+        pluginRequests.push({ method, path, ...(body === undefined ? {} : { body }) });
+        if (!options.pluginReply) throw new Error('ClaudeWeb is not reachable on port 3001. Is the server running?');
+        return options.pluginReply({ method, path, body }) as never;
+      },
+      resolvePath: (input) => (input.startsWith('/') ? input : `/work/${input}`),
+    },
     startServer: async () => {
       serverStarts += 1;
     },
@@ -55,6 +71,7 @@ function createHarness(options: { storedPassword?: string | null; typedPassword?
     errorMessages,
     getServerStarts: () => serverStarts,
     getStoredPassword: () => storedPassword,
+    pluginRequests,
   };
 }
 
@@ -130,4 +147,51 @@ test('returns a failure code for an unknown command without exiting the process'
 
   assert.equal(exitCode, 1);
   assert.match(harness.errorMessages[0], /Unknown command: unknown/);
+});
+
+test('plugins dev sends the folder as an absolute path and reports the loaded plugin', async () => {
+  const harness = createHarness({
+    pluginReply: () => ({ status: 200, data: { success: true, plugin: { name: 'quote-board', version: '0.1.0', devPath: '/work/quote-board' } } }),
+  });
+  assert.equal(await harness.service.run(['plugins', 'dev', 'quote-board']), 0);
+  assert.deepEqual(harness.pluginRequests, [{ method: 'POST', path: '/plugins/dev', body: { path: '/work/quote-board' } }]);
+  assert.match(harness.logMessages[0], /Loaded quote-board 0\.1\.0 for development from \/work\/quote-board/);
+  assert.equal(harness.getServerStarts(), 0);
+});
+
+test('plugins list prints one line per plugin and reload names the plugin', async () => {
+  const harness = createHarness({
+    pluginReply: (request) => (request.path === '/plugins'
+      ? { status: 200, data: { success: true, plugins: [
+        { name: 'a', displayName: 'A', version: '1.0.0', enabled: true, dev: false, devPath: null },
+        { name: 'longer', displayName: 'L', version: '2.0.0', enabled: false, dev: true, devPath: '/src/longer' },
+      ] } }
+      : { status: 200, data: { success: true, name: 'longer' } }),
+  });
+  assert.equal(await harness.service.run(['plugins', 'list']), 0);
+  assert.equal(harness.logMessages[0], 'a       1.0.0       enabled ');
+  assert.equal(harness.logMessages[1], 'longer  2.0.0       disabled  dev: /src/longer');
+  assert.equal(await harness.service.run(['plugins', 'reload', 'longer']), 0);
+  assert.deepEqual(harness.pluginRequests.at(-1), { method: 'POST', path: '/plugins/longer/reload' });
+  assert.equal(harness.logMessages.at(-1), 'Reloaded longer.');
+});
+
+test('plugins commands report usage, server errors and an unreachable server', async () => {
+  const usage = createHarness();
+  assert.equal(await usage.service.run(['plugins']), 1);
+  assert.equal(await usage.service.run(['plugins', 'dev']), 1);
+  assert.equal(await usage.service.run(['plugins', 'list', 'extra']), 1);
+  assert.equal(await usage.service.run(['plugins', 'remove', 'x']), 1);
+  assert.match(usage.errorMessages[0], /Usage: claudeweb plugins list/);
+
+  const offline = createHarness();
+  assert.equal(await offline.service.run(['plugins', 'list']), 1);
+  assert.match(offline.errorMessages[0], /not reachable/);
+
+  const denied = createHarness({
+    pluginReply: () => ({ status: 401, data: { success: false, error: { code: 'CLI_TOKEN_INVALID', message: 'Missing or wrong CLI token' } } }),
+  });
+  assert.equal(await denied.service.run(['plugins', 'list']), 1);
+  assert.match(denied.errorMessages[0], /wrong CLI token/);
+  assert.match(denied.errorMessages[1], /account ClaudeWeb runs as/);
 });

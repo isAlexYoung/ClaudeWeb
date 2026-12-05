@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["claude-plugin-v1", "agent-hooks-v1", "agent-tools-v1"],
+  "name": "__PLUGIN_NAME__",
+  "displayName": "__DISPLAY_NAME__",
+  "version": "0.1.0",
+  "description": "Extends Claude itself: a slash command, a subagent and a skill, a hook on file edits, and a tool.",
+  "server": "server.cjs",
+  "permissions": ["claude:plugin", "agent:hooks", "agent:tools"],
+  "claudePlugin": "claude",
+  "agentHooks": [
+    { "event": "PostToolUse", "matcher": "Edit|Write", "timeoutMs": 2000, "onError": "allow" }
+  ],
+  "contributes": {
+    "tools": [
+      {
+        "name": "count_todos",
+        "description": "Counts TODO and FIXME comments in one file of the current project and lists them with line numbers.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "File path relative to the project folder." }
+          },
+          "required": ["path"]
+        }
+      }
+    ],
+    "systemPromptAppend": "Before reporting a coding task as done, call the count_todos tool on the files you changed and mention any TODO or FIXME you left behind."
+  }
+}

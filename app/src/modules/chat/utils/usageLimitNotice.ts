@@ -13,6 +13,8 @@
  * limits stays a reply.
  */
 
+import type { ChatMessage } from '@/shared/types';
+
 export type UsageLimitKind = 'fiveHour' | 'weekly' | 'opusWeekly' | 'sonnetWeekly' | 'opus' | 'generic';
 
 export type UsageLimitNotice = {
@@ -164,6 +166,43 @@ export function parseUsageLimitNotice(content: string, timestamp?: string | numb
     timeZone,
     resetsAt: resolveResetTime(resetText, timeZone, toDate(timestamp)),
   };
+}
+
+/** A transcript row drawn as a limit card, read as MessageComponent reads it; null for any other row. */
+export function usageLimitNoticeOf(message: ChatMessage): UsageLimitNotice | null {
+  if ((message.type !== 'assistant' && message.type !== 'error') || message.isToolUse || message.isThinking || message.isStreaming) {
+    return null;
+  }
+  const content = String(message.content || '');
+  // Every row is asked on every update while a reply streams; a long one is never a notice.
+  if (content.length > 400) return null;
+  return parseUsageLimitNotice(content, message.timestamp);
+}
+
+/** The same for two copies of one notice: which limit, and the reset as written. */
+export function usageLimitNoticeKey(notice: UsageLimitNotice): string {
+  return [
+    notice.kind,
+    notice.label.toLowerCase(),
+    notice.resetText.toLowerCase(),
+    notice.timeZone ?? '',
+    // The old `…|<epoch>` form writes no reset text, only the instant.
+    notice.resetText ? '' : String(notice.resetsAt?.getTime() ?? ''),
+  ].join('|');
+}
+
+/**
+ * The limit the conversation ends on: the last row is its notice, give or take
+ * error rows after it. Null once anything else follows, because the task has
+ * then moved on without waiting for the reset.
+ */
+export function trailingUsageLimitNotice(messages: ChatMessage[]): UsageLimitNotice | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const notice = usageLimitNoticeOf(messages[index]);
+    if (notice) return notice;
+    if (messages[index].type !== 'error') return null;
+  }
+  return null;
 }
 
 /** The marker a resume-after-reset scheduled message carries in its options, so its card can find it. */

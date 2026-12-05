@@ -1,0 +1,5 @@
+{
+  "name": "__CLAUDE_NAME__",
+  "version": "0.1.0",
+  "description": "Commands, a subagent and a skill shipped by the __DISPLAY_NAME__ ClaudeWeb plugin."
+}

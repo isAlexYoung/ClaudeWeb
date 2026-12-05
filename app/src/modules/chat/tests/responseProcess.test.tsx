@@ -15,6 +15,19 @@ test('a manual collapse survives new streaming content and the interrupted/compl
   expect(details.open).toBe(false); expect(details.textContent).toContain('Partial progress retained');
 });
 
+test('a live process folds away once the response finishes', () => {
+  const view = render(<ResponseProcess running><p>Working</p></ResponseProcess>);
+  const details = view.container.querySelector('details')!;
+  expect(details.open).toBe(true);
+  view.rerender(<ResponseProcess running><p>Still working</p></ResponseProcess>);
+  expect(details.open).toBe(true);
+  view.rerender(<ResponseProcess running={false}><p>Done</p></ResponseProcess>);
+  expect(details.open).toBe(false);
+  details.open = true; fireEvent(details, new Event('toggle'));
+  view.rerender(<ResponseProcess running={false}><p>Done</p></ResponseProcess>);
+  expect(details.open).toBe(true);
+});
+
 test('historical processes start closed and a navigation request can open them without losing that state', () => {
   const view = render(<ResponseProcess running={false}><p>Old progress</p></ResponseProcess>);
   const details = view.container.querySelector('details')!;

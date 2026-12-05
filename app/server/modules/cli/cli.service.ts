@@ -29,7 +29,24 @@ type CliServiceDependencies = {
   /** One line typed by the user (hidden on a terminal) or piped in. */
   readSecretLine(prompt: string): Promise<string>;
   startServer(): Promise<void>;
+  /** `claudeweb plugins …`: the running server's local plugin endpoint (absent in tests that do not use it). */
+  pluginCli?: {
+    /** One request to /api/plugin-cli; throws an Error with a message for the user when the server cannot be reached. */
+    request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; data: Record<string, unknown> }>;
+    /** Makes a folder argument absolute against the current directory. */
+    resolvePath(input: string): string;
+  };
 };
+
+type PluginCliResponse = {
+  success?: boolean;
+  error?: { code?: string; message?: string };
+  plugins?: Array<{ name: string; displayName: string; version: string; enabled: boolean; dev: boolean; devPath: string | null }>;
+  plugin?: { name: string; version: string | null; devPath: string | null };
+  name?: string;
+};
+
+const PLUGINS_USAGE = 'Usage: claudeweb plugins list | plugins dev <folder> | plugins reload <name>';
 
 type ParsedCliArguments = {
   command: string;
@@ -64,7 +81,7 @@ function parseCliArguments(argumentsList: string[]): ParsedCliArguments {
       parsedArguments.command = 'version';
     } else if (!argument.startsWith('-')) {
       parsedArguments.command = argument;
-      if (argument === 'password') {
+      if (argument === 'password' || argument === 'plugins') {
         parsedArguments.commandArguments = argumentsList.slice(argumentIndex + 1);
         break;
       }
@@ -138,6 +155,11 @@ Commands:
   password --set --stdin
                    Set a login password you type (or pipe in) instead
   update           Explain how ClaudeWeb is updated
+  plugins list     List installed plugins (the server must be running)
+  plugins dev <folder>
+                   Load a plugin from a development folder, watched for changes
+  plugins reload <name>
+                   Reload a development plugin's manifest, backend and pages
   help             Show this help information
   version          Show version information
 
@@ -152,6 +174,7 @@ Examples:
   $ claudeweb --port 8080            # Start on port 8080
   $ claudeweb status                 # Show configuration
   $ sudo claudeweb password          # Show the login password
+  $ claudeweb plugins dev ./my-plugin # Develop a plugin in place
 
 Environment Variables:
   SERVER_PORT         Set server port (default: 3001)
@@ -236,6 +259,66 @@ export function createCliService(dependencies: CliServiceDependencies): CliAppli
     return 0;
   };
 
+  // `plugins …` talks to the running server over loopback with the token it
+  // wrote to ~/.claudeweb/cli-token, so it works for the account the server runs as.
+  const runPlugins = async (commandArguments: string[]): Promise<number> => {
+    const [action, target, ...rest] = commandArguments;
+    const usage = () => {
+      dependencies.output.error(`${terminalTextStyles.error('[ERROR]')} ${PLUGINS_USAGE}`);
+      return 1;
+    };
+    if (rest.length > 0 || !action) return usage();
+    if (action === 'list' ? target !== undefined : !target) return usage();
+    const cli = dependencies.pluginCli;
+    if (!cli) {
+      dependencies.output.error(`${terminalTextStyles.error('[ERROR]')} Plugin commands are unavailable.`);
+      return 1;
+    }
+    let response: { status: number; data: PluginCliResponse };
+    try {
+      let reply: { status: number; data: Record<string, unknown> };
+      if (action === 'list') reply = await cli.request('GET', '/plugins');
+      else if (action === 'dev') reply = await cli.request('POST', '/plugins/dev', { path: cli.resolvePath(target) });
+      else if (action === 'reload') reply = await cli.request('POST', `/plugins/${encodeURIComponent(target)}/reload`);
+      else return usage();
+      response = { status: reply.status, data: reply.data as PluginCliResponse };
+    } catch (error) {
+      dependencies.output.error(`${terminalTextStyles.error('[ERROR]')} ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
+    if (response.status >= 400 || response.data.success === false) {
+      const message = response.data.error?.message ?? `The server answered ${response.status}`;
+      dependencies.output.error(`${terminalTextStyles.error('[ERROR]')} ${message}`);
+      if (response.data.error?.code === 'CLI_TOKEN_INVALID') {
+        dependencies.output.error('Run this as the account ClaudeWeb runs as, on the same machine.');
+      }
+      return 1;
+    }
+
+    if (action === 'list') {
+      const plugins = response.data.plugins ?? [];
+      if (plugins.length === 0) {
+        dependencies.output.log('No plugins installed.');
+        return 0;
+      }
+      const width = Math.max(...plugins.map((plugin) => plugin.name.length));
+      for (const plugin of plugins) {
+        const state = plugin.enabled ? 'enabled ' : 'disabled';
+        const dev = plugin.dev ? `  dev: ${plugin.devPath ?? ''}` : '';
+        dependencies.output.log(`${plugin.name.padEnd(width)}  ${plugin.version.padEnd(10)}  ${state}${dev}`);
+      }
+      return 0;
+    }
+    if (action === 'dev') {
+      const plugin = response.data.plugin;
+      dependencies.output.log(`Loaded ${plugin?.name ?? target}${plugin?.version ? ` ${plugin.version}` : ''} for development from ${plugin?.devPath ?? target}.`);
+      dependencies.output.log('Open pages load it now; saving a file in the folder reloads it. Turn it on in Settings > Extensions if it is off.');
+      return 0;
+    }
+    dependencies.output.log(`Reloaded ${response.data.name ?? target}.`);
+    return 0;
+  };
+
   return {
     async run(argumentsList) {
       const parsedArguments = parseCliArguments(argumentsList);
@@ -267,6 +350,8 @@ export function createCliService(dependencies: CliServiceDependencies): CliAppli
           return 0;
         case 'password':
           return runPassword(parsedArguments.commandArguments);
+        case 'plugins':
+          return runPlugins(parsedArguments.commandArguments);
         default:
           dependencies.output.error(`\n❌ Unknown command: ${parsedArguments.command}`);
           dependencies.output.log('   Run "claudeweb help" for usage information.\n');

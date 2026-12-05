@@ -43,12 +43,31 @@ type Page = 'actions' | 'files' | 'sessions' | 'commits' | 'branches';
 // The workspace hides Git entries for now, while keeping their implementation.
 const SHOW_GIT_ENTRIES: boolean = false;
 
+/**
+ * A command another module adds to the palette's Plugins group. Handed in by the
+ * caller rather than read here, so the palette (which the code editor and others
+ * import) does not pull the plugin host and everything it imports in with it.
+ */
+export type PalettePluginCommand = {
+  key: string;
+  /** The visible text, "Category: Title". */
+  label: string;
+  /** Extra words the search matches on, such as the plugin's name. */
+  keywords: string;
+  icon: React.ReactNode;
+  shortcut: string | null;
+  run: () => void;
+};
+
 type CommandPaletteProps = {
   selectedProject: Project | null;
   onStartNewChat: (project: Project) => void;
   onOpenSettings: (tab?: string) => void;
   onShowTab?: (tab: AppTab) => void;
+  pluginCommands?: PalettePluginCommand[];
 };
+
+const NO_PLUGIN_COMMANDS: PalettePluginCommand[] = [];
 
 const NAV_TABS: Array<{ id: AppTab; labelKey: string; keywords: string }> = [
   { id: 'chat', labelKey: 'commandPalette.navChat', keywords: 'chat messages conversation' },
@@ -64,6 +83,7 @@ function CommandPalette({
   onStartNewChat,
   onOpenSettings,
   onShowTab,
+  pluginCommands = NO_PLUGIN_COMMANDS,
 }: CommandPaletteProps) {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
@@ -229,6 +249,22 @@ function CommandPalette({
                     onSelect={() => run(() => onShowTab?.(tab.id))}
                   >
                     <span className="flex-1">{t(tab.labelKey)}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+
+            {showActions && pluginCommands.length > 0 && (
+              <CommandGroup heading={t('commandPalette.groupPlugins')}>
+                {pluginCommands.map((command) => (
+                  <CommandItem
+                    key={command.key}
+                    value={`${command.label} ${command.keywords}`}
+                    onSelect={() => run(command.run)}
+                  >
+                    {command.icon ?? <span className="h-4 w-4 shrink-0" aria-hidden />}
+                    <span className="flex-1">{command.label}</span>
+                    {command.shortcut && <kbd className="text-xs text-muted-foreground">{command.shortcut}</kbd>}
                   </CommandItem>
                 ))}
               </CommandGroup>

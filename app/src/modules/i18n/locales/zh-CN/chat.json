@@ -132,6 +132,15 @@
       "named": "已用完{{label}}额度",
       "generic": "额度已用完"
     },
+    "resetTitle": {
+      "fiveHour": "5 小时额度已重置",
+      "weekly": "每周额度已重置",
+      "opusWeekly": "Opus 每周额度已重置",
+      "sonnetWeekly": "Sonnet 每周额度已重置",
+      "opus": "Opus 额度已重置",
+      "named": "{{label}}额度已重置",
+      "generic": "额度已重置"
+    },
     "resetsAt": "重置时间",
     "timeLeft": "距离重置",
     "hasReset": "额度已重置",

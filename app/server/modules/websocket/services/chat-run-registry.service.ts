@@ -1,4 +1,5 @@
 import { sessionsDb } from '@/modules/database/index.js';
+import { reportRunActivity } from '@/shared/agent-extensions.js';
 import { ChatSessionWriter } from '@/modules/websocket/services/chat-session-writer.service.js';
 import { broadcastSessionUpserted } from '@/modules/websocket/services/session-upsert-broadcast.service.js';
 import type {
@@ -104,7 +105,8 @@ function evictRunLater(run: ChatRun): void {
  *    app session id — provider-native ids never leave the backend.
  * 2. Assign the next `seq` so clients can detect/replay gaps.
  * 3. Buffer the event for `chat.subscribe` replay.
- * 4. Flip the run to `completed` when the terminal `complete` event passes by.
+ * 4. Flip the run to `completed` when the terminal `complete` event passes by,
+ *    and back to `running` when a held process starts a turn (`turn_resumed`).
  */
 function decorateAndRecordEvent(run: ChatRun, message: NormalizedMessage): NormalizedMessage | null {
   // Exactly-one-complete contract: when a run is aborted the chat handler
@@ -113,6 +115,21 @@ function decorateAndRecordEvent(run: ChatRun, message: NormalizedMessage): Norma
   // Whichever arrives first wins; the duplicate is dropped here.
   if (message.kind === 'complete' && run.status === 'completed') {
     return null;
+  }
+
+  // The process kept open for background work began a turn of its own after
+  // this run reported `complete`: the run is live again (Stop works, a send
+  // waits for it) until that turn's own `complete`. A run that another one has
+  // replaced stays finished.
+  if (message.kind === 'turn_resumed') {
+    const current = runs.get(run.appSessionId);
+    if (run.status !== 'completed' || (current && current !== run)) {
+      return null;
+    }
+    runs.set(run.appSessionId, run);
+    run.status = 'running';
+    run.completedAt = null;
+    reportRunActivity({ type: 'run_started', sessionId: run.appSessionId, provider: run.provider });
   }
 
   // Streamed text is a preview the complete block replaces moments later.
@@ -261,10 +278,16 @@ export const chatRunRegistry = {
       onProviderSessionId: (providerSessionId) => {
         recordProviderSessionId(run, providerSessionId);
       },
-      decorateOutboundEvent: (message) => decorateAndRecordEvent(run, message),
+      decorateOutboundEvent: (message) => {
+        const outbound = decorateAndRecordEvent(run, message);
+        // Plugins following the conversation see exactly what the browser sees.
+        if (outbound) reportRunActivity({ type: 'run_event', event: outbound });
+        return outbound;
+      },
     });
 
     runs.set(input.appSessionId, run);
+    reportRunActivity({ type: 'run_started', sessionId: input.appSessionId, provider: input.provider });
     return run;
   },
 

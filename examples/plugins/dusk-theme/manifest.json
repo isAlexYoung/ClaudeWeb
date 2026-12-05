@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["themes-v1"],
+  "name": "dusk-theme",
+  "displayName": "Dusk",
+  "version": "1.0.0",
+  "description": "A blue-grey dark theme. No code: the colours are declared in this manifest.",
+  "contributes": {
+    "themes": [
+      {
+        "id": "dusk",
+        "label": "Dusk",
+        "base": "dark",
+        "tokens": {
+          "--background": "222 22% 11%",
+          "--foreground": "220 20% 92%",
+          "--card": "222 20% 14%",
+          "--card-foreground": "220 20% 92%",
+          "--popover": "222 20% 14%",
+          "--popover-foreground": "220 20% 92%",
+          "--primary": "212 90% 66%",
+          "--primary-foreground": "222 40% 12%",
+          "--muted": "222 16% 19%",
+          "--muted-foreground": "220 12% 64%",
+          "--accent": "222 18% 22%",
+          "--accent-foreground": "220 20% 92%",
+          "--border": "222 14% 24%",
+          "--input": "222 14% 24%",
+          "--ring": "212 90% 66%",
+          "--radius": "0.75rem",
+          "--workspace-sidebar": "#161a22",
+          "--workspace-panel": "#1a1f29",
+          "--workspace-bubble": "#232a37",
+          "--workspace-hover": "#252c39",
+          "--workspace-line": "#2c3444"
+        }
+      }
+    ]
+  }
+}

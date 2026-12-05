@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "displayName": "会话笔记",
+    "description": "Claude 为每个对话记下决定等简短笔记（一个工具加一行系统提示词）；附带记录员子代理和 /session-notes:notes 命令；可回顾笔记，或带着笔记开新对话。"
+  },
+  "strings": {
+    "name": "会话笔记",
+    "description": "Claude 为每个对话记下决定等简短笔记（一个工具加一行系统提示词）；附带记录员子代理和 /session-notes:notes 命令；可回顾笔记，或带着笔记开新对话。",
+    "view.notes": "笔记",
+    "command.recap": "让 Claude 回顾这些笔记",
+    "command.carry": "带着这些笔记开新对话",
+    "empty": "还没有笔记。做出决定时 Claude 会自动记下。",
+    "needsStorage": "在插件详情里授予 \"storage:server\" 后才能在这里看到笔记。",
+    "messages": "本对话共 {{count}} 条消息",
+    "recap": "回顾",
+    "carry": "带笔记开新对话",
+    "remove": "删除",
+    "recapPrompt": "这是本对话保存的笔记：\n{{notes}}\n请用几个要点回顾已经决定的事和仍未解决的事。",
+    "carryPrompt": "我们接着之前的对话（「{{title}}」）继续。它的笔记：\n{{notes}}\n请读一遍，用一句话说明现在进展到哪里。",
+    "sent": "已发给 Claude",
+    "started": "已开始新对话",
+    "failed": "操作失败：{{message}}"
+  }
+}

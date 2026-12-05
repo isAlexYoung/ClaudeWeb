@@ -1,4 +1,5 @@
 export { default as CommandPalette } from '@/modules/command-palette/CommandPalette';
+export type { PalettePluginCommand } from '@/modules/command-palette/CommandPalette';
 export {
   PaletteOpsProvider,
   usePaletteOps,

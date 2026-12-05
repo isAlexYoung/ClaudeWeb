@@ -655,3 +655,33 @@ test('a due message that cannot stop the reply in progress is recorded as not se
     assert.match(String(message.failure_reason), /could not be stopped/);
   });
 });
+
+test('a scheduled message reaches watching tabs as the user\'s turn before the reply, ready to be retired by its transcript row', async () => {
+  await withIsolatedDatabase(async (userId) => {
+    scheduledMessagesService.schedule({
+      userId,
+      sessionId: SESSION_ID,
+      content: 'continue the task',
+      scheduledFor: new Date(Date.now() - 1_000).toISOString(),
+    });
+
+    let eventsWhenRunStarted: Array<Record<string, unknown>> = [];
+    const runtime = {
+      hasRuntime: () => true,
+      hasBackgroundWork: () => false,
+      run: async () => {
+        eventsWhenRunStarted = [...(chatRunRegistry.getRun(SESSION_ID)?.events ?? [])] as Array<Record<string, unknown>>;
+      },
+      abort: async () => true,
+    } as never;
+    assert.equal(await dispatchDueScheduledMessages(runtime), 1);
+
+    const userTurns = eventsWhenRunStarted.filter((event) => event.kind === 'text' && event.role === 'user');
+    assert.equal(userTurns.length, 1);
+    assert.equal(userTurns[0].content, 'continue the task');
+    assert.equal(userTurns[0].sessionId, SESSION_ID);
+    // The same prefix as a browser's optimistic send, so clients drop it once the persisted row arrives.
+    assert.match(String(userTurns[0].id), /^local_detached_/);
+    assert.equal(typeof userTurns[0].seq, 'number');
+  });
+});

@@ -133,6 +133,15 @@
       "named": "Alcanzaste tu límite de {{label}}",
       "generic": "Alcanzaste tu límite de uso"
     },
+    "resetTitle": {
+      "fiveHour": "Tu límite de 5 horas se restableció",
+      "weekly": "Tu límite semanal se restableció",
+      "opusWeekly": "Tu límite semanal de Opus se restableció",
+      "sonnetWeekly": "Tu límite semanal de Sonnet se restableció",
+      "opus": "Tu límite de Opus se restableció",
+      "named": "Tu límite de {{label}} se restableció",
+      "generic": "Tu límite de uso se restableció"
+    },
     "resetsAt": "Se restablece",
     "timeLeft": "Tiempo restante",
     "hasReset": "Tu límite se restableció",

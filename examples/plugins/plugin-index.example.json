@@ -1,0 +1,41 @@
+{
+  "format": "claudeweb-plugin-index/1",
+  "name": "ClaudeWeb examples",
+  "plugins": [
+    {
+      "name": "webhook-notifier",
+      "displayName": { "en": "Webhook notifier", "zh-CN": "Webhook 通知" },
+      "description": { "en": "Posts to a webhook when a long Claude run finishes.", "zh-CN": "Claude 长时间运行结束时向 webhook 发送通知。" },
+      "source": "https://github.com/isAlexYoung/ClaudeWeb",
+      "directory": "examples/plugins/webhook-notifier",
+      "version": "1.0.0",
+      "minPluginApi": 3,
+      "tags": ["notifications"],
+      "author": "ClaudeWeb",
+      "homepage": "https://github.com/isAlexYoung/ClaudeWeb/tree/main/examples/plugins/webhook-notifier"
+    },
+    {
+      "name": "quote-service",
+      "displayName": "Quote service",
+      "description": "Offers a \"quotes\" service to other plugins.",
+      "source": "https://github.com/isAlexYoung/ClaudeWeb",
+      "directory": "examples/plugins/quote-service",
+      "version": "1.1.0",
+      "minPluginApi": 3,
+      "tags": ["services", "example"],
+      "author": "ClaudeWeb"
+    },
+    {
+      "name": "quote-board",
+      "displayName": "Quote board",
+      "description": "A quote in the inspector, from the quote service.",
+      "source": "https://github.com/isAlexYoung/ClaudeWeb",
+      "directory": "examples/plugins/quote-board",
+      "version": "1.0.0",
+      "minPluginApi": 3,
+      "tags": ["example"],
+      "author": "ClaudeWeb",
+      "dependencies": { "quote-service": "^1.1.0" }
+    }
+  ]
+}

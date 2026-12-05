@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
@@ -21,7 +22,7 @@ import type {
   ProviderPermissionDecision,
   ProviderRuntimeWriter,
 } from '@/shared/types.js';
-import { parseIncomingJsonObject } from '@/shared/utils.js';
+import { createNormalizedMessage, parseIncomingJsonObject } from '@/shared/utils.js';
 
 export type SessionTurnHookResult = {
   systemPromptAppend?: string;
@@ -285,6 +286,7 @@ async function dispatchRun(
   dependencies: ChatWebSocketDependencies,
   extraRuntimeOptions: AnyRecord = {},
   beforeRun?: (run: NonNullable<ReturnType<typeof chatRunRegistry.startRun>>) => void | Promise<void>,
+  announceUserMessage = false,
 ): Promise<{ started: boolean; error: string | null }> {
   const provider = session.provider as LLMProvider;
 
@@ -370,6 +372,23 @@ async function dispatchRun(
     // be taken back. Inside the try so a rewind that throws still releases the
     // run instead of leaving the session processing forever.
     await beforeRun?.(run);
+    if (announceUserMessage) {
+      // A browser shows its own send at once, but a turn the server starts
+      // (a scheduled or queued message, a plugin) has no one to do that, so
+      // the message only appeared once the turn was over. This stands in for
+      // it, live and in the run's replay. The `local_` id makes clients retire
+      // it against the transcript row, exactly like their own optimistic send.
+      run.writer.send(createNormalizedMessage({
+        id: `local_detached_${randomUUID()}`,
+        sessionId,
+        provider,
+        kind: 'text',
+        role: 'user',
+        content: command,
+        images: runtimeOptions.images.length > 0 ? runtimeOptions.images : undefined,
+        files: runtimeOptions.files.length > 0 ? runtimeOptions.files : undefined,
+      }));
+    }
     await dependencies.runtime.run(provider, command, runtimeOptions, run.writer);
     // Provider runtimes (e.g. Claude SDK) handle errors internally and report
     // them through `error` and non-zero `complete` writer events rather than
@@ -739,6 +758,12 @@ export async function runDetachedChatTurn(
      * tell Claude which file it is editing and the file's format.
      */
     systemPromptAppend?: string;
+    /**
+     * Sends the message to watching clients as the user's turn, as a browser
+     * send shows it. Set for messages the user wrote (scheduled, queued, sent
+     * by a plugin on their behalf); not for prompts the app writes itself.
+     */
+    announceUserMessage?: boolean;
   },
   dependencies: ChatWebSocketDependencies,
 ): Promise<{ started: boolean; error: string | null }> {
@@ -784,6 +809,8 @@ export async function runDetachedChatTurn(
     { sessionId: input.sessionId, content: input.content, options: input.options ?? {} },
     dependencies,
     input.systemPromptAppend ? { systemPromptAppend: input.systemPromptAppend } : {},
+    undefined,
+    input.announceUserMessage === true,
   );
 }
 

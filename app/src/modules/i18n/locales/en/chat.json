@@ -162,6 +162,15 @@
       "named": "You've hit your {{label}} limit",
       "generic": "You've hit your usage limit"
     },
+    "resetTitle": {
+      "fiveHour": "Your 5-hour limit has reset",
+      "weekly": "Your weekly limit has reset",
+      "opusWeekly": "Your weekly Opus limit has reset",
+      "sonnetWeekly": "Your weekly Sonnet limit has reset",
+      "opus": "Your Opus limit has reset",
+      "named": "Your {{label}} limit has reset",
+      "generic": "Your usage limit has reset"
+    },
     "resetsAt": "Resets",
     "timeLeft": "Time left",
     "hasReset": "Your limit has reset",

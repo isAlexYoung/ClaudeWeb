@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["services-v1", "slots:inspector.section"],
+  "name": "quote-board",
+  "displayName": "Quote board",
+  "version": "1.0.0",
+  "description": "A quote in the inspector, from the \"quotes\" service of the Quote service plugin.",
+  "type": "module",
+  "entry": "index.js",
+  "dependencies": { "quote-service": "^1.1.0" },
+  "contributes": {
+    "views": [
+      { "id": "board", "slot": "inspector.section", "title": "Quote", "order": 50 }
+    ]
+  }
+}

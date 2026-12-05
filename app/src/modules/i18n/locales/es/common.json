@@ -346,7 +346,8 @@
     "browseAllFiles": "Ver todos los archivos ({{count}})",
     "browseAllCommits": "Ver todos los commits ({{count}})",
     "browseAllBranches": "Ver todas las ramas ({{count}})",
-    "switchTo": "Cambiar a: {{name}}"
+    "switchTo": "Cambiar a: {{name}}",
+    "groupPlugins": "Plugins"
   },
   "folderBrowser": {
     "title": "Elegir carpeta",

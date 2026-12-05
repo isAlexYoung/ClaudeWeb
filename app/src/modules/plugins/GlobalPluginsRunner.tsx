@@ -13,10 +13,15 @@ import {
   type ResolvedPluginFont,
 } from '@/modules/plugins/pluginFonts';
 import { useAvailablePluginFonts } from '@/modules/plugins/useAvailablePluginFonts';
+import PluginServicesHost from '@/modules/plugins/contributions/PluginServicesHost';
+import { publishPluginHostContext } from '@/modules/plugins/contributions/pluginServices';
+import { applyPluginTheme } from '@/modules/plugins/contributions/pluginThemes';
+import { useAvailablePluginThemes, useSelectedPluginTheme } from '@/modules/plugins/contributions/usePluginThemes';
 import {
   applyWallpaperSurfaceVars,
   buildPluginHostContext,
   getPluginSlots,
+  handlePluginHostFrame,
   markPluginBootInFlight,
 } from '@/modules/plugins/pluginRuntime';
 import type { AcquiredPluginSlot } from '@/modules/plugins/pluginRuntime';
@@ -227,6 +232,8 @@ export default function GlobalPluginsRunner() {
   const { subscribe, connectionStatus } = useWebSocket();
   const workspaceFonts = useWorkspaceFonts();
   const availablePluginFonts = useAvailablePluginFonts();
+  const availablePluginThemes = useAvailablePluginThemes();
+  const [selectedPluginTheme] = useSelectedPluginTheme();
   const {
     plugins,
     hostInfo,
@@ -239,6 +246,8 @@ export default function GlobalPluginsRunner() {
     eventBus,
     instanceManager,
     refreshPlugins,
+    reloadPlugin,
+    notifyPlugin,
     setPluginRuntimeState,
   } = usePlugins();
 
@@ -277,6 +286,7 @@ export default function GlobalPluginsRunner() {
     activeBackgroundOwnerRef.current = null;
     applyWallpaperSurfaceVars(null);
     clearPluginWorkspaceFontVars();
+    applyPluginTheme(null);
     instanceManager.deactivateAll();
     eventBus.clear();
   }, [eventBus, instanceManager]);
@@ -294,6 +304,11 @@ export default function GlobalPluginsRunner() {
     }
   }, [availablePluginFonts, workspaceFonts]);
 
+  // Draw the plugin theme the user picked over its base theme; drop it if the plugin goes away.
+  useEffect(() => {
+    applyPluginTheme(availablePluginThemes.find((theme) => theme.key === selectedPluginTheme) ?? null);
+  }, [availablePluginThemes, selectedPluginTheme]);
+
   // Broadcast theme, locale, route, project, and session changes to every active global plugin.
   useEffect(() => {
     focusedSessionIdRef.current = workspaceContext.session?.id ?? null;
@@ -309,6 +324,8 @@ export default function GlobalPluginsRunner() {
     for (const listener of contextListenersRef.current) {
       try { listener(nextCtx); } catch { /* isolate plugin callback errors */ }
     }
+    // Views in other slots (inspector, sidebar, composer, …) read the same context.
+    publishPluginHostContext(nextCtx);
   }, [i18n.language, isDarkMode, themeMode, workspaceContext]);
 
   // Bridge WebSocket frames and connection status into the normalized PluginEventBus with live focusedSessionId.
@@ -317,8 +334,17 @@ export default function GlobalPluginsRunner() {
   }, [connectionStatus, eventBus]);
 
   useEffect(() => subscribe((frame) => {
+    if (handlePluginHostFrame(frame, {
+      refreshPlugins,
+      reloadPlugin,
+      notify: (pluginName) => notifyPlugin(
+        t('pluginSettings.devReloaded', { name: pluginName, defaultValue: 'Reloaded {{name}} after file changes' }),
+      ),
+    })) {
+      return;
+    }
     eventBus.ingestServerEvent(frame, focusedSessionIdRef.current);
-  }), [eventBus, subscribe]);
+  }), [eventBus, notifyPlugin, refreshPlugins, reloadPlugin, subscribe, t]);
 
   // Surface boot-blocked plugins in runtimeStates so Settings > Plugins can show a clear Retry action.
   useEffect(() => {
@@ -389,6 +415,9 @@ export default function GlobalPluginsRunner() {
 
   return (
     <>
+      {/* Plugins with commands, shortcuts or action items stay activated */}
+      {!safeMode && <PluginServicesHost getContext={getContext} subscribeContext={subscribeContext} />}
+
       {/* Background plugin slot: strictly single-active behind workspace surfaces */}
       <div
         id="cw-plugin-background-layer"

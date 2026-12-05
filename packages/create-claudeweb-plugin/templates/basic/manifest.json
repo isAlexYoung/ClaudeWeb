@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "name": "__PLUGIN_NAME__",
+  "displayName": "__DISPLAY_NAME__",
+  "version": "0.1.0",
+  "description": "Counts finished Claude turns in a corner badge and keeps the count on the server.",
+  "type": "module",
+  "slots": ["overlay", "settings"],
+  "panel": { "title": "__DISPLAY_NAME__", "mode": "drawer", "width": 420 },
+  "entry": "index.js",
+  "permissions": ["storage:server"]
+}

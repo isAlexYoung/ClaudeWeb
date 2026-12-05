@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "name": "__PLUGIN_NAME__",
+  "displayName": "__DISPLAY_NAME__",
+  "version": "0.1.0",
+  "description": "A settings panel that talks to its own Node.js backend, which keeps notes in server storage.",
+  "type": "module",
+  "slots": ["settings"],
+  "panel": { "title": "__DISPLAY_NAME__", "mode": "drawer", "width": 460 },
+  "entry": "index.js",
+  "server": "server.cjs",
+  "permissions": ["storage:server"]
+}

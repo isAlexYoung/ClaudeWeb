@@ -1,0 +1,16 @@
+{
+  "meta": { "displayName": "桌宠", "description": "角落里的小伙伴，会随 Claude 的动作做出反应，并提供 /desk-pet:pet 命令。" },
+  "strings": {
+    "name": "桌宠",
+    "description": "角落里的小伙伴，会随 Claude 的动作做出反应，并提供 /desk-pet:pet 命令。",
+    "label": "桌宠。点一下，听句鼓励的话。",
+    "mood.idle": "打盹中",
+    "mood.thinking": "一起想想…",
+    "mood.working": "看着 {{tool}}",
+    "mood.oops": "{{tool}} 失败了，没关系。",
+    "mood.done": "完成！",
+    "mood.stopped": "已停止。",
+    "cheer.prompt": "用一句简短温暖的话，鼓励一位正在和 AI 助手结对编程的开发者。用这种语言回复：{{language}}。",
+    "cheer.fallback": "你可以的。"
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -29,6 +29,7 @@ import {
 
 import { artefactKind, useArtefactKindsBySession } from '@/modules/artefacts';
 import { ClaudeWebUpdateDot } from '@/modules/settings';
+import { PluginContributionSections, PluginIcon, usePluginActions } from '@/modules/plugins';
 import {
   ScheduledTaskMenu,
   ScheduledTaskMenuDivider,
@@ -141,6 +142,17 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
   const sessionViews = useSessionViews();
   const [sectionDialog, setSectionDialog] = useState<SectionDialogState | null>(null);
   const isChatMode = experience.mode === 'chat';
+  // Sections and conversation menu entries contributed by plugins.
+  const pluginSessionActions = usePluginActions('sidebar.session.action');
+  const pluginProjectId = list.selectedProject?.projectId ?? null;
+  const pluginProjectPath = list.selectedProject?.fullPath || list.selectedProject?.path || '';
+  const pluginSectionProps = useMemo(() => ({
+    project: pluginProjectId ? { name: pluginProjectId, path: pluginProjectPath } : null,
+  }), [pluginProjectId, pluginProjectPath]);
+  const projectPathFor = (projectId: string): string | null => {
+    const project = list.projects.find((candidate) => candidate.projectId === projectId);
+    return project ? project.fullPath || project.path || null : null;
+  };
 
   // The open conversation counts as read when it is opened and again when it is left.
   const viewedSessionId = list.selectedSession?.id ?? null;
@@ -298,6 +310,19 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
                   onSelect={() => { close(); setSectionDialog({ mode: 'create', moveSessionId: session.id }); }}
                 />
               </ScheduledTaskSubmenu>
+              {pluginSessionActions.map((action) => (
+                <ScheduledTaskMenuItem
+                  key={`${action.plugin.name}:${action.id}`}
+                  icon={action.icon
+                    ? <PluginIcon pluginName={action.plugin.name} iconFile={action.icon} className="h-[15px] w-[15px]" />
+                    : undefined}
+                  label={action.label}
+                  onSelect={() => {
+                    close();
+                    action.run({ sessionId: session.id, title, projectPath: projectPathFor(projectId) });
+                  }}
+                />
+              ))}
               <ScheduledTaskMenuDivider />
               {archived ? (
                 <ScheduledTaskMenuItem
@@ -393,6 +418,18 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
           >
             <Trash2 size={14} />
           </button>
+          {pluginSessionActions.map((action) => (
+            <button
+              key={`${action.plugin.name}:${action.id}`}
+              aria-label={action.label}
+              title={action.label}
+              onClick={() => action.run({ sessionId: session.id, title, projectPath: projectPathFor(projectId) })}
+            >
+              {action.icon
+                ? <PluginIcon pluginName={action.plugin.name} iconFile={action.icon} className="h-[14px] w-[14px]" />
+                : <span aria-hidden="true">{action.label.slice(0, 1)}</span>}
+            </button>
+          ))}
         </div>
         )}
       </div>
@@ -765,6 +802,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
             </div>
           </MotionSurface>
         </section>
+        <PluginContributionSections slot="sidebar.section" props={pluginSectionProps} />
       </nav>
       </div>
       <WorkspaceAccount onSettings={props.onSettings} />

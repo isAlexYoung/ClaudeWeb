@@ -364,7 +364,8 @@
     "browseAllFiles": "ဖိုင်အားလုံး ကြည့်ရန် ({{count}})",
     "browseAllCommits": "commit အားလုံး ကြည့်ရန် ({{count}})",
     "browseAllBranches": "branch အားလုံး ကြည့်ရန် ({{count}})",
-    "switchTo": "ပြောင်းရန်: {{name}}"
+    "switchTo": "ပြောင်းရန်: {{name}}",
+    "groupPlugins": "ပလပ်ဂင်များ"
   },
   "folderBrowser": {
     "title": "ဖိုဒါ ရွေးရန်",

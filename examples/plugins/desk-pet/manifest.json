@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["slots:overlay", "agent-events-v2", "claude-query-v1", "claude-plugin-v1", "i18n-v1"],
+  "name": "desk-pet",
+  "displayName": "%name%",
+  "version": "1.0.0",
+  "description": "%description%",
+  "type": "module",
+  "slots": ["overlay"],
+  "entry": "index.js",
+  "permissions": ["claude:query", "claude:plugin"],
+  "claudePlugin": "claude"
+}

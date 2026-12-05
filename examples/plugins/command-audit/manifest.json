@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["agent-hooks-v1"],
+  "name": "command-audit",
+  "displayName": "Command audit",
+  "version": "1.0.0",
+  "description": "Blocks clearly destructive shell commands before Claude runs them, and logs every command.",
+  "server": "server.cjs",
+  "permissions": ["agent:hooks"],
+  "agentHooks": [
+    { "event": "PreToolUse", "matcher": "Bash", "timeoutMs": 2000, "onError": "allow" },
+    { "event": "PostToolUseFailure", "matcher": "Bash", "timeoutMs": 2000 }
+  ]
+}

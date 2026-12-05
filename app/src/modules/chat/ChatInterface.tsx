@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowDownIcon } from 'lucide-react';
 
 import { useComposerTaskMenu, useTasksSettings } from '@/modules/task-master';
+import { registerComposerBridge } from '@/modules/plugins';
 import { usePaletteOpsRegister } from '@/modules/command-palette';
 import { useWebSocket } from '@/shared/context/WebSocketContext';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
@@ -49,7 +50,14 @@ import ComposerClawd from '@/modules/chat/clawd/ComposerClawd';
 import { usePromptSuggestion } from '@/modules/chat/hooks/usePromptSuggestion';
 import CommandResultModal from '@/modules/chat/modals/CommandResultModal';
 import { UsageLimitResumeContext } from '@/modules/chat/context/UsageLimitResumeContext';
-import { usageLimitResumeSchedule } from '@/modules/chat/utils/usageLimitNotice';
+import { trailingUsageLimitNotice, USAGE_LIMIT_RESUME_OPTION, usageLimitResumeSchedule } from '@/modules/chat/utils/usageLimitNotice';
+
+/**
+ * `session|reset` pairs this page has already scheduled a continue message for
+ * on its own. Shared by every open view of a session, so two panes on the same
+ * conversation do not both schedule one before either sees the other's.
+ */
+const autoResumeAttempts = new Set<string>();
 
 /** Key for a conversation that has no session id yet: one per project and New Chat request. */
 
@@ -520,6 +528,18 @@ function ChatInterface({
 
   usePaletteOpsRegister({ insertComposerText });
 
+  // What plugin composer buttons and docks may do: add text or a file, never send.
+  const pluginComposerSessionId = currentSessionId ?? selectedSession?.id ?? null;
+  const pluginComposer = useMemo(() => ({
+    sessionId: pluginComposerSessionId,
+    api: {
+      insertText: (text: string) => insertComposerText(String(text ?? '')),
+      addAttachment: (file: File) => {
+        if (file instanceof File) handleAttachmentFiles([file]);
+      },
+    },
+  }), [handleAttachmentFiles, insertComposerText, pluginComposerSessionId]);
+
   // A prompt handed over by another page (a scheduled-task template, "Create with
   // Claude") becomes the Chat landing draft. It is written straight into the
   // landing scope (`project:<chat workspace>`) rather than through setInput:
@@ -556,6 +576,24 @@ function ChatInterface({
       textarea.setSelectionRange(textarea.value.length, textarea.value.length);
     });
   }, [setInput, textareaRef]);
+  // `host.composer` for plugins: the composer on screen, read through refs so the
+  // registration survives re-renders and always sees the latest draft.
+  const composerInputRef = useRef(input);
+  const composerSessionRef = useRef(pluginComposerSessionId);
+  const composerActionsRef = useRef({ insertComposerText, replaceComposerText });
+  useEffect(() => {
+    composerInputRef.current = input;
+    composerSessionRef.current = pluginComposerSessionId;
+    composerActionsRef.current = { insertComposerText, replaceComposerText };
+  });
+  useEffect(() => registerComposerBridge({
+    get sessionId() { return composerSessionRef.current; },
+    getText: () => composerInputRef.current,
+    insert: (text) => composerActionsRef.current.insertComposerText(text),
+    setText: (text) => composerActionsRef.current.replaceComposerText(text),
+    focus: () => textareaRef.current?.focus(),
+  }), [textareaRef]);
+
   const { menu: composerTaskMenu, setupDialog: taskMasterSetupDialog } = useComposerTaskMenu({
     onInsertPrompt: replaceComposerText,
     onShowBoard: onShowAllTasks,
@@ -616,7 +654,7 @@ function ChatInterface({
     }
   }, [onNavigateToSession, selectedSession?.id]);
 
-  const { scheduledMessages, schedule: scheduleMessage, cancel: cancelScheduledMessage } =
+  const { scheduledMessages, loaded: scheduledMessagesLoaded, schedule: scheduleMessage, cancel: cancelScheduledMessage } =
     useScheduledMessages(currentSessionId || selectedSession?.id || null, subscribe);
 
   /**
@@ -668,6 +706,26 @@ function ChatInterface({
   const usageLimitResumeValue = useMemo(() => (currentSessionId || selectedSession?.id
     ? { scheduledMessages, scheduleResume: scheduleUsageLimitResume, cancel: cancelScheduledMessage }
     : null), [cancelScheduledMessage, currentSessionId, scheduleUsageLimitResume, scheduledMessages, selectedSession?.id]);
+
+  // The card's "continue after the reset" box starts ticked: when the conversation
+  // ends on a limit whose reset is still ahead, the continue message is scheduled
+  // once. Not when one was ever set for that reset, whatever became of it, so a
+  // box the user unticked (a cancelled message) stays unticked on every load.
+  const trailingLimitResetsAt = useMemo(
+    () => trailingUsageLimitNotice(chatMessages)?.resetsAt?.toISOString() ?? null,
+    [chatMessages],
+  );
+  const resumeSessionId = currentSessionId || selectedSession?.id || null;
+  useEffect(() => {
+    if (!resumeSessionId || !scheduledMessagesLoaded || !trailingLimitResetsAt) return;
+    const resetsAt = new Date(trailingLimitResetsAt);
+    if (resetsAt.getTime() <= Date.now()) return;
+    if (scheduledMessages.some((message) => message.options?.[USAGE_LIMIT_RESUME_OPTION] === trailingLimitResetsAt)) return;
+    const attempt = `${resumeSessionId}|${trailingLimitResetsAt}`;
+    if (autoResumeAttempts.has(attempt)) return;
+    autoResumeAttempts.add(attempt);
+    void scheduleUsageLimitResume(resetsAt);
+  }, [resumeSessionId, scheduleUsageLimitResume, scheduledMessages, scheduledMessagesLoaded, trailingLimitResetsAt]);
 
   // A composer pick becomes the default for new chats and, when a session is
   // open, is recorded against that session so reopening it restores this model.
@@ -859,6 +917,7 @@ function ChatInterface({
             <>
               <QuoteDrafts quotes={quoteDraft.quotes} onRemove={quoteDraft.removeQuotes} />
               <ChatComposer
+            pluginComposer={pluginComposer}
             suggestion={suggestion}
             onAcceptSuggestion={acceptSuggestion}
             isChatHome={isChatHome}

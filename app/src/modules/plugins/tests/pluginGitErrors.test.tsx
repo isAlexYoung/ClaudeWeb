@@ -72,7 +72,7 @@ describe('Settings > Plugins shows why a git install or update failed', () => {
   it('shows the message of a failed install and keeps the settings view', async () => {
     stubPluginsApi({
       '/api/plugins': { status: 200, body: { plugins: [] } },
-      '/api/plugins/install': { status: 422, body: envelope('PLUGIN_GIT_AUTH_REQUIRED', AUTH_MESSAGE) },
+      '/api/plugins/install/review': { status: 422, body: envelope('PLUGIN_GIT_AUTH_REQUIRED', AUTH_MESSAGE) },
     });
     renderPluginSettings();
 

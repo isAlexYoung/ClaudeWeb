@@ -335,3 +335,43 @@ test('startRun rejects a second concurrent run for the same session', async () =
     assert.ok(third);
   });
 });
+
+test('a turn a held process starts after complete makes the run live again until its own complete', async () => {
+  await withIsolatedDatabase(() => {
+    sessionsDb.createAppSession('app-run-resume', 'claude', '/workspace/demo');
+    const connection = new FakeConnection();
+    const run = chatRunRegistry.startRun({
+      appSessionId: 'app-run-resume',
+      provider: 'claude',
+      providerSessionId: null,
+      connection,
+      userId: 'user-1',
+    });
+    assert.ok(run);
+
+    run.writer.send({ kind: 'complete', provider: 'claude', sessionId: 'p', exitCode: 0, success: true });
+    assert.equal(chatRunRegistry.isProcessing('app-run-resume'), false);
+
+    run.writer.send({ kind: 'turn_resumed', provider: 'claude', sessionId: 'p' });
+    assert.equal(chatRunRegistry.isProcessing('app-run-resume'), true);
+    // A send now waits for the turn instead of starting a second run.
+    assert.equal(chatRunRegistry.startRun({
+      appSessionId: 'app-run-resume', provider: 'claude', providerSessionId: null, connection, userId: 'user-1',
+    }), null);
+    // Resuming a run that is already live says nothing.
+    run.writer.send({ kind: 'turn_resumed', provider: 'claude', sessionId: 'p' });
+
+    run.writer.send({ kind: 'complete', provider: 'claude', sessionId: 'p', exitCode: 0, success: true });
+    assert.equal(chatRunRegistry.isProcessing('app-run-resume'), false);
+    assert.deepEqual(connection.frames.map((frame) => frame.kind), ['complete', 'turn_resumed', 'complete']);
+
+    // Once a newer run owns the session, the old one cannot take it back.
+    const next = chatRunRegistry.startRun({
+      appSessionId: 'app-run-resume', provider: 'claude', providerSessionId: null, connection, userId: 'user-1',
+    });
+    assert.ok(next);
+    run.writer.send({ kind: 'turn_resumed', provider: 'claude', sessionId: 'p' });
+    assert.equal(chatRunRegistry.getRun('app-run-resume'), next);
+    assert.equal(connection.frames.filter((frame) => frame.kind === 'turn_resumed').length, 1);
+  });
+});

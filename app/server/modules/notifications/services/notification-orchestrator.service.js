@@ -43,6 +43,18 @@ function isDuplicate(event) {
   return false;
 }
 
+/**
+ * @param {{
+ *   provider: string,
+ *   sessionId?: string | null,
+ *   kind?: string,
+ *   code?: string,
+ *   meta?: Record<string, unknown>,
+ *   severity?: string,
+ *   dedupeKey?: string | null,
+ *   requiresUserAction?: boolean
+ * }} input
+ */
 function createNotificationEvent({
   provider,
   sessionId = null,
@@ -146,7 +158,30 @@ function resolveSessionName(event) {
   return normalizeSessionName(sessionsDb.getSessionName(event.sessionId, event.provider));
 }
 
+/** A plugin's own message (`notifications` permission): its name as the title, its text as the body. */
+function buildPluginNotificationPayload(event) {
+  const meta = event.meta || {};
+  const pluginName = String(meta.pluginName || 'plugin');
+  const label = normalizeSessionName(meta.pluginLabel) || pluginName;
+  const title = normalizeSessionName(meta.title);
+  return {
+    title: title ? `${label}: ${title}` : label,
+    body: String(meta.message || ''),
+    data: {
+      sessionId: event.sessionId || null,
+      code: event.code,
+      provider: 'plugin',
+      plugin: pluginName,
+      sessionName: null,
+      tag: meta.tag ? `plugin:${pluginName}:${meta.tag}` : `plugin:${pluginName}`
+    }
+  };
+}
+
 function buildNotificationPayload(event) {
+  if (event?.code === 'plugin.notification') {
+    return buildPluginNotificationPayload(event);
+  }
   const normalizedEvent = normalizeNotificationSession(event);
   const CODE_MAP = {
     'permission.required': normalizedEvent.meta?.toolName
@@ -296,7 +331,38 @@ function notifyRunFailed({ userId, provider, sessionId = null, error, sessionNam
   });
 }
 
+/**
+ * Delivers a message a plugin sent through the user's enabled channels (web push,
+ * desktop). Whether a plugin may send at all is its `notifications` grant, checked
+ * by the plugins module; identical messages within the dedupe window collapse.
+ *
+ * @param {{
+ *   userId: number | null,
+ *   pluginName: string,
+ *   pluginLabel?: string | null,
+ *   title?: string | null,
+ *   message: string,
+ *   sessionId?: string | null,
+ *   tag?: string | null
+ * }} input
+ */
+function notifyFromPlugin({ userId, pluginName, pluginLabel = null, title = null, message, sessionId = null, tag = null }) {
+  notifyUserIfEnabled({
+    userId,
+    event: createNotificationEvent({
+      provider: 'plugin',
+      sessionId,
+      kind: 'plugin',
+      code: 'plugin.notification',
+      meta: { pluginName, pluginLabel, title, message, tag },
+      severity: 'info',
+      dedupeKey: `plugin:${pluginName}:${tag || ''}:${title || ''}:${message}`
+    })
+  });
+}
+
 export {
+  notifyFromPlugin,
   buildNotificationPayload,
   createNotificationEvent,
   notifyUserIfEnabled,

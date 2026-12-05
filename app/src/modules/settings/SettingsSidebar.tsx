@@ -1,10 +1,11 @@
 import { Fragment } from 'react';
-import { ArchiveRestore, Bell, Gauge, Info, MessageCircle, Palette, Plug, User, Sparkles } from 'lucide-react';
+import { ArchiveRestore, Bell, Gauge, Info, MessageCircle, Palette, Plug, Puzzle, User, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/shared/utils';
 import { PillBar, Pill } from '@/shared/ui';
 import { ClaudeWebUpdateDot } from '@/modules/settings/context/ClaudeWebUpdateAvailability';
+import { PluginIcon, pluginSettingsTabId, usePluginViews } from '@/modules/plugins';
 import type { SettingsMainTab } from '@/shared/types';
 
 type SettingsSidebarProps = {
@@ -34,6 +35,14 @@ const NAV_ITEMS: NavItem[] = [
 /** Rendered by Settings to switch between the settings dialog's main sections. */
 export default function SettingsSidebar({ activeTab, onChange }: SettingsSidebarProps) {
   const { t } = useTranslation('settings');
+  // Settings pages plugins add, after the built-in sections.
+  const pluginPages = usePluginViews('settings.section').map((view) => ({
+    id: pluginSettingsTabId(view.plugin.name, view.id),
+    label: view.label,
+    icon: view.icon
+      ? <PluginIcon pluginName={view.plugin.name} iconFile={view.icon} className="h-4 w-4 flex-shrink-0" />
+      : <Puzzle className="h-4 w-4 flex-shrink-0" />,
+  }));
 
   return (
     <>
@@ -64,6 +73,23 @@ export default function SettingsSidebar({ activeTab, onChange }: SettingsSidebar
               </Fragment>
             );
           })}
+          {pluginPages.length > 0 && <hr className="mx-3 my-2 border-0 border-t border-border/50" />}
+          {pluginPages.map((page) => (
+            <button
+              key={page.id}
+              aria-current={activeTab === page.id ? 'page' : undefined}
+              onClick={() => onChange(page.id)}
+              className={cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm font-medium transition-colors duration-150',
+                activeTab === page.id
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground active:bg-accent/50',
+              )}
+            >
+              {page.icon}
+              <span className="truncate">{page.label}</span>
+            </button>
+          ))}
         </nav>
       </aside>
 
@@ -88,6 +114,12 @@ export default function SettingsSidebar({ activeTab, onChange }: SettingsSidebar
               </Fragment>
             );
           })}
+          {pluginPages.map((page) => (
+            <Pill key={page.id} isActive={activeTab === page.id} onClick={() => onChange(page.id)} className="flex-shrink-0">
+              {page.icon}
+              {page.label}
+            </Pill>
+          ))}
         </PillBar>
       </div>
     </>

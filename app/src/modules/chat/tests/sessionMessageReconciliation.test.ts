@@ -108,3 +108,13 @@ test('a replacement echo survives a kept turn that repeats its text', () => {
   const persisted = [...kept, userRow('persisted', 'continue', '2026-01-01T00:00:25.000Z')];
   assert.deepEqual(removeOptimisticUserEchoes(persisted, [echo]), []);
 });
+
+test('a turn the server started is retired by its transcript row, even when that row loaded first', () => {
+  const announced = createUserMessage('local_detached_1', '2026-12-05T06:41:00.000Z', { content: 'continue the task' });
+  const earlier = createUserMessage('claude_earlier', '2026-12-05T05:10:00.000Z', { content: 'continue the task' });
+  const persisted = createUserMessage('claude_row', '2026-12-05T06:41:03.000Z', { content: 'continue the task' });
+
+  assert.deepEqual(removeOptimisticUserEchoes([earlier, persisted], [announced]), []);
+  // Before the row exists the stand-in stays; an identical turn from long ago does not retire it.
+  assert.deepEqual(removeOptimisticUserEchoes([earlier], [announced]), [announced]);
+});

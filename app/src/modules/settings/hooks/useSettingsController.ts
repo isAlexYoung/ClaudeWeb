@@ -43,6 +43,10 @@ const normalizeMainTab = (tab: string): SettingsMainTab => {
   if (tab === 'tools') {
     return 'agents';
   }
+  // Pages plugins add; Settings shows a notice if the plugin is no longer on.
+  if (/^plugin:[^:]+:[^:]+$/.test(tab)) {
+    return tab as SettingsMainTab;
+  }
 
   return KNOWN_MAIN_TABS.includes(tab as SettingsMainTab) ? (tab as SettingsMainTab) : 'agents';
 };

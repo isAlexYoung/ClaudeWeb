@@ -20,6 +20,7 @@ import { normalizeLatexDelimiters } from '@/modules/chat/utils/latexDelimiters';
 import { copyTextToClipboard, isGeneratedFilePath } from '@/shared/utils';
 import { SyntaxHighlighter } from '@/shared/syntaxHighlighter';
 import { usePaletteOps } from '@/modules/command-palette';
+import { PluginViewHost, usePluginKeyedView } from '@/modules/plugins';
 import { buildSyntaxTheme } from '@/modules/chat/utils/syntaxHighlightTheme';
 import type { PrismStyleSheet } from '@/modules/chat/utils/syntaxHighlightTheme';
 
@@ -119,8 +120,32 @@ function isClosedCodeFence(source: string, node: CodeBlockProps['node'], raw: st
     && closing[1].length >= opening[1].length && !raw.trimEnd().endsWith(closing[1]));
 }
 
+const codeText = (children: React.ReactNode) => (Array.isArray(children) ? children.join('') : String(children ?? '')).replace(/\n$/, '');
+
+/**
+ * A plugin `markdown.fence` view registered for the block's language renders it;
+ * the built-in block stays as the fallback while the view loads or if it fails.
+ */
+const CodeBlock = (blockProps: CodeBlockProps) => {
+  const { node, className, children, forceBlock } = blockProps;
+  const markdownSource = useContext(MarkdownSourceContext);
+  const exporting = useIsExportingTranscript();
+  const raw = codeText(children);
+  const isBlock = Boolean(forceBlock) || /[\r\n]/.test(raw);
+  const language = /language-(\w+)/.exec(className || '')?.[1]?.toLowerCase() ?? null;
+  const pluginView = usePluginKeyedView('markdown.fence', isBlock && !exporting ? language : null);
+  const isStreaming = pluginView ? !isClosedCodeFence(markdownSource, node, raw) : false;
+  const viewProps = useMemo(
+    () => ({ language: language ?? '', code: raw, isStreaming }),
+    [isStreaming, language, raw],
+  );
+  const builtIn = <BuiltInCodeBlock {...blockProps} />;
+  if (!pluginView) return builtIn;
+  return <PluginViewHost slot="markdown.fence" view={pluginView} props={viewProps} fallback={builtIn} />;
+};
+
 // `node` is destructured out so react-markdown's hast node never reaches the DOM.
-const CodeBlock = ({ node, className, children, forceBlock, ...props }: CodeBlockProps) => {
+const BuiltInCodeBlock = ({ node, className, children, forceBlock, ...props }: CodeBlockProps) => {
   const { t } = useTranslation('chat');
   const [copied, setCopied] = useState(false);
   const workspace = useMarkdownWorkspace();
@@ -129,7 +154,7 @@ const CodeBlock = ({ node, className, children, forceBlock, ...props }: CodeBloc
   const { insertComposerText } = usePaletteOps();
   // Fenced blocks carry a trailing newline in the tree; trim it so the
   // highlighter doesn't render an empty final line.
-  const raw = (Array.isArray(children) ? children.join('') : String(children ?? '')).replace(/\n$/, '');
+  const raw = codeText(children);
   // react-markdown v9+ dropped the `inline` prop: block code is whatever the
   // `pre` renderer hands us (forceBlock). Multiline is kept as a safety net.
   const shouldInline = !forceBlock && !/[\r\n]/.test(raw);

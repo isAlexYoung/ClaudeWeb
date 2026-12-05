@@ -1,0 +1,21 @@
+{
+  "meta": { "displayName": "Pomodoro", "description": "A focus timer in the right-hand panel, with commands and a shortcut." },
+  "strings": {
+    "name": "Pomodoro",
+    "description": "A focus timer in the right-hand panel, with commands and a shortcut.",
+    "view.timer": "Focus timer",
+    "command.toggle": "Start or pause the timer",
+    "command.reset": "Reset the timer",
+    "command.skip": "Skip to the next phase",
+    "phase.focus": "Focus",
+    "phase.break": "Break",
+    "action.start": "Start",
+    "action.pause": "Pause",
+    "action.skip": "Skip",
+    "action.reset": "Reset",
+    "notify.focusDone": "Focus session done. Time for a break.",
+    "notify.breakDone": "Break over. Back to it.",
+    "notify.started": "Timer running: {{time}} left",
+    "notify.paused": "Timer paused at {{time}}"
+  }
+}

@@ -1,4 +1,4 @@
-export const PLUGIN_API_VERSION = 2;
+export const PLUGIN_API_VERSION = 3;
 
 export const ALLOWED_PLUGIN_SLOTS = ['tab', 'background', 'overlay', 'settings'] as const;
 export type PluginSlot = (typeof ALLOWED_PLUGIN_SLOTS)[number];
@@ -15,10 +15,89 @@ export const HOST_CAPABILITIES = [
   'style-manager',
   'surface-wallpaper-vars',
   'fonts-v1',
+  'host-api-v1',
+  'storage-server-v1',
+  'permissions-enforced-v1',
+  'plugin-logs-v1',
+  'dev-mode-v1',
+  'slots:inspector.section',
+  'slots:sidebar.section',
+  'slots:sidebar.session.action',
+  'slots:header.action',
+  'slots:composer.action',
+  'slots:composer.dock',
+  'slots:message.action',
+  'slots:tool.view',
+  'slots:markdown.fence',
+  'slots:settings.section',
+  'commands-v1',
+  'keybindings-v1',
+  'i18n-v1',
+  'themes-v1',
+  'shared-react-18',
+  'shared-ui-v2',
+  'agent-events-v2',
+  'sessions-v1',
+  'chat-api-v1',
+  'claude-query-v1',
+  'claude-plugin-v1',
+  'claude-plugin-scope-v1',
+  'agent-hooks-v1',
+  'agent-tools-v1',
+  'config-schema-v1',
+  'services-v1',
+  'notifications-v1',
+  'cron-events-v1',
+  'composer-api-v1',
 ] as const;
 
 export type HostCapability = (typeof HOST_CAPABILITIES)[number];
 export const HOST_CAPABILITY_SET = new Set<string>(HOST_CAPABILITIES);
+
+export type PluginPermissionRisk = 'low' | 'medium' | 'high';
+
+/**
+ * Permissions the host enforces. A plugin declares them in `manifest.permissions`;
+ * the user grants them in Settings, and each host API checks the grant on the server.
+ * Any other string in `permissions` is informational metadata (shown, never granted).
+ * `available` marks permissions whose host APIs exist in this version.
+ */
+export const PLUGIN_PERMISSIONS: Record<string, { risk: PluginPermissionRisk; available: boolean }> = {
+  'storage:server': { risk: 'low', available: true },
+  notifications: { risk: 'low', available: true },
+  'sessions:read': { risk: 'medium', available: true },
+  'chat:read': { risk: 'high', available: true },
+  'chat:write': { risk: 'high', available: true },
+  'claude:query': { risk: 'high', available: true },
+  'claude:plugin': { risk: 'high', available: true },
+  'agent:hooks': { risk: 'high', available: true },
+  'agent:tools': { risk: 'high', available: true },
+};
+
+export function isGrantablePermission(permission: unknown): permission is string {
+  return typeof permission === 'string' && Object.prototype.hasOwnProperty.call(PLUGIN_PERMISSIONS, permission);
+}
+
+/**
+ * Splits a plugin's declared permissions into what the user granted and what still
+ * awaits approval. Grants for permissions the plugin no longer declares are dropped.
+ */
+export function computePermissionState(declared: unknown, granted: unknown): {
+  declared: string[];
+  granted: string[];
+  pending: string[];
+} {
+  const declaredList = Array.isArray(declared)
+    ? [...new Set(declared.filter((item): item is string => typeof item === 'string'))]
+    : [];
+  const grantable = declaredList.filter(isGrantablePermission);
+  const grantedSet = new Set(Array.isArray(granted) ? granted.filter(isGrantablePermission) : []);
+  return {
+    declared: declaredList,
+    granted: grantable.filter((permission) => grantedSet.has(permission)),
+    pending: grantable.filter((permission) => !grantedSet.has(permission)),
+  };
+}
 
 export type PluginPanelMode = 'drawer' | 'modal';
 

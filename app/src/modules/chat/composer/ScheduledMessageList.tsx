@@ -20,7 +20,12 @@ type ScheduledMessageListProps = {
  * through the same cancel endpoint, so it stays gone across reloads.
  */
 export function ScheduledMessageList({ scheduledMessages, onCancel }: ScheduledMessageListProps) {
-  const { t } = useTranslation('chat');
+  const { t, i18n } = useTranslation('chat');
+  // In the app's language, not the browser's region: "05/12/2026" reads as May
+  // in one place and December in another.
+  const formatWhen = (iso: string) => new Intl.DateTimeFormat(i18n.language, {
+    year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit',
+  }).format(new Date(iso));
   const visible = scheduledMessages.filter(
     (message) => message.status === 'pending' || message.status === 'failed',
   );
@@ -56,7 +61,7 @@ export function ScheduledMessageList({ scheduledMessages, onCancel }: ScheduledM
                       ? t('schedule.restoredOverdue')
                       : message.failureReason ?? '',
                   })
-                  : t('schedule.pending', { when: new Date(message.scheduledFor).toLocaleString() })}
+                  : t('schedule.pending', { when: formatWhen(message.scheduledFor) })}
               </p>
               <p className="mt-0.5 truncate text-foreground">{message.content}</p>
             </div>

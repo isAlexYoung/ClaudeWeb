@@ -35,6 +35,8 @@ export type UserPreferences = {
   autoArchiveInactiveDays: number;
   /** The sidebar's Recents filters and the user's conversation sections; see modules/sidebar/conversationView. */
   sidebarConversations: unknown;
+  /** A theme contributed by a plugin, `plugin:<plugin>:<theme>`, drawn over `theme` (its base); null for none. */
+  pluginTheme: string | null;
 };
 
 export type UserPreferenceKey = keyof UserPreferences;
@@ -79,6 +81,7 @@ const LEGACY_STORAGE_KEYS: Record<UserPreferenceKey, string> = {
   composerFastMode: '',
   autoArchiveInactiveDays: '',
   sidebarConversations: '',
+  pluginTheme: '',
 };
 
 const PREFERENCE_KEYS = Object.keys(LEGACY_STORAGE_KEYS) as UserPreferenceKey[];

@@ -1,0 +1,18 @@
+{
+  "meta": { "displayName": "Bash view", "description": "Shows Bash tool calls as terminal cards with copy and collapsible output." },
+  "strings": {
+    "name": "Bash view",
+    "description": "Shows Bash tool calls as terminal cards with copy and collapsible output.",
+    "view.bash": "Bash terminal card",
+    "needsChatRead": "Bash view needs “Read conversation” (chat:read). Grant it in Settings › Extensions › Details, or hide this view there.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "expand": "Show {{count}} more lines",
+    "collapse": "Show less",
+    "status.running": "running",
+    "status.completed": "done",
+    "status.success": "done",
+    "status.error": "failed",
+    "status.denied": "denied"
+  }
+}

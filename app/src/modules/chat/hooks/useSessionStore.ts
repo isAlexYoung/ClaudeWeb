@@ -821,7 +821,10 @@ export function useSessionStore() {
       msg.sessionId === sessionId
         ? msg
         : { ...msg, sessionId };
-    if (msg.id.startsWith('local_') && msg.kind === 'text' && msg.role === 'user') {
+    // A server-started turn (`local_detached_`) can be replayed after its
+    // transcript row has already loaded, so the rows on screen now are not
+    // "before the send" for it; only the time window and text match it.
+    if (msg.id.startsWith('local_') && !msg.id.startsWith('local_detached_') && msg.kind === 'text' && msg.role === 'user') {
       normalizedMessage = { ...normalizedMessage, serverIdsBeforeSend: slot.serverMessages.map((row) => row.id) };
     }
     let updated = [...slot.realtimeMessages, normalizedMessage];

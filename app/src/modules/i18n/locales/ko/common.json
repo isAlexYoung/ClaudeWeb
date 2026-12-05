@@ -364,7 +364,8 @@
     "browseAllFiles": "모든 파일 보기 ({{count}})",
     "browseAllCommits": "모든 커밋 보기 ({{count}})",
     "browseAllBranches": "모든 브랜치 보기 ({{count}})",
-    "switchTo": "전환: {{name}}"
+    "switchTo": "전환: {{name}}",
+    "groupPlugins": "플러그인"
   },
   "folderBrowser": {
     "title": "폴더 선택",

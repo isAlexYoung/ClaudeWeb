@@ -8,16 +8,42 @@ import { spawn } from 'cross-spawn';
 
 import { AppError } from '@/shared/utils.js';
 
+import {
+  emptyAgentContributions,
+  hasDeclaredAgentContributions,
+  validateAndNormalizeAgentContributions,
+} from './plugin-agent-contract.js';
 import { installDependenciesIfNeeded, runBuildIfNeeded } from './plugin-build.service.js';
 import {
   ALLOWED_PLUGIN_SLOTS,
+  computePermissionState,
   HOST_CAPABILITY_SET,
+  isGrantablePermission,
   PLUGIN_API_VERSION,
   validateAndNormalizeManifestFonts,
 } from './plugin-contract.js';
+import { localeCodesFromFiles, normalizeKeyChord, validateAndNormalizeContributes } from './plugin-contributes.js';
+import {
+  compareSemver,
+  computeDependencyState,
+  validateAndNormalizeConfigSchema,
+  validateAndNormalizeDependencies,
+  validateAndNormalizeProvides,
+} from './plugin-ecosystem-contract.js';
+import { readClaudePluginInventory } from './plugin-claude-inventory.js';
 import {
   createPluginGitError, createPluginGitSpawnError, getPluginGitSpawnOptions, stopPluginGitOnServerExit,
 } from './plugin-git.service.js';
+import {
+  cloneGitSource,
+  describePluginSource,
+  directoryNameForSource,
+  extractPluginArchive,
+  fileMatchesIntegrity,
+  packNpmSource,
+  parsePluginSource,
+  readGitHead,
+} from './plugin-sources.service.js';
 
 const PLUGINS_DIR = path.join(os.homedir(), '.claude-code-ui', 'plugins');
 const PLUGIN_DATA_ROOT = path.join(os.homedir(), '.claude-code-ui', 'plugin-data');
@@ -104,13 +130,29 @@ export function savePluginsConfig(config) {
   }
 }
 
+/**
+ * Whether the manifest declares any API v3 contribution: views, commands, shortcuts,
+ * themes, or agent-side ones (a Claude Code plugin, hooks, tools, a system prompt addition).
+ */
+function hasDeclaredContributes(manifest) {
+  if (hasDeclaredAgentContributions(manifest)) return true;
+  // Settings and services need no page of their own either.
+  if (manifest.configSchema && typeof manifest.configSchema === 'object') return true;
+  if (Array.isArray(manifest.provides) && manifest.provides.length > 0) return true;
+  const raw = manifest.contributes;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  return ['views', 'commands', 'keybindings', 'themes'].some((field) => Array.isArray(raw[field]) && raw[field].length > 0);
+}
+
 export function normalizeManifestSlots(manifest) {
   const hasFonts = Array.isArray(manifest.fonts) && manifest.fonts.length > 0;
+  // A plugin that only contributes views, commands or themes gets no implicit `tab` page.
+  const hasContributes = hasDeclaredContributes(manifest);
   if (Array.isArray(manifest.slots)) {
     if (manifest.slots.length > 0) {
       return [...new Set(manifest.slots)];
     }
-    if (hasFonts) {
+    if (hasFonts || hasContributes) {
       return [];
     }
   }
@@ -118,6 +160,9 @@ export function normalizeManifestSlots(manifest) {
     return [manifest.slot];
   }
   if (hasFonts && !manifest.entry) {
+    return [];
+  }
+  if (hasContributes) {
     return [];
   }
   return ['tab'];
@@ -194,7 +239,7 @@ export function validateManifest(manifest) {
   }
 
   if (manifest.slots !== undefined) {
-    if (!Array.isArray(manifest.slots) || (manifest.slots.length === 0 && !hasDeclaredFonts)) {
+    if (!Array.isArray(manifest.slots) || (manifest.slots.length === 0 && !hasDeclaredFonts && !hasDeclaredContributes(manifest))) {
       return { valid: false, error: 'slots must be a non-empty array of slot names' };
     }
     for (const s of manifest.slots) {
@@ -221,7 +266,8 @@ export function validateManifest(manifest) {
   }
 
   const normalizedSlots = normalizeManifestSlots(manifest);
-  const requiresEntry = !hasDeclaredFonts || normalizedSlots.length > 0;
+  // Fonts and themes are declarative; views and commands need code (checked after contributes).
+  const requiresEntry = normalizedSlots.length > 0 || (!hasDeclaredFonts && !hasDeclaredContributes(manifest));
   if (manifest.entry === undefined || manifest.entry === null || manifest.entry === '') {
     if (requiresEntry) {
       return { valid: false, error: 'Missing or invalid required field: entry' };
@@ -268,7 +314,100 @@ export function validateManifest(manifest) {
     }
   }
 
+  const contributesResult = validateAndNormalizeContributes(manifest.contributes);
+  if (!contributesResult.valid) {
+    return { valid: false, error: contributesResult.error };
+  }
+  const contributes = contributesResult.contributes;
+  const hasCodeContributions = contributes.views.length > 0 || contributes.commands.length > 0;
+  if (hasCodeContributions && !manifest.entry) {
+    return { valid: false, error: 'contributes.views and contributes.commands need an entry module' };
+  }
+
+  const agentResult = validateAndNormalizeAgentContributions(manifest);
+  if (!agentResult.valid) {
+    return { valid: false, error: agentResult.error };
+  }
+
+  for (const result of [
+    validateAndNormalizeConfigSchema(manifest.configSchema),
+    validateAndNormalizeProvides(manifest),
+    validateAndNormalizeDependencies(manifest),
+  ]) {
+    if (!result.valid) return { valid: false, error: result.error };
+  }
+  if (manifest.version !== undefined && (typeof manifest.version !== 'string' || !manifest.version.trim())) {
+    return { valid: false, error: 'version must be a string' };
+  }
+
   return { valid: true };
+}
+
+/** Lists `locales/<code>.json` files shipped with a plugin. */
+function readPluginLocales(dir) {
+  try {
+    return localeCodesFromFiles(fs.readdirSync(path.join(dir, 'locales')));
+  } catch {
+    return [];
+  }
+}
+
+/** User choices about a plugin's contributions: hidden view ids and rebound or disabled shortcuts. */
+function readContributionPreferences(entry) {
+  const hiddenViews = Array.isArray(entry?.hiddenViews)
+    ? entry.hiddenViews.filter((item) => typeof item === 'string')
+    : [];
+  const keybindings = {};
+  if (entry?.keybindings && typeof entry.keybindings === 'object' && !Array.isArray(entry.keybindings)) {
+    for (const [command, chord] of Object.entries(entry.keybindings)) {
+      if (chord === null) keybindings[command] = null;
+      else {
+        const normalized = normalizeKeyChord(chord);
+        if (normalized) keybindings[command] = normalized;
+      }
+    }
+  }
+  return { hiddenViews, keybindings };
+}
+
+const MAX_AGENT_PROJECTS = 200;
+
+/** The user's choice (`agentScope` in plugins.json) or else what `claudePlugin.scope` declares. */
+function readAgentScope(entry, agent) {
+  if (entry?.agentScope === 'global' || entry?.agentScope === 'projects') return entry.agentScope;
+  return agent?.claudePlugin?.scope === 'projects' ? 'projects' : 'global';
+}
+
+function hasAgentContributions(agent) {
+  return Boolean(agent && (agent.claudePlugin || agent.hooks?.length > 0 || agent.tools?.length > 0 || agent.systemPromptAppend));
+}
+
+/** Projects (absolute paths) the user turned a project-scoped plugin on for. */
+function readAgentProjects(entry) {
+  if (!Array.isArray(entry?.agentProjects)) return [];
+  return entry.agentProjects.filter((item) => typeof item === 'string' && path.isAbsolute(item)).slice(0, MAX_AGENT_PROJECTS);
+}
+
+function normalizeAgentProjects(value) {
+  if (!Array.isArray(value)) {
+    throw new AppError('"agentProjects" must be an array of absolute project paths', { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+  }
+  const projects = [];
+  const seen = new Set();
+  for (const item of value) {
+    if (typeof item !== 'string' || !item.trim() || item.length > 4096 || /[\x00-\x1f\x7f]/.test(item) || !path.isAbsolute(item.trim())) {
+      throw new AppError('"agentProjects" must be an array of absolute project paths', { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+    }
+    const resolved = path.resolve(item.trim());
+    const key = process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    projects.push(resolved);
+  }
+  if (projects.length > MAX_AGENT_PROJECTS) {
+    throw new AppError(`"agentProjects" may list at most ${MAX_AGENT_PROJECTS} projects`, { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+  }
+  return projects;
 }
 
 export function checkPluginCompatibility(manifest) {
@@ -315,7 +454,7 @@ export function verifyPluginArtifacts(pluginDir, manifest) {
     });
   }
 
-  if (manifest.entry || fontsResult.fonts.length === 0) {
+  if (manifest.entry || (fontsResult.fonts.length === 0 && !hasDeclaredContributes(manifest))) {
     const entryPath = resolveRegularFileInside(pluginDir, manifest.entry);
     if (!entryPath) {
       throw new AppError(`Plugin entry file "${manifest.entry}" was not found after installation`, {
@@ -328,6 +467,17 @@ export function verifyPluginArtifacts(pluginDir, manifest) {
     const serverPath = resolveRegularFileInside(pluginDir, manifest.server);
     if (!serverPath) {
       throw new AppError(`Plugin server file "${manifest.server}" was not found after installation`, {
+        code: 'PLUGIN_ARTIFACT_MISSING',
+        statusCode: 422,
+      });
+    }
+  }
+  const agentResult = validateAndNormalizeAgentContributions(manifest);
+  const claudePlugin = agentResult.valid ? agentResult.agent.claudePlugin : null;
+  if (claudePlugin) {
+    const pluginJson = path.posix.join(claudePlugin.path, '.claude-plugin', 'plugin.json');
+    if (!resolveRegularFileInside(pluginDir, pluginJson)) {
+      throw new AppError(`Claude Code plugin manifest "${pluginJson}" was not found after installation`, {
         code: 'PLUGIN_ARTIFACT_MISSING',
         statusCode: 422,
       });
@@ -415,6 +565,14 @@ function preparePluginDirectory(dir, manifest) {
   });
 }
 
+/** Absolute directories registered in developer mode (Settings > Plugins > local directory). */
+export function getDevPluginPaths(config = getPluginsConfig()) {
+  const raw = config._host?.devPlugins;
+  return Array.isArray(raw)
+    ? [...new Set(raw.filter((item) => typeof item === 'string' && path.isAbsolute(item)))]
+    : [];
+}
+
 export function scanPlugins() {
   const pluginsDir = getPluginsDir();
   const config = getPluginsConfig();
@@ -424,35 +582,44 @@ export function scanPlugins() {
   const overlayOrder = Array.isArray(config._host?.overlayOrder) ? config._host.overlayOrder : [];
   const plugins = [];
 
+  // Developer-mode directories come first so a plugin under development shadows nothing
+  // silently: installing a git plugin with the same name is rejected as a duplicate.
+  const candidates = getDevPluginPaths(config).map((dir) => ({ dir, dirName: path.basename(dir), bundled: false, dev: true }));
+
   // The integrated build ships reviewed quota code read-only; a user's own
   // installation of the same plugin takes precedence.
   const roots = [pluginsDir, process.env.CLAUDEWEB_BUNDLED_PLUGINS_DIR].filter(Boolean);
-  const entries = roots.flatMap(root => {
-    try { return fs.readdirSync(root, { withFileTypes: true }).map(entry => ({ entry, root })); }
-    catch { return []; }
-  });
+  for (const root of roots) {
+    let entries = [];
+    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch { /* missing root */ }
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      // Skip transient temp directories from in-progress installs/updates
+      if (entry.name.startsWith('.tmp-')) continue;
+      candidates.push({ dir: path.join(root, entry.name), dirName: entry.name, bundled: root !== pluginsDir, dev: false });
+    }
+  }
 
   const seenNames = new Set();
 
-  for (const { entry, root } of entries) {
-    if (!entry.isDirectory()) continue;
-    // Skip transient temp directories from in-progress installs/updates
-    if (entry.name.startsWith('.tmp-')) continue;
-
-    const manifestPath = path.join(root, entry.name, 'manifest.json');
-    if (!fs.existsSync(manifestPath)) continue;
+  for (const { dir, dirName, bundled, dev } of candidates) {
+    const manifestPath = path.join(dir, 'manifest.json');
+    if (!fs.existsSync(manifestPath)) {
+      if (dev) console.warn(`[Plugins] Development plugin directory has no manifest.json: ${dir}`);
+      continue;
+    }
 
     try {
       const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
       const validation = validateManifest(manifest);
       if (!validation.valid) {
-        console.warn(`[Plugins] Skipping ${entry.name}: ${validation.error}`);
+        console.warn(`[Plugins] Skipping ${dirName}: ${validation.error}`);
         continue;
       }
 
       // Skip duplicate manifest names
       if (seenNames.has(manifest.name)) {
-        console.warn(`[Plugins] Skipping ${entry.name}: duplicate plugin name "${manifest.name}"`);
+        console.warn(`[Plugins] Skipping ${dirName}: duplicate plugin name "${manifest.name}"`);
         continue;
       }
       seenNames.add(manifest.name);
@@ -460,7 +627,7 @@ export function scanPlugins() {
       // Try to read git remote URL
       let repoUrl = null;
       try {
-        const gitConfigPath = path.join(root, entry.name, '.git', 'config');
+        const gitConfigPath = path.join(dir, '.git', 'config');
         if (fs.existsSync(gitConfigPath)) {
           const gitConfig = fs.readFileSync(gitConfigPath, 'utf-8');
           const match = gitConfig.match(/url\s*=\s*(.+)/);
@@ -482,6 +649,18 @@ export function scanPlugins() {
       const compat = checkPluginCompatibility(manifest);
       const enabled = compat.compatible && config[manifest.name]?.enabled !== false;
       const overlayIndex = overlayOrder.indexOf(manifest.name);
+      const permissionState = computePermissionState(manifest.permissions, config[manifest.name]?.grantedPermissions);
+      const contributesResult = validateAndNormalizeContributes(manifest.contributes);
+      const contributes = contributesResult.valid ? contributesResult.contributes : { views: [], commands: [], keybindings: [], themes: [] };
+      const preferences = readContributionPreferences(config[manifest.name]);
+      const agentResult = validateAndNormalizeAgentContributions(manifest);
+      const configSchemaResult = validateAndNormalizeConfigSchema(manifest.configSchema);
+      const providesResult = validateAndNormalizeProvides(manifest);
+      const dependenciesResult = validateAndNormalizeDependencies(manifest);
+      const source = readPluginSource(config[manifest.name]);
+      if (!repoUrl && source?.kind === 'git' && source.url.startsWith('https://')) {
+        repoUrl = sanitizeRepoUrl(source.url.replace(/\.git$/, ''));
+      }
 
       plugins.push({
         name: manifest.name,
@@ -505,25 +684,227 @@ export function scanPlugins() {
         overlayOrder: overlayIndex >= 0 ? overlayIndex : null,
         entry: manifest.entry || null,
         server: manifest.server || null,
-        permissions: manifest.permissions || [],
+        permissions: permissionState.declared,
+        grantedPermissions: permissionState.granted,
+        pendingPermissions: permissionState.pending,
+        contributes,
+        agent: agentResult.valid ? agentResult.agent : emptyAgentContributions(),
+        // What the native Claude Code plugin folder adds (Extensions lists, details, install confirmation).
+        claudeInventory: agentResult.valid && agentResult.agent.claudePlugin ? readClaudePluginInventory(dir, agentResult.agent.claudePlugin.path) : null,
+        // The user can leave a plugin's system prompt text out without revoking claude:plugin.
+        systemPromptEnabled: config[manifest.name]?.systemPromptDisabled !== true,
+        // Where its agent contributions apply: every project, or the projects the user picked.
+        agentScope: readAgentScope(config[manifest.name], agentResult.valid ? agentResult.agent : null),
+        agentProjects: readAgentProjects(config[manifest.name]),
+        configSchema: configSchemaResult.valid ? configSchemaResult.schema : null,
+        provides: providesResult.valid ? providesResult.provides : [],
+        dependencies: dependenciesResult.valid ? dependenciesResult.dependencies : {},
+        dependencyState: [],
+        source: dev ? null : source,
+        sourceLabel: dev || !source ? null : describePluginSource(source),
+        pinned: !dev && source?.kind === 'git' && Boolean(source.ref),
+        locales: readPluginLocales(dir),
+        hiddenViews: preferences.hiddenViews.filter((id) => contributes.views.some((view) => view.id === id)),
+        keybindingOverrides: Object.fromEntries(
+          Object.entries(preferences.keybindings).filter(([command]) => contributes.commands.some((item) => item.id === command)),
+        ),
         enabled,
-        dirName: entry.name,
-        bundled: root !== pluginsDir,
-        repoUrl,
+        dirName,
+        bundled,
+        dev,
+        devPath: dev ? dir : null,
+        repoUrl: dev ? null : repoUrl,
       });
     } catch (err) {
-      console.warn(`[Plugins] Failed to read manifest for ${entry.name}:`, err.message);
+      console.warn(`[Plugins] Failed to read manifest for ${dirName}:`, err.message);
     }
   }
 
+  // Dependencies are judged against everything installed, so this waits for the full list.
+  for (const plugin of plugins) {
+    plugin.dependencyState = computeDependencyState(plugin.dependencies, plugins);
+  }
+
   return plugins;
+}
+
+/** The recorded install source of a plugin (plugins.json), or null for older installs. */
+function readPluginSource(entry) {
+  const source = entry && typeof entry === 'object' ? entry.source : null;
+  if (!source || typeof source !== 'object') return null;
+  if (source.kind === 'git' && typeof source.url === 'string') {
+    return { kind: 'git', url: source.url, ref: typeof source.ref === 'string' ? source.ref : null, directory: typeof source.directory === 'string' ? source.directory : null };
+  }
+  if (source.kind === 'npm' && typeof source.spec === 'string' && typeof source.package === 'string') {
+    return { kind: 'npm', spec: source.spec, package: source.package, range: typeof source.range === 'string' ? source.range : null };
+  }
+  if (source.kind === 'archive') return { kind: 'archive', filename: typeof source.filename === 'string' ? source.filename : null };
+  return null;
+}
+
+function savePluginSource(name, source) {
+  const config = getPluginsConfig();
+  const entry = config[name] && typeof config[name] === 'object' ? config[name] : {};
+  config[name] = { ...entry, source };
+  savePluginsConfig(config);
 }
 
 export function getPluginDir(name) {
   const plugins = scanPlugins();
   const plugin = plugins.find(p => p.name === name);
   if (!plugin) return null;
+  if (plugin.dev) return plugin.devPath;
   return path.join(plugin.bundled ? process.env.CLAUDEWEB_BUNDLED_PLUGINS_DIR : getPluginsDir(), plugin.dirName);
+}
+
+/** Stores which declared permissions the user granted; unknown or undeclared names are dropped. */
+export function savePluginPermissions(name, granted) {
+  const plugin = scanPlugins().find((candidate) => candidate.name === name);
+  if (!plugin) {
+    throw new AppError('Plugin not found', { code: 'PLUGIN_NOT_FOUND', statusCode: 404 });
+  }
+  if (!Array.isArray(granted) || !granted.every((item) => typeof item === 'string')) {
+    throw new AppError('"granted" must be an array of permission names', { code: 'INVALID_PLUGIN_PERMISSIONS', statusCode: 400 });
+  }
+  const declared = new Set(plugin.permissions);
+  const next = [...new Set(granted)].filter((permission) => declared.has(permission) && isGrantablePermission(permission));
+  const config = getPluginsConfig();
+  const entry = config[name] && typeof config[name] === 'object' ? config[name] : {};
+  config[name] = { ...entry, grantedPermissions: next };
+  savePluginsConfig(config);
+  return computePermissionState(plugin.permissions, next);
+}
+
+/**
+ * Stores the user's choices about a plugin's contributions: which views are hidden,
+ * and which shortcuts are rebound (a chord) or turned off (`null`). Omitted fields
+ * keep their stored value; `keybindings[command] = undefined` restores the default.
+ */
+export function savePluginContributionPreferences(name, update) {
+  const plugin = scanPlugins().find((candidate) => candidate.name === name);
+  if (!plugin) {
+    throw new AppError('Plugin not found', { code: 'PLUGIN_NOT_FOUND', statusCode: 404 });
+  }
+  if (!update || typeof update !== 'object' || Array.isArray(update)) {
+    throw new AppError('Expected { hiddenViews?, keybindings?, systemPrompt?, agentScope?, agentProjects? }', { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+  }
+  const config = getPluginsConfig();
+  const entry = config[name] && typeof config[name] === 'object' ? config[name] : {};
+  const next = { ...entry };
+  if (update.hiddenViews !== undefined) {
+    if (!Array.isArray(update.hiddenViews) || !update.hiddenViews.every((item) => typeof item === 'string')) {
+      throw new AppError('"hiddenViews" must be an array of view ids', { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+    }
+    const viewIds = new Set(plugin.contributes.views.map((view) => view.id));
+    next.hiddenViews = [...new Set(update.hiddenViews)].filter((id) => viewIds.has(id));
+  }
+  if (update.keybindings !== undefined) {
+    if (!update.keybindings || typeof update.keybindings !== 'object' || Array.isArray(update.keybindings)) {
+      throw new AppError('"keybindings" must map command ids to a shortcut or null', { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+    }
+    const commandIds = new Set(plugin.contributes.commands.map((command) => command.id));
+    const stored = { ...readContributionPreferences(entry).keybindings };
+    for (const [command, chord] of Object.entries(update.keybindings)) {
+      if (!commandIds.has(command)) {
+        throw new AppError(`Unknown command "${command}"`, { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+      }
+      if (chord === undefined || chord === '') {
+        delete stored[command];
+      } else if (chord === null) {
+        stored[command] = null;
+      } else {
+        const normalized = normalizeKeyChord(chord);
+        if (!normalized) {
+          throw new AppError(`"${String(chord)}" is not a valid shortcut`, { code: 'INVALID_PLUGIN_SHORTCUT', statusCode: 400 });
+        }
+        stored[command] = normalized;
+      }
+    }
+    next.keybindings = stored;
+  }
+  if (update.systemPrompt !== undefined) {
+    if (typeof update.systemPrompt !== 'boolean') {
+      throw new AppError('"systemPrompt" must be true or false', { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+    }
+    if (update.systemPrompt) delete next.systemPromptDisabled;
+    else next.systemPromptDisabled = true;
+  }
+  if (update.agentScope !== undefined) {
+    // `null` goes back to what the manifest declares.
+    if (update.agentScope === null) delete next.agentScope;
+    else if (update.agentScope === 'global' || update.agentScope === 'projects') next.agentScope = update.agentScope;
+    else throw new AppError('"agentScope" must be "global", "projects" or null', { code: 'INVALID_PLUGIN_CONTRIBUTIONS', statusCode: 400 });
+  }
+  if (update.agentProjects !== undefined) {
+    next.agentProjects = normalizeAgentProjects(update.agentProjects);
+  }
+  config[name] = next;
+  savePluginsConfig(config);
+  const preferences = readContributionPreferences(next);
+  return {
+    hiddenViews: preferences.hiddenViews,
+    keybindingOverrides: preferences.keybindings,
+    ...(plugin.agent?.systemPromptAppend ? { systemPromptEnabled: next.systemPromptDisabled !== true } : {}),
+    ...(hasAgentContributions(plugin.agent) ? { agentScope: readAgentScope(next, plugin.agent), agentProjects: readAgentProjects(next) } : {}),
+  };
+}
+
+/**
+ * Registers a local directory on this server as a development plugin. Nothing is
+ * copied, installed or built: the developer runs their own build (or watch) and
+ * ClaudeWeb reloads the plugin when its files change. Integrity is not checked.
+ */
+export function registerDevPlugin(dirInput) {
+  if (typeof dirInput !== 'string' || !dirInput.trim()) {
+    throw new AppError('Enter the absolute path of the plugin directory on the server', { code: 'INVALID_DEV_PLUGIN_PATH', statusCode: 400 });
+  }
+  const trimmed = dirInput.trim();
+  if (!path.isAbsolute(trimmed) || /[\x00-\x1f\x7f]/.test(trimmed)) {
+    throw new AppError('The plugin directory must be an absolute path on the server', { code: 'INVALID_DEV_PLUGIN_PATH', statusCode: 400 });
+  }
+  let dir;
+  try {
+    dir = fs.realpathSync(trimmed);
+    if (!fs.statSync(dir).isDirectory()) throw new Error('not a directory');
+  } catch {
+    throw new AppError(`Directory not found on the server: ${trimmed}`, { code: 'DEV_PLUGIN_NOT_FOUND', statusCode: 404 });
+  }
+  const realPluginsDir = fs.realpathSync(getPluginsDir());
+  if (dir === realPluginsDir || dir.startsWith(realPluginsDir + path.sep)) {
+    throw new AppError('Installed plugins cannot be registered for development', { code: 'INVALID_DEV_PLUGIN_PATH', statusCode: 400 });
+  }
+
+  const manifestPath = path.join(dir, 'manifest.json');
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+  } catch {
+    throw new AppError(`No valid manifest.json in ${dir}`, { code: 'INVALID_PLUGIN_MANIFEST', statusCode: 422 });
+  }
+  const validation = validateManifest(manifest);
+  if (!validation.valid) {
+    throw new AppError(`Invalid manifest: ${validation.error}`, { code: 'INVALID_PLUGIN_MANIFEST', statusCode: 422 });
+  }
+  const compat = checkPluginCompatibility(manifest);
+  if (!compat.compatible) {
+    throw new AppError(compat.reason, { code: 'PLUGIN_INCOMPATIBLE', statusCode: 422 });
+  }
+
+  const config = getPluginsConfig();
+  const devPaths = getDevPluginPaths(config);
+  const existing = scanPlugins().find((plugin) => plugin.name === manifest.name);
+  if (existing && existing.devPath !== dir) {
+    throw new AppError(`A plugin named "${manifest.name}" is already installed`, { code: 'PLUGIN_ALREADY_INSTALLED', statusCode: 409 });
+  }
+  // Built artifacts must exist; integrity hashes are for published bundles only.
+  verifyPluginArtifacts(dir, { ...manifest, build: undefined });
+
+  if (!devPaths.includes(dir)) {
+    config._host = config._host && typeof config._host === 'object' ? config._host : {};
+    config._host.devPlugins = [...devPaths, dir];
+    savePluginsConfig(config);
+  }
+  return { ...manifest, devPath: dir };
 }
 
 export function resolvePluginAssetPath(name, assetPath) {
@@ -574,115 +955,334 @@ async function rmDirWithRetry(target) {
   }
 }
 
+/** Reads, validates and builds a staged plugin; returns its manifest. */
+/** Reads and validates the manifest of a fetched source; nothing in the folder is run. */
+function readStagedManifest(root, { replacing = null } = {}) {
+  const manifestPath = path.join(root, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    throw new AppError('The plugin source does not contain a manifest.json', { code: 'PLUGIN_SOURCE_NO_MANIFEST', statusCode: 422 });
+  }
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+  } catch {
+    throw new AppError('manifest.json is not valid JSON', { code: 'INVALID_PLUGIN_MANIFEST', statusCode: 422 });
+  }
+  const validation = validateManifest(manifest);
+  if (!validation.valid) {
+    throw new AppError(`Invalid manifest: ${validation.error}`, { code: 'INVALID_PLUGIN_MANIFEST', statusCode: 422 });
+  }
+  if (replacing) {
+    if (manifest.name !== replacing) {
+      throw new AppError(`The new version is a different plugin ("${manifest.name}", not "${replacing}")`, { code: 'PLUGIN_NAME_CHANGED', statusCode: 422 });
+    }
+  } else {
+    const existing = scanPlugins().find((plugin) => plugin.name === manifest.name);
+    if (existing) {
+      throw new AppError(`A plugin named "${manifest.name}" is already installed (in "${existing.dirName}")`, { code: 'PLUGIN_ALREADY_INSTALLED', statusCode: 409 });
+    }
+  }
+  return manifest;
+}
+
+async function prepareStagedPlugin(root, options = {}) {
+  const manifest = readStagedManifest(root, options);
+  await preparePluginDirectory(root, manifest);
+  return manifest;
+}
+
+const integrityMismatch = (message) => new AppError(message, { code: 'PLUGIN_INTEGRITY_MISMATCH', statusCode: 422 });
+
+/**
+ * Fetches a source into a fresh staging folder; returns the plugin root inside it.
+ * `expect` holds what a plugin index pinned: the commit a git source must be on, or
+ * the digest an npm package must have. Anything else fails before a file of it is used.
+ */
+async function stageSource(source, stageDir, upload, expect = {}) {
+  const destination = path.join(stageDir, 'src');
+  if (source.kind === 'git') {
+    const root = await cloneGitSource(source, destination);
+    if (expect.commit) {
+      const head = await readGitHead(destination);
+      if (head !== String(expect.commit).toLowerCase()) {
+        throw integrityMismatch(`The repository is on commit ${head.slice(0, 12)}, not the ${String(expect.commit).slice(0, 12)} the plugin index pinned`);
+      }
+    }
+    return root;
+  }
+  if (source.kind === 'npm') {
+    const workDir = path.join(stageDir, 'pack');
+    fs.mkdirSync(workDir);
+    const packed = await packNpmSource(source, workDir);
+    if (expect.integrity && !fileMatchesIntegrity(packed.tarball, expect.integrity)) {
+      throw integrityMismatch(`The downloaded package ${packed.name}@${packed.version ?? '?'} does not match the digest the plugin index pinned`);
+    }
+    return { root: await extractPluginArchive(packed.tarball, destination), version: packed.version };
+  }
+  const archive = path.join(stageDir, 'upload.tgz');
+  fs.writeFileSync(archive, upload);
+  return extractPluginArchive(archive, destination);
+}
+
+/**
+ * Installs a plugin from a git repository (optionally pinned with `#<tag|commit>`
+ * and/or a `directory` inside it), an npm package (`npm:<name>@<range>`) or an
+ * uploaded archive. Everything happens in a staging folder that scanPlugins()
+ * ignores; the plugin appears only once it validated and built.
+ */
+function sourceFromOptions(input, options) {
+  return options.upload
+    ? { kind: 'archive', filename: typeof options.filename === 'string' ? path.basename(options.filename).slice(0, 200) : null }
+    : parsePluginSource(input, { directory: options.directory, anyGitScheme: true });
+}
+
+function installTarget(source, manifest) {
+  const pluginsDir = getPluginsDir();
+  const dirName = directoryNameForSource(source) ?? manifest.name;
+  const targetDir = path.resolve(pluginsDir, dirName);
+  if (!targetDir.startsWith(pluginsDir + path.sep)) {
+    throw new AppError('Invalid plugin directory path', { code: 'INVALID_PLUGIN_SOURCE', statusCode: 400 });
+  }
+  if (fs.existsSync(targetDir)) {
+    throw new AppError(`Plugin directory "${dirName}" already exists`, { code: 'PLUGIN_ALREADY_INSTALLED', statusCode: 409 });
+  }
+  return targetDir;
+}
+
+/** Builds a staged plugin (dependencies, `npm run build`, integrity) and moves it into the plugins folder. */
+async function installStagedPlugin(source, root) {
+  const manifest = await prepareStagedPlugin(root);
+  const targetDir = installTarget(source, manifest);
+  try {
+    await renameWithRetry(root, targetDir);
+  } catch (err) {
+    throw new Error(`Failed to move plugin into place: ${err.message}`);
+  }
+  savePluginSource(manifest.name, source);
+  return manifest;
+}
+
+export async function installPluginFromSource(input, options = {}) {
+  const source = sourceFromOptions(input, options);
+  const pluginsDir = getPluginsDir();
+  const label = (directoryNameForSource(source) ?? source.kind).replace(/[^a-zA-Z0-9_.-]/g, '-');
+  const stageDir = fs.mkdtempSync(path.join(pluginsDir, `.tmp-${label}-`));
+  try {
+    const staged = await stageSource(source, stageDir, options.upload, options.expect);
+    return await installStagedPlugin(source, typeof staged === 'string' ? staged : staged.root);
+  } finally {
+    await rmDirWithRetry(stageDir).catch(() => { /* removed on the next start */ });
+  }
+}
+
+const REVIEW_TTL_MS = 15 * 60_000;
+const MAX_PENDING_REVIEWS = 8;
+/** Sources fetched for the install confirmation, by review id. */
+const pendingReviews = new Map();
+
+function dropReview(id) {
+  const review = pendingReviews.get(id);
+  if (!review) return null;
+  pendingReviews.delete(id);
+  clearTimeout(review.timer);
+  return review;
+}
+
+/** Text of the manifest in the user's language (`%key%` and `meta` of `locales/<code>.json`). */
+function localizeStagedText(root, manifest, language) {
+  const codes = readPluginLocales(root);
+  const chain = [];
+  const add = (code) => { if (code && codes.includes(code) && !chain.includes(code)) chain.push(code); };
+  if (typeof language === 'string' && /^[A-Za-z0-9-]{1,20}$/.test(language)) {
+    add(language);
+    add(language.split('-')[0]);
+  }
+  add('en');
+  const files = chain.map((code) => {
+    try { return JSON.parse(fs.readFileSync(path.join(root, 'locales', `${code}.json`), 'utf8')); } catch { return null; }
+  }).filter((file) => file && typeof file === 'object');
+  const pick = (read) => {
+    for (const file of files) {
+      const value = read(file);
+      if (typeof value === 'string') return value;
+    }
+    return undefined;
+  };
+  const resolve = (text) => String(text ?? '').replace(/%([A-Za-z0-9_.-]+)%/g, (match, key) => pick((file) => file.strings?.[key]) ?? match);
+  return {
+    displayName: (pick((file) => file.meta?.displayName) ?? resolve(manifest.displayName)).slice(0, 80),
+    description: (pick((file) => file.meta?.description) ?? resolve(manifest.description)).slice(0, 500),
+  };
+}
+
+/** What installing runs: `npm install --ignore-scripts` for dependencies and the `build` script. */
+function describeBuild(root, manifest) {
+  if (shouldSkipBuild(root, manifest)) return { installsDependencies: false, buildScript: null };
+  let pkg = null;
+  try { pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); } catch { /* unreadable: nothing runs */ }
+  const dependencies = { ...(pkg?.dependencies ?? {}), ...(pkg?.devDependencies ?? {}) };
+  const script = typeof pkg?.scripts?.build === 'string' ? pkg.scripts.build.trim().slice(0, 300) : null;
+  return { installsDependencies: Object.keys(dependencies).length > 0, buildScript: script || null };
+}
+
+/**
+ * First step of an install: fetches the source into a staging folder and reads its
+ * manifest, without installing dependencies or running any of its scripts. The user
+ * confirms what it asks for (installReviewedPlugin) or drops it (discardPluginReview);
+ * unconfirmed reviews are removed after 15 minutes.
+ */
+/** Review folders left behind by a restart (their ids died with the process). */
+function removeStaleReviewDirs(pluginsDir) {
+  const live = new Set([...pendingReviews.values()].map((review) => review.stageDir));
+  let entries = [];
+  try { entries = fs.readdirSync(pluginsDir, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !entry.name.startsWith('.tmp-review-')) continue;
+    const dir = path.join(pluginsDir, entry.name);
+    if (live.has(dir)) continue;
+    try {
+      if (Date.now() - fs.statSync(dir).mtimeMs > REVIEW_TTL_MS) void rmDirWithRetry(dir).catch(() => {});
+    } catch { /* already gone */ }
+  }
+}
+
+export async function stagePluginForReview(input, options = {}) {
+  const source = sourceFromOptions(input, options);
+  const pluginsDir = getPluginsDir();
+  removeStaleReviewDirs(pluginsDir);
+  const label = (directoryNameForSource(source) ?? source.kind).replace(/[^a-zA-Z0-9_.-]/g, '-');
+  const stageDir = fs.mkdtempSync(path.join(pluginsDir, `.tmp-review-${label}-`));
+  try {
+    const staged = await stageSource(source, stageDir, options.upload, options.expect);
+    const root = typeof staged === 'string' ? staged : staged.root;
+    const manifest = readStagedManifest(root);
+    const compat = checkPluginCompatibility(manifest);
+    if (!compat.compatible) throw new AppError(compat.reason, { code: 'PLUGIN_INCOMPATIBLE', statusCode: 422 });
+    installTarget(source, manifest);
+
+    while (pendingReviews.size >= MAX_PENDING_REVIEWS) {
+      const oldest = pendingReviews.keys().next().value;
+      void discardPluginReview(oldest);
+    }
+    const id = crypto.randomBytes(16).toString('hex');
+    const expiresAt = Date.now() + REVIEW_TTL_MS;
+    const timer = setTimeout(() => { void discardPluginReview(id); }, REVIEW_TTL_MS);
+    timer.unref?.();
+    pendingReviews.set(id, { id, source, stageDir, root, manifest, expiresAt, timer });
+
+    const agentResult = validateAndNormalizeAgentContributions(manifest);
+    const agent = agentResult.valid ? agentResult.agent : emptyAgentContributions();
+    const contributesResult = validateAndNormalizeContributes(manifest.contributes);
+    const contributes = contributesResult.valid ? contributesResult.contributes : { views: [], commands: [], keybindings: [], themes: [] };
+    const dependenciesResult = validateAndNormalizeDependencies(manifest);
+    const dependencies = dependenciesResult.valid ? dependenciesResult.dependencies : {};
+    const providesResult = validateAndNormalizeProvides(manifest);
+    const text = localizeStagedText(root, manifest, options.language);
+    return {
+      id,
+      expiresAt,
+      source: describePluginSource(source),
+      plugin: {
+        name: manifest.name,
+        displayName: text.displayName || manifest.name,
+        description: text.description,
+        version: manifest.version || '0.0.0',
+        author: typeof manifest.author === 'string' ? manifest.author.slice(0, 200) : '',
+        icon: manifest.icon || 'Puzzle',
+        permissions: computePermissionState(manifest.permissions, []).declared,
+        server: Boolean(manifest.server),
+        entry: Boolean(manifest.entry),
+        slots: normalizeManifestSlots(manifest),
+        views: contributes.views.map((view) => view.slot).filter((slot, index, all) => all.indexOf(slot) === index),
+        commands: contributes.commands.length,
+        themes: contributes.themes.length,
+        provides: providesResult.valid ? providesResult.provides.map((item) => item.name) : [],
+        configFields: validateAndNormalizeConfigSchema(manifest.configSchema).schema?.fields.length ?? 0,
+        agent: {
+          claudePlugin: agent.claudePlugin ? readClaudePluginInventory(root, agent.claudePlugin.path) ?? { name: null, commands: [], agents: [], skills: [], mcpServers: [], hooks: false } : null,
+          hooks: [...new Set(agent.hooks.map((hook) => hook.event))],
+          tools: agent.tools.map((item) => item.name),
+          systemPromptAppend: agent.systemPromptAppend,
+        },
+      },
+      build: describeBuild(root, manifest),
+      dependencies: computeDependencyState(dependencies, scanPlugins()),
+    };
+  } catch (err) {
+    await rmDirWithRetry(stageDir).catch(() => { /* removed on the next start */ });
+    throw err;
+  }
+}
+
+function takeReview(id) {
+  const review = typeof id === 'string' ? dropReview(id) : null;
+  if (!review) {
+    throw new AppError('This install confirmation expired; start the install again', { code: 'PLUGIN_REVIEW_NOT_FOUND', statusCode: 404 });
+  }
+  return review;
+}
+
+/** Second step: the user agreed. Builds the reviewed source and installs it; returns the manifest. */
+export async function installReviewedPlugin(id) {
+  const review = takeReview(id);
+  try {
+    return await installStagedPlugin(review.source, review.root);
+  } finally {
+    await rmDirWithRetry(review.stageDir).catch(() => { /* removed on the next start */ });
+  }
+}
+
+/** The user declined (or the review expired): removes the fetched source. */
+export async function discardPluginReview(id) {
+  const review = typeof id === 'string' ? dropReview(id) : null;
+  if (!review) return false;
+  await rmDirWithRetry(review.stageDir).catch(() => { /* removed on the next start */ });
+  return true;
+}
+
+/** Kept for callers of the git-only installer. */
 export function installPluginFromGit(url) {
-  return new Promise((resolve, reject) => {
-    if (typeof url !== 'string' || !url.trim()) {
-      return reject(new Error('Invalid URL: must be a non-empty string'));
+  return installPluginFromSource(url);
+}
+
+/**
+ * Replaces an installed plugin with the version at `input` (an index update, or a
+ * newer npm release). The running copy stays untouched until the new one built.
+ * With `skipSameVersion`, an npm package that is not newer changes nothing.
+ */
+export async function replacePluginFromSource(name, input, options = {}) {
+  const pluginDir = getPluginDir(name);
+  const current = scanPlugins().find((plugin) => plugin.name === name);
+  if (!pluginDir || !current) throw new AppError(`Plugin "${name}" not found`, { code: 'PLUGIN_NOT_FOUND', statusCode: 404 });
+  if (current.bundled) throw new AppError('Bundled plugins are updated with ClaudeWeb.', { code: 'PLUGIN_NOT_UPDATABLE', statusCode: 400 });
+  if (current.dev) {
+    throw new AppError('Development plugins reload automatically when their files change.', { code: 'DEV_PLUGIN_NOT_UPDATABLE', statusCode: 400 });
+  }
+  const source = parsePluginSource(input, { directory: options.directory, anyGitScheme: true });
+  const pluginsDir = getPluginsDir();
+  const dirName = path.basename(pluginDir);
+  const stageDir = fs.mkdtempSync(path.join(pluginsDir, `.tmp-update-${dirName}-`));
+  try {
+    const staged = await stageSource(source, stageDir, undefined, options.expect);
+    const root = typeof staged === 'string' ? staged : staged.root;
+    if (options.skipSameVersion && typeof staged !== 'string' && staged.version && compareSemver(staged.version, current.version) <= 0) {
+      return { ...current, upToDate: true };
     }
-    if (url.startsWith('-')) {
-      return reject(new Error('Invalid URL: must not start with "-"'));
+    const manifest = await prepareStagedPlugin(root, { replacing: name });
+    const backupDir = path.join(pluginsDir, `.tmp-bak-${dirName}-${crypto.randomBytes(4).toString('hex')}`);
+    await renameWithRetry(pluginDir, backupDir);
+    try {
+      await renameWithRetry(root, pluginDir);
+    } catch (swapErr) {
+      try { await renameWithRetry(backupDir, pluginDir); } catch { /* best-effort restore */ }
+      throw new Error(`Failed to activate updated plugin: ${swapErr.message}`);
     }
-
-    // Extract repo name from URL for directory name
-    const urlClean = url.replace(/\.git$/, '').replace(/\/$/, '');
-    const repoName = urlClean.split('/').pop();
-
-    if (!repoName || !/^[a-zA-Z0-9_.-]+$/.test(repoName)) {
-      return reject(new Error('Could not determine a valid directory name from the URL'));
-    }
-
-    const pluginsDir = getPluginsDir();
-    const targetDir = path.resolve(pluginsDir, repoName);
-
-    // Ensure the resolved target directory stays within the plugins directory
-    if (!targetDir.startsWith(pluginsDir + path.sep)) {
-      return reject(new Error('Invalid plugin directory path'));
-    }
-
-    if (fs.existsSync(targetDir)) {
-      return reject(new Error(`Plugin directory "${repoName}" already exists`));
-    }
-
-    // Clone into a temp directory so scanPlugins() never sees a partially-installed plugin
-    const tempDir = fs.mkdtempSync(path.join(pluginsDir, `.tmp-${repoName}-`));
-
-    const cleanupTemp = () => {
-      try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch { /* ignore */ }
-    };
-
-    const finalize = (manifest) => {
-      try {
-        fs.renameSync(tempDir, targetDir);
-      } catch (err) {
-        cleanupTemp();
-        return reject(new Error(`Failed to move plugin into place: ${err.message}`));
-      }
-      resolve(manifest);
-    };
-
-    const gitProcess = spawn('git', ['clone', '--depth', '1', '--', url, tempDir], {
-      stdio: ['ignore', 'pipe', 'pipe'],
-      ...getPluginGitSpawnOptions(),
-    });
-    stopPluginGitOnServerExit(gitProcess);
-
-    let stderr = '';
-    // Node still emits 'close' after a failed spawn; the 'error' handler has answered by then.
-    let gitDidNotStart = false;
-    gitProcess.stderr.on('data', (data) => { stderr += data.toString(); });
-
-    gitProcess.on('close', (code) => {
-      if (gitDidNotStart) return;
-      if (code !== 0) {
-        cleanupTemp();
-        const error = createPluginGitError('install', code, stderr);
-        console.error(`[Plugins] git clone failed (exit code ${code}, ${error.code}):\n${error.details.gitOutput}`);
-        return reject(error);
-      }
-
-      // Validate manifest exists
-      const manifestPath = path.join(tempDir, 'manifest.json');
-      if (!fs.existsSync(manifestPath)) {
-        cleanupTemp();
-        return reject(new Error('Cloned repository does not contain a manifest.json'));
-      }
-
-      let manifest;
-      try {
-        manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
-      } catch {
-        cleanupTemp();
-        return reject(new Error('manifest.json is not valid JSON'));
-      }
-
-      const validation = validateManifest(manifest);
-      if (!validation.valid) {
-        cleanupTemp();
-        return reject(new Error(`Invalid manifest: ${validation.error}`));
-      }
-
-      // Reject if another installed plugin already uses this name
-      const existing = scanPlugins().find(p => p.name === manifest.name);
-      if (existing) {
-        cleanupTemp();
-        return reject(new Error(`A plugin named "${manifest.name}" is already installed (in "${existing.dirName}")`));
-      }
-
-      preparePluginDirectory(tempDir, manifest)
-        .then(() => finalize(manifest))
-        .catch((err) => {
-          cleanupTemp();
-          reject(err);
-        });
-    });
-
-    gitProcess.on('error', (err) => {
-      gitDidNotStart = true;
-      cleanupTemp();
-      console.error('[Plugins] Failed to spawn git clone:', err.message);
-      reject(createPluginGitSpawnError('install', err));
-    });
-  });
+    await rmDirWithRetry(backupDir).catch(() => { /* cleaned on next restart if locked */ });
+    savePluginSource(name, source);
+    return manifest;
+  } finally {
+    await rmDirWithRetry(stageDir).catch(() => { /* removed on the next start */ });
+  }
 }
 
 /**
@@ -690,15 +1290,43 @@ export function installPluginFromGit(url) {
  * it into place. A failed pull, incompatible manifest or failed build leaves the
  * currently installed plugin directory untouched.
  */
-export function updatePluginFromGit(name) {
+export async function updatePluginFromGit(name) {
+  const config = getPluginsConfig();
+  const source = readPluginSource(config[name]);
+  if (source?.kind === 'npm') {
+    // Follow the range it was installed with (or the latest release).
+    return replacePluginFromSource(name, `npm:${source.package}@${source.range ?? 'latest'}`, { skipSameVersion: true });
+  }
+  if (source?.kind === 'archive') {
+    throw new AppError('A plugin installed from an uploaded archive is updated by uploading the new version.', { code: 'PLUGIN_NOT_UPDATABLE', statusCode: 409 });
+  }
+  if (source?.kind === 'git' && source.ref) {
+    throw new AppError(`This plugin is pinned to ${source.ref}. Install another version from Discover, or with ${source.url}#<tag>.`, {
+      code: 'PLUGIN_PINNED',
+      statusCode: 409,
+      details: { ref: source.ref },
+    });
+  }
+  if (source?.kind === 'git' && source.directory) {
+    // A plugin taken from a folder of a repository has no checkout of its own to pull.
+    return replacePluginFromSource(name, source.url, { directory: source.directory });
+  }
+  return pullGitPlugin(name);
+}
+
+function pullGitPlugin(name) {
   return new Promise((resolve, reject) => {
     const pluginDir = getPluginDir(name);
     if (!pluginDir) {
       return reject(new Error(`Plugin "${name}" not found`));
     }
 
-    if (scanPlugins().find(plugin => plugin.name === name)?.bundled) {
+    const current = scanPlugins().find(plugin => plugin.name === name);
+    if (current?.bundled) {
       return reject(new Error('Bundled plugins are updated with ClaudeWeb.'));
+    }
+    if (current?.dev) {
+      return reject(new AppError('Development plugins reload automatically when their files change.', { code: 'DEV_PLUGIN_NOT_UPDATABLE', statusCode: 400 }));
     }
 
     const pluginsDir = getPluginsDir();
@@ -803,13 +1431,22 @@ export async function uninstallPlugin(name, options = {}) {
     throw new Error(`Plugin "${name}" not found`);
   }
 
-  if (scanPlugins().find(plugin => plugin.name === name)?.bundled) {
+  const plugin = scanPlugins().find(candidate => candidate.name === name);
+  if (plugin?.bundled) {
     throw new Error('Bundled plugins are managed by ClaudeWeb; disable this plugin instead.');
   }
 
-  // On Windows, file handles may be released slightly after process exit.
-  // Retry a few times with a short delay before giving up.
-  await rmDirWithRetry(pluginDir);
+  if (plugin?.dev) {
+    // A development plugin is the developer's own directory: unregister it, never delete it.
+    const config = getPluginsConfig();
+    config._host = config._host && typeof config._host === 'object' ? config._host : {};
+    config._host.devPlugins = getDevPluginPaths(config).filter((item) => item !== plugin.devPath);
+    savePluginsConfig(config);
+  } else {
+    // On Windows, file handles may be released slightly after process exit.
+    // Retry a few times with a short delay before giving up.
+    await rmDirWithRetry(pluginDir);
+  }
 
   if (options.removeData === true) {
     const dataDir = getPluginDataDir(name);

@@ -1,0 +1,14 @@
+{
+  "meta": { "displayName": "CSV table", "description": "Shows csv and tsv code blocks in replies as sortable tables." },
+  "strings": {
+    "name": "CSV table",
+    "description": "Shows csv and tsv code blocks in replies as sortable tables.",
+    "view.csv": "CSV table",
+    "view.tsv": "TSV table",
+    "empty": "No rows yet.",
+    "sortBy": "Sort by {{column}}",
+    "rows": "{{count}} rows",
+    "truncated": "Showing the first {{shown}} of {{total}} rows",
+    "streaming": "receiving…"
+  }
+}

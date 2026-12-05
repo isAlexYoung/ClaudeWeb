@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["slots:markdown.fence", "i18n-v1"],
+  "name": "csv-table",
+  "displayName": "%name%",
+  "version": "1.0.0",
+  "description": "%description%",
+  "type": "module",
+  "entry": "index.js",
+  "contributes": {
+    "views": [
+      { "id": "csv", "slot": "markdown.fence", "key": "csv", "title": "%view.csv%" },
+      { "id": "tsv", "slot": "markdown.fence", "key": "tsv", "title": "%view.tsv%" }
+    ]
+  }
+}

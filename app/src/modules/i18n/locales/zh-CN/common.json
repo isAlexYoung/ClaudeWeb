@@ -664,7 +664,8 @@
     "browseAllFiles": "浏览所有文件（{{count}}）",
     "browseAllCommits": "浏览所有提交（{{count}}）",
     "browseAllBranches": "浏览所有分支（{{count}}）",
-    "switchTo": "切换到：{{name}}"
+    "switchTo": "切换到：{{name}}",
+    "groupPlugins": "插件"
   },
   "folderBrowser": {
     "title": "选择文件夹",

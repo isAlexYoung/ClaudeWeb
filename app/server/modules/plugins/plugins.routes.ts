@@ -6,6 +6,7 @@ import express from 'express';
 import { AppError } from '@/shared/utils.js';
 
 import { getSafeFontMimeByPath, SAFE_MEDIA_MIME_TYPES } from './plugin-contract.js';
+import { streamClaudeQuery } from './plugin-sse.js';
 import type { createPluginsService } from './plugins.service.js';
 import type { createPublicAppearanceService } from './public-appearance.service.js';
 
@@ -94,6 +95,13 @@ function parseSingleRange(rangeHeader: string, totalSize: number): { start: numb
   return { start, end };
 }
 
+/** The original name of an uploaded archive (`X-Plugin-Filename`, URI-encoded). */
+function uploadFilename(req: express.Request): string | null {
+  const header = req.headers['x-plugin-filename'];
+  if (typeof header !== 'string') return null;
+  try { return decodeURIComponent(header); } catch { return null; }
+}
+
 /** Creates authenticated plugin management and RPC routes. */
 export function createPluginsRouter(
   service: ReturnType<typeof createPluginsService>,
@@ -109,6 +117,30 @@ export function createPluginsRouter(
 
   router.get('/', respond(() => service.list()));
   router.put('/background/active', respond((req) => service.setActiveBackground(req.body?.name ?? null)));
+  // Developer mode: register a directory on this server as a live-reloading plugin.
+  router.post('/dev', respond((req) => service.registerDev(req.body?.path)));
+  // Plugin indexes and archive uploads (registered before the `/:name` routes they could be mistaken for).
+  router.get('/index', respond((req) => service.listIndex(req.query.refresh)));
+  router.post('/index', respond((req) => service.addIndex(req.body?.url)));
+  router.post('/index/remove', respond((req) => service.removeIndex(req.body?.url)));
+  router.post('/index/install', respond((req) => service.installFromIndex(req.body?.name, req.body?.indexUrl)));
+  // Install confirmation: fetch and describe first (nothing runs), then confirm or drop.
+  router.post('/install/review', respond((req) => service.reviewInstall(req.body?.url, { directory: req.body?.directory, language: req.body?.language })));
+  router.post('/install/review/upload', async (req, res, next) => {
+    try {
+      const buffer = await readRawBuffer(req, maxUploadBytes);
+      res.json(await service.reviewArchive(buffer, uploadFilename(req), req.query.language));
+    } catch (error) { next(error); }
+  });
+  router.post('/index/review', respond((req) => service.reviewFromIndex(req.body?.name, req.body?.indexUrl, req.body?.language)));
+  router.post('/install/review/:id/confirm', respond((req) => service.confirmInstall(routeParameter(req.params.id), req.body?.granted)));
+  router.delete('/install/review/:id', respond((req) => service.discardInstall(routeParameter(req.params.id))));
+  router.post('/install/upload', async (req, res, next) => {
+    try {
+      const buffer = await readRawBuffer(req, maxUploadBytes);
+      res.json(await service.installArchive(buffer, uploadFilename(req)));
+    } catch (error) { next(error); }
+  });
   router.get('/:name/manifest', respond((req) => service.getManifest(routeParameter(req.params.name))));
   router.get('/:name/assets/*', async (req, res, next) => {
     try {
@@ -152,9 +184,43 @@ export function createPluginsRouter(
     req.body?.enabled,
     { takeoverBackground: req.body?.takeoverBackground === true },
   )));
-  router.post('/install', respond((req) => service.install(req.body?.url)));
+  router.post('/install', respond((req) => service.install(req.body?.url, { directory: req.body?.directory })));
   router.post('/:name/update', respond((req) => service.update(routeParameter(req.params.name))));
   router.post('/:name/restart', respond((req) => service.restart(routeParameter(req.params.name))));
+
+  // Permissions the user grants to a plugin (enforced by the browser routes and the host API).
+  router.put('/:name/permissions', respond((req) => service.setPermissions(
+    routeParameter(req.params.name),
+    req.body?.granted,
+  )));
+
+  // Hidden views and rebound or disabled shortcuts.
+  router.put('/:name/contributions', respond((req) => service.setContributionPreferences(
+    routeParameter(req.params.name),
+    req.body,
+  )));
+
+  // Backend output, host lifecycle notes and frontend errors, newest last.
+  router.get('/:name/config', respond((req) => service.getConfig(routeParameter(req.params.name))));
+  router.put('/:name/config', respond((req) => service.setConfig(routeParameter(req.params.name), req.body?.values)));
+  router.get('/:name/logs', respond((req) => service.getLogs(routeParameter(req.params.name), req.query.since)));
+  router.delete('/:name/logs', respond((req) => service.clearLogs(routeParameter(req.params.name))));
+  router.post('/:name/logs', respond((req) => service.reportClientLog(routeParameter(req.params.name), req.body)));
+
+  // Server-side key-value storage (requires the "storage:server" permission).
+  router.get('/:name/storage', respond((req) => service.storageList(routeParameter(req.params.name))));
+  router.get('/:name/storage/*', respond((req) => service.storageGet(routeParameter(req.params.name), wildcardPath(req))));
+  router.put('/:name/storage/*', respond((req) => service.storageSet(
+    routeParameter(req.params.name),
+    wildcardPath(req),
+    req.body?.value,
+    req.body?.ifRevision,
+  )));
+  router.delete('/:name/storage/*', respond((req) => service.storageDelete(
+    routeParameter(req.params.name),
+    wildcardPath(req),
+    req.query.ifRevision,
+  )));
 
   // Short-lived, single-path, session-bound media ticket minting (for <video>/<img> playback).
   router.post('/:name/media-ticket', respond((req) => service.createMediaTicket(
@@ -179,6 +245,27 @@ export function createPluginsRouter(
   router.delete('/:name/public-appearance', respond((req) => service.clearPublicAppearance(
     routeParameter(req.params.name),
   )));
+
+  // API v3 sessions, chat, events and claude.query; each checks the plugin's grant on the server.
+  const bodyOf = (req: express.Request) => (req.body && typeof req.body === 'object' ? req.body as Record<string, unknown> : {});
+  router.get('/:name/sessions', respond((req) => service.listSessions(routeParameter(req.params.name), req.query as Record<string, unknown>)));
+  router.get('/:name/sessions/:sessionId', respond((req) => service.getSession(routeParameter(req.params.name), req.params.sessionId)));
+  router.get('/:name/sessions/:sessionId/messages', respond((req) => service.getSessionMessages(
+    routeParameter(req.params.name),
+    req.params.sessionId,
+    req.query as Record<string, unknown>,
+  )));
+  router.post('/:name/chat/send', respond((req) => service.sendChatMessage(routeParameter(req.params.name), bodyOf(req))));
+  router.post('/:name/chat/create', respond((req) => service.createChat(routeParameter(req.params.name), bodyOf(req))));
+  router.post('/:name/chat/:sessionId/abort', respond((req) => service.abortChat(routeParameter(req.params.name), req.params.sessionId)));
+  router.get('/:name/events', respond((req) => service.replayEvents(routeParameter(req.params.name), req.query.since)));
+  router.post('/:name/notifications', respond((req) => service.sendNotification(routeParameter(req.params.name), bodyOf(req))));
+  router.post('/:name/claude/query', (req, res, next) => {
+    const name = routeParameter(req.params.name);
+    let chat;
+    try { chat = service.claudeQueryApi(name); } catch (error) { next(error); return; }
+    void streamClaudeQuery(req, res, next, chat, name);
+  });
 
   router.all('/:name/rpc/*', async (req, res, next) => {
     try {
@@ -276,7 +363,10 @@ export function createPluginsRouter(
 
   router.delete('/:name', respond((req) => service.uninstall(
     routeParameter(req.params.name),
-    { removeData: req.query.removeData === '1' || req.body?.removeData === true },
+    {
+      removeData: req.query.removeData === '1' || req.body?.removeData === true,
+      force: req.query.force === '1' || req.body?.force === true,
+    },
   )));
 
   return router;

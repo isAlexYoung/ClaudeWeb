@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/doc/plugin-sdk/manifest.schema.json",
+  "manifestVersion": 3,
+  "minPluginApi": 3,
+  "requiredCapabilities": ["shared-react-18", "slots:inspector.section", "commands-v1"],
+  "name": "__PLUGIN_NAME__",
+  "displayName": "__DISPLAY_NAME__",
+  "version": "0.1.0",
+  "description": "A React section in the right-hand inspector, built with Vite against ClaudeWeb's own React.",
+  "type": "module",
+  "entry": "dist/index.js",
+  "contributes": {
+    "views": [
+      { "id": "panel", "slot": "inspector.section", "title": "__DISPLAY_NAME__", "order": 50, "when": "hasProject" }
+    ],
+    "commands": [
+      { "id": "hello", "title": "Say hello", "category": "__DISPLAY_NAME__" }
+    ]
+  }
+}
