@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.1",
+   "channel": "stable",
+   "published_at": "2026-12-06T09:41:52Z",
+   "notes": "2.4.1 \u65b0\u589e\u5bf9\u5916\u90e8\u8ba4\u8bc1\u5ba2\u6237\u7aef\uff08\u5982 CMCP \u672c\u5730 Agent MCP \u7f51\u5173\uff09\u4e0e\u6d4f\u89c8\u5668\u6807\u7b7e\u9875\u5b9e\u65f6\u534f\u540c\u5bf9\u8bdd\u7684\u652f\u6301\u3002\n\n- \u901a\u8fc7\u63a5\u53e3\u65b0\u5efa\u7684\u4f1a\u8bdd\u4f1a\u7acb\u5373\u51fa\u73b0\u5728\u9879\u76ee\u4fa7\u680f\uff0c\u5e76\u5728\u6a21\u578b\u8fd0\u884c\u65f6\u663e\u793a\u6a59\u8272\u8fd0\u884c\u72b6\u6001\u5c0f\u70b9\uff0c\u4e0d\u62a2\u5360\u5f53\u524d\u6d4f\u89c8\u5668\u9875\u9762\u7126\u70b9\u3002\n- \u5df2\u6253\u5f00\u540c\u4e00\u4f1a\u8bdd\u7684\u6d4f\u89c8\u5668\u6807\u7b7e\u9875\u4f1a\u81ea\u52a8\u63a5\u5165\u6b63\u5728\u8fd0\u884c\u7684\u5b9e\u65f6\u6d41\uff1b\u652f\u6301 `chat.send` \u643a\u5e26 `announceUserMessage`\uff0c\u5c06\u672c\u5730 Agent \u53d1\u8d77\u7684\u63d0\u793a\u8bcd\u4e0e\u601d\u8003\u8fc7\u7a0b\u5b9e\u65f6\u540c\u6b65\u663e\u793a\u5230\u6240\u6709\u6b63\u5728\u67e5\u770b\u8be5\u4f1a\u8bdd\u7684\u6807\u7b7e\u9875\u3002\n- \u4fdd\u6301\u6743\u9650\u5ba1\u6838\u5b8c\u5168\u7559\u5728 ClaudeWeb \u9875\u9762\u5185\u5b8c\u6210\u3002",
+   "package": {
+    "name": "claudeweb-2.4.1-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.1/claudeweb-2.4.1-linux-x64.tar.xz",
+    "bytes": 115684232,
+    "sha256": "77179e61af0ee122bc2bd90bf83bc5bbc68503c1d04b5d22b57a4c9e2cf66f6c"
+   }
+  },
+  {
    "version": "2.4.0",
    "channel": "stable",
    "published_at": "2026-12-05T08:48:05Z",
@@ -446,5 +458,5 @@
    }
   }
  ],
- "generated_at": "2026-12-05T08:48:05Z"
+ "generated_at": "2026-12-06T09:41:53Z"
 }
