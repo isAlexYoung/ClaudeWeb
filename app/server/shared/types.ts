@@ -302,6 +302,8 @@ export type SessionUpsertedEvent = {
     lastActivity: string;
   };
   project: SessionUpsertedProject | null;
+  /** Optional immediate activity hint so sidebars light up or clear the orange dot without waiting for the next poll. */
+  isProcessing?: boolean;
   timestamp: string;
 };
 

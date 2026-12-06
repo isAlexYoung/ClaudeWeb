@@ -5,6 +5,10 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.1 - 2026-12-06 (stable)
+
+- External authenticated clients (such as CMCP's local Agent MCP bridge) can start and stream Claude conversations alongside open browser tabs: new sessions appear immediately in the project sidebar with the orange running indicator, already-open tabs viewing the same session attach automatically to the live stream, and `chat.send` with `announceUserMessage` displays the prompt and thinking process in real time across every watching tab without hijacking focus.
+
 ## 2.4.0 - 2026-12-05 (stable)
 
 - Plugin API v3. Permissions are enforced and granted per plugin in a new Details dialog with Settings, Permissions, Contributions, Logs and Inspector tabs. Before an install, a review lists the permissions, build steps and effects on Claude, and nothing from the source runs until the user confirms.

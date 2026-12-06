@@ -7,6 +7,7 @@ import type { WebSocket } from 'ws';
 import { sessionsDb, uploadedFilesDb } from '@/modules/database/index.js';
 import { providerModelsService, sessionsService } from '@/modules/providers/index.js';
 import { chatRunRegistry } from '@/modules/websocket/services/chat-run-registry.service.js';
+import { broadcastSessionUpserted } from '@/modules/websocket/services/session-upsert-broadcast.service.js';
 import { connectedClients, WS_OPEN_STATE } from '@/modules/websocket/services/websocket-state.service.js';
 import {
   getGlobalImageAssetsDir,
@@ -182,6 +183,97 @@ function sendJson(ws: WebSocket, payload: unknown): void {
 }
 
 /**
+ * Tracks which sessions each connected `/ws` client has subscribed to (even
+ * while idle) so when another client (e.g. a second tab or CMCP local agent)
+ * starts a new turn on that session, watching tabs attach automatically and
+ * stream the run live without a reload.
+ */
+const sessionWatchers = new Map<string, Set<WebSocket>>();
+const socketWatchedSessions = new WeakMap<WebSocket, Set<string>>();
+
+function removeSocketWatchers(ws: WebSocket): void {
+  const watched = socketWatchedSessions.get(ws);
+  if (!watched) {
+    return;
+  }
+  for (const sessionId of watched) {
+    const watchers = sessionWatchers.get(sessionId);
+    if (!watchers) continue;
+    watchers.delete(ws);
+    if (watchers.size === 0) {
+      sessionWatchers.delete(sessionId);
+    }
+  }
+  socketWatchedSessions.delete(ws);
+}
+
+function setSocketWatchers(ws: WebSocket, sessionIds: string[]): void {
+  const next = new Set(sessionIds);
+  const previous = socketWatchedSessions.get(ws);
+  if (previous) {
+    for (const oldId of previous) {
+      if (!next.has(oldId)) {
+        const watchers = sessionWatchers.get(oldId);
+        if (watchers) {
+          watchers.delete(ws);
+          if (watchers.size === 0) {
+            sessionWatchers.delete(oldId);
+          }
+        }
+      }
+    }
+  }
+
+  for (const sessionId of next) {
+    let watchers = sessionWatchers.get(sessionId);
+    if (!watchers) {
+      watchers = new Set();
+      sessionWatchers.set(sessionId, watchers);
+    }
+    watchers.add(ws);
+  }
+
+  if (next.size > 0) {
+    socketWatchedSessions.set(ws, next);
+  } else {
+    socketWatchedSessions.delete(ws);
+  }
+}
+
+function attachSessionWatchers(
+  sessionId: string,
+  provider: LLMProvider,
+  exclude: WebSocket | null,
+): void {
+  const watchers = sessionWatchers.get(sessionId);
+  if (!watchers || watchers.size === 0) {
+    return;
+  }
+
+  const timestamp = new Date().toISOString();
+  for (const watcher of Array.from(watchers)) {
+    if (watcher.readyState !== WS_OPEN_STATE || !connectedClients.has(watcher)) {
+      watchers.delete(watcher);
+      continue;
+    }
+    if (watcher === exclude) {
+      continue;
+    }
+    chatRunRegistry.attachConnection(sessionId, watcher);
+    sendJson(watcher, {
+      kind: 'turn_resumed',
+      sessionId,
+      provider,
+      timestamp,
+    });
+  }
+
+  if (watchers.size === 0) {
+    sessionWatchers.delete(sessionId);
+  }
+}
+
+/**
  * Reports a protocol-level failure to the requesting client.
  *
  * Protocol errors deliberately use their own `kind` (instead of the provider
@@ -226,7 +318,17 @@ async function handleChatSend(
     return;
   }
 
-  await dispatchRun(ws, userId, resolved.sessionId, resolved.session, data, dependencies);
+  await dispatchRun(
+    ws,
+    userId,
+    resolved.sessionId,
+    resolved.session,
+    data,
+    dependencies,
+    {},
+    undefined,
+    data.announceUserMessage === true,
+  );
 }
 
 type ResolvedSendTarget = {
@@ -309,6 +411,9 @@ async function dispatchRun(
     }
     return { started: false, error: 'A run is already in progress for this session.' };
   }
+
+  attachSessionWatchers(sessionId, provider, ws);
+  void broadcastSessionUpserted(sessionId, { isProcessing: true }).catch(() => {});
 
   // Text appended to the system prompt is set only by the server's own runs
   // (extraRuntimeOptions); a client cannot pass it in with its options.
@@ -422,6 +527,9 @@ async function dispatchRun(
     // a queued message can start the session's next run before this promise
     // settles, and the session-keyed completeRun would kill that new run.
     chatRunRegistry.completeRunIfCurrent(run, { exitCode: 1 });
+    if (!chatRunRegistry.isProcessing(sessionId) && !dependencies.runtime.hasBackgroundWork?.(sessionId)) {
+      void broadcastSessionUpserted(sessionId, { isProcessing: false }).catch(() => {});
+    }
   }
 
   return { started: true, error: failure };
@@ -634,6 +742,7 @@ function handleChatSubscribe(
   dependencies: ChatWebSocketDependencies
 ): void {
   const targets = Array.isArray(data.sessions) ? data.sessions : [];
+  const subscribedIds: string[] = [];
 
   for (const target of targets) {
     if (!target || typeof target !== 'object') {
@@ -646,6 +755,8 @@ function handleChatSubscribe(
     if (!sessionId) {
       continue;
     }
+
+    subscribedIds.push(sessionId);
 
     const lastSeqRaw = (target as AnyRecord).lastSeq;
     const lastSeq = typeof lastSeqRaw === 'number' && Number.isFinite(lastSeqRaw)
@@ -693,6 +804,8 @@ function handleChatSubscribe(
       }
     }
   }
+
+  setSocketWatchers(ws, subscribedIds);
 }
 
 /**
@@ -866,6 +979,7 @@ export function handleChatConnection(
 
   ws.on('close', () => {
     console.log('[INFO] Chat client disconnected');
+    removeSocketWatchers(ws);
     connectedClients.delete(ws);
   });
 }

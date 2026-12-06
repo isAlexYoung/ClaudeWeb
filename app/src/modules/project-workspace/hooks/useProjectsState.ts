@@ -8,6 +8,8 @@ import type { ServerEvent,
   AppTab,
   LLMProvider,
   LoadingProgress,
+  MarkSessionIdle,
+  MarkSessionProcessing,
   Project,
   ProjectSession,IsSessionProcessing,SettingsMainTab } from '@/shared/types';
 import { mergeProjectSelectionMetadata } from '@/modules/project-workspace/utils/projectSelectionMetadata';
@@ -21,6 +23,8 @@ type UseProjectsStateArgs = {
   subscribe: (listener: (event: ServerEvent) => void) => () => void;
   isMobile: boolean;
   isSessionProcessing: IsSessionProcessing;
+  markSessionProcessing?: MarkSessionProcessing;
+  markSessionIdle?: MarkSessionIdle;
 };
 
 /**
@@ -37,6 +41,7 @@ type SessionUpsertedEvent = ServerEvent & {
   providerSessionId?: string | null;
   provider: LLMProvider;
   session: ProjectSession;
+  isProcessing?: boolean;
   project: {
     projectId: string;
     path: string;
@@ -388,6 +393,8 @@ export function useProjectsState({
   subscribe,
   isMobile,
   isSessionProcessing,
+  markSessionProcessing,
+  markSessionIdle,
 }: UseProjectsStateArgs) {
   const experience = useWorkspaceExperience();
   // A new-home request is handled once after projects load; project selection
@@ -844,6 +851,12 @@ export function useProjectsState({
         return;
       }
 
+      if (upsert.isProcessing === true) {
+        markSessionProcessing?.(upsert.sessionId);
+      } else if (upsert.isProcessing === false) {
+        markSessionIdle?.(upsert.sessionId);
+      }
+
       // The transcript of the currently viewed session changed on disk while
       // no run is active here (e.g. edited from another client or the CLI):
       // signal the chat view to reload its messages.
@@ -851,6 +864,7 @@ export function useProjectsState({
       if (
         currentSelectedSession
         && upsert.sessionId === currentSelectedSession.id
+        && upsert.isProcessing !== true
         && !isSessionProcessing(upsert.sessionId)
       ) {
         setExternalMessageUpdate((prev) => prev + 1);
@@ -939,7 +953,7 @@ export function useProjectsState({
     };
 
     return subscribe(handleEvent);
-  }, [isSessionProcessing, markSessionAttention, navigate, refreshProjectsSilently, sessionId, subscribe]);
+  }, [isSessionProcessing, markSessionAttention, markSessionIdle, markSessionProcessing, navigate, refreshProjectsSilently, sessionId, subscribe]);
 
   useEffect(() => {
     return () => {

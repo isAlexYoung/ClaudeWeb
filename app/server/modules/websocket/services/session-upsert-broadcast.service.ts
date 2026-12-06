@@ -20,6 +20,7 @@ import type { SessionUpsertedEvent } from '@/shared/types.js';
  */
 async function buildSessionUpsertedEvent(
   sessionIdOrProviderSessionId: string,
+  options?: { isProcessing?: boolean },
 ): Promise<SessionUpsertedEvent | null> {
   // Resolving by provider id first covers the watcher, which only ever sees
   // the id written in the transcript. For a row where the two ids are equal
@@ -59,6 +60,7 @@ async function buildSessionUpsertedEvent(
         isStarred: Boolean(project.isStarred),
       }
       : null,
+    ...(typeof options?.isProcessing === 'boolean' ? { isProcessing: options.isProcessing } : {}),
     timestamp: new Date().toISOString(),
   };
 }
@@ -77,9 +79,12 @@ function sendToConnectedClients(payloads: string[]): void {
   });
 }
 
-/** Announces one session. Used by the chat run registry when a run reports its provider-native id. */
-export async function broadcastSessionUpserted(sessionIdOrProviderSessionId: string): Promise<void> {
-  const event = await buildSessionUpsertedEvent(sessionIdOrProviderSessionId);
+/** Announces one session. Used by the chat run registry and session creation when a run starts or maps its provider id. */
+export async function broadcastSessionUpserted(
+  sessionIdOrProviderSessionId: string,
+  options?: { isProcessing?: boolean },
+): Promise<void> {
+  const event = await buildSessionUpsertedEvent(sessionIdOrProviderSessionId, options);
   if (event) {
     sendToConnectedClients([JSON.stringify(event)]);
   }

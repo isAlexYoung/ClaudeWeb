@@ -13,6 +13,7 @@ import { sessionConversationsSearchService } from '@/modules/providers/services/
 import { sessionsService } from '@/modules/providers/services/sessions.service.js';
 import type { RecentSessionsQuery } from '@/modules/providers/services/sessions.service.js';
 import { yourClaudeService } from '@/modules/providers/services/your-claude.service.js';
+import { broadcastSessionUpserted } from '@/modules/websocket/index.js';
 import type {
   CustomProviderModelEffort,
   CustomProviderModelInput,
@@ -974,6 +975,7 @@ router.post(
     const projectPath = typeof body.projectPath === 'string' ? body.projectPath : '';
     const initialMessage = typeof body.initialMessage === 'string' ? body.initialMessage : '';
     const result = sessionsService.createAppSession(provider, projectPath, initialMessage);
+    void broadcastSessionUpserted(result.sessionId).catch(() => {});
     res.status(201).json(createApiSuccessResponse(result));
   }),
 );
