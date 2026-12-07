@@ -163,6 +163,14 @@
       "notReady": "ClaudeDesktop نصب شده است، اما وابستگی‌های نمایشی آن موجود نیستند. برای تعمیر، با کاربر root دستور claudeweb download-claudedesktop را اجرا کنید.",
       "checkFailed": "بررسی نصب ClaudeDesktop ممکن نشد."
     },
+    "terminalLaunchMode": {
+      "label": "حالت باز شدن ترمینال",
+      "description": "برنامه‌ای که با ترمینال نوار ابزار اجرا می‌شود. اگر ترمینال هم‌اکنون باز است، برای اعمال تغییر آن را ببندید و دوباره باز کنید.",
+      "options": {
+        "claude-cli": "Claude Code CLI",
+        "bash": "bash"
+      }
+    },
     "darkMode": {
       "label": "حالت تاریک",
       "description": "جابه‌جایی بین پوسته‌های روشن و تاریک"

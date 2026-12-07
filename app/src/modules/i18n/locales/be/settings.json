@@ -163,6 +163,14 @@
       "notReady": "ClaudeDesktop усталяваны, але не хапае залежнасцей для адлюстравання. Выканайце ад root claudeweb download-claudedesktop, каб іх аднавіць.",
       "checkFailed": "Не ўдалося праверыць усталёўку ClaudeDesktop."
     },
+    "terminalLaunchMode": {
+      "label": "Рэжым запуску тэрмінала",
+      "description": "Праграма, якую запускае тэрмінал на верхняй панэлі. Калі тэрмінал ужо адкрыты, закрыйце і адкрыйце яго зноў, каб змены ўступілі ў сілу.",
+      "options": {
+        "claude-cli": "Claude Code CLI",
+        "bash": "bash"
+      }
+    },
     "darkMode": {
       "label": "Цёмны рэжым",
       "description": "Пераключэнне паміж светлай і цёмнай тэмамі"

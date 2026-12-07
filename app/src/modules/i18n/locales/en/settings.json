@@ -163,6 +163,14 @@
       "notReady": "ClaudeDesktop is installed, but its display dependencies are missing. Run claudeweb download-claudedesktop as root to repair them.",
       "checkFailed": "Could not check the ClaudeDesktop installation."
     },
+    "terminalLaunchMode": {
+      "label": "Terminal launch mode",
+      "description": "Program started by the toolbar terminal. If a terminal is already open, close and reopen it for changes to take effect.",
+      "options": {
+        "claude-cli": "Claude Code CLI",
+        "bash": "bash"
+      }
+    },
     "darkMode": {
       "label": "Dark Mode",
       "description": "Toggle between light and dark themes"

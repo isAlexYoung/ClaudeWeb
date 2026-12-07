@@ -163,6 +163,14 @@
       "notReady": "ClaudeDesktop مثبّت، لكن اعتماديات العرض الخاصة به مفقودة. نفّذ claudeweb download-claudedesktop بصلاحيات root لإصلاحها.",
       "checkFailed": "تعذّر التحقق من تثبيت ClaudeDesktop."
     },
+    "terminalLaunchMode": {
+      "label": "وضع فتح الطرفية",
+      "description": "البرنامج الذي تشغّله الطرفية في شريط الأدوات. إذا كانت الطرفية مفتوحة بالفعل، فأغلقها وأعد فتحها لتطبيق التغيير.",
+      "options": {
+        "claude-cli": "Claude Code CLI",
+        "bash": "bash"
+      }
+    },
     "darkMode": {
       "label": "الوضع الداكن",
       "description": "التبديل بين السمتين الفاتحة والداكنة"

@@ -37,6 +37,8 @@ export type UserPreferences = {
   sidebarConversations: unknown;
   /** A theme contributed by a plugin, `plugin:<plugin>:<theme>`, drawn over `theme` (its base); null for none. */
   pluginTheme: string | null;
+  /** Settings > Appearance: whether the workspace terminal launches Claude Code CLI or bash. */
+  terminalLaunchMode: 'claude-cli' | 'bash';
 };
 
 export type UserPreferenceKey = keyof UserPreferences;
@@ -82,6 +84,7 @@ const LEGACY_STORAGE_KEYS: Record<UserPreferenceKey, string> = {
   autoArchiveInactiveDays: '',
   sidebarConversations: '',
   pluginTheme: '',
+  terminalLaunchMode: '',
 };
 
 const PREFERENCE_KEYS = Object.keys(LEGACY_STORAGE_KEYS) as UserPreferenceKey[];

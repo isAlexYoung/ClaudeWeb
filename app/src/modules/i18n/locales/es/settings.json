@@ -204,6 +204,14 @@
       "notReady": "ClaudeDesktop está instalado, pero faltan sus dependencias de pantalla. Ejecuta claudeweb download-claudedesktop como root para repararlas.",
       "checkFailed": "No se pudo comprobar la instalación de ClaudeDesktop."
     },
+    "terminalLaunchMode": {
+      "label": "Modo de apertura del terminal",
+      "description": "Programa que inicia el terminal de la barra superior. Si ya hay un terminal abierto, ciérralo y vuelve a abrirlo para aplicar el cambio.",
+      "options": {
+        "claude-cli": "Claude Code CLI",
+        "bash": "bash"
+      }
+    },
     "fonts": {
       "title": "Fuentes",
       "pluginGroup": "Fuentes de plugins",

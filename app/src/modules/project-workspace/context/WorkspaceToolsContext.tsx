@@ -5,11 +5,12 @@ import { createPortal } from 'react-dom';
 import { DesktopModal } from '@/modules/claude-desktop';
 import { BrowserPanel } from '@/modules/browser-panel';
 import { StandaloneShell } from '@/modules/standalone-shell';
+import { readTerminalLaunchMode, type TerminalLaunchMode } from '@/shared/workspacePreferences';
 import type { Project, ProjectSession } from '@/shared/types';
 
 export type WorkspaceToolName = 'terminal' | 'browser';
 
-type TerminalTool = { project: Project; session: ProjectSession | null };
+type TerminalTool = { project: Project; session: ProjectSession | null; mode: TerminalLaunchMode };
 
 type WorkspaceTools = {
   terminal: TerminalTool | null;
@@ -79,7 +80,7 @@ export function WorkspaceToolsProvider({ children }: { children: ReactNode }) {
   }, [surfaces]);
 
   const openTerminal = useCallback((project: Project, session: ProjectSession | null) => {
-    setTerminal((current) => current ?? { project, session });
+    setTerminal((current) => current ?? { project, session, mode: readTerminalLaunchMode() });
   }, []);
   const closeTerminal = useCallback(() => setTerminal(null), []);
   const openBrowser = useCallback(() => setBrowser(true), []);
@@ -95,8 +96,14 @@ export function WorkspaceToolsProvider({ children }: { children: ReactNode }) {
       {children}
       <div ref={parking} className="workspace-tool-parking" aria-hidden />
       {terminal && createPortal(
-        <StandaloneShell project={terminal.project} session={terminal.session} showHeader={false}
-          isActive={visible.terminal} endSessionOnUnmount />,
+        <StandaloneShell
+          project={terminal.project}
+          session={terminal.mode === 'bash' ? null : terminal.session}
+          isPlainShell={terminal.mode === 'bash'}
+          showHeader={false}
+          isActive={visible.terminal}
+          endSessionOnUnmount
+        />,
         surfaces.terminal,
       )}
       {desktop && <DesktopModal minimized={desktop.minimized} onMinimize={() => setDesktop({ minimized: true })} onClose={() => setDesktop(null)} />}

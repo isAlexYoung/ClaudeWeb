@@ -22,6 +22,8 @@ export type PluginFontId = `plugin:${string}:${string}`;
 export type UiFont = BuiltinUiFont | PluginFontId;
 export type ChatFont = BuiltinChatFont | PluginFontId;
 
+export type TerminalLaunchMode = 'claude-cli' | 'bash';
+
 export type WorkspaceFonts = {
   uiFont: UiFont;
   chatFont: ChatFont;
@@ -35,8 +37,10 @@ export type WorkspaceProfile = {
 
 export const UI_FONTS: BuiltinUiFont[] = ['inter', 'system'];
 export const CHAT_FONTS: BuiltinChatFont[] = ['serif', 'sans', 'system'];
+export const TERMINAL_LAUNCH_MODES: TerminalLaunchMode[] = ['claude-cli', 'bash'];
 export const DEFAULT_UI_FONT: BuiltinUiFont = 'inter';
 export const DEFAULT_CHAT_FONT: BuiltinChatFont = 'serif';
+export const DEFAULT_TERMINAL_LAUNCH_MODE: TerminalLaunchMode = 'claude-cli';
 export const MAX_DISPLAY_NAME_LENGTH = 40;
 
 const PLUGIN_FONT_ID_PATTERN = /^plugin:[a-zA-Z0-9_-]{1,64}:[a-zA-Z0-9_-]{1,64}$/;
@@ -97,6 +101,15 @@ export function writeWorkspaceProfile(update: Partial<WorkspaceProfile>): void {
   writeUserPreference('workspaceProfile', { ...readWorkspaceProfile(), ...update });
 }
 
+export function readTerminalLaunchMode(): TerminalLaunchMode {
+  const stored = readUserPreference<unknown>('terminalLaunchMode', DEFAULT_TERMINAL_LAUNCH_MODE);
+  return stored === 'bash' ? 'bash' : DEFAULT_TERMINAL_LAUNCH_MODE;
+}
+
+export function writeTerminalLaunchMode(mode: TerminalLaunchMode): void {
+  writeUserPreference('terminalLaunchMode', mode === 'bash' ? 'bash' : DEFAULT_TERMINAL_LAUNCH_MODE);
+}
+
 /** Re-reads a value whenever any preference changes, locally or from the server. */
 function usePreferenceValue<T>(read: () => T): T {
   const [value, setValue] = useState(read);
@@ -106,6 +119,7 @@ function usePreferenceValue<T>(read: () => T): T {
 
 export const useWorkspaceFonts = (): WorkspaceFonts => usePreferenceValue(readWorkspaceFonts);
 export const useWorkspaceProfile = (): WorkspaceProfile => usePreferenceValue(readWorkspaceProfile);
+export const useTerminalLaunchMode = (): TerminalLaunchMode => usePreferenceValue(readTerminalLaunchMode);
 
 /** Puts the chosen fonts on <html>, where workspace-theme.css turns them into font stacks. */
 export function applyWorkspaceFonts(fonts: WorkspaceFonts): void {

@@ -280,9 +280,11 @@ export default function Shell({
     );
   }
 
+  const isInteractivePlainShell = isPlainShell && !initialCommand;
+
   const readyDescription = isPlainShell
     ? t('shell.runCommand', {
-        command: initialCommand || t('shell.defaultCommand'),
+        command: initialCommand || (isInteractivePlainShell ? 'bash' : t('shell.defaultCommand')),
         projectName: selectedProject.displayName,
       })
     : selectedSession
@@ -291,7 +293,7 @@ export default function Shell({
 
   const connectingDescription = isPlainShell
     ? t('shell.runCommand', {
-        command: initialCommand || t('shell.defaultCommand'),
+        command: initialCommand || (isInteractivePlainShell ? 'bash' : t('shell.defaultCommand')),
         projectName: selectedProject.displayName,
       })
     : t('shell.startCli', { projectName: selectedProject.displayName });
@@ -305,11 +307,11 @@ export default function Shell({
         isConnected={isConnected}
         isInitialized={isInitialized}
         isRestarting={isRestarting}
-        hasSession={Boolean(selectedSession)}
+        hasSession={!isPlainShell && Boolean(selectedSession)}
         sessionDisplayNameShort={sessionDisplayNameShort}
         onDisconnect={handleDisconnectShell}
         onRestart={handleRestartShell}
-        statusNewSessionText={t('shell.status.newSession')}
+        statusNewSessionText={isInteractivePlainShell ? 'bash' : t('shell.status.newSession')}
         statusInitializingText={t('shell.status.initializing')}
         statusRestartingText={t('shell.status.restarting')}
         showThemeRestartHint={isClaudeThemeOutdated}

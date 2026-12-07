@@ -14,6 +14,7 @@ import { useUiPreferences } from '@/shared/context/UiPreferencesContext';
 import { useViewMotion } from '@/shared/hooks/useViewMotion';
 import { isGeneratedFilePath } from '@/shared/utils';
 import { api } from '@/shared/api';
+import { readTerminalLaunchMode } from '@/shared/workspacePreferences';
 import { useFileOpenResolver } from '@/modules/project-workspace/hooks/useFileOpenResolver';
 import { EditorSidebar, useEditorSidebar } from '@/modules/code-editor';
 import IntegratedWorkspaceHeader from '@/modules/project-workspace/IntegratedWorkspaceHeader';
@@ -38,6 +39,30 @@ import {
 } from '@/modules/artefacts';
 import MobileMenuButton from '@/modules/project-workspace/MobileMenuButton';
 import { useWorkspaceTools } from '@/modules/project-workspace/context/WorkspaceToolsContext';
+
+function WorkspaceShellTab({
+  project,
+  session,
+  isActive,
+}: {
+  project: Project | null;
+  session: ProjectSession | null;
+  isActive: boolean;
+}) {
+  // Capture the configured launch mode when the shell tab opens; changing Settings
+  // takes effect only after leaving/closing and reopening the terminal.
+  const [launchMode] = useState(readTerminalLaunchMode);
+  const isPlainShell = launchMode === 'bash';
+  return (
+    <StandaloneShell
+      project={project}
+      session={isPlainShell ? null : session}
+      isPlainShell={isPlainShell}
+      showHeader={false}
+      isActive={isActive}
+    />
+  );
+}
 
 type WorkspaceMainProps = {
   projects: Project[];
@@ -650,10 +675,9 @@ function WorkspaceMain({
 
                 {activeTab === 'shell' && (
                   <div className="h-full w-full overflow-hidden">
-                    <StandaloneShell
+                    <WorkspaceShellTab
                       project={selectedProject}
                       session={selectedSession}
-                      showHeader={false}
                       isActive={activeTab === 'shell'}
                     />
                   </div>

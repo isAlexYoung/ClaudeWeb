@@ -9,8 +9,10 @@ import { resetUserPreferences, writeUserPreference } from '@/shared/userSettings
 import { SETTINGS_MAIN_TABS } from '@/shared/constants';
 import {
   applyWorkspaceFonts,
+  readTerminalLaunchMode,
   readWorkspaceFonts,
   readWorkspaceProfile,
+  writeTerminalLaunchMode,
   writeWorkspaceFonts,
 } from '@/shared/workspacePreferences';
 import SettingsSidebar from '@/modules/settings/SettingsSidebar';
@@ -86,4 +88,17 @@ test('reading preferences normalize old values, retain independent choices and a
   writeTranscriptAppearance({ sideChatTextSize: 'large' });
   applyTranscriptAppearance(readTranscriptAppearance());
   assert.equal(document.documentElement.dataset.sideChatTextSize, 'large');
+});
+
+test('terminal launch mode defaults to Claude Code CLI, persists bash, and ignores unknown values', () => {
+  assert.equal(readTerminalLaunchMode(), 'claude-cli');
+
+  writeUserPreference('terminalLaunchMode', 'zsh');
+  assert.equal(readTerminalLaunchMode(), 'claude-cli');
+
+  writeTerminalLaunchMode('bash');
+  assert.equal(readTerminalLaunchMode(), 'bash');
+
+  writeTerminalLaunchMode('claude-cli');
+  assert.equal(readTerminalLaunchMode(), 'claude-cli');
 });

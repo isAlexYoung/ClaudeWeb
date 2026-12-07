@@ -5,7 +5,9 @@ import { useEffect } from 'react';
 import { test, vi } from 'vitest';
 
 import { WorkspaceToolSlot, WorkspaceToolsProvider, useWorkspaceTools } from '@/modules/project-workspace/context/WorkspaceToolsContext';
-import type { Project } from '@/shared/types';
+import type { Project, ProjectSession } from '@/shared/types';
+import { resetUserPreferences } from '@/shared/userSettings';
+import { writeTerminalLaunchMode } from '@/shared/workspacePreferences';
 
 // A stand-in terminal that records how often it starts and stops, and what it was told.
 const terminal = vi.hoisted(() => ({ mounts: 0, unmounts: 0, props: [] as Array<Record<string, unknown>> }));
@@ -110,4 +112,43 @@ test('the same browser content survives switching between chat and plugin page d
   assert.equal(view.getByTestId('browser'), original);
   act(() => tools.closeBrowser());
   assert.equal(tools.minimized.browser, false);
+});
+
+test('terminal launch mode defaults to Claude Code CLI and takes effect only after closing and reopening', () => {
+  resetUserPreferences();
+  const initialMounts = terminal.mounts;
+  const initialUnmounts = terminal.unmounts;
+  const session = { id: 'sess-1' } as unknown as ProjectSession;
+
+  const view = render(<WorkspaceToolsProvider><Probe showSlot /></WorkspaceToolsProvider>);
+  try {
+    act(() => tools.openTerminal(WEBSITE, session));
+    assert.equal(terminal.mounts, initialMounts + 1);
+    assert.equal(terminal.props.at(-1)?.isPlainShell, false);
+    assert.equal(terminal.props.at(-1)?.session, session);
+
+    // Switching to bash while the terminal is already open must not restart or alter it.
+    act(() => writeTerminalLaunchMode('bash'));
+    assert.equal(terminal.mounts, initialMounts + 1);
+    assert.equal(terminal.unmounts, initialUnmounts);
+    assert.equal(terminal.props.at(-1)?.isPlainShell, false);
+
+    // Minimizing and showing it again still keeps the original Claude CLI terminal alive.
+    view.rerender(<WorkspaceToolsProvider><Probe showSlot={false} /></WorkspaceToolsProvider>);
+    view.rerender(<WorkspaceToolsProvider><Probe showSlot /></WorkspaceToolsProvider>);
+    act(() => tools.openTerminal(WEBSITE, session));
+    assert.equal(terminal.mounts, initialMounts + 1);
+    assert.equal(terminal.props.at(-1)?.isPlainShell, false);
+
+    // Closing and reopening applies the new bash setting.
+    act(() => tools.closeTerminal());
+    assert.equal(terminal.unmounts, initialUnmounts + 1);
+    act(() => tools.openTerminal(WEBSITE, session));
+    assert.equal(terminal.mounts, initialMounts + 2);
+    assert.equal(terminal.props.at(-1)?.isPlainShell, true);
+    assert.equal(terminal.props.at(-1)?.session, null);
+  } finally {
+    act(() => tools.closeTerminal());
+    resetUserPreferences();
+  }
 });

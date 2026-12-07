@@ -163,6 +163,14 @@
       "notReady": "已安装 ClaudeDesktop，但缺少图形依赖。请以 root 运行 claudeweb download-claudedesktop 修复。",
       "checkFailed": "无法检查 ClaudeDesktop 的安装状态。"
     },
+    "terminalLaunchMode": {
+      "label": "终端打开方式",
+      "description": "控制右上角终端默认启动的程序。若终端已打开，需关闭并重新打开后生效。",
+      "options": {
+        "claude-cli": "Claude Code CLI",
+        "bash": "bash"
+      }
+    },
     "darkMode": {
       "label": "深色模式",
       "description": "切换浅色和深色主题"

@@ -163,6 +163,14 @@
       "notReady": "ClaudeDesktop ကို ထည့်သွင်းထားသော်လည်း ၎င်း၏ display dependency များ ပျောက်နေသည်။ ပြင်ဆင်ရန် root အဖြစ် claudeweb download-claudedesktop ကို run ပါ။",
       "checkFailed": "ClaudeDesktop ထည့်သွင်းမှုကို စစ်ဆေး၍ မရပါ။"
     },
+    "terminalLaunchMode": {
+      "label": "Terminal ဖွင့်မည့်ပုံစံ",
+      "description": "Toolbar terminal မှ စတင်ဖွင့်မည့် ပရိုဂရမ်ဖြစ်သည်။ Terminal ဖွင့်ထားပြီးဖြစ်ပါက ပြောင်းလဲမှုအသက်ဝင်စေရန် ပိတ်ပြီး ပြန်ဖွင့်ပါ။",
+      "options": {
+        "claude-cli": "Claude Code CLI",
+        "bash": "bash"
+      }
+    },
     "darkMode": {
       "label": "အမှောင် မုဒ်",
       "description": "အလင်း နှင့် အမှောင် အပြင်အဆင်ကြား ပြောင်းရန်"

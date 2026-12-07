@@ -5,6 +5,10 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.2 - 2026-12-07 (stable)
+
+- Added a **Terminal launch mode** dropdown under **Settings → Appearance** (`Claude Code CLI` by default, or `bash` to open an interactive bash shell in the project directory). Changing the setting takes effect the next time a terminal is closed and reopened so active terminals are never disrupted.
+
 ## 2.4.1 - 2026-12-06 (stable)
 
 - External authenticated clients (such as CMCP's local Agent MCP bridge) can start and stream Claude conversations alongside open browser tabs: new sessions appear immediately in the project sidebar with the orange running indicator, already-open tabs viewing the same session attach automatically to the live stream, and `chat.send` with `announceUserMessage` displays the prompt and thinking process in real time across every watching tab without hijacking focus.

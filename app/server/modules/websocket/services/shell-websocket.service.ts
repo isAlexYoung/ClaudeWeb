@@ -542,10 +542,11 @@ export function handleShellConnection(
           (initialCommand.includes('setup-token') ||
             initialCommand.includes('auth login'));
 
-        const commandSuffix =
-          isPlainShell && initialCommand
+        const commandSuffix = isPlainShell
+          ? initialCommand
             ? `_cmd_${Buffer.from(initialCommand).toString('base64').slice(0, 16)}`
-            : '';
+            : '_plain_shell'
+          : '';
         ptySessionKey = `${projectPath}_${sessionId ?? 'default'}${commandSuffix}`;
 
         if (isLoginCommand || forceRestart) {
@@ -616,8 +617,13 @@ export function handleShellConnection(
         const resumeSessionId = resolveResumeSessionId(data, dependencies);
         const claudeColorScheme = claudeFollowsAppTheme ? colorScheme : null;
         const shell = os.platform() === 'win32' ? 'powershell.exe' : 'bash';
-        const shellArgs =
-          os.platform() === 'win32' ? ['-Command', shellCommand] : ['-c', shellCommand];
+        // An interactive plain shell has no `-c <cmd>` wrapper so it stays open at a bash/PowerShell prompt
+        // and preserves the service PATH (avoiding `-l` login-shell profile resets).
+        const shellArgs = isPlainShell && !shellCommand
+          ? []
+          : os.platform() === 'win32'
+            ? ['-Command', shellCommand]
+            : ['-c', shellCommand];
         const termCols = readNumber(data.cols, 80);
         const termRows = readNumber(data.rows, 24);
         const prioritizedPath = prioritizeUserNpmGlobalBin(process.env);

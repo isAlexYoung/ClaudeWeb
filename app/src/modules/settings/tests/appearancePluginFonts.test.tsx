@@ -7,7 +7,7 @@ import AppearanceSettingsTab from '@/modules/settings/tabs/AppearanceSettingsTab
 import { UiPreferencesProvider } from '@/shared/context/UiPreferencesContext';
 import type { Plugin, ServerEvent } from '@/shared/types';
 import { resetUserPreferences } from '@/shared/userSettings';
-import { readWorkspaceFonts } from '@/shared/workspacePreferences';
+import { readTerminalLaunchMode, readWorkspaceFonts } from '@/shared/workspacePreferences';
 
 vi.mock('@/shared/context/ThemeContext', () => ({
   useTheme: () => ({
@@ -166,6 +166,14 @@ describe('AppearanceSettingsTab plugin fonts integration', () => {
       fireEvent.keyDown(window, { key: 'Escape' });
       return choices;
     };
+
+    // Terminal launch mode defaults to Claude Code CLI and updates via MenuSelect.
+    expect(fieldNamed('Terminal launch mode').textContent).toContain('Claude Code CLI');
+    expect(choicesOf('Terminal launch mode')).toEqual(['Claude Code CLI', 'bash']);
+    fireEvent.click(fieldNamed('Terminal launch mode'));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'bash' }));
+    expect(readTerminalLaunchMode()).toBe('bash');
+    expect(fieldNamed('Terminal launch mode').textContent).toContain('bash');
 
     await waitFor(() => {
       const chatChoices = choicesOf('Response font');

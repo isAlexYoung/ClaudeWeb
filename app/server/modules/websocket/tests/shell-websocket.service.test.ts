@@ -780,3 +780,53 @@ test('other shells and initial commands only get the COLORFGBG hint', () => {
     );
   });
 });
+
+test('interactive plain shell spawns an interactive shell directly and does not collide with Claude CLI sessions', () => {
+  const spawns: Array<{ file: string; args: string[] | string; pty: ReturnType<typeof createFakePty> }> = [];
+  const dependencies = {
+    resolveProviderSessionId: () => null,
+    spawnPty: ((file: string, args: string[] | string) => {
+      const pty = createFakePty();
+      spawns.push({ file, args, pty });
+      return pty as never;
+    }) as never,
+  };
+  const projectPath = fs.mkdtempSync(path.join(os.tmpdir(), 'cw-plain-shell-'));
+
+  try {
+    const cliSocket = createFakeSocket();
+    handleShellConnection(cliSocket as never, dependencies);
+    cliSocket.emit('message', JSON.stringify({
+      type: 'init',
+      projectPath,
+      sessionId: null,
+      hasSession: false,
+      provider: 'claude',
+      isPlainShell: false,
+    }));
+
+    const bashSocket = createFakeSocket();
+    handleShellConnection(bashSocket as never, dependencies);
+    bashSocket.emit('message', JSON.stringify({
+      type: 'init',
+      projectPath,
+      sessionId: null,
+      hasSession: false,
+      provider: 'plain-shell',
+      isPlainShell: true,
+      initialCommand: null,
+    }));
+
+    assert.equal(spawns.length, 2, 'plain shell must not reattach to an existing Claude CLI PTY');
+    assert.equal(spawns[1].file, os.platform() === 'win32' ? 'powershell.exe' : 'bash');
+    assert.deepEqual(spawns[1].args, []);
+    assert.equal(
+      bashSocket.frames.some((frame) => frame.includes('Reconnected to existing session')),
+      false,
+    );
+
+    spawns.forEach((entry) => entry.pty.emitExit());
+  } finally {
+    fs.rmSync(projectPath, { recursive: true, force: true });
+  }
+});

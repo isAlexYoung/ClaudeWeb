@@ -18,11 +18,14 @@ import {
   CHAT_FONTS,
   DEFAULT_CHAT_FONT,
   DEFAULT_UI_FONT,
+  TERMINAL_LAUNCH_MODES,
   UI_FONTS,
+  useTerminalLaunchMode,
   useWorkspaceFonts,
+  writeTerminalLaunchMode,
   writeWorkspaceFonts,
 } from '@/shared/workspacePreferences';
-import type { BuiltinChatFont, BuiltinUiFont, ChatFont, UiFont } from '@/shared/workspacePreferences';
+import type { BuiltinChatFont, BuiltinUiFont, ChatFont, TerminalLaunchMode, UiFont } from '@/shared/workspacePreferences';
 
 // Like Claude Code's default transcript view, mapped onto the two transcript preferences.
 const TRANSCRIPT_VIEWS = ['normal', 'thinking', 'verbose'] as const;
@@ -64,6 +67,7 @@ export default function AppearanceSettingsTab({
   const preferences = useUiPreferences();
   const setPreference = useSetUiPreference();
   const desktopStatus = useClaudeDesktopStatus();
+  const terminalLaunchMode = useTerminalLaunchMode();
   const fonts = useWorkspaceFonts();
   const availablePluginFonts = useAvailablePluginFonts();
   const uiPluginFonts = useMemo(
@@ -134,6 +138,22 @@ export default function AppearanceSettingsTab({
               checked={desktopStatus === 'ready' && preferences.showClaudeDesktop}
               disabled={desktopStatus !== 'ready'}
               onChange={visible => setPreference('showClaudeDesktop', visible)}
+            />
+          </SettingsRow>
+          <SettingsRow
+            label={t('appearanceSettings.terminalLaunchMode.label')}
+            description={t('appearanceSettings.terminalLaunchMode.description')}
+          >
+            <MenuSelect<TerminalLaunchMode>
+              value={terminalLaunchMode}
+              options={TERMINAL_LAUNCH_MODES.map((mode) => ({
+                value: mode,
+                label: t(`appearanceSettings.terminalLaunchMode.options.${mode}`),
+              }))}
+              onChange={(value) => writeTerminalLaunchMode(value)}
+              className={FONT_SELECT_CLASS}
+              align="end"
+              ariaLabel={t('appearanceSettings.terminalLaunchMode.label')}
             />
           </SettingsRow>
         </SettingsCard>

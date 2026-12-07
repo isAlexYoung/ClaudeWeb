@@ -203,6 +203,14 @@
       "notReady": "ClaudeDesktop установлен, но отсутствуют зависимости для отображения. Чтобы восстановить их, выполните от имени root: claudeweb download-claudedesktop",
       "checkFailed": "Не удалось проверить установку ClaudeDesktop."
     },
+    "terminalLaunchMode": {
+      "label": "Режим запуска терминала",
+      "description": "Программа, которую открывает терминал на верхней панели. Если терминал уже открыт, закройте и откройте его снова, чтобы изменения вступили в силу.",
+      "options": {
+        "claude-cli": "Claude Code CLI",
+        "bash": "bash"
+      }
+    },
     "fonts": {
       "title": "Шрифты",
       "pluginGroup": "Шрифты из плагинов",
