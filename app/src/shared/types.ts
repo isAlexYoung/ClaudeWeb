@@ -2652,6 +2652,12 @@ export type ThemeMode = 'warm' | 'light' | 'dark' | 'system';
 //----------------- INTEGRATED WORKSPACE EXPERIENCE ------------
 /** Chat uses the user's home directory; project mode uses a chosen repository. */
 export type WorkspaceMode = 'chat' | 'project';
+/** Defaults applied to an unsent conversation in one workspace mode. Unset fields inherit the last used choice. */
+export type NewConversationDefaults = {
+  model?: string;
+  effort?: string;
+  permissionMode?: PermissionMode;
+};
 /** User-owned session classification and pins, persisted through the preferences API. */
 export type WorkspaceSessionPreferences = { chatSessionIds: string[]; pinnedSessionIds: string[] };
 /** Why the standalone chat workspace could not be prepared; the workspace shows the matching message. */

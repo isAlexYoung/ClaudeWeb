@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 
-import type { FileStatusCode, LLMProvider, McpProvider, McpScope, McpTransport, SettingsMainTab } from '@/shared/types';
+import type { FileStatusCode, LLMProvider, McpProvider, McpScope, McpTransport, PermissionMode, SettingsMainTab } from '@/shared/types';
 import type { UserPreferenceKey } from '@/shared/userSettings';
 
 /** The four buckets the git changes view sorts working-tree files into. */
@@ -74,6 +74,9 @@ export const SETTINGS_MAIN_TABS: SettingsMainTabMeta[] = [
  * menu renders it as the first choice and the provider state treats it as "no explicit effort".
  */
 export const DEFAULT_EFFORT_VALUE = 'default';
+
+/** Claude's permission modes, in composer order when server capabilities are unavailable. */
+export const CLAUDE_PERMISSION_MODES: readonly PermissionMode[] = ['default', 'auto', 'acceptEdits', 'bypassPermissions', 'plan'];
 
 // ---------------------------
 

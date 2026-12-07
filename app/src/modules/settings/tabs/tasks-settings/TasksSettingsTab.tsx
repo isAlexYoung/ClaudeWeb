@@ -11,6 +11,7 @@ import SettingsRow from '@/modules/settings/SettingsRow';
 import SettingsSection from '@/modules/settings/SettingsSection';
 import { MenuSelect } from '@/modules/scheduled-tasks';
 import SettingsToggle from '@/modules/settings/SettingsToggle';
+import NewConversationDefaultsSection from '@/modules/settings/tabs/tasks-settings/NewConversationDefaultsSection';
 import ArchivedSessionsSection from '@/modules/settings/tabs/tasks-settings/ArchivedSessionsSection';
 
 const ARCHIVE_DAY_OPTIONS = [0, 1, 3, 7, 14, 30] as const;
@@ -139,6 +140,7 @@ export default function TasksSettingsTab({ onArchiveChanged, claudePermissions, 
           />
         </SettingsRow>
       </SettingsSection>
+      <NewConversationDefaultsSection />
       {claudePermissions && onClaudePermissionsChange && <PermissionsContent
         skipPermissions={claudePermissions.skipPermissions}
         onSkipPermissionsChange={value => onClaudePermissionsChange({ ...claudePermissions, skipPermissions: value })}

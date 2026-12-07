@@ -1,4 +1,12 @@
 {
+  "newConversationDefaults": {
+    "title": "新對話預設設定",
+    "description": "分別設定新建 Chat 和 Code 對話時使用的選項。",
+    "model": "預設模型",
+    "effort": "預設思考強度",
+    "permission": "預設權限",
+    "lastUsed": "沿用上次使用"
+  },
   "title": "設定",
   "about": {
     "update": {

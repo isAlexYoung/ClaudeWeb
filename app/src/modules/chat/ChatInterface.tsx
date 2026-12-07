@@ -184,7 +184,6 @@ function ChatInterface({
     provider,
     setProvider,
     providerModels,
-    setStoredProviderModel,
     currentProviderEffort,
     currentProviderEffortOptions,
     currentProviderModel,
@@ -200,12 +199,15 @@ function ChatInterface({
     providerModelActions,
     selectProviderModel,
     selectProviderEffort,
+    rememberNewSessionSelection,
     resolvePermissionModeForProvider,
     supportsMessageEditing,
     supportsSessionForking,
   } = useChatProviderState({
     selectedSession,
     selectedProject,
+    mode: experience.mode,
+    draftRequest: JSON.stringify([experience.homeRequest, newSessionTrigger]),
   });
 
   const {
@@ -267,10 +269,11 @@ function ChatInterface({
   // the session gateway before the first send. Record it locally and put it
   // in the URL — this id never changes again, so there is no later handoff.
   const handleSessionEstablished = useCallback<NonNullable<ChatInterfaceProps['onSessionEstablished']>>((sessionId, context) => {
+    rememberNewSessionSelection?.(sessionId);
     setCurrentSessionId(sessionId);
     onSessionEstablished?.(sessionId, context);
     onNavigateToSession?.(sessionId);
-  }, [setCurrentSessionId, onSessionEstablished, onNavigateToSession]);
+  }, [rememberNewSessionSelection, setCurrentSessionId, onSessionEstablished, onNavigateToSession]);
 
   const quoteDraft = useTextQuotes(selectedSession?.id || currentSessionId || `project:${selectedProject?.projectId || 'new'}`);
   // Source navigation always uses the latest paginated transcript after a history load.
@@ -812,7 +815,7 @@ function ChatInterface({
               setProvider={setProvider}
               textareaRef={textareaRef}
               providerModels={providerModels}
-              setProviderModel={setStoredProviderModel}
+              setProviderModel={selectProviderModel}
               providerModelCatalog={providerModelCatalog}
               providerModelActions={providerModelActions}
               providerModelsLoading={providerModelsLoading}

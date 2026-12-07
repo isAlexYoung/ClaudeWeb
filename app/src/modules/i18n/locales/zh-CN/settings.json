@@ -1,4 +1,12 @@
 {
+  "newConversationDefaults": {
+    "title": "新对话默认设置",
+    "description": "分别设置新建 Chat 和 Code 会话时使用的选项。",
+    "model": "默认模型",
+    "effort": "默认思考强度",
+    "permission": "默认权限",
+    "lastUsed": "沿用上次使用"
+  },
   "title": "设置",
   "tabs": {
     "account": "账户",

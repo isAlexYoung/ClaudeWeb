@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, test, vi } from 'vitest';
 
+import type { ProjectSession, WorkspaceMode } from '@/shared/types';
 import { resetUserPreferences, writeUserPreference } from '@/shared/userSettings';
 
 /**
@@ -161,4 +162,48 @@ test('a saved model the plan includes is used as it is', async () => {
     assert.equal(result.current.currentProviderModelOptions.length, 3);
   });
   assert.equal(result.current.currentProviderModel, 'opus');
+});
+
+test('new drafts apply their own mode defaults and carry the first selections into the session', async () => {
+  catalog.models = {
+    DEFAULT: 'sonnet',
+    OPTIONS: [
+      { value: 'sonnet', label: 'Sonnet', effort: { values: [{ value: 'medium' }, { value: 'high' }] } },
+      { value: 'opus', label: 'Opus', effort: { values: [{ value: 'high' }, { value: 'max' }] } },
+      { value: 'fable', label: 'Fable', unavailable: 'subscription' },
+    ],
+  };
+  const { writeNewConversationDefaults } = await import('@/shared/userSettings');
+  writeNewConversationDefaults('chat', { model: 'sonnet', effort: 'medium', permissionMode: 'default' });
+  writeNewConversationDefaults('project', { model: 'opus', effort: 'max', permissionMode: 'plan' });
+
+  const { useChatProviderState } = await import('@/modules/chat/hooks/useChatProviderState');
+  const initialProps = { mode: 'chat' as WorkspaceMode, draftRequest: '1', selectedSession: null as ProjectSession | null };
+  const { result, rerender } = renderHook((props) => useChatProviderState({ ...props, selectedProject: null }), { initialProps });
+  await waitFor(() => assert.equal(result.current.providerModelsLoading, false));
+  const selection = () => [result.current.currentProviderModel, result.current.currentProviderEffort, result.current.permissionMode];
+  assert.deepEqual(selection(), ['sonnet', 'medium', 'default']);
+
+  const codeDraft = { ...initialProps, mode: 'project' as const };
+  rerender(codeDraft);
+  assert.deepEqual(selection(), ['opus', 'max', 'plan']);
+  await act(async () => {
+    await result.current.selectProviderModel('claude', 'sonnet');
+    await result.current.selectProviderEffort('claude', 'high');
+    result.current.selectPermissionMode('acceptEdits');
+  });
+  assert.deepEqual(selection(), ['sonnet', 'high', 'acceptEdits']);
+
+  await act(async () => {
+    result.current.rememberNewSessionSelection('allocated');
+    rerender({ ...codeDraft, selectedSession: { id: 'allocated' } as ProjectSession });
+  });
+  assert.deepEqual(selection(), ['sonnet', 'high', 'acceptEdits']);
+  assert.equal(localStorage.getItem('permissionMode-allocated'), 'acceptEdits');
+
+  rerender({ ...codeDraft, draftRequest: '2' });
+  assert.deepEqual(selection(), ['opus', 'max', 'plan']);
+  act(() => writeNewConversationDefaults('project', { model: 'fable', effort: 'max' }));
+  assert.equal(result.current.currentProviderModel, 'sonnet');
+  assert.equal(result.current.currentProviderEffort, 'high');
 });

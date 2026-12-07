@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { i18n } from '@/modules/i18n';
 import TasksSettingsTab from '@/modules/settings/tabs/tasks-settings/TasksSettingsTab';
 import { UiPreferencesProvider } from '@/shared/context/UiPreferencesContext';
-import { readUserPreference, resetUserPreferences } from '@/shared/userSettings';
+import { readNewConversationDefaults, readUserPreference, resetUserPreferences } from '@/shared/userSettings';
 
 /** The next-prompt suggestion switch lives in Settings > Tasks and sessions, beside the archive. */
 
@@ -13,15 +13,43 @@ vi.mock('@/modules/task-master', () => ({
 }));
 vi.mock('@/modules/settings/tabs/tasks-settings/ArchivedSessionsSection', () => ({ default: () => <div data-testid="archive" /> }));
 const preferenceApi = vi.hoisted(() => ({ preferences: vi.fn(), savePreferences: vi.fn() }));
+const providerApi = vi.hoisted(() => ({ models: vi.fn(), capabilities: vi.fn() }));
 vi.mock('@/shared/api', async (original) => ({
   ...await original<Record<string, unknown>>(),
-  api: { user: preferenceApi },
+  api: { user: preferenceApi, providers: providerApi },
 }));
 
 beforeAll(async () => { await i18n.changeLanguage('en'); });
 beforeEach(() => {
   preferenceApi.preferences.mockReset().mockImplementation(async () => new Response(JSON.stringify({ preferences: {} })));
   preferenceApi.savePreferences.mockReset().mockResolvedValue({ ok: true });
+  providerApi.models.mockReset().mockResolvedValue(new Response(JSON.stringify({ success: true, data: {} })));
+  providerApi.capabilities.mockReset().mockResolvedValue(new Response(JSON.stringify({ success: true, data: {} })));
+});
+
+it('uses available account models and saves new conversation defaults separately', async () => {
+  resetUserPreferences();
+  providerApi.models.mockResolvedValueOnce(new Response(JSON.stringify({
+    success: true,
+    data: { models: { DEFAULT: 'sonnet', OPTIONS: [
+      { value: 'sonnet', label: 'Sonnet', effort: { values: [{ value: 'high' }] } },
+      { value: 'opus', label: 'Opus', effort: { values: [{ value: 'max' }] } },
+      { value: 'fable', label: 'Fable', unavailable: 'subscription' },
+    ] } },
+  })));
+  const view = render(<UiPreferencesProvider><TasksSettingsTab /></UiPreferencesProvider>);
+  const chatModel = view.getByRole('button', { name: 'Chat Default model Last used' });
+  await waitFor(() => expect(chatModel.hasAttribute('disabled')).toBe(false));
+  fireEvent.click(chatModel);
+  expect(view.getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual(['Last used', 'Sonnet', 'Opus']);
+  fireEvent.click(view.getByRole('menuitemradio', { name: 'Opus' }));
+  fireEvent.click(view.getByRole('button', { name: 'Chat Default reasoning effort Last used' }));
+  expect(view.queryByRole('menuitemradio', { name: 'High' })).toBeNull();
+  fireEvent.click(view.getByRole('menuitemradio', { name: 'Max' }));
+  fireEvent.click(view.getByRole('button', { name: 'Code Default permissions Last used' }));
+  fireEvent.click(view.getByRole('menuitemradio', { name: 'Plan' }));
+  expect(readNewConversationDefaults('chat')).toEqual({ model: 'opus', effort: 'max' });
+  expect(readNewConversationDefaults('project')).toEqual({ permissionMode: 'plan' });
 });
 
 it('shows the suggestion switch above the archive and toggles the preference', () => {

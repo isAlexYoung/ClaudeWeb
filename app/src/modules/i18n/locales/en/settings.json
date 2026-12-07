@@ -1,4 +1,12 @@
 {
+  "newConversationDefaults": {
+    "title": "New conversation defaults",
+    "description": "Set the starting choices separately for new Chat and Code conversations.",
+    "model": "Default model",
+    "effort": "Default reasoning effort",
+    "permission": "Default permissions",
+    "lastUsed": "Last used"
+  },
   "title": "Settings",
   "tabs": {
     "account": "Account",

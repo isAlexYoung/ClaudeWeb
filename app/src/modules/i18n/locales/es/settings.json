@@ -1,4 +1,12 @@
 {
+  "newConversationDefaults": {
+    "title": "Valores para nuevas conversaciones",
+    "description": "Configura por separado las opciones iniciales de las nuevas conversaciones de Chat y Code.",
+    "model": "Modelo predeterminado",
+    "effort": "Esfuerzo de razonamiento predeterminado",
+    "permission": "Permisos predeterminados",
+    "lastUsed": "Último valor usado"
+  },
   "title": "Ajustes",
   "tabs": {
     "account": "Cuenta",

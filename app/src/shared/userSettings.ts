@@ -1,5 +1,6 @@
 import { api } from '@/shared/api';
 import { CODE_EDITOR_STORAGE_KEYS } from '@/shared/constants';
+import type { NewConversationDefaults, WorkspaceMode } from '@/shared/types';
 
 /**
  * The one reader and writer for the settings that used to live in browser
@@ -31,6 +32,10 @@ export type UserPreferences = {
   workspaceProfile: unknown;
   /** Fast mode for models that support it; remembered like Claude Code's /fast. */
   composerFastMode: boolean;
+  /** Defaults for a newly opened Chat conversation. */
+  chatConversationDefaults: NewConversationDefaults;
+  /** Defaults for a newly opened Code conversation. */
+  codeConversationDefaults: NewConversationDefaults;
   /** Settings > Tasks and sessions: days without activity before the server archives a session; 0 = never. */
   autoArchiveInactiveDays: number;
   /** The sidebar's Recents filters and the user's conversation sections; see modules/sidebar/conversationView. */
@@ -81,6 +86,8 @@ const LEGACY_STORAGE_KEYS: Record<UserPreferenceKey, string> = {
   transcriptAppearance: '',
   workspaceProfile: '',
   composerFastMode: '',
+  chatConversationDefaults: '',
+  codeConversationDefaults: '',
   autoArchiveInactiveDays: '',
   sidebarConversations: '',
   pluginTheme: '',
@@ -177,6 +184,19 @@ function queueServerWrite(updates: PreferenceRecord): void {
 export function readUserPreference<T>(key: UserPreferenceKey, fallback: T): T {
   const value = preferences[key];
   return value === undefined || value === null ? fallback : (value as T);
+}
+
+const emptyNewConversationDefaults: NewConversationDefaults = Object.freeze({});
+const conversationDefaultsKey = (mode: WorkspaceMode) => mode === 'chat' ? 'chatConversationDefaults' : 'codeConversationDefaults';
+
+/** Settings and the draft composer read the account's defaults for the same workspace mode. */
+export function readNewConversationDefaults(mode: WorkspaceMode): NewConversationDefaults {
+  return readUserPreference(conversationDefaultsKey(mode), emptyNewConversationDefaults);
+}
+
+/** Saves one mode's defaults without writing to the other mode. */
+export function writeNewConversationDefaults(mode: WorkspaceMode, defaults: NewConversationDefaults): void {
+  writeUserPreference(conversationDefaultsKey(mode), defaults);
 }
 
 /** Writes one preference through to the mirror, the listeners and the server. */

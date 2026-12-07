@@ -5,6 +5,10 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.4 - 2026-12-07 (stable)
+
+- Set model, reasoning effort, and permissions for new Chat and Code conversations separately in Settings → Tasks & sessions.
+
 ## 2.4.3 - 2026-12-07 (stable)
 
 - Standalone ClaudeWeb supports up to five signed-in devices. With an existing CMCP connection, logins can join, take over, or sign in as another main device.

@@ -1,4 +1,12 @@
 {
+  "newConversationDefaults": {
+    "title": "د نویو خبرو اترو ډیفالټونه",
+    "description": "د نویو Chat او Code خبرو اترو د پیل اختیارونه جلا تنظیم کړئ.",
+    "model": "ډیفالټ ماډل",
+    "effort": "د استدلال ډیفالټ کچه",
+    "permission": "ډیفالټ اجازې",
+    "lastUsed": "وروستی کارول شوی اختیار"
+  },
   "title": "تنظیمات",
   "tabs": {
     "account": "حساب",
