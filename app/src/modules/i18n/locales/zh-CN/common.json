@@ -358,6 +358,12 @@
       "desktop": "打开ClaudeDesktop"
     },
     "inspector": {
+      "mcpNotAuthorized": "未授权 MCP",
+      "renameSave": "保存",
+      "renameCancel": "取消",
+      "renameConnectorFailed": "无法保存连接器名称。",
+      "connectorNickname": "设备昵称",
+      "renameConnector": "重命名连接器",
       "runningTasks": "运行中的任务",
       "stopTask": "停止 {{name}}",
       "terminal": "终端",

@@ -809,6 +809,9 @@
   },
   "about": {
     "devices": {
+      "authorizeMcp": "MCP 승인",
+      "additionalMain": "추가 주 기기",
+      "mcpFailed": "MCP 승인을 변경하지 못했습니다.",
       "title": "로그인된 기기 ({{count}}/{{max}})",
       "description": "최대 {{max}}대의 기기가 동시에 로그인할 수 있습니다. 주 기기는 가장 오래 로그인한 기기(또는 마지막으로 가져오기를 한 기기)이며, 주 기기만 ClaudeWeb를 업데이트할 수 있습니다. 주 기기가 로그아웃하면 그다음으로 오래된 기기가 주 기기가 됩니다.",
       "main": "주 기기",

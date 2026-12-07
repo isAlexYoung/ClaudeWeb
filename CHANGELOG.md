@@ -5,6 +5,11 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.3 - 2026-12-07 (stable)
+
+- Standalone ClaudeWeb supports up to five signed-in devices. With an existing CMCP connection, logins can join, take over, or sign in as another main device.
+- CMCP devices can be authorized individually in Account settings. The connector inspector shows separate computers, supports renaming, and shares their labels with Claude. The managed global memory explains how to select the intended computer.
+
 ## 2.4.2 - 2026-12-07 (stable)
 
 - Added a **Terminal launch mode** dropdown under **Settings → Appearance** (`Claude Code CLI` by default, or `bash` to open an interactive bash shell in the project directory). Changing the setting takes effect the next time a terminal is closed and reopened so active terminals are never disrupted.

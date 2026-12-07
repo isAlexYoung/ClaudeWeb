@@ -1,5 +1,7 @@
 import type { VerifyClientCallbackSync } from 'ws';
 
+import { authenticatePairedCmcp } from '@/modules/auth/index.js';
+
 import type { AuthenticatedWebSocketRequest } from '@/shared/types.js';
 
 type WebSocketAuthDependencies = {
@@ -33,7 +35,12 @@ export function verifyWebSocketClient(
     request.headers.authorization?.split(' ')[1] ??
     null;
 
-  const user = dependencies.authenticateWebSocket(token);
+  const pairedCmcp = upgradeUrl.pathname === '/cmcp-ws' && upgradeUrl.searchParams.get('paired') === '1';
+  const route = upgradeUrl.searchParams.get('route');
+  const secret = /^CMCP ([a-f0-9]{64})$/.exec(request.headers.authorization ?? '')?.[1];
+  const user = pairedCmcp
+    ? (route === 'web' || route === 'ssh') && authenticatePairedCmcp(secret)
+    : dependencies.authenticateWebSocket(token);
   if (!user) {
     console.log('[WARN] WebSocket authentication failed');
     return false;

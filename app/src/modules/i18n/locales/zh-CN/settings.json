@@ -805,6 +805,9 @@
   },
   "about": {
     "devices": {
+      "mcpFailed": "无法更改 MCP 授权。",
+      "additionalMain": "另一台主设备",
+      "authorizeMcp": "授权 MCP",
       "title": "登录设备（{{count}}/{{max}}）",
       "description": "最多 {{max}} 台设备可以同时登录。主设备是登录最久的设备（或最后一次选择「接管」的设备），只有它能更新 ClaudeWeb；主设备退出后，由登录最早的设备接替。",
       "main": "主设备",

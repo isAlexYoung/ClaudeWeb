@@ -473,6 +473,12 @@
       "desktop": "ClaudeDesktop 열기"
     },
     "inspector": {
+      "renameConnector": "커넥터 이름 변경",
+      "connectorNickname": "기기 별명",
+      "renameConnectorFailed": "커넥터 이름을 저장하지 못했습니다.",
+      "renameCancel": "취소",
+      "renameSave": "저장",
+      "mcpNotAuthorized": "MCP 미승인",
       "runningTasks": "실행 중인 작업",
       "stopTask": "{{name}} 중지",
       "terminal": "터미널",

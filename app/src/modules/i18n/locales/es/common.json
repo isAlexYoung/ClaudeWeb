@@ -505,6 +505,12 @@
       "desktop": "Abrir ClaudeDesktop"
     },
     "inspector": {
+      "renameConnector": "Cambiar el nombre del conector",
+      "connectorNickname": "Alias del dispositivo",
+      "renameConnectorFailed": "No se pudo guardar el nombre del conector.",
+      "renameCancel": "Cancelar",
+      "renameSave": "Guardar",
+      "mcpNotAuthorized": "MCP sin autorización",
       "runningTasks": "Tareas en curso",
       "stopTask": "Detener {{name}}",
       "terminal": "Terminal",

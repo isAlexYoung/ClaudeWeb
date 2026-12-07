@@ -477,6 +477,12 @@
       "desktop": "Open ClaudeDesktop"
     },
     "inspector": {
+      "mcpNotAuthorized": "MCP not authorized",
+      "renameSave": "Save",
+      "renameCancel": "Cancel",
+      "renameConnectorFailed": "Could not save the connector name.",
+      "connectorNickname": "Device nickname",
+      "renameConnector": "Rename connector",
       "runningTasks": "Running tasks",
       "stopTask": "Stop {{name}}",
       "terminal": "Terminal",

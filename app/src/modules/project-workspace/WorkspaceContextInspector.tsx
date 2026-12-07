@@ -16,7 +16,8 @@ import WorkspaceTaskList from '@/modules/project-workspace/WorkspaceTaskList';
 import WorkspaceCronList from '@/modules/project-workspace/WorkspaceCronList';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import { useUiPreferences } from '@/shared/context/UiPreferencesContext';
-import type { Project, ProjectSession, TurnChanges } from '@/shared/types';
+import RenameConnectorDialog from '@/modules/project-workspace/RenameConnectorDialog';
+import type { McpConnectionStatus, Project, ProjectSession, TurnChanges } from '@/shared/types';
 
 type WorkspaceContextInspectorProps = {
   view: 'context' | 'shell' | 'files' | 'browser' | 'changes';
@@ -61,8 +62,10 @@ export default function WorkspaceContextInspector({ view, project, session, onBa
   const [contextOpen, setContextOpen] = useState(false);
   // Keep the connector list independently collapsible without discarding its loaded servers.
   const [connectorsOpen, setConnectorsOpen] = useState(false);
+  // Retain the selected connector while its rename dialog is open.
+  const [renamingConnector, setRenamingConnector] = useState<McpConnectionStatus | null>(null);
   const connectorsEnabled = mode === 'project' || chatMcpEnabled;
-  const { servers, error: connectorError } = useConnectorStatus(
+  const { servers, error: connectorError, refresh } = useConnectorStatus(
     project?.fullPath || project?.path, session?.id, view === 'context' && connectorsOpen && connectorsEnabled,
   );
   // What plugin inspector sections receive; memoized so they only hear about real changes.
@@ -211,11 +214,24 @@ export default function WorkspaceContextInspector({ view, project, session, onBa
               return (
                 <div className="workspace-connector" key={server.name} title={label === server.name ? undefined : server.name}>
                   <span>{label.slice(0, 1).toUpperCase()}</span>
-                  <div>{label}<small data-connection-status={server.status}>{t(`workspace.inspector.${server.status}`)}</small></div>
+                  <div className="min-w-0 break-words">
+                    {server.deviceId ? (
+                      <button type="button" className="text-left hover:underline" title={t('workspace.inspector.renameConnector')}
+                        onDoubleClick={() => setRenamingConnector(server)}
+                        onClick={(event) => { if (event.detail === 0) setRenamingConnector(server); }}>{label}</button>
+                    ) : label}
+                    <small data-connection-status={server.status}>
+                      {t(server.mcpAllowed === false ? 'workspace.inspector.mcpNotAuthorized' : `workspace.inspector.${server.status}`)}
+                    </small>
+                  </div>
                 </div>
               );
             })}
       </MotionSurface>
+      {renamingConnector?.deviceId && (
+        <RenameConnectorDialog id={renamingConnector.deviceId} nickname={renamingConnector.nickname ?? ''}
+          onClose={() => setRenamingConnector(null)} onSaved={refresh} />
+      )}
       <SideChatInspector sessionId={session?.id || null} />
       <ProjectMemoryInspector projectId={mode === 'project' ? project?.projectId || null : null} projectName={project?.displayName || ''} sessionId={session?.id || null} onFileOpen={onFileOpen} />
       <WorkspaceTaskList sessionId={session?.id || null} />

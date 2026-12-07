@@ -477,6 +477,12 @@
       "desktop": "باز کردن ClaudeDesktop"
     },
     "inspector": {
+      "renameConnector": "تغییر نام وصل‌کننده",
+      "connectorNickname": "نام دستگاه",
+      "renameConnectorFailed": "ذخیرهٔ نام وصل‌کننده ممکن نشد.",
+      "renameCancel": "لغو",
+      "renameSave": "ذخیره",
+      "mcpNotAuthorized": "MCP اجازه ندارد",
       "runningTasks": "وظیفه‌های در حال اجرا",
       "stopTask": "توقف {{name}}",
       "terminal": "ترمینال",

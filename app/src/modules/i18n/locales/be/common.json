@@ -485,6 +485,12 @@
       "desktop": "Адкрыць ClaudeDesktop"
     },
     "inspector": {
+      "renameConnector": "Перайменаваць канектар",
+      "connectorNickname": "Назва прылады",
+      "renameConnectorFailed": "Не ўдалося захаваць назву канектара.",
+      "renameCancel": "Скасаваць",
+      "renameSave": "Захаваць",
+      "mcpNotAuthorized": "MCP не дазволены",
       "runningTasks": "Задачы, што выконваюцца",
       "stopTask": "Спыніць {{name}}",
       "terminal": "Тэрмінал",

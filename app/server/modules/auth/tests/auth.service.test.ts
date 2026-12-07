@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 
 import { AppError } from '@/shared/utils.js';
 
@@ -10,6 +11,8 @@ type User = { id: number; username: string };
 type SessionRow = {
   id: string; user_id: number; password_generation: string; via: string;
   ip: string | null; user_agent: string | null; created_at: number; last_seen_at: number; last_active_at: number;
+  mcp_allowed?: number | null;
+  cmcp_pairing?: string | null;
 };
 
 function createHarness(options: { password?: string | null; generation?: string } = {}) {
@@ -17,6 +20,7 @@ function createHarness(options: { password?: string | null; generation?: string 
   let generation: string | null = options.password === null ? null : (options.generation ?? 'gen-1');
   const password = options.password ?? 'right-password';
   const sessions = new Map<string, SessionRow>();
+  const nicknames = new Map<string, string>();
   const attempts = new Map<string, { failures: number; lockedUntil: number; updatedAt: number }>();
   const owner: User = { id: 1, username: 'claudeweb' };
   let verifyCalls = 0;
@@ -34,6 +38,10 @@ function createHarness(options: { password?: string | null; generation?: string 
       list: () => [...sessions.values()],
       touch: (sessionId, at) => { const row = sessions.get(sessionId); if (row) row.last_seen_at = at; },
       markActive: (sessionId, at) => { const row = sessions.get(sessionId); if (row) { row.last_active_at = at; row.last_seen_at = at; } },
+      setMcpAllowed: (id, allowed) => { const row = sessions.get(id); if (row) row.mcp_allowed = Number(allowed); },
+      setCmcpPairing: (id, pairing) => { const row = sessions.get(id); if (row) row.cmcp_pairing = pairing; },
+      getCmcpName: (id) => nicknames.get(id),
+      setCmcpName: (id, nickname) => { nicknames.set(id, nickname); },
       delete: (sessionId) => { sessions.delete(sessionId); },
       deleteStale: (current, seenBefore) => {
         for (const [id, row] of sessions) {
@@ -190,13 +198,15 @@ test('a session is touched at most once a minute', async () => {
   assert.equal(seen(), (first ?? 0) + 61_000);
 });
 
-test('a second device must choose: join keeps the first, takeover signs it out', async () => {
+test('a second device must choose when CMCP is connected; join keeps it and takeover signs it out', async () => {
   const harness = createHarness();
-  await login(harness, 'right-password');
+  const first = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
+  redeem(harness, first.code);
+  harness.service.trackSessionConnection('session-1');
 
   await assert.rejects(login(harness, 'right-password'), rejectsWith('AUTH_CHOICE_REQUIRED', (error) => {
     const details = error.details as { max: number; logins: Array<{ main: boolean; via: string }> };
-    assert.equal(details.max, 3);
+    assert.equal(details.max, 5);
     assert.equal(details.logins.length, 1);
     assert.equal(details.logins[0].main, true);
   }));
@@ -209,18 +219,16 @@ test('a second device must choose: join keeps the first, takeover signs it out',
   assert.deepEqual([...harness.sessions.keys()], ['session-3']);
 });
 
-test('with three devices in, joining needs one of them named to sign out', async () => {
+test('five web-only devices can join without a prompt; a sixth needs a slot', async () => {
   const harness = createHarness();
-  await login(harness, 'right-password');
-  await login(harness, 'right-password', '203.0.113.5', { mode: 'join' });
-  await login(harness, 'right-password', '203.0.113.5', { mode: 'join' });
-
+  for (let index = 0; index < 5; index += 1) await login(harness, 'right-password');
   let ref = '';
-  await assert.rejects(login(harness, 'right-password', '203.0.113.5', { mode: 'join' }), rejectsWith('AUTH_DEVICE_LIMIT', (error) => {
+  await assert.rejects(login(harness, 'right-password'), rejectsWith('AUTH_DEVICE_LIMIT', (error) => {
     ref = (error.details as { logins: Array<{ ref: string }> }).logins[1].ref;
   }));
-  await login(harness, 'right-password', '203.0.113.5', { mode: 'join', replace: ref });
-  assert.deepEqual([...harness.sessions.keys()].sort(), ['session-1', 'session-3', 'session-4']);
+  await login(harness, 'right-password', '203.0.113.5', { mode: 'another-main', replace: ref });
+  assert.deepEqual([...harness.sessions.keys()].sort(), ['session-1', 'session-3', 'session-4', 'session-5', 'session-6']);
+  assert.equal(harness.service.listDevices('session-6').logins.at(-1)?.additionalMain, true);
 });
 
 test('the device list marks the main (oldest) and current device and never shows session ids', async () => {
@@ -312,7 +320,7 @@ test('CMCP trades the password for a one-time code; the page signs in with it as
 
 test('disconnected web and CMCP sessions clear after 3 minutes so CMCP reconnect does not hit AUTH_DEVICE_LIMIT', async () => {
   const harness = createHarness();
-  // Fill all 3 device slots with two CMCP sessions and one web session, then disconnect them all.
+  // Fill all five slots with a mix of disconnecting CMCP and web sessions.
   const firstCode = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
   redeem(harness, firstCode.code, { mode: 'join' });
   const close1 = harness.service.trackSessionConnection('session-1');
@@ -327,7 +335,9 @@ test('disconnected web and CMCP sessions clear after 3 minutes so CMCP reconnect
   const close3 = harness.service.trackSessionConnection('session-3');
   close3();
 
-  // Within 3 minutes, all 3 slots are still occupied so a 4th join is refused.
+  await login(harness, 'right-password');
+  await login(harness, 'right-password');
+  // Within three minutes, all five slots are still occupied.
   const blockedCode = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
   assert.throws(() => redeem(harness, blockedCode.code, { mode: 'join' }), rejectsWith('AUTH_DEVICE_LIMIT'));
 
@@ -335,8 +345,8 @@ test('disconnected web and CMCP sessions clear after 3 minutes so CMCP reconnect
   harness.advance(3 * 60_000 + 1_000);
   const freshCode = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
   const joined = redeem(harness, freshCode.code, { mode: 'join' });
-  assert.equal(joined.token, 'token:session-4');
-  assert.deepEqual([...harness.sessions.keys()], ['session-4']);
+  assert.equal(joined.token, 'token:session-6');
+  assert.deepEqual([...harness.sessions.keys()], ['session-6']);
 });
 
 test('a CMCP code needs the right password, counts against the lockout, and expires', async () => {
@@ -358,12 +368,62 @@ test('a CMCP code needs the right password, counts against the lockout, and expi
   assert.throws(() => redeem(changed, second.code), rejectsWith('AUTH_CMCP_CODE_INVALID'), 'a new password voids codes');
 });
 
-test('a CMCP code asks the device question like a password and stays usable while the user chooses', async () => {
+test('a CMCP code stays usable while the user chooses between connected devices', async () => {
   const harness = createHarness();
-  await login(harness, 'right-password');
+  const first = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
+  redeem(harness, first.code);
+  harness.service.trackSessionConnection('session-1');
   const { code } = await harness.service.createCmcpCode({ password: 'right-password', ip: '127.0.0.1' });
   assert.throws(() => redeem(harness, code), rejectsWith('AUTH_CHOICE_REQUIRED'));
   const joined = redeem(harness, code, { mode: 'join' });
   assert.equal(joined.token, 'token:session-2');
   assert.equal(harness.service.sessionAlive('session-1'), true);
+});
+
+
+test('paired Windows devices stay separate across web and SSH; permission changes and takeover revoke only the intended links', async () => {
+  const harness = createHarness();
+  const input = { password: 'right-password', ip: '127.0.0.1', userAgent: 'Windows' };
+  const pair = (char: string, route: 'web' | 'ssh') => {
+    const secret = char.repeat(64);
+    const pairing = { id: char.repeat(16), claim: createHash('sha256').update(secret).digest('hex'), platform: 'windows', route };
+    return { secret, pairing };
+  };
+  const home = pair('a', 'web'), desk = pair('b', 'ssh'), spare = pair('c', 'web');
+  await harness.service.login({ ...input, pairing: home.pairing });
+  assert.equal(harness.service.pairedCmcpStatus(home.secret).paired, true);
+  assert.equal(harness.service.authenticatePairedCmcp(home.pairing.claim), null, 'the browser claim cannot open a paired socket');
+  await assert.rejects(harness.service.login({ ...input, pairing: desk.pairing }), rejectsWith('AUTH_CHOICE_REQUIRED'));
+
+  await harness.service.login({ ...input, pairing: desk.pairing, mode: 'join' });
+  assert.equal(harness.service.authenticatePairedCmcp(desk.secret), null);
+  const deskRef = harness.service.listDevices('session-1').logins[1].ref;
+  harness.service.renameConnector(desk.pairing.id, '家用');
+  harness.service.setDeviceMcp(deskRef, true);
+  assert.deepEqual(harness.service.pairedCmcpStatus(desk.secret), { paired: true, allowed: true, label: 'windows-ssh-家用' });
+
+  assert.equal(harness.service.pairedCmcpStatus(desk.secret, 'web').paired, true);
+  assert.equal(harness.service.listDevices('session-1').logins[1].connectorName, 'windows-web-家用');
+
+  const revoked: string[] = [];
+  harness.service.watchCmcpAccess('session-1', () => revoked.push('home'));
+  harness.service.watchCmcpAccess('session-2', () => revoked.push('desk'));
+  harness.service.setDeviceMcp(deskRef, false);
+  assert.deepEqual(revoked, ['desk']);
+  assert.ok(harness.service.authenticatePairedCmcp(home.secret));
+
+  const issued = await harness.service.createCmcpCode({ ...input, pairing: spare.pairing });
+  assert.throws(() => harness.service.redeemCmcpCode({ ...input, code: issued.code, pairing: desk.pairing }), rejectsWith('AUTH_CMCP_CODE_INVALID'));
+  harness.service.redeemCmcpCode({ ...input, code: issued.code, pairing: spare.pairing, mode: 'another-main' });
+  assert.ok(harness.service.authenticatePairedCmcp(spare.secret));
+  assert.equal(harness.service.isMainDevice('session-1'), true);
+  assert.equal(harness.service.isMainDevice('session-3'), false);
+
+  const agentCode = await harness.service.createCmcpCode({ ...input, pairing: spare.pairing, existingPairOnly: true });
+  await harness.service.login({ ...input, mode: 'takeover' });
+  assert.deepEqual(revoked, ['desk', 'home']);
+  assert.equal(harness.service.pairedCmcpStatus(home.secret).paired, false);
+  assert.equal(harness.service.authenticatePairedCmcp(spare.secret), null);
+  assert.throws(() => harness.service.redeemCmcpCode({ ...input, code: agentCode.code, pairing: spare.pairing }), rejectsWith('AUTH_CMCP_CODE_INVALID'));
+  assert.deepEqual([...harness.sessions.keys()], ['session-4']);
 });

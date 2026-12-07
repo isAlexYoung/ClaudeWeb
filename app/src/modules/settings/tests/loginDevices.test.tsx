@@ -14,11 +14,12 @@ const tablet: LoginDevice = { ref: 'c'.repeat(16), device: 'iPad', via: 'desktop
 let logins: LoginDevice[];
 const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
   if (init?.method === 'POST') {
-    const { ref } = JSON.parse(String(init.body)) as { ref: string };
-    logins = logins.filter((login) => login.ref !== ref);
+    const { op, ref, allowed } = JSON.parse(String(init.body)) as { op: string; ref: string; allowed: boolean };
+    logins = op === 'mcp' ? logins.map((login) => login.ref === ref ? { ...login, mcpAllowed: allowed } : login)
+      : logins.filter((login) => login.ref !== ref);
     return new Response('{"ok":true}');
   }
-  return new Response(JSON.stringify({ logins, max: 3 }));
+  return new Response(JSON.stringify({ logins, max: 5 }));
 });
 
 beforeEach(async () => {
@@ -34,7 +35,7 @@ afterEach(() => {
 
 test('lists the signed-in devices and signs another one out only after confirming', async () => {
   render(<LoginDevicesSection />);
-  expect(await screen.findByText('Signed-in devices (2/3)')).toBeTruthy();
+  expect(await screen.findByText('Signed-in devices (2/5)')).toBeTruthy();
   expect(screen.getByText('Main device')).toBeTruthy();
   expect(screen.getByText('This device')).toBeTruthy();
   expect(screen.getByText(/CMCP · 203\.0\.113\.9 · 5 min ago/)).toBeTruthy();
@@ -71,4 +72,17 @@ test('announces only devices that sign in later, and can sign them out', async (
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
   await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   expect(logins.map((login) => login.ref)).toEqual([desktop.ref, phone.ref]);
+});
+
+
+test('shows the CMCP name next to its IP and authorizes only the selected tool connection', async () => {
+  logins = [{ ...desktop, connectorName: 'windows-web-家用', mcpAllowed: false }, phone];
+  render(<LoginDevicesSection />);
+  expect(await screen.findByText(/CMCP · windows-web-家用 · 203\.0\.113\.9/)).toBeTruthy();
+  const toggle = screen.getByRole('switch', { name: 'Authorize MCP' });
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
+  fireEvent.click(toggle);
+  await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('true'));
+  const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+  expect(JSON.parse(String(post?.[1]?.body))).toEqual({ op: 'mcp', ref: desktop.ref, allowed: true });
 });

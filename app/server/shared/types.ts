@@ -48,12 +48,18 @@ export type AuthenticatedWebSocketUser = {
   [key: string]: unknown;
 };
 
-/**
- * HTTP upgrade request shape after websocket authentication succeeds.
- *
- * `verifyClient` populates `request.user` with the authenticated payload, and
- * downstream websocket handlers rely on this extended request type.
- */
+//----------------- CMCP DEVICE PAIRING ------------
+/** Public pairing information submitted with an authenticated CMCP browser login. */
+export type CmcpPairing = {
+  id: string;
+  claim: string;
+  platform: 'windows' | 'mac' | 'linux';
+  route: 'web' | 'ssh';
+};
+
+// ---------------------------
+//----------------- WEBSOCKET AUTHENTICATION ------------
+/** HTTP upgrade request with the user populated by the WebSocket authenticator. */
 export type AuthenticatedWebSocketRequest = IncomingMessage & {
   user?: AuthenticatedWebSocketUser;
 };
@@ -926,6 +932,11 @@ export type McpConnectorPlatform = 'windows' | 'linux' | 'mac';
 /** How CMCP reaches that computer: through the ClaudeWeb URL login or over SSH. */
 export type McpConnectorRoute = 'web' | 'ssh';
 export type McpConnectionStatus = {
+  /** Stable pairing ID and saved display information, present for paired devices. */
+  deviceId?: string;
+  label?: string;
+  nickname?: string;
+  mcpAllowed?: boolean;
   name: string;
   status: 'connected' | 'disconnected' | 'connecting' | 'idle';
   /** CMCP only, when known. */

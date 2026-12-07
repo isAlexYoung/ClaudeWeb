@@ -9,6 +9,7 @@ const ROUTES = new Set(['web', 'ssh']);
  * name; any other connector keeps its configured name.
  */
 export function connectorLabel(server: McpConnectionStatus): string {
+  if (server.label) return server.label;
   const routes = Array.isArray(server.routes) ? server.routes.filter((route) => ROUTES.has(route)) : [];
   if (!routes.length) return server.name;
   const joined = [...new Set(routes)].join(' + ');

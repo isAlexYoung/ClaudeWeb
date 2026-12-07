@@ -473,6 +473,12 @@
       "desktop": "ClaudeDesktop ဖွင့်ရန်"
     },
     "inspector": {
+      "renameConnector": "ချိတ်ဆက်ကိရိယာ အမည်ပြောင်းရန်",
+      "connectorNickname": "စက်အမည်ပြောင်",
+      "renameConnectorFailed": "ချိတ်ဆက်ကိရိယာအမည်ကို မသိမ်းနိုင်ပါ။",
+      "renameCancel": "ပယ်ဖျက်ရန်",
+      "renameSave": "သိမ်းရန်",
+      "mcpNotAuthorized": "MCP ကို ခွင့်မပြုရသေးပါ",
       "runningTasks": "လုပ်ဆောင်နေသော လုပ်ငန်းများ",
       "stopTask": "{{name}} ကို ရပ်ရန်",
       "terminal": "Terminal",

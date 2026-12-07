@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
+import type { CmcpPairing } from '@/shared/types.js';
 import { AppError } from '@/shared/utils.js';
 
 import type { createLoginLockout } from './login-lockout.service.js';
@@ -19,6 +20,9 @@ type LoginSessionRecord = {
   created_at: number;
   last_seen_at: number;
   last_active_at: number;
+  cmcp_pairing?: string | null;
+  mcp_allowed?: number | null;
+  additional_main?: number;
 };
 
 type AuthDependencies<User extends AuthUser> = {
@@ -35,6 +39,10 @@ type AuthDependencies<User extends AuthUser> = {
     touch(sessionId: string, at: number): void;
     markActive(sessionId: string, at: number): void;
     delete(sessionId: string): void;
+    setMcpAllowed(sessionId: string, allowed: boolean): void;
+    getCmcpName(id: string): string | undefined;
+    setCmcpName(id: string, name: string): void;
+    setCmcpPairing(sessionId: string, pairing: string): void;
     deleteStale(currentGeneration: string, seenBefore: number): void;
   };
   password: {
@@ -49,7 +57,7 @@ type AuthDependencies<User extends AuthUser> = {
 };
 
 /** How many devices may be signed in at once. */
-const MAX_DEVICES = 3;
+const MAX_DEVICES = 5;
 // last_seen_at is written at most once a minute, not on every request.
 const SESSION_TOUCH_INTERVAL_MS = 60_000;
 const ACTIVITY_INTERVAL_MS = 30_000;
@@ -66,6 +74,20 @@ const WEB_IDLE_LIMIT_MS = 60 * 60_000;
 // signs in with the code. A code is used once and lives two minutes.
 const CMCP_CODE_LIFETIME_MS = 2 * 60_000;
 const CMCP_CODES_KEPT = 20;
+
+function parsePairing(value: unknown): CmcpPairing | null {
+  if (!value || typeof value !== 'object') return null;
+  const { id, claim, platform, route } = value as Partial<CmcpPairing>;
+  if (typeof id !== 'string' || !/^[a-f0-9]{16}$/.test(id)
+    || typeof claim !== 'string' || !/^[a-f0-9]{64}$/.test(claim)
+    || (platform !== 'windows' && platform !== 'mac' && platform !== 'linux')
+    || (route !== 'web' && route !== 'ssh')) return null;
+  return { id, claim, platform, route };
+}
+
+function readPairing(session: LoginSessionRecord): CmcpPairing | null {
+  return session.cmcp_pairing ? parsePairing(JSON.parse(session.cmcp_pairing)) : null;
+}
 
 /** The device list never shows session ids, only this stand-in for one. */
 function sessionRef(sessionId: string): string {
@@ -102,7 +124,7 @@ function lockedError(seconds: number): AppError {
 /**
  * Creates the Auth application service: one login password set by root, a
  * per-IP lockout, and server-side sessions (signed-in devices) so logout ends
- * one device, a new password ends them all, and at most three are signed in.
+ * one device, a new password ends them all, and at most five are signed in.
  */
 export function createAuthService<User extends AuthUser>(dependencies: AuthDependencies<User>) {
   // Counts live authenticated WebSocket connections (browser /ws, CMCP /cmcp-ws,
@@ -113,11 +135,21 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
   const expired = (session: LoginSessionRecord, now: number) =>
     (!isConnected(session.id) && now - session.last_seen_at > DISCONNECTED_SESSION_LIMIT_MS)
     || (session.via === 'web' && now - session.last_active_at > WEB_IDLE_LIMIT_MS);
+  const mcpRevocations = new Map<string, Set<() => void>>();
+  const pairPolls = new Map<string, number>();
+  const revokeLinks = (sessionId: string) => {
+    for (const revoke of mcpRevocations.get(sessionId) ?? []) revoke();
+    mcpRevocations.delete(sessionId);
+  };
   const removeSession = (sessionId: string) => {
     dependencies.sessions.delete(sessionId);
+    revokeLinks(sessionId);
+    pairPolls.delete(sessionId);
     activeConnections.delete(sessionId);
   };
-  const cmcpCodes = new Map<string, { generation: string; expiresAt: number; sessionId?: string }>();
+  const cmcpCodes = new Map<string, {
+    generation: string; expiresAt: number; sessionId?: string; pairing?: CmcpPairing; existingPairOnly?: boolean;
+  }>();
 
   /** Checks the password against the per-IP lockout; returns its generation. */
   async function checkPassword(input: { password: unknown; ip: string }): Promise<string> {
@@ -148,35 +180,50 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
     return result.generation;
   }
 
-  /**
-   * Signs this device in. When other devices are signed in, the caller first
-   * gets AUTH_CHOICE_REQUIRED with their list and must say `join` (keep them;
-   * when three are in, `replace` names the one to sign out) or `takeover`
-   * (sign all of them out).
-   */
-  function openSession(generation: string, input: { ip: string; userAgent: string | null; mode?: unknown; replace?: unknown; via: 'web' | 'cmcp' }) {
-    const mode = input.mode === 'join' || input.mode === 'takeover' ? input.mode : null;
+  /** Opens a login and applies the selected action to live devices. */
+  function openSession(generation: string, input: {
+    ip: string; userAgent: string | null; mode?: unknown; replace?: unknown; via: 'web' | 'cmcp'; pairing?: unknown; existingPairOnly?: boolean;
+  }) {
+    const mode = input.mode === 'join' || input.mode === 'takeover' || input.mode === 'another-main' ? input.mode : null;
+    const pair = parsePairing(input.pairing);
+    if (input.pairing !== undefined && !pair) {
+      throw new AppError('Invalid CMCP pairing', { code: 'INVALID_REQUEST', statusCode: 400 });
+    }
     const now = dependencies.now();
-    dependencies.sessions.deleteStale(generation, now - SESSION_UNUSED_LIMIT_MS);
-    const others = liveSessions(generation);
-    if (others.length > 0) {
-      if (!mode) {
-        throw new AppError('Another device is signed in', {
-          code: 'AUTH_CHOICE_REQUIRED', statusCode: 409, details: describe(others, null),
+    const live = liveSessions(generation);
+    const same = pair && mode !== 'takeover' && live.find((session) => {
+      const paired = readPairing(session);
+      return paired?.id === pair.id && paired.claim === pair.claim;
+    });
+    if (same) {
+      if (readPairing(same)?.route !== pair.route) dependencies.sessions.setCmcpPairing(same.id, JSON.stringify(pair));
+      const user = dependencies.owner.ensure();
+      return { success: true, user: { id: user.id, username: user.username },
+        token: dependencies.signToken({ userId: user.id, username: user.username, sid: same.id }) };
+    }
+    if (input.existingPairOnly) {
+      throw new AppError('CMCP pairing ended', { code: 'AUTH_CMCP_CODE_INVALID', statusCode: 401 });
+    }
+    const previousPair = pair && live.find((session) => readPairing(session)?.id === pair.id);
+    const others = live.filter((session) => session !== previousPair);
+    if (!mode && others.some((session) => session.via === 'cmcp'
+      && (readPairing(session) ? mcpRevocations.has(session.id) || now - (pairPolls.get(session.id) ?? -Infinity) <= 20_000 : isConnected(session.id)))) {
+      throw new AppError('Another CMCP device is connected', {
+        code: 'AUTH_CHOICE_REQUIRED', statusCode: 409, details: describe(others, null),
+      });
+    }
+    if (mode === 'takeover') {
+      for (const session of live) removeSession(session.id);
+    } else if (others.length >= MAX_DEVICES) {
+      const replaced = others.find((session) => sessionRef(session.id) === input.replace);
+      if (!replaced) {
+        throw new AppError('The signed-in device limit was reached. Choose one to sign out.', {
+          code: 'AUTH_DEVICE_LIMIT', statusCode: 409, details: describe(others, null),
         });
       }
-      if (mode === 'takeover') {
-        for (const session of others) removeSession(session.id);
-      } else if (others.length >= MAX_DEVICES) {
-        const replaced = others.find((session) => sessionRef(session.id) === input.replace);
-        if (!replaced) {
-          throw new AppError(`At most ${MAX_DEVICES} devices can be signed in. Choose one to sign out.`, {
-            code: 'AUTH_DEVICE_LIMIT', statusCode: 409, details: describe(others, null),
-          });
-        }
-        removeSession(replaced.id);
-      }
+      removeSession(replaced.id);
     }
+    if (previousPair && mode !== 'takeover') removeSession(previousPair.id);
 
     const user = dependencies.owner.ensure();
     const sessionId = dependencies.createSessionId();
@@ -184,7 +231,10 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
       id: sessionId,
       user_id: user.id,
       password_generation: generation,
-      via: input.via,
+      via: pair ? 'cmcp' : input.via,
+      cmcp_pairing: pair ? JSON.stringify(pair) : null,
+      mcp_allowed: pair ? Number(mode !== 'join') : null,
+      additional_main: Number(mode === 'another-main'),
       ip: input.ip,
       user_agent: input.userAgent,
       created_at: now,
@@ -220,17 +270,38 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
   function describe(sessions: LoginSessionRecord[], currentId: string | null) {
     return {
       max: MAX_DEVICES,
-      logins: sessions.map((session, index) => ({
-        ref: sessionRef(session.id),
-        device: describeDevice(session.user_agent),
-        via: session.via === 'cmcp' ? 'cmcp' : 'claudeweb',
-        ip: session.ip ?? '',
-        at: session.created_at,
-        // The oldest login is the main device: it alone may update ClaudeWeb.
-        main: index === 0,
-        current: session.id === currentId,
-      })),
+      logins: sessions.map((session, index) => {
+        const pair = readPairing(session);
+        return {
+          ref: sessionRef(session.id),
+          device: describeDevice(session.user_agent),
+          via: session.via === 'cmcp' ? 'cmcp' : 'claudeweb',
+          ip: session.ip ?? '',
+          at: session.created_at,
+          main: index === 0,
+          additionalMain: session.additional_main === 1,
+          current: session.id === currentId,
+          ...(session.via === 'cmcp' && { mcpAllowed: session.mcp_allowed !== 0 }),
+          ...(pair && { connectorName: connectorLabel(pair) }),
+        };
+      }),
     };
+  }
+
+  function connectorLabel(pair: CmcpPairing) {
+    return [pair.platform, pair.route, dependencies.sessions.getCmcpName(pair.id) ?? pair.id].join('-');
+  }
+
+  function sessionByClaim(secret: unknown) {
+    if (typeof secret !== 'string' || !/^[a-f0-9]{64}$/.test(secret)) return null;
+    const generation = dependencies.password.currentGeneration();
+    if (!generation) return null;
+    const claim = createHash('sha256').update(secret).digest('hex');
+    for (const session of liveSessions(generation)) {
+      const pair = readPairing(session);
+      if (pair?.claim === claim) return { session, pair };
+    }
+    return null;
   }
 
   /** The session behind a token, or null when it no longer counts as signed in. */
@@ -255,7 +326,7 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
     },
 
     /** Checks the password and signs this browser in (see openSession for other devices). */
-    async login(input: { password: unknown; ip: string; userAgent: string | null; mode?: unknown; replace?: unknown }) {
+    async login(input: { password: unknown; ip: string; userAgent: string | null; mode?: unknown; replace?: unknown; pairing?: unknown }) {
       const generation = await checkPassword(input);
       return openSession(generation, { ...input, via: 'web' });
     },
@@ -264,13 +335,18 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
      * CMCP's sign-in, first half: the saved password, checked under the same
      * lockout, becomes a one-time code that CMCP puts in the address it opens.
      */
-    async createCmcpCode(input: { password: unknown; ip: string }) {
+    async createCmcpCode(input: { password: unknown; ip: string; pairing?: unknown; existingPairOnly?: unknown }) {
       const generation = await checkPassword(input);
       const now = dependencies.now();
       dropExpiredCodes(now);
       while (cmcpCodes.size >= CMCP_CODES_KEPT) cmcpCodes.delete(cmcpCodes.keys().next().value as string);
       const code = randomBytes(32).toString('base64url');
-      cmcpCodes.set(code, { generation, expiresAt: now + CMCP_CODE_LIFETIME_MS });
+      const pairing = parsePairing(input.pairing);
+      if (input.pairing !== undefined && !pairing) {
+        throw new AppError('Invalid CMCP pairing', { code: 'INVALID_REQUEST', statusCode: 400 });
+      }
+      cmcpCodes.set(code, { generation, expiresAt: now + CMCP_CODE_LIFETIME_MS,
+        pairing: pairing ?? undefined, existingPairOnly: input.existingPairOnly === true });
       return { code, expiresInSeconds: CMCP_CODE_LIFETIME_MS / 1000 };
     },
 
@@ -294,7 +370,7 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
      * stay alive while connected (not ended by the web idle hour), and expire
      * after DISCONNECTED_SESSION_LIMIT_MS once all connections close.
      */
-    redeemCmcpCode(input: { code: unknown; ip: string; userAgent: string | null; mode?: unknown; replace?: unknown }) {
+    redeemCmcpCode(input: { code: unknown; ip: string; userAgent: string | null; mode?: unknown; replace?: unknown; pairing?: unknown }) {
       const now = dependencies.now();
       dropExpiredCodes(now);
       const entry = typeof input.code === 'string' ? cmcpCodes.get(input.code) : undefined;
@@ -311,7 +387,12 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
         if (!session || !user) throw new AppError('CMCP session expired', { code: 'AUTH_CMCP_CODE_INVALID', statusCode: 401 });
         return { success: true, user: { id: user.id, username: user.username }, token: dependencies.signToken({ userId: user.id, username: user.username, sid: session.id }) };
       }
-      const result = openSession(entry.generation, { ...input, via: 'cmcp' });
+      const presented = parsePairing(input.pairing);
+      if (input.pairing !== undefined && (!presented || JSON.stringify(presented) !== JSON.stringify(entry.pairing))) {
+        throw new AppError('This CMCP sign-in link does not match the device', { code: 'AUTH_CMCP_CODE_INVALID', statusCode: 401 });
+      }
+      const result = openSession(entry.generation, { ...input, via: 'cmcp',
+        pairing: entry.pairing, existingPairOnly: entry.existingPairOnly });
       cmcpCodes.delete(input.code as string);
       return result;
     },
@@ -387,6 +468,77 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
     listDevices(sessionId: string) {
       const generation = dependencies.password.currentGeneration();
       return describe(generation ? liveSessions(generation) : [], sessionId);
+    },
+
+    /** The CMCP app proves possession of its key without receiving a browser login token. */
+    pairedCmcpStatus(secret: unknown, route?: unknown) {
+      const match = sessionByClaim(secret);
+      if (!match) return { paired: false as const };
+      pairPolls.set(match.session.id, dependencies.now());
+      if ((route === 'web' || route === 'ssh') && route !== match.pair.route) {
+        match.pair.route = route;
+        dependencies.sessions.setCmcpPairing(match.session.id, JSON.stringify(match.pair));
+      }
+      return { paired: true as const, allowed: match.session.mcp_allowed === 1, label: connectorLabel(match.pair) };
+    },
+
+    /** Resolves a tool-only connection credential for the MCP WebSocket. */
+    authenticatePairedCmcp(secret: unknown) {
+      const match = sessionByClaim(secret);
+      if (!match || match.session.mcp_allowed !== 1) return null;
+      return { sessionId: match.session.id, username: 'CMCP' };
+    },
+
+    /** Supplies the bridge with the permission and identity of the sign-in that owns it. */
+    cmcpAccess(sessionId: string) {
+      const session = checkSession(sessionId);
+      const pairing = session && readPairing(session);
+      return { allowed: session?.via === 'cmcp' && session.mcp_allowed !== 0, pairing };
+    },
+
+    /** Immediately closes relays owned by a revoked or signed-out login. */
+    watchCmcpAccess(sessionId: string, revoke: () => void) {
+      const listeners = mcpRevocations.get(sessionId) ?? new Set<() => void>();
+      listeners.add(revoke);
+      mcpRevocations.set(sessionId, listeners);
+      return () => {
+        listeners.delete(revoke);
+        if (mcpRevocations.get(sessionId) === listeners && listeners.size === 0) mcpRevocations.delete(sessionId);
+      };
+    },
+
+    /** Toggles MCP on the selected signed-in CMCP device. */
+    setDeviceMcp(ref: unknown, allowed: unknown) {
+      const generation = dependencies.password.currentGeneration();
+      const session = generation && liveSessions(generation).find((entry) => sessionRef(entry.id) === ref);
+      if (!session || session.via !== 'cmcp' || typeof allowed !== 'boolean') {
+        throw new AppError('Invalid CMCP device or permission', { code: 'INVALID_REQUEST', statusCode: 400 });
+      }
+      dependencies.sessions.setMcpAllowed(session.id, allowed);
+      if (!allowed) revokeLinks(session.id);
+      return { success: true };
+    },
+
+    /** Stores a nickname for an existing paired CMCP connector. */
+    renameConnector(id: unknown, name: unknown) {
+      const generation = dependencies.password.currentGeneration();
+      const pair = generation && liveSessions(generation).map(readPairing).find((entry) => entry?.id === id);
+      const nickname = typeof name === 'string' ? name.trim() : '';
+      if (!pair || !nickname || nickname.length > 40 || /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(nickname)) {
+        throw new AppError('Invalid CMCP connector name', { code: 'INVALID_REQUEST', statusCode: 400 });
+      }
+      dependencies.sessions.setCmcpName(pair.id, nickname);
+      return { success: true };
+    },
+
+    /** Active pairing nicknames are used by the workspace connector inspector. */
+    listCmcpConnectors() {
+      const generation = dependencies.password.currentGeneration();
+      return (generation ? liveSessions(generation) : []).flatMap((session) => {
+        const pair = readPairing(session);
+        return pair ? [{ id: pair.id, label: connectorLabel(pair), platform: pair.platform, route: pair.route,
+          nickname: dependencies.sessions.getCmcpName(pair.id) ?? '', allowed: session.mcp_allowed === 1 }] : [];
+      });
     },
 
     /** Signs another device out. This device signs itself out with `logout`. */

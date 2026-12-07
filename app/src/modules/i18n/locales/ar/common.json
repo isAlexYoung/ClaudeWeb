@@ -493,6 +493,12 @@
       "desktop": "فتح ClaudeDesktop"
     },
     "inspector": {
+      "renameConnector": "إعادة تسمية الموصل",
+      "connectorNickname": "اسم الجهاز",
+      "renameConnectorFailed": "تعذّر حفظ اسم الموصل.",
+      "renameCancel": "إلغاء",
+      "renameSave": "حفظ",
+      "mcpNotAuthorized": "MCP غير مُصرّح به",
       "runningTasks": "المهام قيد التشغيل",
       "stopTask": "إيقاف {{name}}",
       "terminal": "الطرفية",

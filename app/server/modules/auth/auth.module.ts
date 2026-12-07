@@ -73,5 +73,14 @@ export function isMainLoginDevice(sessionId: string): boolean {
   return authService.isMainDevice(sessionId);
 }
 
+/** Used by the WebSocket authenticator for a CMCP tools-only credential. */
+export const authenticatePairedCmcp = authService.authenticatePairedCmcp;
+/** Used by the bridge to check a login's current MCP permission. */
+export const cmcpAccess = authService.cmcpAccess;
+/** Used by the bridge to stop a relay immediately when the login revokes it. */
+export const watchCmcpAccess = authService.watchCmcpAccess;
+/** Used by the provider MCP sidebar to match connector status to the configured nickname. */
+export const listCmcpConnectors = authService.listCmcpConnectors;
+
 /** Auth router assembled for the server entrypoint. */
 export const authRoutes = createAuthRouter(authService, authenticateToken);

@@ -1,3 +1,4 @@
+import { listCmcpConnectors } from '@/modules/auth/index.js';
 import { providerRegistry } from '@/modules/providers/provider.registry.js';
 import { readClaudeMcpConnections } from '@/modules/providers/list/claude/claude-runtime.provider.js';
 import { resolveMcpConnections } from '@/modules/providers/services/mcp-connection-status.service.js';
@@ -21,7 +22,19 @@ export const providerMcpService = {
       readClaudeMcpConnections(options.sessionId).catch(() => []),
       new Promise<[]>(resolve => { timer = setTimeout(() => resolve([]), 2000); }),
     ]).finally(() => clearTimeout(timer)) : null;
-    return resolveMcpConnections([...effective.values()].filter(server => server.enabled !== false), runtime);
+    const servers = await resolveMcpConnections([...effective.values()].filter(server => server.enabled !== false), runtime);
+    if (providerName !== 'claude') return servers;
+    const named = new Map(servers.map((server) => [server.name, server]));
+    for (const device of listCmcpConnectors()) {
+      const name = 'cmcp-pc-' + device.id;
+      const connection = named.get(name);
+      named.set(name, {
+        name, deviceId: device.id, label: device.label, nickname: device.nickname,
+        mcpAllowed: device.allowed, platform: device.platform, routes: connection?.routes ?? [device.route],
+        status: device.allowed ? connection?.status ?? 'disconnected' : 'disconnected',
+      });
+    }
+    return [...named.values()];
   },
   /**
    * Lists MCP servers for one provider grouped by supported scopes.

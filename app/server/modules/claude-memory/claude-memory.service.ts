@@ -16,6 +16,7 @@ export const ENVIRONMENT_MEMORY = [
   '- You run on my Linux server, through ClaudeWeb (a web interface for Claude Code). I talk to you from a browser on my own computer or phone.',
   '- Your shell, files, terminal and built-in browser are on this server, not on my computer.',
   '- You can connect to my local computer through CMCP (built on MCP) and read and write files there, once I have connected it. Its tools appear among your MCP tools; check them before saying you cannot reach my computer.',
+  '- I sometimes open this server from several computers. When reading or writing local files, use the MCP connector for the intended computer. If several connectors are available and you cannot tell which one I mean, ask me. If only one local-computer connector is available, you can use it without asking me to choose.',
   '- In my ClaudeWeb, MCP is off by default in Chat mode and on by default in Code mode.',
 ].join('\n');
 

@@ -10,6 +10,9 @@ export type LoginDevice = {
   ip: string;
   at: number;
   main: boolean;
+  additionalMain?: boolean;
+  mcpAllowed?: boolean;
+  connectorName?: string;
   current: boolean;
 };
 
@@ -21,7 +24,7 @@ export async function fetchLoginDevices(): Promise<LoginDeviceList | null> {
   if (!response.ok) return null;
   const data = (await response.json().catch(() => null)) as Partial<LoginDeviceList> | null;
   if (!data || !Array.isArray(data.logins)) return null;
-  return { logins: data.logins, max: typeof data.max === 'number' ? data.max : 3 };
+  return { logins: data.logins, max: typeof data.max === 'number' ? data.max : 5 };
 }
 
 /** Signs another device out. Resolves false when it was already gone or the server refused. */
@@ -66,5 +69,5 @@ export function loginAge(at: number, t: (key: string, options?: Record<string, u
 
 export function loginDetails(login: LoginDevice, t: (key: string, options?: Record<string, unknown>) => string) {
   const via = ['desktop', 'claudeweb', 'cmcp'].includes(login.via) ? t(`about.devices.via.${login.via}`) : login.via;
-  return [via, login.ip, loginAge(login.at, t)].filter(Boolean).join(' · ');
+  return [via, login.connectorName, login.ip, loginAge(login.at, t)].filter(Boolean).join(' · ');
 }

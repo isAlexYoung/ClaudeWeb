@@ -522,11 +522,28 @@ type QuestionOption = {
 // ---------------------------
 
 /** Live connector state, shared by the provider API and workspace inspector. */
+//----------------- CMCP PAIRING AND CONNECTOR STATUS ------------
+/** Public claim included with a browser login opened by CMCP. */
+export type CmcpPairing = {
+  id: string;
+  claim: string;
+  platform: 'windows' | 'mac' | 'linux';
+  route: 'web' | 'ssh';
+};
+
+/** Sign-in action selected when the server has active devices. */
+export type DeviceLoginChoice = { mode: 'join' | 'takeover' | 'another-main'; replace?: string };
+
 /** The kind of computer a CMCP connector reaches. */
 export type McpConnectorPlatform = 'windows' | 'linux' | 'mac';
 /** How CMCP reaches that computer: through the ClaudeWeb URL login or over SSH. */
 export type McpConnectorRoute = 'web' | 'ssh';
 export type McpConnectionStatus = {
+  /** Stable pairing ID and saved display information, present for paired devices. */
+  deviceId?: string;
+  label?: string;
+  nickname?: string;
+  mcpAllowed?: boolean;
   name: string;
   status: 'connected' | 'disconnected' | 'connecting' | 'idle';
   /** CMCP only, when known. */

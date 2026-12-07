@@ -7,6 +7,8 @@ import type { McpConnectionStatus } from '@/shared/types';
 export function useConnectorStatus(workspacePath: string | undefined, sessionId: string | undefined, enabled: boolean) {
   // Each async result carries its workspace/session, so navigation cannot display stale badges.
   const [snapshot, setSnapshot] = useState<{ key: string; servers: McpConnectionStatus[]; error: boolean } | null>(null);
+  // A successful rename refreshes the list immediately without waiting for polling.
+  const [revision, setRevision] = useState(0);
   const key = JSON.stringify([workspacePath, sessionId]);
   useEffect(() => {
     if (!enabled || !workspacePath) return;
@@ -34,6 +36,9 @@ export function useConnectorStatus(workspacePath: string | undefined, sessionId:
     };
     void refresh();
     return () => { cancelled = true; clearTimeout(timer); request?.abort(); };
-  }, [workspacePath, sessionId, enabled, key]);
-  return enabled && snapshot?.key === key ? { servers: snapshot.servers, error: snapshot.error } : { servers: [], error: false };
+  }, [workspacePath, sessionId, enabled, key, revision]);
+  return {
+    ...(enabled && snapshot?.key === key ? { servers: snapshot.servers, error: snapshot.error } : { servers: [], error: false }),
+    refresh: () => setRevision((value) => value + 1),
+  };
 }

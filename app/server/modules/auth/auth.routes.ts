@@ -60,13 +60,14 @@ export function createAuthRouter(
 
   router.post('/login', async (req, res, next) => {
     try {
-      const body = (req.body ?? {}) as { password?: unknown; mode?: unknown; replace?: unknown };
+      const body = (req.body ?? {}) as { password?: unknown; mode?: unknown; replace?: unknown; pairing?: unknown };
       res.json(await service.login({
         password: body.password,
         ip: resolveClientIp(req),
         userAgent: req.get('user-agent')?.slice(0, 512) ?? null,
         mode: body.mode,
         replace: body.replace,
+        pairing: body.pairing,
       }));
     } catch (error) {
       setRetryAfter(res, error);
@@ -78,13 +79,14 @@ export function createAuthRouter(
   // CMCP releases that only know WebDesktop's "cmcp-" protocols treat it as a
   // standalone service with its own login page.
   router.get('/cmcp', (_req, res) => {
-    res.json({ protocol: 'claudeweb-cmcp', version: 1, capabilities: { webMcp: 1 } });
+    res.json({ protocol: 'claudeweb-cmcp', version: 1, capabilities: { webMcp: 1, deviceMcp: 1 } });
   });
 
   router.post('/cmcp/code', async (req, res, next) => {
     try {
-      const body = (req.body ?? {}) as { password?: unknown };
-      res.json(await service.createCmcpCode({ password: body.password, ip: resolveClientIp(req) }));
+      const body = (req.body ?? {}) as { password?: unknown; pairing?: unknown; existingPairOnly?: unknown };
+      res.json(await service.createCmcpCode({ password: body.password, ip: resolveClientIp(req),
+        pairing: body.pairing, existingPairOnly: body.existingPairOnly }));
     } catch (error) {
       setRetryAfter(res, error);
       next(error);
@@ -93,9 +95,10 @@ export function createAuthRouter(
 
   router.post('/cmcp/redeem', (req, res, next) => {
     try {
-      const body = (req.body ?? {}) as { code?: unknown; mode?: unknown; replace?: unknown };
+      const body = (req.body ?? {}) as { code?: unknown; mode?: unknown; replace?: unknown; pairing?: unknown };
       res.json(service.redeemCmcpCode({
         code: body.code,
+        pairing: body.pairing,
         ip: resolveClientIp(req),
         userAgent: req.get('user-agent')?.slice(0, 512) ?? null,
         mode: body.mode,
@@ -104,6 +107,13 @@ export function createAuthRouter(
     } catch (error) {
       next(error);
     }
+  });
+
+  router.post('/cmcp/paired-status', (req, res, next) => {
+    try {
+      const secret = /^CMCP ([a-f0-9]{64})$/.exec(req.get('authorization') ?? '')?.[1];
+      res.set('Cache-Control', 'no-store').json(service.pairedCmcpStatus(secret, req.body?.route));
+    } catch (error) { next(error); }
   });
 
   router.post('/cmcp/session-code', authenticateToken, (req, res, next) => {
@@ -132,7 +142,15 @@ export function createAuthRouter(
 
   router.post('/devices', authenticateToken, (req, res, next) => {
     try {
-      const body = (req.body ?? {}) as { op?: unknown; ref?: unknown };
+      const body = (req.body ?? {}) as { op?: unknown; ref?: unknown; allowed?: unknown; name?: unknown };
+      if (body.op === 'mcp') {
+        res.json(service.setDeviceMcp(body.ref, body.allowed));
+        return;
+      }
+      if (body.op === 'rename-connector') {
+        res.json(service.renameConnector(body.ref, body.name));
+        return;
+      }
       if (body.op !== 'end') {
         res.status(400).json({ error: 'Unknown operation', code: 'INVALID_REQUEST' });
         return;

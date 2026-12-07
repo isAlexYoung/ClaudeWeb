@@ -795,6 +795,9 @@
   },
   "about": {
     "devices": {
+      "mcpFailed": "Could not change MCP authorization.",
+      "additionalMain": "Additional main device",
+      "authorizeMcp": "Authorize MCP",
       "title": "Signed-in devices ({{count}}/{{max}})",
       "description": "Up to {{max}} devices can be signed in at once. The main device is the one signed in longest (or the last one that took over); only it can update ClaudeWeb. When it signs out, the next oldest takes its place.",
       "main": "Main device",

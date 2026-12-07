@@ -558,6 +558,11 @@ export const runMigrations = (db: Database) => {
     if (tableExists(db, 'login_sessions')) {
       addColumnToTableIfNotExists(db, 'login_sessions', getTableInfo(db, 'login_sessions').map((column) => column.name),
         'last_active_at', 'INTEGER NOT NULL DEFAULT 0');
+      const columns = getTableInfo(db, 'login_sessions').map((column) => column.name);
+      addColumnToTableIfNotExists(db, 'login_sessions', columns, 'cmcp_pairing', 'TEXT');
+      addColumnToTableIfNotExists(db, 'login_sessions', columns, 'mcp_allowed', 'INTEGER');
+      addColumnToTableIfNotExists(db, 'login_sessions', columns, 'additional_main', 'INTEGER NOT NULL DEFAULT 0');
+      db.exec('CREATE TABLE IF NOT EXISTS cmcp_device_names (id TEXT PRIMARY KEY, name TEXT NOT NULL)');
     }
     addSessionModelColumn(db);
     addSessionEffortColumn(db);

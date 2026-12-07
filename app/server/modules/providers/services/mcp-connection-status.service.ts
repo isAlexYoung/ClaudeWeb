@@ -8,6 +8,7 @@ import type { McpConnectionStatus, McpConnectorPlatform, McpConnectorRoute, Prov
 const CMCP_CONNECTOR = /(?:connector\.py|cloudpc-connector[^/\\]*\.py)$/;
 // The URL route of each platform; CMCP 4.25 names it in the policy's `web` field.
 const CMCP_WEB_NAME = /^(windows|linux|mac)-pc-files$/;
+const CMCP_PLATFORMS = new Set(['windows', 'linux', 'mac']);
 // A standalone SSH connector from CMCP 4.24 (before the per-PC connector).
 const CMCP_SSH_NAME = /^cmcp-ssh-[A-Za-z0-9]{1,64}$/;
 // A CMCP name used as a path segment: no separators, no dot-only names.
@@ -46,7 +47,7 @@ async function readManagedPolicy(server: ProviderMcpServer): Promise<ManagedPoli
   try {
     const policy: unknown = JSON.parse(await readFile(path.join(directory, 'connection-policy.json'), 'utf8'));
     if (!policy || typeof policy !== 'object') return null;
-    const { key, name, ssh, web, primary, dual } = policy as Record<string, unknown>;
+    const { key, name, ssh, web, primary, dual, platform } = policy as Record<string, unknown>;
     if (name !== server.name || typeof key !== 'string' || !key) return null;
     if (typeof ssh !== 'string' || typeof web !== 'string' || !CMCP_ROUTE_NAME.test(ssh) || !CMCP_ROUTE_NAME.test(web)) return null;
     if (primary !== 'url' && primary !== 'ssh') return null;
@@ -54,7 +55,7 @@ async function readManagedPolicy(server: ProviderMcpServer): Promise<ManagedPoli
     return {
       key,
       root: path.dirname(directory),
-      platform: webPlatform(web),
+      platform: typeof platform === 'string' && CMCP_PLATFORMS.has(platform) ? platform as McpConnectorPlatform : webPlatform(web),
       routes: order.slice(0, dual === true ? 2 : 1).map((kind) => ({ kind, name: kind === 'web' ? web : ssh })),
     };
   } catch {

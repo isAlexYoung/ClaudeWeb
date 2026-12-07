@@ -477,6 +477,12 @@
       "desktop": "ClaudeDesktop پرانیزئ"
     },
     "inspector": {
+      "renameConnector": "د نښلوونکي نوم بدلول",
+      "connectorNickname": "د وسیلې مستعار نوم",
+      "renameConnectorFailed": "د نښلوونکي نوم خوندي نه شو.",
+      "renameCancel": "لغوه کول",
+      "renameSave": "خوندي کول",
+      "mcpNotAuthorized": "MCP اجازه نه لري",
       "runningTasks": "روانې دندې",
       "stopTask": "{{name}} ودروئ",
       "terminal": "ټرمینل",

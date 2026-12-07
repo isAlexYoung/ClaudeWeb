@@ -3,7 +3,7 @@ import {
   getStoredAuthToken,
   storeAuthToken,
 } from '@/shared/authToken';
-import type { RecentConversationsQuery, ScheduledTaskInput, UsageDashboardRange } from '@/shared/types';
+import type { CmcpPairing, DeviceLoginChoice, RecentConversationsQuery, ScheduledTaskInput, UsageDashboardRange } from '@/shared/types';
 
 /** GraphicalPanel uses the authenticated same-origin relay for browser and ClaudeDesktop screens. */
 export function graphicalSocketUrl(application: 'browser' | 'desktop', sid: string, width: number, height: number): string | null {
@@ -240,16 +240,16 @@ export const api = {
   auth: {
     status: () => fetch('/api/auth/status'),
     // `choice` answers the server when other devices are signed in: join them or take over.
-    login: (password: string, choice?: { mode: 'join' | 'takeover'; replace?: string }) => fetch('/api/auth/login', {
+    login: (password: string, choice?: DeviceLoginChoice, pairing?: CmcpPairing) => fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password, ...(choice ?? {}) }),
+      body: JSON.stringify({ password, ...(choice ?? {}), pairing }),
     }),
     // Signs in with the one-time code CMCP put in the address; answers like login.
-    cmcpRedeem: (code: string, choice?: { mode: 'join' | 'takeover'; replace?: string }) => fetch('/api/auth/cmcp/redeem', {
+    cmcpRedeem: (code: string, choice?: DeviceLoginChoice, pairing?: CmcpPairing) => fetch('/api/auth/cmcp/redeem', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, ...(choice ?? {}) }),
+      body: JSON.stringify({ code, ...(choice ?? {}), pairing }),
     }),
     refresh: () => post('/api/auth/refresh'),
     // Ends this device's session on the server; other devices stay signed in.
@@ -257,6 +257,8 @@ export const api = {
     // Signed-in devices: the list, and signing another one out.
     devices: () => get('/api/auth/devices'),
     endDevice: (ref: string) => post('/api/auth/devices', { op: 'end', ref }),
+    setDeviceMcp: (ref: string, allowed: boolean) => post('/api/auth/devices', { op: 'mcp', ref, allowed }),
+    renameConnector: (ref: string, name: string) => post('/api/auth/devices', { op: 'rename-connector', ref, name }),
     // Real use of the page (input, a working chat): keeps a browser login from going idle.
     activity: () => post('/api/auth/activity'),
     user: () => get('/api/auth/user'),

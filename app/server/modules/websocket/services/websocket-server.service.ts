@@ -153,7 +153,10 @@ export function createWebSocketServer(
     }
 
     if (pathname === '/cmcp-ws') {
-      handleCmcpConnection(ws);
+      const params = new URL(url, 'http://localhost').searchParams;
+      const route = params.get('route');
+      handleCmcpConnection(ws, typeof sessionId === 'string' ? sessionId : undefined,
+        params.get('paired') === '1' && (route === 'web' || route === 'ssh') ? route : null);
       return;
     }
 

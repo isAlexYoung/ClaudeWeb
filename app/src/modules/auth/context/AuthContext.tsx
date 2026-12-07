@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 
 import { api, readApiErrorMessage } from '@/shared/api';
+import type { CmcpPairing, DeviceLoginChoice } from '@/shared/types';
 import { AUTH_SESSION_EXPIRED_EVENT, AUTH_TOKEN_REFRESHED_EVENT, getAuthTokenRefreshDelay, isValidRefreshedToken, storeAuthToken } from '@/shared/authToken';
 import { hydrateChatDrafts, resetChatDrafts } from '@/shared/chatDrafts';
 import { resetSessionCaches } from '@/shared/sessionCache';
@@ -28,10 +29,10 @@ const AUTH_ERROR_MESSAGES = {
 } as const;
 
 /** A device already signed in, as the login choice shows it. */
-export type SignedInDevice = { ref: string; device: string; via: string; ip: string; at: number; main: boolean };
+export type SignedInDevice = { ref: string; device: string; via: string; ip: string; at: number; main: boolean; connectorName?: string };
 
 /** How this login treats the devices already signed in: keep them (`join`, optionally signing one out) or sign them all out. */
-export type LoginChoice = { mode: 'join' | 'takeover'; replace?: string };
+export type { DeviceLoginChoice as LoginChoice } from '@/shared/types';
 
 /**
  * A failed login carries `retryAfterSeconds` when this IP is locked out for a
@@ -39,7 +40,7 @@ export type LoginChoice = { mode: 'join' | 'takeover'; replace?: string };
  */
 type AuthActionResult =
   | { success: true }
-  | { success: false; error: string; retryAfterSeconds?: number; choice?: { logins: SignedInDevice[]; max: number } };
+  | { success: false; error: string; retryAfterSeconds?: number; needsPassword?: boolean; choice?: { logins: SignedInDevice[]; max: number } };
 
 type AuthSessionPayload = {
   token?: string;
@@ -74,7 +75,7 @@ type AuthContextValue = {
   cmcpSignIn: boolean;
   /** Drops the CMCP code, so the form asks for the password instead. */
   cancelCmcpSignIn: () => void;
-  login: (password: string, choice?: LoginChoice) => Promise<AuthActionResult>;
+  login: (password: string, choice?: DeviceLoginChoice) => Promise<AuthActionResult>;
   logout: () => void;
   refreshOnboardingStatus: () => Promise<void>;
 };
@@ -114,6 +115,19 @@ export function takeCmcpCode(): string | null {
   return match[1];
 }
 
+function readPairingLaunch(): { pairing: CmcpPairing; code: string | null; localLauncher: boolean } | null {
+  const match = /^#cmcp-pair=(windows|mac|linux)\.(web|ssh)\.([a-f0-9]{16})\.([a-f0-9]{64})(?:\.([A-Za-z0-9_-]{20,200}))?$/.exec(window.location.hash);
+  if (!match) return null;
+  let localLauncher = false;
+  try {
+    const referrer = new URL(document.referrer);
+    localLauncher = referrer.protocol === 'http:' && referrer.hostname === '127.0.0.1' && referrer.origin !== window.location.origin;
+  } catch { /* An ordinary link cannot claim a local CMCP device. */ }
+  if (!localLauncher && !match[5]) return null;
+  return { localLauncher, pairing: { platform: match[1] as CmcpPairing['platform'], route: match[2] as CmcpPairing['route'],
+    id: match[3], claim: match[4] }, code: match[5] ?? null };
+}
+
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) {
@@ -132,7 +146,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [passwordConfigured, setPasswordConfigured] = useState(true);
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [cmcpCode, setCmcpCode] = useState<string | null>(() => takeCmcpCode());
+  // Retain the pairing claim through password entry and any login choice.
+  const [pairingLaunch, setPairingLaunch] = useState(readPairingLaunch);
+  const launchedForPairing = useRef(pairingLaunch !== null);
+  const [cmcpCode, setCmcpCode] = useState<string | null>(() => pairingLaunch?.code ?? takeCmcpCode());
+  useEffect(() => {
+    if (window.location.hash.startsWith('#cmcp-pair=')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+  }, []);
 
   const clearSession = useCallback(() => {
     setUser(null);
@@ -244,7 +266,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // bootstrap flips `isLoading`, which swaps the whole app for the loading
       // screen, so it must run once on mount and not again on every
       // X-Refreshed-Token rotation (each one remounted the workspace, #1269).
-      if (!readStoredToken()) {
+      if (launchedForPairing.current || !readStoredToken()) {
         return;
       }
 
@@ -329,8 +351,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setError(null);
         const viaCmcp = !password && cmcpCode !== null;
         const response = viaCmcp
-          ? await api.auth.cmcpRedeem(cmcpCode as string, choice)
-          : await api.auth.login(password, choice);
+          ? await api.auth.cmcpRedeem(cmcpCode as string, choice, pairingLaunch?.pairing)
+          : await api.auth.login(password, choice, pairingLaunch?.localLauncher ? pairingLaunch.pairing : undefined);
         const payload = await parseJsonSafely<AuthSessionPayload & AuthErrorPayload>(response);
 
         if (!response.ok || !payload?.token || !payload.user) {
@@ -347,12 +369,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
             return {
               success: false,
               error: '',
-              choice: { logins: details.logins as SignedInDevice[], max: typeof details.max === 'number' ? details.max : 3 },
+              choice: { logins: details.logins as SignedInDevice[], max: typeof details.max === 'number' ? details.max : 5 },
             };
           }
           if (code === 'AUTH_CMCP_CODE_INVALID') {
             setCmcpCode(null);
-            return { success: false, error: t(AUTH_ERROR_MESSAGES.cmcpExpired) };
+            return { success: false, error: t(AUTH_ERROR_MESSAGES.cmcpExpired), needsPassword: true };
           }
           if (code === 'AUTH_PASSWORD_NOT_SET') {
             setPasswordConfigured(false);
@@ -364,7 +386,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           return { success: false, error: message };
         }
 
-        if (viaCmcp) setCmcpCode(null);
+        setCmcpCode(null);
+        setPairingLaunch(null);
         await publishSession(payload.user, payload.token);
         return { success: true };
       } catch (caughtError) {
@@ -373,10 +396,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return { success: false, error: t(AUTH_ERROR_MESSAGES.networkError) };
       }
     },
-    [cmcpCode, publishSession, t],
+    [cmcpCode, pairingLaunch, publishSession, t],
   );
 
-  const cancelCmcpSignIn = useCallback(() => setCmcpCode(null), []);
+  const cancelCmcpSignIn = useCallback(() => {
+    setCmcpCode(null);
+    setPairingLaunch(null);
+  }, []);
 
   const logout = useCallback(() => {
     // The server forgets this device's session, so the token is dead even if

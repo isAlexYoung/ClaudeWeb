@@ -360,7 +360,14 @@ CREATE TABLE IF NOT EXISTS login_sessions (
     user_agent TEXT,
     created_at INTEGER NOT NULL,
     last_seen_at INTEGER NOT NULL,
-    last_active_at INTEGER NOT NULL DEFAULT 0
+    last_active_at INTEGER NOT NULL DEFAULT 0,
+    cmcp_pairing TEXT,
+    mcp_allowed INTEGER,
+    additional_main INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS cmcp_device_names (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL
 );
 `;
 

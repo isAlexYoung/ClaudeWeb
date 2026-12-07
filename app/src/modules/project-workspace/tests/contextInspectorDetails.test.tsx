@@ -7,8 +7,8 @@ import WorkspaceContextInspector from '@/modules/project-workspace/WorkspaceCont
 import { WorkspaceToolsProvider } from '@/modules/project-workspace/context/WorkspaceToolsContext';
 import '@/modules/i18n';
 
-const harness = vi.hoisted(() => ({ details: null as ContextUsageDetails | null, usage: { used: 100, total: 1000 }, servers: [] as McpConnectionStatus[] }));
-vi.mock('@/modules/project-workspace/hooks/useConnectorStatus', () => ({ useConnectorStatus: () => ({ servers: harness.servers, error: false }) }));
+const harness = vi.hoisted(() => ({ details: null as ContextUsageDetails | null, usage: { used: 100, total: 1000 }, servers: [] as McpConnectionStatus[], refresh: vi.fn() }));
+vi.mock('@/modules/project-workspace/hooks/useConnectorStatus', () => ({ useConnectorStatus: () => ({ servers: harness.servers, error: false, refresh: harness.refresh }) }));
 vi.mock('@/shared/context/WorkspaceExperienceContext', () => ({ useWorkspaceExperience: () => ({ contextDetails: harness.details, contextUsage: harness.usage, mode: 'project' }) }));
 vi.mock('@/shared/context/UiPreferencesContext', () => ({ useUiPreferences: () => ({ chatMcpEnabled: false }) }));
 vi.mock('@/modules/file-tree', () => ({ FileTree: () => null }));
@@ -73,4 +73,28 @@ test('unknown usage keeps the capsule without a dash or a fabricated percentage'
   const view = render(<WorkspaceContextInspector view="context" project={null} session={null} onBack={() => {}} onFileOpen={() => {}} />, { wrapper: WorkspaceToolsProvider });
   assert.equal(view.container.querySelector('.workspace-context-capsule')?.textContent, '');
   assert.equal((view.container.querySelector('.workspace-context-capsule b') as HTMLElement).style.width, '0%');
+});
+
+
+test('double-clicking a paired connector opens its rename dialog and saves to the device id', async () => {
+  const id = 'a'.repeat(16);
+  const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+  vi.stubGlobal('fetch', fetchMock);
+  harness.servers = [{ name: 'cmcp-pc-' + id, label: 'windows-web-' + id, deviceId: id, status: 'connected' }];
+  try {
+    const view = render(<WorkspaceContextInspector view="context" project={null} session={null}
+      onBack={() => {}} onFileOpen={() => {}} />, { wrapper: WorkspaceToolsProvider });
+    fireEvent.click(view.getByRole('button', { name: 'Connectors' }));
+    fireEvent.doubleClick(view.getByRole('button', { name: 'windows-web-' + id }));
+    fireEvent.change(view.getByRole('textbox', { name: 'Device nickname' }), { target: { value: '家用' } });
+    fireEvent.click(view.getByRole('button', { name: 'Save' }));
+    await waitFor(() => assert.equal(harness.refresh.mock.calls.length, 1));
+    const request = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    assert.equal(request[0], '/api/auth/devices');
+    assert.deepEqual(JSON.parse(String(request[1].body)), { op: 'rename-connector', ref: id, name: '家用' });
+  } finally {
+    harness.servers = [];
+    harness.refresh.mockClear();
+    vi.unstubAllGlobals();
+  }
 });

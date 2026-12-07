@@ -77,7 +77,7 @@ describe('the login page', () => {
     }, { timeout: 2500 });
   });
 
-  it('asks to join or take over when another device is signed in, and sends the answer', async () => {
+  it('offers all three device actions and sends the selected option', async () => {
     const other = { ref: 'a'.repeat(16), device: 'Windows PC · Chrome', via: 'claudeweb', ip: '203.0.113.9', at: Date.now(), main: true };
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (url === '/api/auth/status') return new Response(JSON.stringify({ passwordConfigured: true }), { status: 200 });
@@ -92,13 +92,14 @@ describe('the login page', () => {
 
     expect(await screen.findByText('Another device is signed in')).toBeTruthy();
     expect(screen.getByText(/Windows PC · Chrome · 203\.0\.113\.9 · main device/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sign in as another main device' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Take over' }));
     expect(screen.getByText(/Sign out every other device/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in as another main device' }));
     await waitFor(() => {
       const sent = fetchMock.mock.calls.filter(([url]) => url === '/api/auth/login').map(([, init]) => JSON.parse(String(init?.body)));
-      expect(sent).toEqual([{ password: 'right-password' }, { password: 'right-password', mode: 'join' }]);
+      expect(sent).toEqual([{ password: 'right-password' }, { password: 'right-password', mode: 'another-main' }]);
     });
   });
 

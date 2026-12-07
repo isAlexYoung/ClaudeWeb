@@ -28,8 +28,7 @@ const DANGER = `${BUTTON} bg-red-600 text-white hover:bg-red-500`;
  * alone. A hidden user name lets password managers file the password under
  * this server. After too many wrong passwords the form counts down the
  * lockout the server reports. When other devices are signed in, it asks
- * whether to join them or take over (signing them out), and when three are in
- * already, which one to sign out. Opened by CMCP with a one-time code, it
+ * whether to join them or take over (signing them out), and which device to sign out when all slots are in use. Opened by CMCP with a one-time code, it
  * signs in with that code at once and asks for the password only when the
  * code no longer works.
  */
@@ -43,6 +42,8 @@ export default function LoginForm() {
   const [lockedSeconds, setLockedSeconds] = useState(0);
   const [choice, setChoice] = useState<{ logins: SignedInDevice[]; max: number } | null>(null);
   const [confirmingTakeover, setConfirmingTakeover] = useState(false);
+  // At capacity, the selected login is removed when the user confirms a mode.
+  const [replace, setReplace] = useState<string>();
 
   useEffect(() => {
     if (lockedSeconds <= 0) return undefined;
@@ -61,11 +62,13 @@ export default function LoginForm() {
     if (!result.success) {
       if (result.choice) {
         setChoice(result.choice);
+        setReplace(undefined);
         setConfirmingTakeover(false);
       } else if (result.retryAfterSeconds) {
         setChoice(null);
         setLockedSeconds(result.retryAfterSeconds);
       } else {
+        if (result.needsPassword) setChoice(null);
         setErrorMessage(result.error);
       }
     }
@@ -92,6 +95,7 @@ export default function LoginForm() {
   const deviceLine = (device: SignedInDevice) => [
     device.device || t('login.choice.unknownDevice'),
     device.via === 'cmcp' ? 'CMCP' : null,
+    device.connectorName || null,
     device.ip || null,
     device.main ? t('login.choice.main') : null,
   ].filter(Boolean).join(' · ');
@@ -108,8 +112,9 @@ export default function LoginForm() {
                 <MonitorSmartphone className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{deviceLine(device)}</span>
                 {full && (
-                  <button type="button" disabled={isSubmitting} className="text-xs text-primary underline disabled:opacity-60"
-                    onClick={() => void submit({ mode: 'join', replace: device.ref })}>
+                  <button type="button" disabled={isSubmitting} aria-pressed={replace === device.ref}
+                    className="text-xs text-primary underline aria-pressed:font-bold disabled:opacity-60"
+                    onClick={() => setReplace(device.ref)}>
                     {t('login.choice.replace')}
                   </button>
                 )}
@@ -129,14 +134,19 @@ export default function LoginForm() {
             </div>
           ) : (
             <div className="space-y-2">
-              {!full && (
-                <button type="button" disabled={isSubmitting} className={PRIMARY} onClick={() => void submit({ mode: 'join' })}>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" disabled={isSubmitting || (full && !replace)} className={PRIMARY}
+                  onClick={() => void submit({ mode: 'join', replace })}>
                   {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   {t('login.choice.join')}
                 </button>
-              )}
-              <button type="button" disabled={isSubmitting} className={SECONDARY} onClick={() => setConfirmingTakeover(true)}>
-                {t('login.choice.takeover')}
+                <button type="button" disabled={isSubmitting} className={SECONDARY} onClick={() => setConfirmingTakeover(true)}>
+                  {t('login.choice.takeover')}
+                </button>
+              </div>
+              <button type="button" disabled={isSubmitting || (full && !replace)} className={SECONDARY}
+                onClick={() => void submit({ mode: 'another-main', replace })}>
+                {t('login.choice.anotherMain')}
               </button>
               <button type="button" disabled={isSubmitting} className="w-full py-1 text-sm text-muted-foreground hover:text-foreground"
                 onClick={() => { setChoice(null); setPassword(''); cancelCmcpSignIn(); }}>

@@ -253,6 +253,12 @@
       "desktop": "開啟ClaudeDesktop"
     },
     "inspector": {
+      "renameConnector": "重新命名連接器",
+      "connectorNickname": "裝置暱稱",
+      "renameConnectorFailed": "無法儲存連接器名稱。",
+      "renameCancel": "取消",
+      "renameSave": "儲存",
+      "mcpNotAuthorized": "未授權 MCP",
       "runningTasks": "執行中的任務",
       "stopTask": "停止 {{name}}",
       "changes": "改動",

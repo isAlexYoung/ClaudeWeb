@@ -39,7 +39,7 @@ test('CMCP discovery advertises the URL tool bridge and session-code uses the au
   let seen = '';
   await withAuthServer({ createCmcpSessionCode: (sessionId) => { seen = sessionId; return { code: 'browser-code', expiresInSeconds: 120 }; } }, async (baseUrl) => {
     const info = await (await fetch(`${baseUrl}/api/auth/cmcp`)).json();
-    assert.deepEqual(info, { protocol: 'claudeweb-cmcp', version: 1, capabilities: { webMcp: 1 } });
+    assert.deepEqual(info, { protocol: 'claudeweb-cmcp', version: 1, capabilities: { webMcp: 1, deviceMcp: 1 } });
     assert.deepEqual(await (await post(`${baseUrl}/api/auth/cmcp/session-code`, {})).json(), { code: 'browser-code', expiresInSeconds: 120 });
   });
   assert.equal(seen, 'session-9');
@@ -57,7 +57,7 @@ test('login counts attempts against the Cloudflare visitor IP on a local connect
     await post(`${baseUrl}/api/auth/login`, { password: 'pw' }, { 'cf-connecting-ip': 'not-an-ip' });
   });
 
-  assert.deepEqual(seen[0], { password: 'pw', ip: '203.0.113.9', userAgent: 'Agent/1', mode: undefined, replace: undefined });
+  assert.deepEqual(seen[0], { password: 'pw', ip: '203.0.113.9', userAgent: 'Agent/1', mode: undefined, replace: undefined, pairing: undefined });
   assert.equal(seen[1].ip, '127.0.0.1', 'a header that is not an IP address is ignored');
 });
 
@@ -85,4 +85,24 @@ test('logout and refresh act on the session the token belongs to; register no lo
     assert.equal((await post(`${baseUrl}/api/auth/register`, { username: 'x', password: 'y' })).status, 404);
   });
   assert.deepEqual(calls, ['refresh:session-9', 'logout:session-9']);
+});
+
+
+test('device status uses the CMCP proof header and permission changes address one device', async () => {
+  const proof = 'a'.repeat(64);
+  const calls: unknown[] = [];
+  await withAuthServer({
+    pairedCmcpStatus: (secret, route) => {
+      calls.push([secret, route]);
+      return { paired: true, allowed: false, label: 'windows-ssh-home' };
+    },
+    setDeviceMcp: (ref, allowed) => { calls.push([ref, allowed]); return { success: true }; },
+  }, async (baseUrl) => {
+    const status = await post(baseUrl + '/api/auth/cmcp/paired-status', { route: 'ssh' }, { authorization: 'CMCP ' + proof });
+    assert.equal(status.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await status.json(), { paired: true, allowed: false, label: 'windows-ssh-home' });
+    const update = await post(baseUrl + '/api/auth/devices', { op: 'mcp', ref: 'device-ref', allowed: true });
+    assert.deepEqual(await update.json(), { success: true });
+  });
+  assert.deepEqual(calls, [[proof, 'ssh'], ['device-ref', true]]);
 });

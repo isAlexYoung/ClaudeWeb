@@ -1,6 +1,6 @@
 /** Used only by the CMCP bridge service to install its connector as this service's account. */
 export const cmcpBootstrap = String.raw`
-import contextlib, importlib.util, json, os, stat, sys, time
+import contextlib, importlib.util, json, os, re, stat, sys, time
 from pathlib import Path
 
 if sys.version_info < (3, 9):
@@ -10,7 +10,9 @@ if len(raw) > 1536 * 1024 or not raw.endswith(b'\n'):
     raise ValueError('Invalid CMCP bootstrap')
 data = json.loads(raw)
 name = data.get('name')
-if name not in ('windows-pc-files', 'linux-pc-files', 'mac-pc-files'):
+if name not in ('windows-pc-files', 'linux-pc-files', 'mac-pc-files') and not (
+    data.get('paired') is True and isinstance(name, str) and re.fullmatch(r'cmcp-(web|ssh)-[a-f0-9]{16}', name)
+):
     raise ValueError('Invalid connector name')
 if not isinstance(data.get('catalog'), dict) or not isinstance(data['catalog'].get('tools'), list):
     raise ValueError('Invalid tool catalog')

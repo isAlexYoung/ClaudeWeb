@@ -801,6 +801,9 @@
   "about": {
     "licensed": "Con licencia AGPL-3.0",
     "devices": {
+      "authorizeMcp": "Autorizar MCP",
+      "additionalMain": "Dispositivo principal adicional",
+      "mcpFailed": "No se pudo cambiar la autorización de MCP.",
       "title": "Dispositivos con sesión iniciada ({{count}}/{{max}})",
       "description": "Hasta {{max}} dispositivos pueden tener la sesión iniciada a la vez. El dispositivo principal es el que lleva más tiempo con la sesión iniciada (o el último que tomó el control); solo ese puede actualizar ClaudeWeb. Cuando cierra la sesión, el siguiente más antiguo ocupa su lugar.",
       "main": "Dispositivo principal",
