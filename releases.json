@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.2",
+   "channel": "stable",
+   "published_at": "2026-12-07T03:49:48Z",
+   "notes": "2.4.2 \u5728\u300c\u8bbe\u7f6e \u2192 \u5916\u89c2\u300d\u65b0\u589e\u7ec8\u7aef\u6253\u5f00\u65b9\u5f0f\u9009\u9879\uff0c\u652f\u6301\u81ea\u7531\u5207\u6362 Claude Code CLI \u4e0e\u4ea4\u4e92\u5f0f bash \u7ec8\u7aef\u3002\n\n- \u9ed8\u8ba4\u4fdd\u6301 Claude Code CLI\uff0c\u4e0e\u6b64\u524d\u884c\u4e3a\u5b8c\u5168\u4e00\u81f4\uff1b\u9009\u62e9 bash \u540e\u6253\u5f00\u53f3\u4e0a\u89d2\u7ec8\u7aef\u53ef\u76f4\u63a5\u8fdb\u5165\u9879\u76ee\u76ee\u5f55\u7684\u4ea4\u4e92\u5f0f bash \u547d\u4ee4\u884c\u3002\n- \u5207\u6362\u8bbe\u7f6e\u4e0d\u4f1a\u4e2d\u65ad\u5df2\u6253\u5f00\u7684\u7ec8\u7aef\uff0c\u9700\u5173\u95ed\u7ec8\u7aef\u5e76\u91cd\u65b0\u6253\u5f00\u540e\u751f\u6548\u3002\n- \u4ea4\u4e92\u5f0f bash \u4fdd\u7559\u670d\u52a1 PATH\uff08\u53ef\u76f4\u63a5\u4f7f\u7528 node/npm/claude \u7b49\u547d\u4ee4\uff09\uff0c\u5e76\u4e0e Claude CLI \u7ec8\u7aef\u4f1a\u8bdd\u9694\u79bb\u3002",
+   "package": {
+    "name": "claudeweb-2.4.2-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.2/claudeweb-2.4.2-linux-x64.tar.xz",
+    "bytes": 115680336,
+    "sha256": "e7c1d2d45f7d920e4bc95ecf397b5bab2133bb883339354e4fd9e9750a3c726a"
+   }
+  },
+  {
    "version": "2.4.1",
    "channel": "stable",
    "published_at": "2026-12-06T09:41:52Z",
@@ -458,5 +470,5 @@
    }
   }
  ],
- "generated_at": "2026-12-06T09:41:53Z"
+ "generated_at": "2026-12-07T03:49:49Z"
 }
