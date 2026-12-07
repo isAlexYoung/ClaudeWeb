@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.4",
+   "channel": "stable",
+   "published_at": "2026-12-07T11:44:27Z",
+   "notes": "Separate default model, reasoning effort and permissions for new Chat and Code conversations.",
+   "package": {
+    "name": "claudeweb-2.4.4-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.4/claudeweb-2.4.4-linux-x64.tar.xz",
+    "bytes": 115695308,
+    "sha256": "bab83b4ced3e920acda4ffc64f6c5fa058bd5dc0f94d7d9822100b5bfac41b97"
+   }
+  },
+  {
    "version": "2.4.3",
    "channel": "stable",
    "published_at": "2026-12-07T06:48:24Z",
@@ -482,5 +494,5 @@
    }
   }
  ],
- "generated_at": "2026-12-07T06:48:25Z"
+ "generated_at": "2026-12-07T11:44:28Z"
 }
