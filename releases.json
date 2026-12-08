@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.6",
+   "channel": "stable",
+   "published_at": "2026-12-08T08:05:26Z",
+   "notes": "Retain authorized CMCP device pairings across network outages and service restarts.",
+   "package": {
+    "name": "claudeweb-2.4.6-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.6/claudeweb-2.4.6-linux-x64.tar.xz",
+    "bytes": 115701044,
+    "sha256": "cfd10ae1d67b9125d1839269afe0566b7d19dd3fd386579d3361f69f1edc2188"
+   }
+  },
+  {
    "version": "2.4.5",
    "channel": "stable",
    "published_at": "2026-12-08T05:47:42Z",
@@ -506,5 +518,5 @@
    }
   }
  ],
- "generated_at": "2026-12-08T05:47:43Z"
+ "generated_at": "2026-12-08T08:05:26Z"
 }
