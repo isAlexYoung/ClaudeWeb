@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.7",
+   "channel": "stable",
+   "published_at": "2026-12-08T12:48:16Z",
+   "notes": "Select Firefox or Chromium in Appearance. New installations default to Firefox 156.0.1. Upgrades keep existing Chromium profiles.",
+   "package": {
+    "name": "claudeweb-2.4.7-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.7/claudeweb-2.4.7-linux-x64.tar.xz",
+    "bytes": 115704684,
+    "sha256": "792888a3378e8e56b4965b3147f9c345a0cc22a8b38019eaf07a2c0958f20be8"
+   }
+  },
+  {
    "version": "2.4.6",
    "channel": "stable",
    "published_at": "2026-12-08T08:05:26Z",
@@ -518,5 +530,5 @@
    }
   }
  ],
- "generated_at": "2026-12-08T08:05:26Z"
+ "generated_at": "2026-12-08T12:48:17Z"
 }
