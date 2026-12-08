@@ -171,6 +171,14 @@
       "notReady": "ClaudeDesktop مثبّت، لكن اعتماديات العرض الخاصة به مفقودة. نفّذ claudeweb download-claudedesktop بصلاحيات root لإصلاحها.",
       "checkFailed": "تعذّر التحقق من تثبيت ClaudeDesktop."
     },
+    "builtinBrowser": {
+      "label": "المتصفح المدمج",
+      "description": "يُستخدم اختيارك في المرة التالية التي يبدأ فيها متصفح الخادم. للتبديل، أغلق لوحة المتصفح وافتحها مجددًا.",
+      "notInstalled": "{{browser}} (غير مثبت)",
+      "loading": "جارٍ التحميل…",
+      "loadFailed": "غير متاح",
+      "saveFailed": "تعذّر حفظ اختيار المتصفح."
+    },
     "terminalLaunchMode": {
       "label": "وضع فتح الطرفية",
       "description": "البرنامج الذي تشغّله الطرفية في شريط الأدوات. إذا كانت الطرفية مفتوحة بالفعل، فأغلقها وأعد فتحها لتطبيق التغيير.",

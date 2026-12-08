@@ -19,6 +19,7 @@ readonly IPV6_SYSCTL=/etc/sysctl.d/90-claudeweb-disable-ipv6.conf
 readonly PORT=3001
 readonly RELEASES="$OPT_DIR/releases"
 readonly INSTALL_RECORD="$ETC_DIR/install.json"
+readonly BROWSERS_DIR="$OPT_DIR/browsers"
 readonly SUDO_PASSWORD_FILE="$ETC_DIR/sudo-password"
 # The sudo password must not also open SSH for claudeweb.
 readonly SSHD_DROPIN=/etc/ssh/sshd_config.d/90-claudeweb.conf
@@ -59,6 +60,7 @@ cw_platform_select() {
     xfonts-base fonts-dejavu-core fonts-noto-cjk dbus dbus-x11 fcitx5
     fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5)
   CW_DESKTOP_PACKAGES=(gnupg gnome-keyring libsecret-1-0)
+  CW_FIREFOX_PACKAGES=(libgtk-3-0 libasound2 libdbus-glib-1-2 libpci3)
   [[ $3 == x86_64 ]] || { echo "only amd64 (x86_64) is supported (found $3)" >&2; return 1; }
   case "$1:$2" in
     debian:12) CW_PLATFORM=debian-12; CW_BASE_PACKAGES+=(minisign) ;;
@@ -72,6 +74,10 @@ cw_platform_select() {
       CW_BASE_PACKAGES+=(minisign)
       CW_GUI_PACKAGES+=(apparmor libasound2t64) ;;
     *) echo "only Debian 12/13 and Ubuntu 22.04/24.04/26.04 LTS are enabled (found ${1:-unknown} ${2:-unknown})" >&2; return 1 ;;
+  esac
+  case "$CW_PLATFORM" in
+    debian-13|ubuntu-24.04|ubuntu-26.04)
+      CW_FIREFOX_PACKAGES=(libgtk-3-0t64 libasound2t64 libdbus-glib-1-2 libpci3) ;;
   esac
 }
 
@@ -97,9 +103,22 @@ cw_prepare_apt() {
 }
 
 # Ubuntu 24.04/26.04 restrict unprivileged user namespaces. Keep that restriction
-# globally; grant only Playwright's browser executable user namespace permission.
+# globally; grant only the bundled browser executables user namespace permission.
 # Official Desktop manages its own profile; a duplicate attachment breaks it.
 cw_graphical_apparmor_profile() {
+  if [[ ${1:-chromium} == firefox ]]; then
+    cat <<'EOF'
+# Managed by ClaudeWeb: graphical user namespaces (schema 1).
+abi <abi/4.0>,
+include <tunables/global>
+
+profile claudeweb-firefox /opt/claudeweb/browsers/{firefox,firefox-[0-9]*}/firefox{,-bin} flags=(unconfined) {
+  userns,
+}
+
+EOF
+    return
+  fi
   cat <<'EOF'
 # Managed by ClaudeWeb: graphical user namespaces (schema 1).
 abi <abi/4.0>,
@@ -119,7 +138,9 @@ cw_configure_graphical_sandbox() (
   [[ -r /sys/module/apparmor/parameters/enabled ]] \
     && [[ $(cat /sys/module/apparmor/parameters/enabled) == Y ]] || exit 0
   command -v apparmor_parser >/dev/null || { echo 'AppArmor parser is missing; repair graphical dependencies' >&2; exit 1; }
-  local profile=/etc/apparmor.d/claudeweb-graphical work
+  local engine=${1:-chromium} profile=/etc/apparmor.d/claudeweb-graphical work
+  # Legacy updater versions rewrite the Chromium profile during the update.
+  [[ $engine != firefox ]] || profile=/etc/apparmor.d/claudeweb-firefox
   [[ ! -L $profile && ( ! -e $profile || -f $profile ) ]] \
     || { echo "refusing unsafe AppArmor profile: $profile" >&2; exit 1; }
   if [[ -f $profile ]] && ! grep -qxF '# Managed by ClaudeWeb: graphical user namespaces (schema 1).' "$profile"; then
@@ -127,7 +148,7 @@ cw_configure_graphical_sandbox() (
   fi
   work="$(mktemp)" || exit
   trap 'rm -f -- "$work"' EXIT
-  cw_graphical_apparmor_profile > "$work" || exit
+  cw_graphical_apparmor_profile "$engine" > "$work" || exit
   apparmor_parser -Q -T "$work" || exit
   apparmor_parser -r -T "$work" || { echo 'could not load ClaudeWeb AppArmor profiles; global restrictions were kept' >&2; exit 1; }
   install -d -m 0755 /etc/apparmor.d || exit
@@ -136,6 +157,7 @@ cw_configure_graphical_sandbox() (
 
 cw_remove_graphical_sandbox() {
   local profile=/etc/apparmor.d/claudeweb-graphical
+  [[ ${1:-chromium} != firefox ]] || profile=/etc/apparmor.d/claudeweb-firefox
   [[ -f $profile && ! -L $profile ]] || return 0
   grep -qxF '# Managed by ClaudeWeb: graphical user namespaces (schema 1).' "$profile" || return 0
   if [[ -r /sys/module/apparmor/parameters/enabled ]] \
@@ -183,6 +205,8 @@ cw_install_dependencies() {
       cw_ensure_minisign || return ;;
     gui)
       apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends "${CW_GUI_PACKAGES[@]}" || return ;;
+    firefox)
+      apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends "${CW_GUI_PACKAGES[@]}" "${CW_FIREFOX_PACKAGES[@]}" || return ;;
     desktop)
       apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends ca-certificates curl "${CW_GUI_PACKAGES[@]}" "${CW_DESKTOP_PACKAGES[@]}" || return ;;
     *) echo "unknown dependency group: $mode" >&2; return 1 ;;
@@ -223,7 +247,7 @@ Commands:
   sudo-password              Show the claudeweb user's sudo password, which you type
                              in ClaudeWeb to allow a sudo command Claude asks for
   sudo-password --set        Set a new, generated sudo password (--stdin: type your own)
-  install-browser            Install or repair the built-in browser (Chromium)
+  install-browser [firefox|chromium]  Install or repair an engine (default: Firefox)
   swap                       Show swap
   swap --size=<N>G           Create or resize ClaudeWeb's swap file to N GiB (1-16)
   swap --auto                Add swap sized from this machine if there is none
@@ -616,17 +640,22 @@ cmd_update() {
   fi
   cw_check_release_platform "$RELEASES/$target" \
     || update_failed CLAUDEWEB_PLATFORM_INCOMPATIBLE "the target package cannot run on this server; the current version is still running"
-  # A new release may pin a newer Chromium; without it only the browser panel is missing.
-  if [[ -f $RELEASES/$target/share/playwright-version ]] \
-    && ! cmp -s "$RELEASES/$target/share/playwright-version" "$CURRENT/share/playwright-version" 2>/dev/null; then
+  # Install the new Firefox pin even on servers that have only used Chromium.
+  if [[ -f $RELEASES/$target/share/firefox-release ]] \
+    && { [[ ! -x $BROWSERS_DIR/firefox/firefox ]] \
+      || ! cmp -s "$RELEASES/$target/share/firefox-release" "$CURRENT/share/firefox-release"; }; then
     "$RELEASES/$target/bin/claudeweb" install-browser "$RELEASES/$target" \
-      || echo "warning: the browser for $target could not be installed; run: claudeweb install-browser" >&2
+      || echo "warning: Firefox for $target could not be installed; run: claudeweb install-browser" >&2
   fi
 
   # A distribution upgrade can introduce AppArmor restrictions even when the
   # browser revision and Desktop package have not changed.
   cw_configure_graphical_sandbox \
     || update_failed CLAUDEWEB_PLATFORM_INCOMPATIBLE "the graphical sandbox policy could not be prepared; the current version is still running"
+  if [[ -x $BROWSERS_DIR/firefox/firefox ]]; then
+    cw_configure_graphical_sandbox firefox \
+      || update_failed CLAUDEWEB_PLATFORM_INCOMPATIBLE "the Firefox sandbox policy could not be prepared; the current version is still running"
+  fi
 
   install -d -m 0700 "$UPDATE_DIR"
   printf '{"from": "%s", "to": "%s", "phase": "switching", "started_at": "%s"}\n' "$current" "$target" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$UPDATE_STATE"
@@ -731,19 +760,14 @@ cmd_serve_update() {
 }
 
 # ------------------------------------------------------------------ browser
-# Installs the built-in browser for a release: the system libraries Chromium
-# needs (Playwright knows the list for this distribution), then Playwright's
-# Chromium into the service account's cache. Used by install.sh and update.
 # A command run as the service user starts in its home: root's working
 # directory (often /root) is closed to it, and npm then cannot even start sh.
 as_service() { (cd "$SERVICE_HOME" && runuser -u "$SERVICE_USER" -- "$@"); }
 
-cmd_install_browser() {
-  need_root install-browser
+install_chromium() {
   cw_install_dependencies gui || die "browser display dependencies could not be installed"
-  local release="${1:-$CURRENT}" version node_dir
-  [[ -f $release/share/playwright-version ]] || die "this release does not name a Playwright version"
-  version="$(tr -d '[:space:]' < "$release/share/playwright-version")"
+  local release="$1" version node_dir
+  read -r version < "$release/share/playwright-version" || die "this release does not name a Playwright version"
   [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "unexpected Playwright version: $version"
   node_dir="$release/node/bin"
   echo "Installing the browser (Playwright $version)"
@@ -752,6 +776,53 @@ cmd_install_browser() {
   as_service env -i PATH="$node_dir:/usr/bin:/bin" HOME="$SERVICE_HOME" TMPDIR=/var/tmp LANG=C.UTF-8 \
     "$node_dir/npx" --yes "playwright@$version" install chromium
   cw_configure_graphical_sandbox || die "browser sandbox policy could not be prepared"
+}
+
+# The signed release pins the Mozilla download and its SHA-256. Stage beside the
+# destination so readers see a complete installation when the symlink changes.
+install_firefox() (
+  local release="$1" version digest extra folder work
+  read -r version digest extra < "$release/share/firefox-release" \
+    || die "this release does not name a Firefox download"
+  [[ $version =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ && $digest =~ ^[0-9a-f]{64}$ && -z $extra ]] \
+    || die "invalid Firefox release pin"
+  cw_install_dependencies firefox || die "Firefox dependencies could not be installed"
+  cw_configure_graphical_sandbox firefox || die "Firefox sandbox policy could not be prepared"
+  install -d -m 0755 "$BROWSERS_DIR"
+  exec 8>"$BROWSERS_DIR/firefox.lock"
+  flock 8
+  folder="firefox-$version"
+  work="$(mktemp -d "$BROWSERS_DIR/.firefox.XXXXXXXX")"
+  trap 'rm -rf -- "$work"' EXIT
+  echo "Installing the browser (Firefox $version)"
+  if [[ ! -x $BROWSERS_DIR/$folder/firefox ]]; then
+    curl -fsSL --retry 3 --connect-timeout 15 --max-time 300 -o "$work/firefox.tar.xz" \
+      "https://download-installer.cdn.mozilla.net/pub/firefox/releases/$version/linux-x86_64/en-US/firefox-$version.tar.xz"
+    printf '%s  %s\n' "$digest" "$work/firefox.tar.xz" | sha256sum -c --status \
+      || die "the Firefox download checksum does not match"
+    tar --no-same-owner -xJf "$work/firefox.tar.xz" -C "$work"
+    [[ -x $work/firefox/firefox ]] || die "the Firefox download has no executable"
+    install -d -m 0755 "$work/firefox/distribution"
+    printf '%s\n' '{"policies":{"DisableAppUpdate":true,"DontCheckDefaultBrowser":true}}' > "$work/firefox/distribution/policies.json"
+    mv -T "$work/firefox" "$BROWSERS_DIR/$folder"
+  fi
+  ln -s "$folder" "$work/firefox-current"
+  mv -Tf "$work/firefox-current" "$BROWSERS_DIR/firefox"
+)
+
+cmd_install_browser() {
+  need_root install-browser
+  # Older updaters pass the selected release directory as the only argument.
+  if [[ ${1:-} == "$RELEASES/"* && $# == 1 ]]; then
+    install_firefox "$1"
+    return
+  fi
+  [[ $# -le 1 ]] || die "usage: claudeweb install-browser [firefox|chromium]"
+  case "${1:-firefox}" in
+    firefox) install_firefox "$CURRENT" ;;
+    chromium) install_chromium "$CURRENT" ;;
+    *) die "usage: claudeweb install-browser [firefox|chromium]" ;;
+  esac
 }
 
 # Installs the official APT package; no third-party Electron repack and no sandbox bypass.
@@ -1187,6 +1258,7 @@ cmd_uninstall() {
   sleep 1
   pkill -KILL -u "$SERVICE_USER" 2>/dev/null || true
   cw_remove_graphical_sandbox || echo 'warning: the managed AppArmor profile could not be removed' >&2
+  cw_remove_graphical_sandbox firefox || echo 'warning: the managed Firefox AppArmor profile could not be removed' >&2
   if (( delete_projects )); then
     rm -rf "$SERVICE_HOME"
   elif [[ -d $SERVICE_HOME ]]; then

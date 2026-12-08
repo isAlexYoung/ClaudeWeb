@@ -5,10 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import express from 'express';
+
+import { createBrowserRouter } from '@/modules/browser/browser.routes.js';
+import { createBrowserService } from '@/modules/browser/browser.service.js';
 import { createGraphicalSessionService } from '@/modules/graphical-session/index.js';
 import { AppError } from '@/shared/utils.js';
-
-import { createBrowserService } from '../browser.service.js';
 
 const SID = 'a'.repeat(24);
 
@@ -37,6 +39,52 @@ test('a named Chromium that does not exist does not count as installed', async (
   const { home, browser } = service('/nonexistent/chrome');
   assert.equal(await browser.available(), false);
   fs.rmSync(home, { recursive: true, force: true });
+});
+
+test('fresh installs begin on Firefox and existing Chromium installs keep their engine until changed', (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'claudeweb-browser-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const options = { homeDirectory: home, chromiumPath: path.join(home, 'chrome'), firefoxPath: path.join(home, 'firefox') };
+  fs.writeFileSync(options.chromiumPath, '');
+  fs.writeFileSync(options.firefoxPath, '');
+
+  const fresh = createBrowserService({ ...options, defaultBrowser: 'firefox' });
+  assert.deepEqual(fresh.settings(), { selected: 'firefox', installed: { firefox: true, chromium: true } });
+  const upgraded = createBrowserService(options);
+  assert.equal(upgraded.settings().selected, 'chromium');
+  assert.equal(upgraded.select('firefox').selected, 'firefox');
+  assert.equal(createBrowserService(options).settings().selected, 'firefox');
+  assert.equal(upgraded.select('chromium').selected, 'chromium');
+  assert.equal(createBrowserService(options).settings().selected, 'chromium');
+  assert.ok(fs.existsSync(options.chromiumPath));
+});
+
+test('browser settings reject invalid and missing engines without replacing the saved choice', async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'claudeweb-browser-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const firefoxPath = path.join(home, 'firefox');
+  fs.writeFileSync(firefoxPath, '');
+  const app = express();
+  app.use(express.json());
+  app.use(createBrowserRouter(createBrowserService({ homeDirectory: home, firefoxPath })));
+  app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    res.sendStatus(error instanceof AppError ? error.statusCode : 500);
+  });
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await new Promise<void>((resolve) => server.once('listening', resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  const url = `http://127.0.0.1:${address.port}/settings`;
+  async function select(engine: string) {
+    return fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ engine }) });
+  }
+
+  assert.equal((await select('arbitrary-path')).status, 400);
+  assert.equal((await select('chromium')).status, 409);
+  const selected = await select('firefox');
+  assert.equal(selected.status, 200);
+  assert.deepEqual(await (await fetch(url)).json(), { selected: 'firefox', installed: { firefox: true, chromium: false } });
 });
 
 test('status of a panel that never started a browser says none', async () => {

@@ -6,6 +6,7 @@ import { useTranscriptAppearance } from '@/shared/hooks/useTranscriptAppearance'
 import { writeTranscriptAppearance } from '@/shared/utils';
 import type { TranscriptAppearance, CodeEditorSettingsState, ProjectSortOrder } from '@/shared/types';
 import ThemeCards from '@/modules/settings/ThemeCards';
+import BuiltinBrowserSetting from '@/modules/settings/BuiltinBrowserSetting';
 import { useClaudeDesktopStatus } from '@/modules/claude-desktop';
 import { LanguageSelector } from '@/modules/i18n';
 import { useAvailablePluginFonts } from '@/modules/plugins';
@@ -129,6 +130,7 @@ export default function AppearanceSettingsTab({
       <SettingsSection title={t('mainTabs.appearance')}>
         <SettingsCard>
           <LanguageSelector />
+          <BuiltinBrowserSetting />
           <SettingsRow
             label={t('appearanceSettings.claudeDesktop.label')}
             description={t(`appearanceSettings.claudeDesktop.${desktopStatus}`)}

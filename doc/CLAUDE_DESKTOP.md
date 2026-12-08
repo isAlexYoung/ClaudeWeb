@@ -39,10 +39,10 @@ The installer verifies the official signing key before adding the APT
 repository and creates missing APT configuration directories. It supports the
 same Debian and Ubuntu amd64 systems listed in the project README.
 
-On Ubuntu 24.04 and 26.04, ClaudeWeb manages the browser's AppArmor policy at
-`/etc/apparmor.d/claudeweb-graphical`, while the official ClaudeDesktop package
-manages its own profile. Installation and repair preserve the graphical
-sandboxes and reload the needed policy.
+On Ubuntu 24.04 and 26.04, ClaudeWeb manages Firefox's AppArmor policy at
+`/etc/apparmor.d/claudeweb-firefox` and Chromium's at
+`/etc/apparmor.d/claudeweb-graphical`. The official ClaudeDesktop package
+manages its own profile. Installation and repair reload the needed policy.
 
 ## Profile and cleanup
 

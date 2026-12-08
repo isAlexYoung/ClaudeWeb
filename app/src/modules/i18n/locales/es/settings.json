@@ -212,6 +212,14 @@
       "notReady": "ClaudeDesktop está instalado, pero faltan sus dependencias de pantalla. Ejecuta claudeweb download-claudedesktop como root para repararlas.",
       "checkFailed": "No se pudo comprobar la instalación de ClaudeDesktop."
     },
+    "builtinBrowser": {
+      "label": "Navegador integrado",
+      "description": "La próxima vez que se inicie el navegador del servidor, se usará esta opción. Cierra y vuelve a abrir el panel del navegador para cambiarlo.",
+      "notInstalled": "{{browser}} (no instalado)",
+      "loading": "Cargando…",
+      "loadFailed": "No disponible",
+      "saveFailed": "No se pudo guardar la selección del navegador."
+    },
     "terminalLaunchMode": {
       "label": "Modo de apertura del terminal",
       "description": "Programa que inicia el terminal de la barra superior. Si ya hay un terminal abierto, ciérralo y vuelve a abrirlo para aplicar el cambio.",

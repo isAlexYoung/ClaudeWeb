@@ -1,1 +1,2 @@
 1.65.1
+# Firefox is now installed by default. The old updater detects browser changes using this file.

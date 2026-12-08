@@ -44,6 +44,8 @@ function png() {
 
 const available = await (await api('/api/browser/available')).json();
 check('the server reports the browser as available', available.available === true);
+const settings = await (await api('/api/browser/settings')).json();
+check('a fresh installation selects Firefox', settings.selected === 'firefox' && settings.installed?.firefox === true);
 
 const first = sid();
 const one = connect(first);
@@ -76,6 +78,9 @@ try {
 await new Promise((resolve) => setTimeout(resolve, 12_000));
 const status = await (await api(`/api/browser/status?sid=${first}`)).json();
 check('status says the browser is open', status.state === 'open', JSON.stringify(status));
+const opened = await (await api('/api/browser/open', { method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ url: base + '/api/auth/status' }) })).json();
+check('a link opens in the running Firefox profile', opened.ok === true && opened.opened === 'tab', JSON.stringify(opened));
 
 const write = await (await api('/api/browser/text-clipboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sid: first, op: 'write', text: '你好 ClaudeWeb' }) })).json();
 check('text can be put on the browser clipboard', write.code === 'OK', JSON.stringify(write));

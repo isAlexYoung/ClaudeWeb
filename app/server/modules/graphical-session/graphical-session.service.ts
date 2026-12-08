@@ -8,10 +8,10 @@ import path from 'node:path';
 import { WebSocket } from 'ws';
 
 import { AppError } from '@/shared/utils.js';
-import type { GraphicalReply } from '@/shared/types.js';
+import type { BuiltinBrowser, GraphicalReply } from '@/shared/types.js';
 import { cleanDesktopCaches, startDesktopKeyring } from '@/modules/graphical-session/desktop-profile.service.js';
 
-// Each tool gets one Chromium or official ClaudeDesktop instance. It runs as the
+// Each tool gets one browser or official ClaudeDesktop instance. It runs as the
 // service account on its own private X display (Xvnc, reachable only through a 0600
 // unix socket and an Xauthority cookie), with Openbox for window management
 // and Fcitx5 for Chinese input. The panel's WebSocket carries the raw RFB
@@ -64,6 +64,7 @@ const FCITX_CONFIG = '[Hotkey]\nEnumerateWithTriggerKeys=False\n\n[Hotkey/Trigge
   + '[Hotkey/EnumerateGroupForwardKeys]\n\n[Hotkey/EnumerateGroupBackwardKeys]\n';
 
 type SessionState = 'starting' | 'open' | 'detached' | 'stopping';
+type GraphicalProgram = { engine: BuiltinBrowser | 'claude-desktop'; executable: string | null };
 
 type Session = {
   sid: string;
@@ -74,7 +75,8 @@ type Session = {
   env: NodeJS.ProcessEnv;
   vncSocket: string;
   children: ChildProcess[];
-  chromium: ChildProcess | null;
+  program: GraphicalProgram;
+  applicationProcess: ChildProcess | null;
   client: WebSocket | null;
   ready: Promise<void>;
   detachTimer: NodeJS.Timeout | null;
@@ -82,13 +84,10 @@ type Session = {
   startupAbort: AbortController;
 };
 
-type Dependencies = {
-  homeDirectory: string;
-  /** Path to Chromium; when unset, the newest Playwright Chromium in the home cache. */
-  chromiumPath?: string;
-  /** Selects a separate display, profile and executable for Claude Desktop. */
-  application?: 'browser' | 'claude-desktop';
-};
+type Dependencies = { homeDirectory: string } & (
+  | { application: 'claude-desktop' }
+  | { getBrowser: () => { engine: BuiltinBrowser; executable: string | null } }
+);
 
 function jsonReply(value: unknown, status = 200): GraphicalReply {
   return { status, headers: { 'content-type': 'application/json' }, body: Buffer.from(JSON.stringify(value)) };
@@ -138,8 +137,9 @@ function textProblem(text: string): string | null {
  * Used by the browser and claude-desktop modules to run an isolated display and
  * answers the panel's status, clipboard, end and picture-connection requests.
  */
-export function createGraphicalSessionService({ homeDirectory, chromiumPath, application = 'browser' }: Dependencies) {
-  const desktop = application === 'claude-desktop';
+export function createGraphicalSessionService(dependencies: Dependencies) {
+  const { homeDirectory } = dependencies;
+  const desktop = 'application' in dependencies;
   const applicationName = desktop ? 'ClaudeDesktop' : 'browser';
   const runDirectory = path.join(homeDirectory, '.cache', desktop ? 'claudeweb-desktop-runtime' : 'claudeweb-browser');
   const profileDirectory = path.join(homeDirectory, '.config', desktop ? 'claudeweb-desktop' : 'claudeweb-browser');
@@ -153,27 +153,17 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
     while (ended.size > ENDED_MEMORY) ended.delete(ended.keys().next().value as string);
   }
 
-  function findExecutable(): string | null {
-    if (desktop) return fs.existsSync('/usr/bin/claude-desktop') ? '/usr/bin/claude-desktop' : null;
-    if (chromiumPath) return fs.existsSync(chromiumPath) ? chromiumPath : null;
-    const cache = path.join(homeDirectory, '.cache', 'ms-playwright');
-    let names: string[];
-    try { names = fs.readdirSync(cache).filter((name) => /^chromium-\d+$/.test(name)); } catch { return null; }
-    names.sort((a, b) => Number(b.slice(9)) - Number(a.slice(9)));
-    for (const name of names) {
-      for (const folder of ['chrome-linux64', 'chrome-linux']) {
-        const candidate = path.join(cache, name, folder, 'chrome');
-        if (fs.existsSync(candidate)) return candidate;
-      }
-    }
-    return null;
+  function selectedProgram(): GraphicalProgram {
+    if (!desktop) return dependencies.getBrowser();
+    const executable = '/usr/bin/claude-desktop';
+    return { engine: 'claude-desktop', executable: fs.existsSync(executable) ? executable : null };
   }
 
-  async function available(): Promise<boolean> {
+  function available(program = session?.program ?? selectedProgram()): boolean {
     const required = [PROGRAMS.xvnc, PROGRAMS.xauth, PROGRAMS.xprop, PROGRAMS.openbox, PROGRAMS.xdotool, PROGRAMS.xclip,
       PROGRAMS.dbusDaemon, PROGRAMS.dbusSend];
     if (desktop) required.push('/usr/bin/gnome-keyring-daemon');
-    return required.every((program) => fs.existsSync(program)) && findExecutable() !== null;
+    return program.executable !== null && required.every((file) => fs.existsSync(file));
   }
 
   function freeDisplay(): number {
@@ -188,7 +178,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
 
   function startChild(current: Session, program: string, args: string[], logErrors = true): ChildProcess {
     // Own process group, so stopping it also stops what it started. The display
-    // helpers' error output goes to the service log; Chromium's does not (it can
+    // helpers' error output goes to the service log; the application's does not (it can
     // contain page addresses).
     if (current.state === 'stopping') throw new Error('Session was closed');
     const child = spawn(program, args, {
@@ -239,10 +229,10 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
     current.stopping = (async () => {
       if (current.client?.readyState === WebSocket.OPEN) current.client.close(1000);
       // Signal the whole saved process group even when its original leader exited.
-      if (current.chromium) {
-        killGroup(current.chromium, 'SIGTERM');
+      if (current.applicationProcess) {
+        killGroup(current.applicationProcess, 'SIGTERM');
         const deadline = Date.now() + 3000;
-        while (current.chromium.exitCode === null && current.chromium.signalCode === null && Date.now() < deadline) await wait(50);
+        while (current.applicationProcess.exitCode === null && current.applicationProcess.signalCode === null && Date.now() < deadline) await wait(50);
       }
       for (const child of [...current.children].reverse()) killGroup(child, 'SIGTERM');
       await wait(500);
@@ -262,8 +252,8 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
   }
 
   async function launch(current: Session, width: number, height: number) {
-    const chromium = findExecutable();
-    if (!chromium) throw new Error('Chromium is not installed');
+    const { engine, executable } = current.program;
+    if (!executable) throw new Error(`${engine} is not installed`);
     fs.mkdirSync(runDirectory, { recursive: true, mode: 0o700 });
     fs.mkdirSync(path.join(profileDirectory, 'fcitx5'), { recursive: true, mode: 0o700 });
     current.stage = 'gui_worker';
@@ -325,13 +315,20 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
     }, 4000, () => openbox.exitCode !== null);
     current.stage = 'openbox_started';
 
-    const args = desktop
-      ? ['--ozone-platform=x11', '--password-store=gnome-libsecret', '--disable-gpu']
-      : [`--user-data-dir=${path.join(profileDirectory, 'chromium')}`, '--no-first-run', '--no-default-browser-check',
+    let args: string[];
+    if (engine === 'claude-desktop') {
+      args = ['--ozone-platform=x11', '--password-store=gnome-libsecret', '--disable-gpu'];
+    } else if (engine === 'firefox') {
+      const profile = path.join(profileDirectory, 'firefox');
+      fs.mkdirSync(profile, { recursive: true, mode: 0o700 });
+      args = ['--profile', profile, '--new-tab', takePendingUrl() ?? 'about:newtab'];
+    } else {
+      args = [`--user-data-dir=${path.join(profileDirectory, 'chromium')}`, '--no-first-run', '--no-default-browser-check',
         '--disable-gpu', '--disable-component-update', '--password-store=basic', '--start-maximized',
         '--window-position=0,0', `--window-size=${width},${height}`, takePendingUrl() ?? 'chrome://newtab/'];
-    const browser = startChild(current, chromium, args, false);
-    current.chromium = browser;
+    }
+    const browser = startChild(current, executable, args, false);
+    current.applicationProcess = browser;
     current.stage = 'browser_spawned';
     browser.on('exit', () => {
       if (session === current && current.state !== 'stopping') void stop(current, 'browser_closed');
@@ -339,7 +336,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
     // Check current visibility repeatedly, including class/visibility changes
     // after the initial map event. A one-shot --sync event waiter can miss them.
     await waitFor(async () => (await run(PROGRAMS.xdotool,
-      ['search', '--onlyvisible', '--class', desktop ? '[Cc]laude' : '[Cc]hromium'],
+      ['search', '--onlyvisible', '--class', { 'claude-desktop': '[Cc]laude', chromium: '[Cc]hromium', firefox: '[Ff]irefox' }[engine]],
       current.env, { timeoutMs: 1000, signal: current.startupAbort.signal })).code === 0,
     30_000, () => browser.exitCode !== null || current.state === 'stopping');
     current.stage = 'browser_visible';
@@ -350,7 +347,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
     }
   }
 
-  function begin(sid: string, width: number, height: number): Session {
+  function begin(sid: string, width: number, height: number, program: GraphicalProgram): Session {
     const display = `:${freeDisplay()}`;
     const current: Session = {
       sid, state: 'starting', stage: 'request', reason: null, display,
@@ -361,9 +358,10 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
         ...(desktop ? { XDG_DATA_HOME: path.join(profileDirectory, 'data'), XDG_CACHE_HOME: path.join(homeDirectory, '.cache', 'claudeweb-desktop-cache') } : {}),
         DBUS_SESSION_BUS_ADDRESS: `unix:path=${path.join(runDirectory, 'bus')}`,
         GTK_IM_MODULE: 'fcitx', QT_IM_MODULE: 'fcitx', XMODIFIERS: '@im=fcitx', NO_AT_BRIDGE: '1',
+        ...(program.engine === 'firefox' ? { MOZ_ENABLE_WAYLAND: '0' } : {}),
       },
       vncSocket: path.join(runDirectory, 'vnc.sock'),
-      children: [], chromium: null, client: null, detachTimer: null, stopping: null,
+      children: [], program, applicationProcess: null, client: null, detachTimer: null, stopping: null,
       startupAbort: new AbortController(),
       ready: Promise.resolve(),
     };
@@ -439,7 +437,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
   return {
     available,
     /** The ClaudeDesktop settings distinguish a missing application from missing display dependencies. */
-    installed: () => findExecutable() !== null,
+    installed: () => selectedProgram().executable !== null,
 
     /** Server shutdown uses the same bounded process and cache cleanup as explicit Close. */
     async shutdown(): Promise<void> {
@@ -519,9 +517,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
     },
 
     /**
-     * Opens a web page in the browser: in a new tab when it runs (Chromium hands the
-     * address to the running instance through its profile), otherwise as the first page
-     * of the browser the panel is about to start. Only http(s) addresses are accepted.
+     * Opens an http(s) link in the active profile or queues it for the next launch.
      */
     async open(value: unknown): Promise<GraphicalReply> {
       if (desktop) throw new AppError('Only the browser opens links.', { code: 'INVALID_REQUEST', statusCode: 400 });
@@ -546,14 +542,16 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
         pendingUrl = { url: url.href, at: Date.now() };
         return jsonReply({ ok: true, opened: 'pending' });
       }
-      const chromium = findExecutable();
+      const { engine, executable } = current.program;
       // The browser may have been closed while it was starting; `stopping` is set then.
-      if (!chromium || session !== current || current.stopping) {
+      if (!executable || session !== current || current.stopping) {
         pendingUrl = { url: url.href, at: Date.now() };
         return jsonReply({ ok: true, opened: 'pending' });
       }
-      const handed = await run(chromium, [`--user-data-dir=${path.join(profileDirectory, 'chromium')}`, '--no-first-run',
-        '--no-default-browser-check', url.href], current.env, { timeoutMs: 10_000, maxBytes: 64 * 1024 });
+      const args = engine === 'firefox'
+        ? ['--profile', path.join(profileDirectory, 'firefox'), '--new-tab', url.href]
+        : [`--user-data-dir=${path.join(profileDirectory, 'chromium')}`, '--no-first-run', '--no-default-browser-check', url.href];
+      const handed = await run(executable, args, current.env, { timeoutMs: 10_000, maxBytes: 64 * 1024 });
       return jsonReply({ ok: handed.code === 0, opened: handed.code === 0 ? 'tab' : 'failed' });
     },
 
@@ -577,14 +575,15 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
       }
       const w = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width)), h = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, height));
       void (async () => {
-        if (!(await available())) { client.close(4503, 'Browser unavailable'); return; }
-        if (client.readyState !== WebSocket.OPEN) return;
         let current = session;
-        if (current?.state === 'stopping') {
+        while (current?.state === 'stopping') {
           await current.stopping;
           if (client.readyState !== WebSocket.OPEN) return;
           current = session;
         }
+        if (client.readyState !== WebSocket.OPEN) return;
+        const program = current?.program ?? selectedProgram();
+        if (!available(program)) { client.close(4503, 'Browser unavailable'); return; }
         if (current && current.sid !== sid) {
           // Opened in another tab or device: that panel loses the browser.
           const previous = current.client;
@@ -594,7 +593,7 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
           if (previous && previous.readyState === WebSocket.OPEN) previous.close(4001, 'Browser moved');
         }
         if (!current) {
-          current = begin(sid, w, h);
+          current = begin(sid, w, h, program);
           session = current;
         }
         try {
@@ -609,7 +608,10 @@ export function createGraphicalSessionService({ homeDirectory, chromiumPath, app
         }
         if (current.client && current.client !== client && current.client.readyState === WebSocket.OPEN) current.client.close(4001, 'Browser moved');
         attach(current, client);
-      })();
+      })().catch((error: unknown) => {
+        console.error('[Browser] connection failed:', error instanceof Error ? error.message : String(error));
+        if (client.readyState === WebSocket.OPEN) client.close(4503, 'Browser unavailable');
+      });
     },
   };
 }

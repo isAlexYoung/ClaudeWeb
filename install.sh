@@ -45,6 +45,7 @@ cw_platform_select() {
     xfonts-base fonts-dejavu-core fonts-noto-cjk dbus dbus-x11 fcitx5
     fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5)
   CW_DESKTOP_PACKAGES=(gnupg gnome-keyring libsecret-1-0)
+  CW_FIREFOX_PACKAGES=(libgtk-3-0 libasound2 libdbus-glib-1-2 libpci3)
   [[ $3 == x86_64 ]] || { echo "only amd64 (x86_64) is supported (found $3)" >&2; return 1; }
   case "$1:$2" in
     debian:12) CW_PLATFORM=debian-12; CW_BASE_PACKAGES+=(minisign) ;;
@@ -58,6 +59,10 @@ cw_platform_select() {
       CW_BASE_PACKAGES+=(minisign)
       CW_GUI_PACKAGES+=(apparmor libasound2t64) ;;
     *) echo "only Debian 12/13 and Ubuntu 22.04/24.04/26.04 LTS are enabled (found ${1:-unknown} ${2:-unknown})" >&2; return 1 ;;
+  esac
+  case "$CW_PLATFORM" in
+    debian-13|ubuntu-24.04|ubuntu-26.04)
+      CW_FIREFOX_PACKAGES=(libgtk-3-0t64 libasound2t64 libdbus-glib-1-2 libpci3) ;;
   esac
 }
 
@@ -83,9 +88,22 @@ cw_prepare_apt() {
 }
 
 # Ubuntu 24.04/26.04 restrict unprivileged user namespaces. Keep that restriction
-# globally; grant only Playwright's browser executable user namespace permission.
+# globally; grant only the bundled browser executables user namespace permission.
 # Official Desktop manages its own profile; a duplicate attachment breaks it.
 cw_graphical_apparmor_profile() {
+  if [[ ${1:-chromium} == firefox ]]; then
+    cat <<'EOF'
+# Managed by ClaudeWeb: graphical user namespaces (schema 1).
+abi <abi/4.0>,
+include <tunables/global>
+
+profile claudeweb-firefox /opt/claudeweb/browsers/{firefox,firefox-[0-9]*}/firefox{,-bin} flags=(unconfined) {
+  userns,
+}
+
+EOF
+    return
+  fi
   cat <<'EOF'
 # Managed by ClaudeWeb: graphical user namespaces (schema 1).
 abi <abi/4.0>,
@@ -105,7 +123,9 @@ cw_configure_graphical_sandbox() (
   [[ -r /sys/module/apparmor/parameters/enabled ]] \
     && [[ $(cat /sys/module/apparmor/parameters/enabled) == Y ]] || exit 0
   command -v apparmor_parser >/dev/null || { echo 'AppArmor parser is missing; repair graphical dependencies' >&2; exit 1; }
-  local profile=/etc/apparmor.d/claudeweb-graphical work
+  local engine=${1:-chromium} profile=/etc/apparmor.d/claudeweb-graphical work
+  # Legacy updater versions rewrite the Chromium profile during the update.
+  [[ $engine != firefox ]] || profile=/etc/apparmor.d/claudeweb-firefox
   [[ ! -L $profile && ( ! -e $profile || -f $profile ) ]] \
     || { echo "refusing unsafe AppArmor profile: $profile" >&2; exit 1; }
   if [[ -f $profile ]] && ! grep -qxF '# Managed by ClaudeWeb: graphical user namespaces (schema 1).' "$profile"; then
@@ -113,7 +133,7 @@ cw_configure_graphical_sandbox() (
   fi
   work="$(mktemp)" || exit
   trap 'rm -f -- "$work"' EXIT
-  cw_graphical_apparmor_profile > "$work" || exit
+  cw_graphical_apparmor_profile "$engine" > "$work" || exit
   apparmor_parser -Q -T "$work" || exit
   apparmor_parser -r -T "$work" || { echo 'could not load ClaudeWeb AppArmor profiles; global restrictions were kept' >&2; exit 1; }
   install -d -m 0755 /etc/apparmor.d || exit
@@ -122,6 +142,7 @@ cw_configure_graphical_sandbox() (
 
 cw_remove_graphical_sandbox() {
   local profile=/etc/apparmor.d/claudeweb-graphical
+  [[ ${1:-chromium} != firefox ]] || profile=/etc/apparmor.d/claudeweb-firefox
   [[ -f $profile && ! -L $profile ]] || return 0
   grep -qxF '# Managed by ClaudeWeb: graphical user namespaces (schema 1).' "$profile" || return 0
   if [[ -r /sys/module/apparmor/parameters/enabled ]] \
@@ -169,6 +190,8 @@ cw_install_dependencies() {
       cw_ensure_minisign || return ;;
     gui)
       apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends "${CW_GUI_PACKAGES[@]}" || return ;;
+    firefox)
+      apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends "${CW_GUI_PACKAGES[@]}" "${CW_FIREFOX_PACKAGES[@]}" || return ;;
     desktop)
       apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends ca-certificates curl "${CW_GUI_PACKAGES[@]}" "${CW_DESKTOP_PACKAGES[@]}" || return ;;
     *) echo "unknown dependency group: $mode" >&2; return 1 ;;
@@ -404,6 +427,9 @@ fi
 ensure_setting() { grep -q "^$1=" "$ENV_FILE" || echo "$1=$2" >> "$ENV_FILE"; }
 ensure_setting CLAUDEWEB_UPDATE_SOCKET /run/claudeweb-update.sock
 ensure_setting CLAUDEWEB_UPDATE_STATUS /run/claudeweb-update/status.json
+if [[ -z $installed_version && -f $CURRENT/share/firefox-release ]]; then
+  ensure_setting CLAUDEWEB_DEFAULT_BROWSER firefox
+fi
 chown root:"$SERVICE_USER" "$ENV_FILE"
 chmod 0640 "$ENV_FILE"
 # `claudeweb update` reads the list from the same place this installer did.

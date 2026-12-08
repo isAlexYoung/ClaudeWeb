@@ -35,7 +35,7 @@ ClaudeWeb runs on your own server; a computer and a phone open the same address 
 
 ## Install
 
-The current stable release is **2.4.6**. Run this as root on the server:
+The current stable release is **2.4.7**. Run this as root on the server:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ If signed in as a user with sudo access, replace `bash` with `sudo bash`. To ins
 
 You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, and your own Claude account or API credentials.
 
-| System | 2.4.6 |
+| System | 2.4.7 |
 | --- | --- |
 | Debian 12 | Supported |
 | Debian 13 | Supported |
@@ -55,7 +55,7 @@ You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, an
 
 ARM64 is not supported.
 
-The installer sets up ClaudeWeb, the official Claude Code CLI and Chromium, configures swap, and prints the login and sudo passwords at the end. It shows numbered stages and saves download details in `/var/log/claudeweb/install.log`, readable only by root.
+The installer sets up ClaudeWeb, the official Claude Code CLI and Firefox, configures swap, and prints the login and sudo passwords at the end. It shows numbered stages and saves download details in `/var/log/claudeweb/install.log`, readable only by root.
 
 ### Optional ClaudeDesktop
 
@@ -90,7 +90,7 @@ The [user guide](doc/USER_GUIDE.md) covers installation, access, CMCP, migration
 
 - Chats and projects: use Claude Code with streaming replies, quoted messages, search and collapsible thinking/execution sections.
 - Server tools: work with files and run commands in the built-in terminal.
-- Built-in browser: use server-side Chromium with Chinese fonts, Pinyin input and clipboard support. Press Shift to switch input modes.
+- Built-in browser: use server-side Firefox or Chromium with Chinese fonts, Pinyin input and clipboard support. Press Shift to switch input modes. Choose the browser under **Settings → Appearance** and close and reopen the panel to switch. Upgrades keep the existing Chromium installation and profile.
 - ClaudeDesktop: after installing it, enable **Show ClaudeDesktop** in Settings → Appearance. Open it from the asterisk next to Terminal. An orange dot marks a minimized live tool window.
 - Custom plugins: install your own Git-based plugins, enable or disable them, and remove them. See the [custom-plugin guide](doc/CUSTOM_PLUGINS.md) to write one.
 - Task management: scheduled tasks and a task board in the same interface.
@@ -156,7 +156,7 @@ Run `claudeweb password` or `claudeweb sudo-password` as root. `claudeweb passwo
 
 **The browser or ClaudeDesktop will not open.**
 
-Run `claudeweb doctor` and check `claudeweb logs`. Retry the relevant installation with `claudeweb install-browser` or `claudeweb download-claudedesktop`, as root.
+Run `claudeweb doctor` and check `claudeweb logs`. As root, use `claudeweb install-browser` for Firefox, `claudeweb install-browser chromium` for optional Chromium, or `claudeweb download-claudedesktop` for ClaudeDesktop.
 
 **Where are the logs and management commands?**
 

@@ -13,7 +13,11 @@ vi.mock('@/modules/i18n', async (importOriginal) => ({ ...(await importOriginal<
 const desktopAvailable = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/api', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  api: { user: { savePreferences: async () => ({ ok: true }) }, desktop: { available: desktopAvailable } },
+  api: {
+    user: { savePreferences: async () => ({ ok: true }) },
+    desktop: { available: desktopAvailable },
+    browser: { settings: async () => Response.json({ selected: 'firefox', installed: { firefox: true, chromium: false } }) },
+  },
 }));
 
 beforeAll(async () => { await i18n.changeLanguage('en'); });

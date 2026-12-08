@@ -2,6 +2,7 @@ import express from 'express';
 
 import type { createBrowserService } from '@/modules/browser/browser.service.js';
 import type { GraphicalReply } from '@/shared/types.js';
+import { AppError } from '@/shared/utils.js';
 
 type BrowserService = ReturnType<typeof createBrowserService>;
 
@@ -20,6 +21,14 @@ function reply(operation: (req: express.Request) => Promise<GraphicalReply>) {
 export function createBrowserRouter(service: BrowserService): express.Router {
   const router = express.Router();
   router.get('/available', async (_req, res) => { res.json({ available: await service.available() }); });
+  router.get('/settings', (_req, res) => { res.set('Cache-Control', 'no-store').json(service.settings()); });
+  router.put('/settings', (req, res) => {
+    const engine: unknown = req.body?.engine;
+    if (engine !== 'firefox' && engine !== 'chromium') {
+      throw new AppError('Choose Firefox or Chromium.', { code: 'INVALID_REQUEST', statusCode: 400 });
+    }
+    res.set('Cache-Control', 'no-store').json(service.select(engine));
+  });
   router.get('/status', reply((req) => service.status(req.query.sid)));
   router.post('/text-clipboard', reply((req) => service.text(req.body)));
   router.post('/image-clipboard', express.raw({ type: 'image/png', limit: 1024 * 1024 }),

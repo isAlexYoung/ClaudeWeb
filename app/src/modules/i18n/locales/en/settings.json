@@ -171,6 +171,14 @@
       "notReady": "ClaudeDesktop is installed, but its display dependencies are missing. Run claudeweb download-claudedesktop as root to repair them.",
       "checkFailed": "Could not check the ClaudeDesktop installation."
     },
+    "builtinBrowser": {
+      "label": "Built-in browser",
+      "description": "Uses your selection the next time the server browser starts. Close the browser panel and reopen it to switch.",
+      "notInstalled": "{{browser}} (not installed)",
+      "loading": "Loading…",
+      "loadFailed": "Unavailable",
+      "saveFailed": "Could not save the browser selection."
+    },
     "terminalLaunchMode": {
       "label": "Terminal launch mode",
       "description": "Program started by the toolbar terminal. If a terminal is already open, close and reopen it for changes to take effect.",

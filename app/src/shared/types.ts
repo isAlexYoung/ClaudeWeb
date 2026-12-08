@@ -3345,3 +3345,13 @@ export type VoiceConfigUpdatePayload = {
   language?: string;
   vadSilenceMs?: number;
 };
+
+//----------------- BUILT-IN BROWSER ------------
+
+/** Browser engine the server can use for its graphical browser panel. */
+export type BuiltinBrowser = 'firefox' | 'chromium';
+
+/** Saved engine and executable availability reported by the server for Settings. */
+export type BuiltinBrowserSettings = { selected: BuiltinBrowser; installed: Record<BuiltinBrowser, boolean> };
+
+// ---------------------------

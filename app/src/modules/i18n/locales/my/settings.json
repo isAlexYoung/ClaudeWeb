@@ -171,6 +171,14 @@
       "notReady": "ClaudeDesktop ကို ထည့်သွင်းထားသော်လည်း ၎င်း၏ display dependency များ ပျောက်နေသည်။ ပြင်ဆင်ရန် root အဖြစ် claudeweb download-claudedesktop ကို run ပါ။",
       "checkFailed": "ClaudeDesktop ထည့်သွင်းမှုကို စစ်ဆေး၍ မရပါ။"
     },
+    "builtinBrowser": {
+      "label": "ပါဝင်ပြီးသား ဘရောက်ဇာ",
+      "description": "ဆာဗာပေါ်ရှိ ဘရောက်ဇာကို နောက်တစ်ကြိမ် ဖွင့်သောအခါ သင်ရွေးချယ်ထားသည့် ဘရောက်ဇာကို သုံးပါမည်။ ပြောင်းရန် ဘရောက်ဇာပැනယ်ကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။",
+      "notInstalled": "{{browser}} (ထည့်သွင်းမထားပါ)",
+      "loading": "ဖွင့်နေသည်…",
+      "loadFailed": "အသုံးမပြုနိုင်ပါ",
+      "saveFailed": "ရွေးချယ်ထားသည့် ဘရောက်ဇာကို မသိမ်းဆည်းနိုင်ပါ။"
+    },
     "terminalLaunchMode": {
       "label": "Terminal ဖွင့်မည့်ပုံစံ",
       "description": "Toolbar terminal မှ စတင်ဖွင့်မည့် ပရိုဂရမ်ဖြစ်သည်။ Terminal ဖွင့်ထားပြီးဖြစ်ပါက ပြောင်းလဲမှုအသက်ဝင်စေရန် ပိတ်ပြီး ပြန်ဖွင့်ပါ။",

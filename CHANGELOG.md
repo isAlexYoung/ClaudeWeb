@@ -5,6 +5,10 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.7 - 2026-12-08 (stable)
+
+- Choose Firefox or Chromium under **Settings → Appearance**. ClaudeWeb remembers the last choice and uses it when the browser panel starts a new session. New installations use Firefox 156.0.1 by default, and upgrades keep the existing Chromium installation and profile.
+
 ## 2.4.6 - 2026-12-08 (stable)
 
 - Keep CMCP device pairings across network outages and ClaudeWeb restarts so authorized devices can reconnect automatically.

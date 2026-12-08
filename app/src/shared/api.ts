@@ -3,7 +3,7 @@ import {
   getStoredAuthToken,
   storeAuthToken,
 } from '@/shared/authToken';
-import type { CmcpPairing, DeviceLoginChoice, RecentConversationsQuery, ScheduledTaskInput, UsageDashboardRange, VoiceConfigUpdatePayload } from '@/shared/types';
+import type { BuiltinBrowser, CmcpPairing, DeviceLoginChoice, RecentConversationsQuery, ScheduledTaskInput, UsageDashboardRange, VoiceConfigUpdatePayload } from '@/shared/types';
 
 /** Authenticated same-origin WebSocket URL for realtime voice-to-text streaming. */
 export function voiceSocketUrl(): string | null {
@@ -361,9 +361,11 @@ export const api = {
     cancel: (id: string) => del(`/api/scheduled-messages/${encodeURIComponent(id)}`),
   },
 
-  // Browser panel: the server's Chromium through the browser relay. Replies are the
+  // Browser panel: the server's browser through the browser relay. Replies are the
   // gateway's own `{ code }` JSON (or the PNG for an image read).
   browser: {
+    settings: (signal?: AbortSignal) => get('/api/browser/settings', { signal }),
+    select: (engine: BuiltinBrowser) => put('/api/browser/settings', { engine }),
     available: () => get('/api/browser/available'),
     status: (sid: string, signal?: AbortSignal) => get(`/api/browser/status${query({ sid })}`, { signal }),
     text: (body: { sid: string; op: string; text?: string }, signal?: AbortSignal) =>

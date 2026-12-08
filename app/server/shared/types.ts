@@ -1917,3 +1917,6 @@ export type ProjectMemorySnapshot = {
 //----------------- GRAPHICAL APPLICATION TRANSPORT ------------
 /** Bounded HTTP result shared by graphical-session and its authenticated application routes. */
 export type GraphicalReply = { status: number; headers: Record<string, string>; body: Buffer };
+
+/** Engine names shared by the browser settings API and the graphical session launcher. */
+export type BuiltinBrowser = 'firefox' | 'chromium';

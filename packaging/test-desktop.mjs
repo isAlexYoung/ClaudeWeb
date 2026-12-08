@@ -18,7 +18,10 @@ const desktop = createGraphicalSessionService({ homeDirectory: home, application
 const cache = path.join(os.homedir(), '.cache/ms-playwright');
 const chromium = fs.readdirSync(cache).filter((name) => /^chromium-\d+$/.test(name))
   .flatMap((name) => ['chrome-linux64', 'chrome-linux'].map((dir) => path.join(cache, name, dir, 'chrome'))).find(fs.existsSync);
-const browser = createGraphicalSessionService({ homeDirectory: home, chromiumPath: chromium });
+const browser = createGraphicalSessionService({
+  homeDirectory: home,
+  getBrowser: () => ({ engine: 'chromium', executable: chromium ?? null }),
+});
 const server = createServer();
 const wss = new WebSocketServer({ server });
 wss.on('connection', (ws, request) => {

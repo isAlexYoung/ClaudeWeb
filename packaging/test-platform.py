@@ -22,11 +22,15 @@ class PlatformTest(unittest.TestCase):
                                     ('ubuntu', '22.04', 'ubuntu-22.04'),
                                     ('ubuntu', '24.04', 'ubuntu-24.04'), ('ubuntu', '26.04', 'ubuntu-26.04')]:
             with self.subTest(key=key):
-                result = bash('cw_platform_select "$1" "$2" x86_64; printf "%s\\n" "$CW_PLATFORM" "${CW_BASE_PACKAGES[*]}"', os_id, version)
+                result = bash('cw_platform_select "$1" "$2" x86_64; printf "%s\\n" "$CW_PLATFORM" "${CW_BASE_PACKAGES[*]}" "${CW_FIREFOX_PACKAGES[*]}"', os_id, version)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.splitlines()[0], key)
                 self.assertEqual('minisign' in result.stdout.splitlines()[1].split(), key != 'ubuntu-22.04')
                 self.assertIn('python3', result.stdout.splitlines()[1].split(), 'the CMCP connector needs Python on every supported platform')
+                firefox_packages = result.stdout.splitlines()[2].split()
+                suffix = 't64' if key in ('debian-13', 'ubuntu-24.04', 'ubuntu-26.04') else ''
+                self.assertIn(f'libgtk-3-0{suffix}', firefox_packages)
+                self.assertIn(f'libasound2{suffix}', firefox_packages)
 
     def test_other_versions_derivatives_and_architectures_are_rejected(self):
         for os_id, version, arch in [('ubuntu', '20.04', 'x86_64'), ('ubuntu', '24.10', 'x86_64'),
@@ -158,6 +162,13 @@ cw_ensure_minisign
         self.assertNotIn('/**', result.stdout)
         self.assertNotIn('sysctl', result.stdout)
         self.assertNotIn('no-sandbox', result.stdout)
+
+        firefox = bash('cw_graphical_apparmor_profile firefox')
+        self.assertEqual(firefox.returncode, 0, firefox.stderr)
+        firefox_profiles = [line for line in firefox.stdout.splitlines() if line.startswith('profile ')]
+        self.assertEqual(len(firefox_profiles), 1)
+        self.assertIn('/opt/claudeweb/browsers/{firefox,firefox-[0-9]*}/firefox{,-bin}', firefox_profiles[0])
+        self.assertNotIn('claudeweb-playwright', firefox.stdout)
 
     @unittest.skipUnless(os.geteuid() == 0, 'profile ownership check requires root in a private fixture')
     def test_apparmor_load_repair_and_uninstall_preserve_unmanaged_files(self):

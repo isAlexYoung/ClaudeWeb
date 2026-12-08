@@ -35,7 +35,7 @@ ClaudeWeb 运行在你自己的服务器上，电脑和手机用浏览器打开�
 
 ## 安装
 
-当前正式版为 **2.4.6**。在服务器上以 root 运行：
+当前正式版为 **2.4.7**。在服务器上以 root 运行：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 需要一台 amd64（x86_64）服务器，至少 **2 核 CPU、2 GB 内存**，以及你自己的 Claude 账号或 API 凭据。
 
-| 系统 | 2.4.6 |
+| 系统 | 2.4.7 |
 | --- | --- |
 | Debian 12 | 支持 |
 | Debian 13 | 支持 |
@@ -55,7 +55,7 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 不支持 ARM64。
 
-安装程序会安装 ClaudeWeb、官方 Claude Code CLI 和 Chromium，配置交换空间，并在结束时显示登录密码和 sudo 密码。终端按编号显示安装阶段，下载详情保存在仅 root 可读的 `/var/log/claudeweb/install.log`。
+安装程序会安装 ClaudeWeb、官方 Claude Code CLI 和 Firefox，配置交换空间，并在结束时显示登录密码和 sudo 密码。终端按编号显示安装阶段，下载详情保存在仅 root 可读的 `/var/log/claudeweb/install.log`。
 
 ### 可选安装 ClaudeDesktop
 
@@ -90,7 +90,7 @@ ClaudeWeb 只监听 `127.0.0.1:3001`。手机和平板使用[域名访问](#域�
 
 - 对话与项目：通过 Claude Code 工作，支持流式回复、消息引用、搜索，以及思考和执行过程折叠。
 - 服务器工具：在文件面板中管理文件，在内置终端中执行命令。
-- 内置浏览器：运行在服务器上的 Chromium，带中文字体、拼音输入和剪贴板支持；按 Shift 切换中英文。
+- 内置浏览器运行在服务器上，支持 Firefox 和 Chromium，带中文字体、拼音输入和剪贴板支持。按 Shift 切换中英文。在 **设置 → 外观** 中选择浏览器，然后关闭并重新打开面板。升级会保留现有的 Chromium 安装和浏览器配置。
 - ClaudeDesktop：安装后可在「设置 → 外观」开启「是否显示ClaudeDesktop」，再点击终端旁的星号打开。最小化且仍在运行的工具会显示橙色圆点。
 - 自定义插件：从 Git 仓库安装自己的插件，支持启用、停用和删除；编写方法见[自定义插件指南（英文）](doc/CUSTOM_PLUGINS.md)。
 - 任务管理：在同一界面中使用定时任务和任务看板。
@@ -156,7 +156,7 @@ claudeweb update
 
 **浏览器或 ClaudeDesktop 打不开怎么办？**
 
-运行 `claudeweb doctor`，通过 `claudeweb logs` 查看日志。以 root 运行 `claudeweb install-browser` 或 `claudeweb download-claudedesktop`，单独重试对应组件的安装。
+运行 `claudeweb doctor`，通过 `claudeweb logs` 查看日志。以 root 运行 `claudeweb install-browser` 安装或修复 Firefox，运行 `claudeweb install-browser chromium` 按需安装 Chromium，或运行 `claudeweb download-claudedesktop` 安装 ClaudeDesktop。
 
 **日志和管理命令在哪里？**
 
