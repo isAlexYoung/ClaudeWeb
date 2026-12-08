@@ -14,6 +14,16 @@ failures=0
 check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; failures=$((failures + 1)); fi; }
 cd /root
 
+check_browser_settings() {
+  local selected="$1" chromium="$2" token
+  token="$(curl -fsS -H 'content-type: application/json' \
+    -d "$(jq -cn --arg password "$password" '{password:$password, mode:"takeover"}')" \
+    http://127.0.0.1:3001/api/auth/login | jq -er .token)" || return
+  curl -fsS -H "Authorization: Bearer $token" http://127.0.0.1:3001/api/browser/settings \
+    | jq -e --arg selected "$selected" --argjson chromium "$chromium" \
+      '.selected == $selected and .installed.firefox == true and .installed.chromium == $chromium' >/dev/null
+}
+
 # Only meaningful while no stable release exists; then the default install takes the newest stable one.
 # The list is read whole first: piping curl into `grep -q` lets grep exit early, curl then fails
 # writing (error 23) and, with pipefail, a list that has stable releases reads as one that has none.
@@ -30,7 +40,15 @@ check "the service answers" "curl -fsS http://127.0.0.1:3001/api/auth/status >/d
 check "CMCP finds standalone ClaudeWeb" "curl -fsS http://127.0.0.1:3001/api/auth/cmcp | grep -q claudeweb-cmcp"
 password="$(claudeweb password)"
 check "the login password works" "[[ \$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' -d \"{\\\"password\\\":\\\"\$password\\\",\\\"mode\\\":\\\"takeover\\\"}\" http://127.0.0.1:3001/api/auth/login) == 200 ]]"
-check "the browser was installed" "ls /home/claudeweb/.cache/ms-playwright/chromium-*/chrome-linux*/chrome >/dev/null 2>&1"
+initial_browser=chromium
+initial_chromium=true
+if [[ -f /opt/claudeweb/current/share/firefox-release ]]; then
+  initial_browser=firefox
+  initial_chromium=false
+  check "a clean installation selects Firefox and installs only Firefox" "check_browser_settings firefox false"
+else
+  check "the legacy release installed Chromium" "compgen -G '/home/claudeweb/.cache/ms-playwright/chromium-*/chrome-linux*/chrome' >/dev/null"
+fi
 check "a sudo password was set" "[[ -s /etc/claudeweb/sudo-password ]]"
 if ! systemd-detect-virt --container >/dev/null 2>&1; then
   check "swap is active on the VM" "[[ \$(awk '/^SwapTotal:/ {print \$2}' /proc/meminfo) -gt 0 ]]"
@@ -42,6 +60,9 @@ if [[ -n $FROM ]]; then
   check "$VERSION is installed after the update" "[[ \$(cat /opt/claudeweb/current/VERSION) == $VERSION ]]"
   check "the service answers after the update" "curl -fsS http://127.0.0.1:3001/api/auth/status >/dev/null"
   check "the login password still works after the update" "[[ \$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' -d \"{\\\"password\\\":\\\"\$password\\\",\\\"mode\\\":\\\"takeover\\\"}\" http://127.0.0.1:3001/api/auth/login) == 200 ]]"
+  if [[ -f /opt/claudeweb/current/share/firefox-release ]]; then
+    check "the update installs Firefox and preserves the prior browser" "check_browser_settings $initial_browser $initial_chromium"
+  fi
   check "$FROM is kept for rollback" "[[ -d /opt/claudeweb/releases/$FROM ]]"
   tail -n 5 /tmp/cw-p-update.out
 fi
