@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.5",
+   "channel": "stable",
+   "published_at": "2026-12-08T05:47:42Z",
+   "notes": "2.4.5 \u65b0\u589e\u5b9e\u65f6\u8bed\u97f3\u8f6c\u6587\u5b57\uff08Voice input\uff09\u4e0e\u5168\u65b0 Chat / Code \u8f93\u5165\u6846\u4ea4\u4e92\uff0c\u914d\u7f6e\u5165\u53e3\u4f4d\u4e8e\u300c\u8bbe\u7f6e \u2192 \u4efb\u52a1\u4e0e\u4f1a\u8bdd\u300d\u3002\n\n- \u652f\u6301 OpenAI \u517c\u5bb9 REST\uff08\u6309\u505c\u987f\u5206\u6bb5\u5b9e\u65f6\u4e0a\u5c4f\uff0c\u517c\u5bb9 OpenAI / Groq / \u7845\u57fa\u6d41\u52a8 / \u81ea\u5efa Whisper\uff09\u4e0e OpenAI Realtime WebSocket\uff08\u771f\u00b7\u9010\u5b57\u6d41\u5f0f\u4e0a\u5c4f\uff09\uff0cAPI Key \u4ec5\u4fdd\u5b58\u5728\u670d\u52a1\u7aef\uff0c\u652f\u6301\u4e00\u952e\u6d4b\u8bd5\u8fde\u63a5\u4e0e\u67e5\u770b\u82f1\u6587\u914d\u7f6e\u6587\u6863 doc/VOICE_INPUT.md\u3002\n- Chat \u8f93\u5165\u6846\u7a7a\u6001\u63d0\u4f9b\u9ea6\u514b\u98ce\u542c\u5199\u3001\u5e26\u5b9e\u65f6\u97f3\u91cf\u6761\u7684\u9ea6\u514b\u98ce\u8bbe\u5907\u9009\u62e9\u4e0b\u62c9\u4e0e\u8bed\u97f3\u76f4\u53d1\u6a21\u5f0f\uff0c\u8f93\u5165\u6587\u5b57\u540e\u5207\u6362\u4e3a\u53d1\u9001\u6309\u94ae\uff1bCode \u8f93\u5165\u6846\u91c7\u7528\u5355\u884c\u80f6\u56ca\u5f62\u6001\uff0c\u63d0\u4f9b\u56de\u8f66\u53d1\u9001\u4e0e\u9ea6\u514b\u98ce\u542c\u5199\u3002\n- \u672a\u914d\u7f6e\u6a21\u578b\u3001\u672a\u68c0\u6d4b\u5230\u9ea6\u514b\u98ce\u6216\u975e HTTPS \u8bbf\u95ee\u65f6\u5747\u63d0\u4f9b\u6e05\u6670\u6c14\u6ce1\u5f15\u5bfc\u3002",
+   "package": {
+    "name": "claudeweb-2.4.5-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.5/claudeweb-2.4.5-linux-x64.tar.xz",
+    "bytes": 115701560,
+    "sha256": "4eec7b904cac4af2555538a67ed8adeed4c2306bc8d664dc7e09d01c88721f2d"
+   }
+  },
+  {
    "version": "2.4.4",
    "channel": "stable",
    "published_at": "2026-12-07T11:44:27Z",
@@ -494,5 +506,5 @@
    }
   }
  ],
- "generated_at": "2026-12-07T11:44:28Z"
+ "generated_at": "2026-12-08T05:47:43Z"
 }
