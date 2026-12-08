@@ -1381,5 +1381,63 @@
     "install": "نصب",
     "installDependency": "{{version}} را هم نصب کن (از {{index}})",
     "dependenciesInstallHint": "پس از نصب این افزونه، هر افزونهٔ علامت‌خورده تأیید جداگانهٔ خودش را می‌خواهد."
+  },
+  "voiceInput": {
+    "title": "ورودی صوتی",
+    "description": "تبدیل مستقیم گفتار به متن در کادر پیام با استفاده از API خارجی. کلید API فقط در سرور ذخیره می‌شود.",
+    "enable": {
+      "label": "فعال‌سازی ورودی صوتی",
+      "description": "فعال کردن تایپ صوتی و حالت صوتی با ارسال خودکار در کادر پیام."
+    },
+    "mode": {
+      "label": "پروتکل تبدیل گفتار",
+      "rest": "REST سازگار با OpenAI",
+      "realtime": "OpenAI Realtime (WebSocket)",
+      "restHint": "سازگار با OpenAI، Groq، SiliconFlow و Whisper محلی. در مکث‌های طبیعی متن را به‌صورت زنده وارد کادر می‌کند.",
+      "realtimeHint": "تبدیل زنده کلمه‌به‌کلمه از طریق WebSocket (مانند gpt-4o-mini-transcribe)."
+    },
+    "baseUrl": {
+      "label": "نشانی پایه API",
+      "description": "نشانی ریشه ارائه‌دهنده (مثلاً https://api.openai.com/v1 یا https://api.groq.com/openai/v1)."
+    },
+    "apiKey": {
+      "label": "کلید API",
+      "description": "فقط روی سرور نگهداری می‌شود. برای سرورهای محلی اختیاری است.",
+      "savedHint": "در سرور ذخیره شده ({{preview}}). برای حفظ کلید فعلی خالی بگذارید.",
+      "replacePlaceholder": "کلید جدیدی برای جایگزینی وارد کنید",
+      "show": "نمایش کلید API",
+      "hide": "پنهان کردن کلید API",
+      "clear": "پاک کردن"
+    },
+    "model": {
+      "label": "مدل",
+      "restHint": "مثلاً: whisper-1، whisper-large-v3-turbo یا FunAudioLLM/SenseVoiceSmall.",
+      "realtimeHint": "مثلاً: gpt-4o-mini-transcribe یا gpt-4o-transcribe."
+    },
+    "language": {
+      "label": "زبان تشخیص",
+      "description": "برای دقت بیشتر زبانی را انتخاب کنید یا روی تشخیص خودکار بگذارید."
+    },
+    "languages": {
+      "auto": "تشخیص خودکار"
+    },
+    "vad": {
+      "label": "حساسیت مکث",
+      "description": "سرعت درج متن پس از مکث (REST) یا ارسال خودکار در حالت صوتی."
+    },
+    "vadOptions": {
+      "fast": "سریع (500 میلی‌ثانیه)",
+      "standard": "استاندارد (700 میلی‌ثانیه)",
+      "relaxed": "آرام (1.2 ثانیه)"
+    },
+    "statusReady": "ورودی صوتی آماده است.",
+    "statusNotConfigured": "کلید API و مدل را وارد و ذخیره کنید تا ورودی صوتی فعال شود.",
+    "testButton": "آزمایش اتصال",
+    "saveButton": "ذخیره",
+    "saved": "تنظیمات ورودی صوتی ذخیره شد.",
+    "saveFailed": "ذخیره تنظیمات ورودی صوتی ناموفق بود.",
+    "testSuccess": "متصل شد ({{ms}} میلی‌ثانیه).",
+    "testFailed": "آزمایش اتصال ناموفق بود.",
+    "docsLink": "راهنمای پیکربندی ورودی صوتی"
   }
 }

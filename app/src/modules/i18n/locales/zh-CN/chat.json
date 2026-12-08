@@ -467,7 +467,8 @@
       "initTaskMaster": "初始化 TaskMaster",
       "initTaskMasterHint": "为当前项目启用任务管理",
       "moreModels": "其他模型",
-      "acceptSuggestion": "接受建议"
+      "acceptSuggestion": "接受建议",
+      "codePlaceholder": "描述一个任务或提出问题"
     }
   },
   "interactive": {
@@ -663,5 +664,26 @@
     "allowOnce": "仅允许这一次",
     "refuse": "拒绝",
     "refused": "用户拒绝了访问其敏感信息。"
+  },
+  "voice": {
+    "dictate": "语音听写",
+    "voiceMode": "语音直发模式",
+    "selectMicrophone": "选择麦克风",
+    "connecting": "连接中…",
+    "cancel": "取消",
+    "finishDictation": "完成听写",
+    "noMicTitle": "未检测到麦克风",
+    "noMicDescription": "请连接麦克风后再试。",
+    "permissionDeniedTitle": "麦克风权限被拒绝",
+    "permissionDeniedDescription": "请在浏览器设置中允许麦克风访问后再试。",
+    "httpsRequiredTitle": "使用麦克风需要 HTTPS",
+    "httpsRequiredDescription": "浏览器仅允许在 HTTPS 或 localhost 环境下访问麦克风。",
+    "notConfiguredTitle": "尚未配置语音输入",
+    "notConfiguredDescription": "请前往「设置 → 任务与会话」填写语音模型和 API Key 以开启此功能。",
+    "errorTitle": "语音输入出错",
+    "openSettings": "打开设置",
+    "gotIt": "知道了",
+    "noDevicesFound": "未找到设备",
+    "loadingDevices": "正在检测麦克风…"
   }
 }

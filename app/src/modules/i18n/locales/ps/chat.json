@@ -555,7 +555,8 @@
       "initTaskMaster": "TaskMaster پیل کړئ",
       "initTaskMasterHint": "د دې پروژې لپاره د کارونو مدیریت جوړ کړئ",
       "moreModels": "نور ماډلونه",
-      "acceptSuggestion": "وړاندیز منل"
+      "acceptSuggestion": "وړاندیز منل",
+      "codePlaceholder": "یوه دنده تشریح کړئ یا پوښتنه وکړئ"
     }
   },
   "toolGroup": {
@@ -666,5 +667,26 @@
     "allowOnce": "یو ځل اجازه ورکړئ",
     "refuse": "ردول",
     "refused": "کارن خپلو حساسو معلوماتو ته لاسرسی رد کړ."
+  },
+  "voice": {
+    "dictate": "غږیز لیکل",
+    "voiceMode": "غږیز حالت (خپلسری لېږل)",
+    "selectMicrophone": "مایکروفون وټاکئ",
+    "connecting": "نښلول کېږي...",
+    "cancel": "لغوه کول",
+    "finishDictation": "غږیز لیکل پای ته ورسوئ",
+    "noMicTitle": "هیڅ مایکروفون ونه موندل شو",
+    "noMicDescription": "یو مایکروفون وصل کړئ او بیا هڅه وکړئ.",
+    "permissionDeniedTitle": "مایکروفون ته لاسرسی بند دی",
+    "permissionDeniedDescription": "د براوزر په تنظیماتو کې مایکروفون ته اجازه ورکړئ او بیا هڅه وکړئ.",
+    "httpsRequiredTitle": "د مایکروفون لپاره HTTPS اړین دی",
+    "httpsRequiredDescription": "براوزرونه یوازې د HTTPS یا localhost له لارې مایکروفون ته اجازه ورکوي.",
+    "notConfiguredTitle": "غږیزه ننوتنه نه ده تنظیم شوې",
+    "notConfiguredDescription": "د غږیزې ننوتنې د فعالولو لپاره په تنظیمات ← دندې او ناستې کې د API کیلي او ماډل ورکړئ.",
+    "errorTitle": "د غږیزې ننوتنې تېروتنه",
+    "openSettings": "تنظیمات خلاص کړئ",
+    "gotIt": "پوه شوم",
+    "noDevicesFound": "هیڅ وسیله ونه موندل شوه",
+    "loadingDevices": "مایکروفونونه کتل کېږي…"
   }
 }

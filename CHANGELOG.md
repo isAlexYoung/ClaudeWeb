@@ -5,6 +5,11 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.5 - 2026-12-08 (stable)
+
+- Added real-time **Voice input** (speech-to-text) configurable under **Settings → Tasks & sessions**, supporting both **OpenAI-compatible REST** (pause-based incremental live transcription for OpenAI, Groq, SiliconFlow, and self-hosted Whisper) and **OpenAI Realtime WebSocket** (word-by-word live streaming via `/voice-ws`), with API keys kept strictly on the server and a setup guide in `doc/VOICE_INPUT.md`.
+- Updated the **Chat** and **Code** composers with dedicated voice controls: Chat displays a microphone button, microphone device selector with a live input level meter, and a hands-free voice auto-send mode (replaced by the send button while typing); Code uses a compact single-row pill with return-to-send and microphone dictation, plus clear prompts when unconfigured or when no microphone is available.
+
 ## 2.4.4 - 2026-12-07 (stable)
 
 - Set model, reasoning effort, and permissions for new Chat and Code conversations separately in Settings → Tasks & sessions.

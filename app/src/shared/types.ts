@@ -3316,3 +3316,32 @@ export type ProjectMemorySnapshot = {
 //----------------- SETTINGS EXTENSION REFRESH ------------
 /** Registers one mounted extension list's refresh action with Settings; null removes it on unmount. */
 export type SettingsExtensionRefreshRegistration = (refresh: (() => Promise<void>) | null) => void;
+
+//----------------- VOICE INPUT ------------
+/** Supported voice-to-text upstream protocols. */
+export type VoiceProtocolMode = 'openai-rest' | 'openai-realtime';
+
+/** Server-stored voice-to-text configuration returned without raw API keys. */
+export type VoiceConfig = {
+  enabled: boolean;
+  mode: VoiceProtocolMode;
+  baseUrl: string;
+  model: string;
+  language: string;
+  vadSilenceMs: number;
+  hasApiKey: boolean;
+  apiKeyPreview: string;
+  configured: boolean;
+};
+
+/** Partial update or test payload for voice-to-text settings. */
+export type VoiceConfigUpdatePayload = {
+  enabled?: boolean;
+  mode?: VoiceProtocolMode;
+  baseUrl?: string;
+  apiKey?: string;
+  clearApiKey?: boolean;
+  model?: string;
+  language?: string;
+  vadSilenceMs?: number;
+};

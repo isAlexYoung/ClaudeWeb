@@ -1422,5 +1422,63 @@
     "install": "Установить",
     "installDependency": "Установить и {{version}} (из {{index}})",
     "dependenciesInstallHint": "После установки этого плагина каждый отмеченный плагин запросит своё подтверждение."
+  },
+  "voiceInput": {
+    "title": "Голосовой ввод",
+    "description": "Преобразует речь в текст прямо в поле сообщения через внешний API. API-ключ хранится только на сервере.",
+    "enable": {
+      "label": "Включить голосовой ввод",
+      "description": "Использовать диктовку и голосовой режим с автоотправкой в поле ввода."
+    },
+    "mode": {
+      "label": "Протокол распознавания",
+      "rest": "OpenAI-совместимый REST",
+      "realtime": "OpenAI Realtime (WebSocket)",
+      "restHint": "Совместим с OpenAI, Groq, SiliconFlow и локальным Whisper. Добавляет текст по мере пауз в речи.",
+      "realtimeHint": "Потоковое распознавание по словам через WebSocket (например, gpt-4o-mini-transcribe)."
+    },
+    "baseUrl": {
+      "label": "Базовый URL API",
+      "description": "Базовый адрес провайдера (например, https://api.openai.com/v1 или https://api.groq.com/openai/v1)."
+    },
+    "apiKey": {
+      "label": "API-ключ",
+      "description": "Хранится только на сервере. Необязателен для локальных адресов (localhost).",
+      "savedHint": "Сохранён на сервере ({{preview}}). Оставьте пустым, чтобы сохранить текущий ключ.",
+      "replacePlaceholder": "Введите новый ключ для замены",
+      "show": "Показать API-ключ",
+      "hide": "Скрыть API-ключ",
+      "clear": "Очистить"
+    },
+    "model": {
+      "label": "Модель",
+      "restHint": "Например: whisper-1, whisper-large-v3-turbo или FunAudioLLM/SenseVoiceSmall.",
+      "realtimeHint": "Например: gpt-4o-mini-transcribe или gpt-4o-transcribe."
+    },
+    "language": {
+      "label": "Язык распознавания",
+      "description": "Укажите язык для повышения точности или оставьте автоопределение."
+    },
+    "languages": {
+      "auto": "Автоопределение"
+    },
+    "vad": {
+      "label": "Определение пауз",
+      "description": "Как быстро пауза в речи фиксирует фрагмент (REST) или отправляет сообщение в голосовом режиме."
+    },
+    "vadOptions": {
+      "fast": "Быстро (500 мс)",
+      "standard": "Стандартно (700 мс)",
+      "relaxed": "Плавно (1,2 с)"
+    },
+    "statusReady": "Голосовой ввод готов к работе.",
+    "statusNotConfigured": "Укажите API-ключ и модель, затем сохраните настройки.",
+    "testButton": "Проверить подключение",
+    "saveButton": "Сохранить",
+    "saved": "Настройки голосового ввода сохранены.",
+    "saveFailed": "Не удалось сохранить настройки голосового ввода.",
+    "testSuccess": "Подключено ({{ms}} мс).",
+    "testFailed": "Ошибка проверки подключения.",
+    "docsLink": "Руководство по голосовому вводу"
   }
 }

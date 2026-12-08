@@ -574,7 +574,8 @@
       "initTaskMaster": "Inicializar TaskMaster",
       "initTaskMasterHint": "Configurar la gestión de tareas para este proyecto",
       "moreModels": "Más modelos",
-      "acceptSuggestion": "Aceptar sugerencia"
+      "acceptSuggestion": "Aceptar sugerencia",
+      "codePlaceholder": "Describe una tarea o haz una pregunta"
     }
   },
   "toolGroup": {
@@ -688,5 +689,26 @@
     "allowOnce": "Permitir esta vez",
     "refuse": "Rechazar",
     "refused": "El usuario denegó el acceso a su información confidencial."
+  },
+  "voice": {
+    "dictate": "Dictado por voz",
+    "voiceMode": "Modo de voz (envío automático)",
+    "selectMicrophone": "Seleccionar micrófono",
+    "connecting": "Conectando...",
+    "cancel": "Cancelar",
+    "finishDictation": "Finalizar dictado",
+    "noMicTitle": "No se encontró ningún micrófono",
+    "noMicDescription": "Conecta un micrófono e inténtalo de nuevo.",
+    "permissionDeniedTitle": "Acceso al micrófono bloqueado",
+    "permissionDeniedDescription": "Permite el acceso al micrófono en la configuración del navegador e inténtalo de nuevo.",
+    "httpsRequiredTitle": "Se requiere HTTPS para el micrófono",
+    "httpsRequiredDescription": "Los navegadores solo permiten acceder al micrófono mediante HTTPS o localhost.",
+    "notConfiguredTitle": "Entrada de voz no configurada",
+    "notConfiguredDescription": "Agrega una clave API y un modelo en Configuración → Tareas y sesiones para activar la entrada de voz.",
+    "errorTitle": "Error de entrada de voz",
+    "openSettings": "Abrir configuración",
+    "gotIt": "Entendido",
+    "noDevicesFound": "No se encontraron dispositivos",
+    "loadingDevices": "Buscando micrófonos…"
   }
 }

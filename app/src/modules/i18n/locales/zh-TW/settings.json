@@ -668,5 +668,63 @@
       "add": "新增",
       "hint": "支援公開 GitHub 倉庫、技能資料夾及 SKILL.md 連結。"
     }
+  },
+  "voiceInput": {
+    "title": "語音輸入",
+    "description": "接取外部語音轉文字模型，邊說邊將文字寫入輸入框。API Key 僅儲存在伺服器端，不會回傳給瀏覽器。",
+    "enable": {
+      "label": "啟用語音輸入",
+      "description": "在輸入框中啟用語音聽寫與語音直發功能。"
+    },
+    "mode": {
+      "label": "介面協定",
+      "rest": "OpenAI 相容 REST",
+      "realtime": "OpenAI Realtime（WebSocket 即時串流）",
+      "restHint": "相容 OpenAI、Groq、SiliconFlow 及自架 Whisper；依據停頓自動分段轉寫並即時加入輸入框。",
+      "realtimeHint": "透過 WebSocket 逐字即時串流轉寫（如 gpt-4o-mini-transcribe、gpt-4o-transcribe）。"
+    },
+    "baseUrl": {
+      "label": "API Base URL",
+      "description": "介面根位址（例如 https://api.openai.com/v1 或 https://api.groq.com/openai/v1）。"
+    },
+    "apiKey": {
+      "label": "API Key",
+      "description": "僅儲存於伺服器端；本機自架服務（localhost / 127.0.0.1）可留空。",
+      "savedHint": "已儲存於伺服器（{{preview}}），留空則維持現有金鑰不變。",
+      "replacePlaceholder": "輸入新金鑰以取代",
+      "show": "顯示 API Key",
+      "hide": "隱藏 API Key",
+      "clear": "清除"
+    },
+    "model": {
+      "label": "模型名稱",
+      "restHint": "例如：whisper-1、whisper-large-v3-turbo 或 FunAudioLLM/SenseVoiceSmall。",
+      "realtimeHint": "例如：gpt-4o-mini-transcribe 或 gpt-4o-transcribe。"
+    },
+    "language": {
+      "label": "辨識語言",
+      "description": "指定語言可提高準確率，或保持自動偵測。"
+    },
+    "languages": {
+      "auto": "自動偵測"
+    },
+    "vad": {
+      "label": "停頓偵測靈敏度",
+      "description": "控制說話停頓多久後觸發分段輸出（REST）或自動送出（語音直發模式）。"
+    },
+    "vadOptions": {
+      "fast": "靈敏（500 毫秒）",
+      "standard": "標準（700 毫秒）",
+      "relaxed": "舒緩（1.2 秒）"
+    },
+    "statusReady": "語音輸入已就緒。",
+    "statusNotConfigured": "填寫 API Key 與模型名稱並儲存後即可啟用。",
+    "testButton": "測試連線",
+    "saveButton": "儲存",
+    "saved": "語音輸入設定已儲存。",
+    "saveFailed": "無法儲存語音輸入設定。",
+    "testSuccess": "連線成功（{{ms}} 毫秒）。",
+    "testFailed": "連線測試失敗。",
+    "docsLink": "語音輸入設定說明"
   }
 }

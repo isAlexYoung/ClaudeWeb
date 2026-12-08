@@ -555,7 +555,8 @@
       "initTaskMaster": "Initialize TaskMaster",
       "initTaskMasterHint": "Set up task management for this project",
       "moreModels": "More models",
-      "acceptSuggestion": "Accept suggestion"
+      "acceptSuggestion": "Accept suggestion",
+      "codePlaceholder": "Describe a task or ask a question"
     }
   },
   "toolGroup": {
@@ -666,5 +667,26 @@
     "allowOnce": "Allow this once",
     "refuse": "Refuse",
     "refused": "The user refused access to their sensitive information."
+  },
+  "voice": {
+    "dictate": "Voice dictation",
+    "voiceMode": "Voice mode (auto-send)",
+    "selectMicrophone": "Select microphone",
+    "connecting": "Connecting...",
+    "cancel": "Cancel",
+    "finishDictation": "Finish dictation",
+    "noMicTitle": "No microphone found",
+    "noMicDescription": "Connect a microphone, then try again.",
+    "permissionDeniedTitle": "Microphone access blocked",
+    "permissionDeniedDescription": "Allow microphone access in your browser settings, then try again.",
+    "httpsRequiredTitle": "HTTPS required for microphone",
+    "httpsRequiredDescription": "Browsers only allow microphone access over HTTPS or localhost.",
+    "notConfiguredTitle": "Voice input not configured",
+    "notConfiguredDescription": "Add an API key and model in Settings → Tasks and sessions to enable voice input.",
+    "errorTitle": "Voice input error",
+    "openSettings": "Open settings",
+    "gotIt": "Got it",
+    "noDevicesFound": "No devices found",
+    "loadingDevices": "Checking microphones…"
   }
 }

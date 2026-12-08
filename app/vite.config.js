@@ -95,6 +95,10 @@ export default defineConfig(({ mode }) => {
           target: `ws://${proxyHost}:${serverPort}`,
           ws: true
         },
+        '/voice-ws': {
+          target: `ws://${proxyHost}:${serverPort}`,
+          ws: true
+        },
         '/plugin-ws': {
           target: `ws://${proxyHost}:${serverPort}`,
           ws: true

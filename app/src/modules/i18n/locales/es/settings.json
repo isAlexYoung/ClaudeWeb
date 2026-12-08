@@ -1402,5 +1402,63 @@
     "install": "Instalar",
     "installDependency": "Instalar también la {{version}} (de {{index}})",
     "dependenciesInstallHint": "Tras instalar este plugin, cada plugin marcado pide su propia confirmación."
+  },
+  "voiceInput": {
+    "title": "Entrada de voz",
+    "description": "Transcribe voz directamente en el cuadro de mensajes mediante una API externa de voz a texto. La clave API se guarda solo en el servidor.",
+    "enable": {
+      "label": "Activar entrada de voz",
+      "description": "Permitir el dictado y el modo de voz manos libres en el editor."
+    },
+    "mode": {
+      "label": "Protocolo de transcripción",
+      "rest": "REST compatible con OpenAI",
+      "realtime": "OpenAI Realtime (WebSocket)",
+      "restHint": "Compatible con OpenAI, Groq, SiliconFlow y Whisper local. Envía texto al cuadro en las pausas naturales.",
+      "realtimeHint": "Transmite la transcripción palabra por palabra por WebSocket (p. ej. gpt-4o-mini-transcribe)."
+    },
+    "baseUrl": {
+      "label": "URL base de la API",
+      "description": "Dirección raíz del proveedor (por ejemplo, https://api.openai.com/v1 o https://api.groq.com/openai/v1)."
+    },
+    "apiKey": {
+      "label": "Clave API",
+      "description": "Se guarda solo en el servidor. Opcional para servidores locales.",
+      "savedHint": "Guardada en el servidor ({{preview}}). Déjala vacía para conservar la clave actual.",
+      "replacePlaceholder": "Introduce una nueva clave para reemplazarla",
+      "show": "Mostrar clave API",
+      "hide": "Ocultar clave API",
+      "clear": "Borrar"
+    },
+    "model": {
+      "label": "Modelo",
+      "restHint": "Por ejemplo: whisper-1, whisper-large-v3-turbo o FunAudioLLM/SenseVoiceSmall.",
+      "realtimeHint": "Por ejemplo: gpt-4o-mini-transcribe o gpt-4o-transcribe."
+    },
+    "language": {
+      "label": "Idioma de reconocimiento",
+      "description": "Elige un idioma para mejorar la precisión o déjalo en detección automática."
+    },
+    "languages": {
+      "auto": "Detección automática"
+    },
+    "vad": {
+      "label": "Detección de pausas",
+      "description": "Qué tan rápido una pausa inserta texto (REST) o envía el mensaje en modo manos libres."
+    },
+    "vadOptions": {
+      "fast": "Rápida (500 ms)",
+      "standard": "Estándar (700 ms)",
+      "relaxed": "Pausada (1,2 s)"
+    },
+    "statusReady": "La entrada de voz está lista.",
+    "statusNotConfigured": "Introduce una clave API y un modelo, y guarda para activar la entrada de voz.",
+    "testButton": "Probar conexión",
+    "saveButton": "Guardar",
+    "saved": "Configuración de voz guardada.",
+    "saveFailed": "No se pudo guardar la configuración de voz.",
+    "testSuccess": "Conectado ({{ms}} ms).",
+    "testFailed": "Error en la prueba de conexión.",
+    "docsLink": "Guía de entrada de voz"
   }
 }

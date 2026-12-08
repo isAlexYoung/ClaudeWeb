@@ -19,6 +19,8 @@ type WebSocketServerDependencies = {
   browser?: { relay: (ws: WebSocket, url: URL) => void };
   /** ClaudeDesktop's independent display, authenticated exactly like the browser. */
   desktop?: { relay: (ws: WebSocket, url: URL) => void };
+  /** Authenticated realtime voice-to-text WebSocket proxy. */
+  voice?: { handleConnection: (ws: WebSocket) => void };
   /** Whether a login session still counts as signed in; its connections close when not. */
   sessionAlive?: (sessionId: string) => boolean;
   /** Tracks open authenticated sockets so disconnected sessions expire quickly. */
@@ -115,6 +117,7 @@ export function createWebSocketServer(
       || pathname === '/desktop-notifications'
       || (pathname === '/browser-ws' && Boolean(dependencies.browser))
       || (pathname === '/claude-desktop-ws' && Boolean(dependencies.desktop))
+      || (pathname === '/voice-ws' && Boolean(dependencies.voice))
       || pathname.startsWith('/plugin-ws/');
 
     if (!isKnownPath) {
@@ -182,6 +185,11 @@ export function createWebSocketServer(
 
     if (pathname === '/claude-desktop-ws' && dependencies.desktop) {
       dependencies.desktop.relay(ws, new URL(url, 'http://localhost'));
+      return;
+    }
+
+    if (pathname === '/voice-ws' && dependencies.voice) {
+      dependencies.voice.handleConnection(ws);
       return;
     }
 

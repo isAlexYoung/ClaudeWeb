@@ -1381,5 +1381,63 @@
     "install": "نصب",
     "installDependency": "{{version}} هم نصب کړه (له {{index}} څخه)",
     "dependenciesInstallHint": "د دې پلگ‌ان له نصبولو وروسته، هر ټاکل شوی پلگ‌ان خپل جلا تایید غواړي."
+  },
+  "voiceInput": {
+    "title": "غږیزه ننوتنه",
+    "description": "د بهرنۍ غږ-تر-متن API له لارې وینا مستقیم د پیغام بکس ته ولیکئ. ستاسو د API کیلي یوازې په سرور کې ساتل کېږي.",
+    "enable": {
+      "label": "غږیزه ننوتنه فعاله کړئ",
+      "description": "په پیغام بکس کې غږیز لیکل او خپلسری غږیز حالت فعال کړئ."
+    },
+    "mode": {
+      "label": "د ژباړې پروتوکول",
+      "rest": "د OpenAI سره برابر REST",
+      "realtime": "OpenAI Realtime (WebSocket)",
+      "restHint": "د OpenAI، Groq، SiliconFlow او محلي Whisper سره کار کوي. د خبرو په لنډ تم کې متن په ژوندۍ بڼه بکس ته اضافه کوي.",
+      "realtimeHint": "د WebSocket له لارې کلمه په کلمه ژوندۍ لیکنه کوي (لکه gpt-4o-mini-transcribe)."
+    },
+    "baseUrl": {
+      "label": "د API اصلي پته",
+      "description": "د چمتوکوونکي اصلي پته (د بېلګې په توګه https://api.openai.com/v1 یا https://api.groq.com/openai/v1)."
+    },
+    "apiKey": {
+      "label": "د API کیلي",
+      "description": "یوازې په سرور کې ساتل کېږي. د محلي سرورونو لپاره اختیاري ده.",
+      "savedHint": "په سرور کې خوندي شوه ({{preview}}). د اوسنۍ کیلي ساتلو لپاره یې خالي پرېږدئ.",
+      "replacePlaceholder": "د بدلولو لپاره نوې کیلي دننه کړئ",
+      "show": "د API کیلي ښکاره کړئ",
+      "hide": "د API کیلي پټه کړئ",
+      "clear": "پاکول"
+    },
+    "model": {
+      "label": "ماډل",
+      "restHint": "د بېلګې په توګه: whisper-1، whisper-large-v3-turbo یا FunAudioLLM/SenseVoiceSmall.",
+      "realtimeHint": "د بېلګې په توګه: gpt-4o-mini-transcribe یا gpt-4o-transcribe."
+    },
+    "language": {
+      "label": "د پېژندنې ژبه",
+      "description": "د لا دقت لپاره یوه ژبه وټاکئ یا یې په خپلسري پېژندنه پرېږدئ."
+    },
+    "languages": {
+      "auto": "خپلسرې پېژندنه"
+    },
+    "vad": {
+      "label": "د تم حساسیت",
+      "description": "د خبرو د تم وروسته د متن زیاتولو (REST) یا په غږیز حالت کې د خپلسري لېږلو چټکتیا."
+    },
+    "vadOptions": {
+      "fast": "چټک (500 ملي ثانیې)",
+      "standard": "معیاري (700 ملي ثانیې)",
+      "relaxed": "آرام (1.2 ثانیې)"
+    },
+    "statusReady": "غږیزه ننوتنه چمتو ده.",
+    "statusNotConfigured": "د API کیلي او ماډل ورکړئ او بیا یې خوندي کړئ ترڅو غږیزه ننوتنه فعاله شي.",
+    "testButton": "اړیکه وازمایئ",
+    "saveButton": "خوندي کول",
+    "saved": "غږیز تنظیمات خوندي شول.",
+    "saveFailed": "غږیز تنظیمات خوندي نه شول.",
+    "testSuccess": "وصل شو ({{ms}} ملي ثانیې).",
+    "testFailed": "د اړیکې ازموینه ناکامه شوه.",
+    "docsLink": "د غږیزې ننوتنې لارښود"
   }
 }

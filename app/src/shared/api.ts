@@ -3,7 +3,17 @@ import {
   getStoredAuthToken,
   storeAuthToken,
 } from '@/shared/authToken';
-import type { CmcpPairing, DeviceLoginChoice, RecentConversationsQuery, ScheduledTaskInput, UsageDashboardRange } from '@/shared/types';
+import type { CmcpPairing, DeviceLoginChoice, RecentConversationsQuery, ScheduledTaskInput, UsageDashboardRange, VoiceConfigUpdatePayload } from '@/shared/types';
+
+/** Authenticated same-origin WebSocket URL for realtime voice-to-text streaming. */
+export function voiceSocketUrl(): string | null {
+  const token = getStoredAuthToken();
+  if (!token) return null;
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const url = new URL('/voice-ws', `${protocol}//${window.location.host}`);
+  url.search = new URLSearchParams({ token }).toString();
+  return url.toString();
+}
 
 /** GraphicalPanel uses the authenticated same-origin relay for browser and ClaudeDesktop screens. */
 export function graphicalSocketUrl(application: 'browser' | 'desktop', sid: string, width: number, height: number): string | null {
@@ -918,6 +928,26 @@ export const api = {
           ...(init?.signal ? { signal: init.signal } : {}),
         },
       ),
+  },
+
+  voice: {
+    getConfig: () => get('/api/voice/config'),
+    updateConfig: (body: VoiceConfigUpdatePayload) => put('/api/voice/config', body),
+    testConnection: (body?: VoiceConfigUpdatePayload) => post('/api/voice/test', body ?? {}),
+    transcribe: (
+      audio: Blob,
+      options?: { filename?: string; prompt?: string; language?: string; signal?: AbortSignal },
+    ) => {
+      const formData = new FormData();
+      formData.append('audio', audio, options?.filename || 'audio.wav');
+      if (options?.prompt) formData.append('prompt', options.prompt);
+      if (options?.language) formData.append('language', options.language);
+      return authenticatedFetch('/api/voice/transcribe', {
+        method: 'POST',
+        body: formData,
+        ...(options?.signal ? { signal: options.signal } : {}),
+      });
+    },
   },
 
 };

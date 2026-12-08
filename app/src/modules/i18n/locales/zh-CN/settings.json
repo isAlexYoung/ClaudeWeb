@@ -1374,5 +1374,63 @@
     "install": "安装",
     "installDependency": "一并安装 {{version}}（来自 {{index}}）",
     "dependenciesInstallHint": "本插件装好后，勾选的插件会逐个弹出各自的安装确认。"
+  },
+  "voiceInput": {
+    "title": "语音输入",
+    "description": "接入外部语音转文字模型，边说边将文字写入对话框。API Key 仅保存在服务端，不会下发给浏览器。",
+    "enable": {
+      "label": "启用语音输入",
+      "description": "在输入框中启用语音听写与语音直发功能。"
+    },
+    "mode": {
+      "label": "接口协议",
+      "rest": "OpenAI 兼容 REST",
+      "realtime": "OpenAI Realtime（WebSocket 实时流）",
+      "restHint": "兼容 OpenAI、Groq、硅基流动及自建 Whisper；按停顿自动分段转写并实时追加到输入框。",
+      "realtimeHint": "通过 WebSocket 逐字实时流式转写（如 gpt-4o-mini-transcribe、gpt-4o-transcribe）。"
+    },
+    "baseUrl": {
+      "label": "API Base URL",
+      "description": "接口根地址（例如 https://api.openai.com/v1 或 https://api.groq.com/openai/v1）。"
+    },
+    "apiKey": {
+      "label": "API Key",
+      "description": "仅存储在服务端；本机自建服务（localhost / 127.0.0.1）可留空。",
+      "savedHint": "已保存在服务端（{{preview}}），留空则保持现有密钥不变。",
+      "replacePlaceholder": "输入新密钥以替换",
+      "show": "显示 API Key",
+      "hide": "隐藏 API Key",
+      "clear": "清除"
+    },
+    "model": {
+      "label": "模型名称",
+      "restHint": "例如：whisper-1、whisper-large-v3-turbo 或 FunAudioLLM/SenseVoiceSmall。",
+      "realtimeHint": "例如：gpt-4o-mini-transcribe 或 gpt-4o-transcribe。"
+    },
+    "language": {
+      "label": "识别语言",
+      "description": "指定语言可提高识别准确率，也可保持自动检测。"
+    },
+    "languages": {
+      "auto": "自动检测"
+    },
+    "vad": {
+      "label": "停顿检测灵敏度",
+      "description": "控制说话停顿多久后触发分段上屏（REST）或自动发送（语音直发模式）。"
+    },
+    "vadOptions": {
+      "fast": "灵敏（500 毫秒）",
+      "standard": "标准（700 毫秒）",
+      "relaxed": "舒缓（1.2 秒）"
+    },
+    "statusReady": "语音输入已就绪。",
+    "statusNotConfigured": "填写 API Key 和模型名称并保存后即可启用。",
+    "testButton": "测试连接",
+    "saveButton": "保存",
+    "saved": "语音输入设置已保存。",
+    "saveFailed": "保存语音输入设置失败。",
+    "testSuccess": "连接成功（{{ms}} 毫秒）。",
+    "testFailed": "连接测试失败。",
+    "docsLink": "语音输入配置说明"
   }
 }

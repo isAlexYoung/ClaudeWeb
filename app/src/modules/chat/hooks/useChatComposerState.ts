@@ -367,6 +367,21 @@ export function useChatComposerState({
     setInput(value);
     inputValueRef.current = value;
   }, [setInput]);
+
+  /** Writes live voice dictation into both React state and the ref that submit reads. */
+  const setInputFromVoice = useCallback((value: string) => {
+    setInput(value);
+    inputValueRef.current = value;
+  }, [setInput]);
+
+  /** Submits finalized hands-free voice text through the full composer pipeline (works on Home and active sessions). */
+  const submitVoiceText = useCallback((value: string) => {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    setInput(trimmed);
+    inputValueRef.current = trimmed;
+    void handleSubmitRef.current?.(createFakeSubmitEvent());
+  }, [setInput]);
   const { recordSentMessage, handleHistoryKeyDown } = useInputHistory({
     setInput: setInputFromHistory,
     textareaRef,
@@ -1669,6 +1684,8 @@ export function useChatComposerState({
   return {
     input,
     setInput,
+    setInputFromVoice,
+    submitVoiceText,
     editingAnchorId,
     beginEditMessage,
     cancelEditMessage,

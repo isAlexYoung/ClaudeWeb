@@ -555,7 +555,8 @@
       "initTaskMaster": "راه‌اندازی TaskMaster",
       "initTaskMasterHint": "راه‌اندازی مدیریت کارها برای این پروژه",
       "moreModels": "مدل‌های بیشتر",
-      "acceptSuggestion": "پذیرش پیشنهاد"
+      "acceptSuggestion": "پذیرش پیشنهاد",
+      "codePlaceholder": "وظیفه‌ای را توضیح دهید یا سؤالی بپرسید"
     }
   },
   "toolGroup": {
@@ -666,5 +667,26 @@
     "allowOnce": "فقط این بار اجازه بده",
     "refuse": "رد کردن",
     "refused": "کاربر دسترسی به اطلاعات حساس خود را رد کرد."
+  },
+  "voice": {
+    "dictate": "تایپ صوتی",
+    "voiceMode": "حالت صوتی (ارسال خودکار)",
+    "selectMicrophone": "انتخاب میکروفون",
+    "connecting": "در حال اتصال...",
+    "cancel": "لغو",
+    "finishDictation": "پایان تایپ صوتی",
+    "noMicTitle": "میکروفونی یافت نشد",
+    "noMicDescription": "میکروفون را متصل کنید و دوباره امتحان کنید.",
+    "permissionDeniedTitle": "دسترسی به میکروفون مسدود است",
+    "permissionDeniedDescription": "دسترسی میکروفون را در تنظیمات مرورگر مجاز کنید و دوباره امتحان کنید.",
+    "httpsRequiredTitle": "استفاده از میکروفون نیازمند HTTPS است",
+    "httpsRequiredDescription": "مرورگرها فقط از طریق HTTPS یا localhost اجازه دسترسی به میکروفون را می‌دهند.",
+    "notConfiguredTitle": "ورودی صوتی پیکربندی نشده است",
+    "notConfiguredDescription": "برای فعال‌سازی ورودی صوتی، کلید API و مدل را در تنظیمات ← وظایف و نشست‌ها وارد کنید.",
+    "errorTitle": "خطای ورودی صوتی",
+    "openSettings": "باز کردن تنظیمات",
+    "gotIt": "متوجه شدم",
+    "noDevicesFound": "دستگاهی یافت نشد",
+    "loadingDevices": "در حال بررسی میکروفون‌ها…"
   }
 }

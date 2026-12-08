@@ -319,6 +319,8 @@ function ChatInterface({
   const {
     input,
     setInput,
+    setInputFromVoice,
+    submitVoiceText,
     textareaRef,
     inputHighlightRef,
     isTextareaExpanded,
@@ -924,6 +926,7 @@ function ChatInterface({
             suggestion={suggestion}
             onAcceptSuggestion={acceptSuggestion}
             isChatHome={isChatHome}
+            composerVariant={experience.mode === 'chat' ? 'chat' : 'code'}
           leadingOptions={composerLeading}
           pendingPermissionRequests={pendingPermissionRequests}
           handlePermissionDecision={handlePermissionDecision}
@@ -960,6 +963,15 @@ function ChatInterface({
           onSubmit={handleSubmit}
           queuedDraft={queuedDraft}
           onOpenUsageSettings={onShowSettings ? () => onShowSettings('usage') : undefined}
+          onOpenTasksSettings={onShowSettings ? () => onShowSettings('tasks') : undefined}
+          onVoiceTextChange={(nextText) => {
+            dismissSuggestion();
+            (setInputFromVoice ?? setInput)(nextText);
+          }}
+          onVoiceAutoSend={(finalText) => {
+            dismissSuggestion();
+            submitVoiceText?.(finalText);
+          }}
           onEditQueuedDraft={editQueuedDraft}
           onDeleteQueuedDraft={deleteQueuedDraft}
           onSendQueuedDraftNow={sendQueuedDraftNow}

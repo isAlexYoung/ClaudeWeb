@@ -1421,5 +1421,63 @@
     "install": "Усталяваць",
     "installDependency": "Усталяваць і {{version}} (з {{index}})",
     "dependenciesInstallHint": "Пасля ўсталёўкі гэтага плагіна кожны адзначаны плагін запытае сваё пацвярджэнне."
+  },
+  "voiceInput": {
+    "title": "Галасавы ўвод",
+    "description": "Ператварае маўленне ў тэкст адразу ў полі паведамлення праз знешні API. API-ключ захоўваецца толькі на серверы.",
+    "enable": {
+      "label": "Уключыць галасавы ўвод",
+      "description": "Выкарыстоўваць дыктоўку і галасавы рэжым з аўтаадпраўкай у полі ўводу."
+    },
+    "mode": {
+      "label": "Пратакол распазнавання",
+      "rest": "OpenAI-сумяшчальны REST",
+      "realtime": "OpenAI Realtime (WebSocket)",
+      "restHint": "Сумяшчальны з OpenAI, Groq, SiliconFlow і лакальным Whisper. Дадае тэкст падчас паўз у маўленні.",
+      "realtimeHint": "Патокавае распазнаванне па словах праз WebSocket (напрыклад, gpt-4o-mini-transcribe)."
+    },
+    "baseUrl": {
+      "label": "Базавы URL API",
+      "description": "Базавы адрас правайдара (напрыклад, https://api.openai.com/v1 або https://api.groq.com/openai/v1)."
+    },
+    "apiKey": {
+      "label": "API-ключ",
+      "description": "Захоўваецца толькі на серверы. Неабавязковы для лакальных адрасоў (localhost).",
+      "savedHint": "Захаваны на серверы ({{preview}}). Пакіньце пустым, каб захаваць бягучы ключ.",
+      "replacePlaceholder": "Увядзіце новы ключ для замены",
+      "show": "Паказаць API-ключ",
+      "hide": "Схаваць API-ключ",
+      "clear": "Ачысціць"
+    },
+    "model": {
+      "label": "Мадэль",
+      "restHint": "Напрыклад: whisper-1, whisper-large-v3-turbo або FunAudioLLM/SenseVoiceSmall.",
+      "realtimeHint": "Напрыклад: gpt-4o-mini-transcribe або gpt-4o-transcribe."
+    },
+    "language": {
+      "label": "Мова распазнавання",
+      "description": "Выберыце мову для лепшай дакладнасці або пакіньце аўтавызначэнне."
+    },
+    "languages": {
+      "auto": "Аўтавызначэнне"
+    },
+    "vad": {
+      "label": "Вызначэнне паўз",
+      "description": "Як хутка паўза ў маўленні дадае фрагмент (REST) або адпраўляе паведамленне ў галасавым рэжыме."
+    },
+    "vadOptions": {
+      "fast": "Хутка (500 мс)",
+      "standard": "Стандартна (700 мс)",
+      "relaxed": "Спакойна (1,2 с)"
+    },
+    "statusReady": "Галасавы ўвод гатовы да працы.",
+    "statusNotConfigured": "Увядзіце API-ключ і мадэль, затым захавайце налады.",
+    "testButton": "Праверыць злучэнне",
+    "saveButton": "Захаваць",
+    "saved": "Налады галасавога ўводу захаваны.",
+    "saveFailed": "Не атрымалася захаваць налады галасавога ўводу.",
+    "testSuccess": "Падключана ({{ms}} мс).",
+    "testFailed": "Памылка праверкі злучэння.",
+    "docsLink": "Кіраўніцтва па галасавым уводзе"
   }
 }

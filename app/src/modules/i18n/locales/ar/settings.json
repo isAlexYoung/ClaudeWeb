@@ -1461,5 +1461,63 @@
     "install": "تثبيت",
     "installDependency": "ثبّت {{version}} أيضًا (من {{index}})",
     "dependenciesInstallHint": "بعد تثبيت هذه الإضافة، تطلب كل إضافة محدّدة تأكيدها الخاص."
+  },
+  "voiceInput": {
+    "title": "الإدخال الصوتي",
+    "description": "تحويل الكلام إلى نص مباشرة داخل مربع الرسائل عبر واجهة برمجة خارجية. يُحفظ مفتاح API على الخادم فقط.",
+    "enable": {
+      "label": "تفعيل الإدخال الصوتي",
+      "description": "السماح بالإملاء والوضع الصوتي التلقائي في مربع الإدخال."
+    },
+    "mode": {
+      "label": "بروتوكول التحويل",
+      "rest": "REST متوافق مع OpenAI",
+      "realtime": "OpenAI Realtime (WebSocket)",
+      "restHint": "متوافق مع OpenAI وGroq وSiliconFlow وخوادم Whisper المحلية. يُدرج النص تلقائياً عند التوقفات الطبيعية في الكلام.",
+      "realtimeHint": "بث فوري كلمة بكلمة عبر WebSocket (مثل gpt-4o-mini-transcribe)."
+    },
+    "baseUrl": {
+      "label": "عنوان API الأساسي",
+      "description": "عنوان الخادم الأساسي (مثل https://api.openai.com/v1 أو https://api.groq.com/openai/v1)."
+    },
+    "apiKey": {
+      "label": "مفتاح API",
+      "description": "يُحفظ على الخادم فقط. اختياري للخوادم المحلية (localhost).",
+      "savedHint": "محفوظ على الخادم ({{preview}}). اتركه فارغاً للاحتفاظ بالمفتاح الحالي.",
+      "replacePlaceholder": "أدخل مفتاحاً جديداً للاستبدال",
+      "show": "إظهار مفتاح API",
+      "hide": "إخفاء مفتاح API",
+      "clear": "مسح"
+    },
+    "model": {
+      "label": "النموذج",
+      "restHint": "مثال: whisper-1 أو whisper-large-v3-turbo أو FunAudioLLM/SenseVoiceSmall.",
+      "realtimeHint": "مثال: gpt-4o-mini-transcribe أو gpt-4o-transcribe."
+    },
+    "language": {
+      "label": "لغة التعرف",
+      "description": "اختر لغة لتحسين الدقة أو اتركها على الكشف التلقائي."
+    },
+    "languages": {
+      "auto": "كشف تلقائي"
+    },
+    "vad": {
+      "label": "حساسية التوقف",
+      "description": "سرعة إدراج النص بعد التوقف عن الكلام (REST) أو الإرسال التلقائي في الوضع الصوتي."
+    },
+    "vadOptions": {
+      "fast": "سريع (500 مللي ثانية)",
+      "standard": "قياسي (700 مللي ثانية)",
+      "relaxed": "هادئ (1.2 ثانية)"
+    },
+    "statusReady": "الإدخال الصوتي جاهز.",
+    "statusNotConfigured": "أدخل مفتاح API والنموذج ثم احفظ لتفعيل الإدخال الصوتي.",
+    "testButton": "اختبار الاتصال",
+    "saveButton": "حفظ",
+    "saved": "تم حفظ إعدادات الصوت.",
+    "saveFailed": "تعذر حفظ إعدادات الصوت.",
+    "testSuccess": "تم الاتصال ({{ms}} مللي ثانية).",
+    "testFailed": "فشل اختبار الاتصال.",
+    "docsLink": "دليل إعداد الإدخال الصوتي"
   }
 }

@@ -571,7 +571,8 @@
       "initTaskMaster": "Инициализировать TaskMaster",
       "initTaskMasterHint": "Настроить управление задачами для этого проекта",
       "moreModels": "Другие модели",
-      "acceptSuggestion": "Принять подсказку"
+      "acceptSuggestion": "Принять подсказку",
+      "codePlaceholder": "Опишите задачу или задайте вопрос"
     }
   },
   "toolGroup": {
@@ -688,5 +689,26 @@
     "allowOnce": "Разрешить один раз",
     "refuse": "Отказать",
     "refused": "Пользователь отказал в доступе к своей конфиденциальной информации."
+  },
+  "voice": {
+    "dictate": "Голосовой ввод",
+    "voiceMode": "Голосовой режим (автоотправка)",
+    "selectMicrophone": "Выбрать микрофон",
+    "connecting": "Подключение...",
+    "cancel": "Отмена",
+    "finishDictation": "Завершить диктовку",
+    "noMicTitle": "Микрофон не найден",
+    "noMicDescription": "Подключите микрофон и повторите попытку.",
+    "permissionDeniedTitle": "Доступ к микрофону запрещён",
+    "permissionDeniedDescription": "Разрешите доступ к микрофону в настройках браузера и повторите попытку.",
+    "httpsRequiredTitle": "Для микрофона требуется HTTPS",
+    "httpsRequiredDescription": "Браузеры разрешают доступ к микрофону только по HTTPS или на localhost.",
+    "notConfiguredTitle": "Голосовой ввод не настроен",
+    "notConfiguredDescription": "Укажите API-ключ и модель в разделе Настройки → Задачи и сессии, чтобы включить голосовой ввод.",
+    "errorTitle": "Ошибка голосового ввода",
+    "openSettings": "Открыть настройки",
+    "gotIt": "Понятно",
+    "noDevicesFound": "Устройства не найдены",
+    "loadingDevices": "Поиск микрофонов…"
   }
 }

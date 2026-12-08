@@ -395,7 +395,8 @@
       "lateNight": "深夜即興時刻"
     },
     "composer": {
-      "acceptSuggestion": "接受建議"
+      "acceptSuggestion": "接受建議",
+      "codePlaceholder": "描述一項任務或提出問題"
     },
     "modelMenu": {
       "unavailable": {
@@ -479,5 +480,26 @@
       "project": "專案",
       "user": "使用者"
     }
+  },
+  "voice": {
+    "dictate": "語音聽寫",
+    "voiceMode": "語音直發模式",
+    "selectMicrophone": "選擇麥克風",
+    "connecting": "連線中…",
+    "cancel": "取消",
+    "finishDictation": "完成聽寫",
+    "noMicTitle": "找不到麥克風",
+    "noMicDescription": "請連接麥克風後再試一次。",
+    "permissionDeniedTitle": "麥克風權限已封鎖",
+    "permissionDeniedDescription": "請在瀏覽器設定中允許存取麥克風後再試。",
+    "httpsRequiredTitle": "麥克風需要 HTTPS",
+    "httpsRequiredDescription": "瀏覽器僅允許在 HTTPS 或 localhost 環境下存取麥克風。",
+    "notConfiguredTitle": "尚未設定語音輸入",
+    "notConfiguredDescription": "請前往「設定 → 任務與對話」填寫語音模型與 API Key 以啟用此功能。",
+    "errorTitle": "語音輸入錯誤",
+    "openSettings": "開啟設定",
+    "gotIt": "知道了",
+    "noDevicesFound": "找不到裝置",
+    "loadingDevices": "正在偵測麥克風…"
   }
 }

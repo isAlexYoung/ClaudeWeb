@@ -1361,5 +1361,63 @@
     "install": "설치",
     "installDependency": "{{version}}도 함께 설치 ({{index}}에서)",
     "dependenciesInstallHint": "이 플러그인을 설치한 뒤, 선택한 플러그인마다 설치 확인을 따로 묻습니다."
+  },
+  "voiceInput": {
+    "title": "음성 입력",
+    "description": "외부 음성 인식 API를 사용해 말을 입력창에 바로 텍스트로 변환합니다. API 키는 서버에만 저장됩니다.",
+    "enable": {
+      "label": "음성 입력 활성화",
+      "description": "입력창에서 음성 받아쓰기 및 자동 전송 음성 모드를 사용합니다."
+    },
+    "mode": {
+      "label": "변환 프로토콜",
+      "rest": "OpenAI 호환 REST",
+      "realtime": "OpenAI Realtime (WebSocket)",
+      "restHint": "OpenAI, Groq, SiliconFlow 및 자체 호스팅 Whisper와 호환됩니다. 말의 멈춤마다 입력창에 실시간으로 추가됩니다.",
+      "realtimeHint": "WebSocket으로 단어 단위 실시간 스트리밍 변환을 제공합니다 (예: gpt-4o-mini-transcribe)."
+    },
+    "baseUrl": {
+      "label": "API 기본 URL",
+      "description": "제공업체 엔드포인트 기본 주소 (예: https://api.openai.com/v1 또는 https://api.groq.com/openai/v1)."
+    },
+    "apiKey": {
+      "label": "API 키",
+      "description": "서버에만 보관됩니다. 로컬 루프백 엔드포인트에서는 비워둘 수 있습니다.",
+      "savedHint": "서버에 저장됨 ({{preview}}). 기존 키를 유지하려면 비워 두세요.",
+      "replacePlaceholder": "교체할 새 키 입력",
+      "show": "API 키 표시",
+      "hide": "API 키 숨기기",
+      "clear": "지우기"
+    },
+    "model": {
+      "label": "모델",
+      "restHint": "예: whisper-1, whisper-large-v3-turbo 또는 FunAudioLLM/SenseVoiceSmall.",
+      "realtimeHint": "예: gpt-4o-mini-transcribe 또는 gpt-4o-transcribe."
+    },
+    "language": {
+      "label": "인식 언어",
+      "description": "정확도를 높이려면 언어를 선택하거나 자동 감지로 두세요."
+    },
+    "languages": {
+      "auto": "자동 감지"
+    },
+    "vad": {
+      "label": "멈춤 감지 민감도",
+      "description": "말을 멈춘 뒤 텍스트 반영(REST) 또는 자동 전송(음성 모드)까지의 대기 시간입니다."
+    },
+    "vadOptions": {
+      "fast": "빠름 (500 ms)",
+      "standard": "표준 (700 ms)",
+      "relaxed": "여유 (1.2초)"
+    },
+    "statusReady": "음성 입력이 준비되었습니다.",
+    "statusNotConfigured": "API 키와 모델을 입력하고 저장하면 음성 입력이 활성화됩니다.",
+    "testButton": "연결 테스트",
+    "saveButton": "저장",
+    "saved": "음성 설정이 저장되었습니다.",
+    "saveFailed": "음성 설정을 저장하지 못했습니다.",
+    "testSuccess": "연결됨 ({{ms}} ms).",
+    "testFailed": "연결 테스트에 실패했습니다.",
+    "docsLink": "음성 입력 설정 안내"
   }
 }

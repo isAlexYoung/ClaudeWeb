@@ -1381,5 +1381,63 @@
     "install": "Install",
     "installDependency": "Install {{version}} too (from {{index}})",
     "dependenciesInstallHint": "After this plugin is installed, each ticked plugin asks for its own confirmation."
+  },
+  "voiceInput": {
+    "title": "Voice input",
+    "description": "Transcribe speech directly into the message box using an external speech-to-text API. Your API key is stored only on the server.",
+    "enable": {
+      "label": "Enable voice input",
+      "description": "Allow dictation and hands-free voice mode from the composer."
+    },
+    "mode": {
+      "label": "Transcription protocol",
+      "rest": "OpenAI-compatible REST",
+      "realtime": "OpenAI Realtime (WebSocket)",
+      "restHint": "Compatible with OpenAI, Groq, SiliconFlow, and self-hosted Whisper. Streams text into the input on natural speech pauses.",
+      "realtimeHint": "Streams word-by-word transcription over WebSocket (e.g. gpt-4o-mini-transcribe or gpt-4o-transcribe)."
+    },
+    "baseUrl": {
+      "label": "API Base URL",
+      "description": "Provider endpoint root (for example, https://api.openai.com/v1 or https://api.groq.com/openai/v1)."
+    },
+    "apiKey": {
+      "label": "API Key",
+      "description": "Kept only on the server. Optional for local loopback endpoints.",
+      "savedHint": "Saved on server ({{preview}}). Leave blank to keep the current key.",
+      "replacePlaceholder": "Enter a new key to replace",
+      "show": "Show API key",
+      "hide": "Hide API key",
+      "clear": "Clear"
+    },
+    "model": {
+      "label": "Model",
+      "restHint": "For example: whisper-1, whisper-large-v3-turbo, or FunAudioLLM/SenseVoiceSmall.",
+      "realtimeHint": "For example: gpt-4o-mini-transcribe or gpt-4o-transcribe."
+    },
+    "language": {
+      "label": "Recognition language",
+      "description": "Pick a language to improve accuracy, or leave on auto-detect."
+    },
+    "languages": {
+      "auto": "Auto-detect"
+    },
+    "vad": {
+      "label": "Pause detection",
+      "description": "How quickly a pause flushes live text (REST) or sends in hands-free voice mode."
+    },
+    "vadOptions": {
+      "fast": "Fast (500 ms)",
+      "standard": "Standard (700 ms)",
+      "relaxed": "Relaxed (1.2 s)"
+    },
+    "statusReady": "Voice input is ready.",
+    "statusNotConfigured": "Enter an API key and model, then save to enable voice input.",
+    "testButton": "Test connection",
+    "saveButton": "Save",
+    "saved": "Voice settings saved.",
+    "saveFailed": "Could not save voice settings.",
+    "testSuccess": "Connected ({{ms}} ms).",
+    "testFailed": "Connection test failed.",
+    "docsLink": "Voice input guide"
   }
 }

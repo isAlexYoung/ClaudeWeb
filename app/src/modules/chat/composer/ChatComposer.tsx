@@ -10,7 +10,7 @@ import type {
   RefObject,
   TouchEvent,
 } from 'react';
-import { ArrowUpIcon, Loader2Icon, PencilIcon } from 'lucide-react';
+import { ArrowUpIcon, CornerDownLeft, Loader2Icon, Mic, PencilIcon } from 'lucide-react';
 
 import { MCP_ELICITATION_TOOL_NAME } from '@/shared/constants';
 import type { AttachmentUploadProgress, ComposerTaskMenu, PluginComposerApi, QueuedDraft, ScheduledMessage, SlashCommand,PendingPermissionRequest,PermissionMode,ProviderModelOption } from '@/shared/types';
@@ -32,7 +32,15 @@ import ComposerAddMenu from '@/modules/chat/composer/ComposerAddMenu';
 import { ScheduledMessageList } from '@/modules/chat/composer/ScheduledMessageList';
 import ComposerModelMenu from '@/modules/chat/composer/ComposerModelMenu';
 import ComposerPermissionMenu from '@/modules/chat/composer/ComposerPermissionMenu';
+import {
+  ComposerMicSelector,
+  ComposerVoiceActiveControls,
+  ComposerVoiceNoticePopover,
+  VoiceWaveformIcon,
+} from '@/modules/chat/composer/ComposerVoiceControls';
 import { useComposerAuthentication } from '@/modules/chat/hooks/useComposerAuthentication';
+import { useMicrophoneDevices } from '@/modules/chat/voice/useMicrophoneDevices';
+import { useVoiceInput } from '@/modules/chat/voice/useVoiceInput';
 
 const MAX_PLUGIN_DOCKS = 2;
 
@@ -47,6 +55,8 @@ type ChatComposerProps = {
   onAcceptSuggestion?: () => void;
   /** Chat's landing input has a full-width text area and a separate bottom row for Add and Send. */
   isChatHome?: boolean;
+  /** Visual layout variant: multi-row Chat card or single-row Code capsule. */
+  composerVariant?: 'chat' | 'code';
   /** Working-directory control on the Code landing page; all chat controls keep the same composer. */
   leadingOptions?: ReactNode;
   fastMode?: boolean;
@@ -84,6 +94,12 @@ type ChatComposerProps = {
   queuedDraft: QueuedDraft | null;
   /** Opens Settings on its Usage tab; the quota popover's "See all". */
   onOpenUsageSettings?: () => void;
+  /** Opens Settings on Tasks and sessions so the user can configure voice-to-text. */
+  onOpenTasksSettings?: () => void;
+  /** Writes live voice dictation text directly into the composer state and submit ref. */
+  onVoiceTextChange?: (nextText: string) => void;
+  /** Submits finalized text automatically when hands-free voice finishes an utterance. */
+  onVoiceAutoSend?: (finalText: string) => void;
   /** Set while the composer is replacing an already-sent message. */
   isEditingSentMessage: boolean;
   onCancelEditMessage: () => void;
@@ -148,6 +164,7 @@ export default function ChatComposer({
   suggestion = '',
   onAcceptSuggestion,
   isChatHome = false,
+  composerVariant = 'code',
   leadingOptions,
   pendingPermissionRequests,
   handlePermissionDecision,
@@ -174,6 +191,9 @@ export default function ChatComposer({
   onSubmit,
   queuedDraft,
   onOpenUsageSettings,
+  onOpenTasksSettings,
+  onVoiceTextChange,
+  onVoiceAutoSend,
   isEditingSentMessage,
   onCancelEditMessage,
   scheduledMessages,
@@ -242,6 +262,52 @@ export default function ChatComposer({
   const cliAuthenticated = useComposerAuthentication();
   const fileDropdownRef = useRef<HTMLDivElement | null>(null);
   const selectedFileRef = useRef<HTMLDivElement | null>(null);
+  const micButtonRef = useRef<HTMLButtonElement | null>(null);
+  const waveformButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [noticeAnchorEl, setNoticeAnchorEl] = useState<HTMLElement | null>(null);
+  const [isMicMenuOpen, setIsMicMenuOpen] = useState(false);
+
+  const micDevices = useMicrophoneDevices(isMicMenuOpen);
+  const voice = useVoiceInput({
+    currentInput: input,
+    onTextChange: (nextText) => onVoiceTextChange?.(nextText),
+    onAutoSend: (finalText) => onVoiceAutoSend?.(finalText),
+    selectedDeviceId: micDevices.selectedDeviceId,
+  });
+
+  const handleStartDictation = () => {
+    setIsMicMenuOpen(false);
+    setNoticeAnchorEl(micButtonRef.current);
+    voice.startDictation();
+  };
+
+  const handleStartHandsfree = () => {
+    setIsMicMenuOpen(false);
+    setNoticeAnchorEl(waveformButtonRef.current ?? micButtonRef.current);
+    voice.startHandsfree();
+  };
+
+  const handleComposerSubmit = (
+    event: FormEvent<HTMLFormElement> | MouseEvent<HTMLButtonElement> | TouchEvent<HTMLButtonElement>,
+  ) => {
+    if (voice.isActive) {
+      void voice.stopVoice();
+    }
+    onSubmit(event);
+  };
+
+  useEffect(() => {
+    if (!voice.isActive) return undefined;
+    const onEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        voice.cancelVoice();
+      }
+    };
+    window.addEventListener('keydown', onEscape, { capture: true });
+    return () => window.removeEventListener('keydown', onEscape, { capture: true });
+  }, [voice]);
   const commandMenuPosition = useMemo(() => {
     if (!isCommandMenuOpen) {
       return { top: 0, left: 16, bottom: 90 };
@@ -282,7 +348,10 @@ export default function ChatComposer({
   const hasPendingPermissions = pendingPermissionRequests.length > 0;
 
   const hasQueuedDraft = Boolean(queuedDraft);
-  const canQueueDraft = isLoading && Boolean(input.trim() || attachedFiles.length > 0);
+  const hasDraftContent = Boolean(input.trim() || attachedFiles.length > 0);
+  const canQueueDraft = isLoading && hasDraftContent;
+  const isChatVariant = composerVariant === 'chat';
+  const showStopButton = isLoading && !canQueueDraft;
   const submitAriaLabel = canQueueDraft
     ? hasQueuedDraft
       ? t('input.queue.append', { defaultValue: 'Add to queued message' })
@@ -290,6 +359,15 @@ export default function ChatComposer({
     : isLoading
       ? t(isStopping ? 'input.stopping' : 'input.stop')
       : t('input.send');
+  const resolvedPlaceholder = voice.status === 'connecting'
+    ? t('voice.connecting')
+    : suggestion || customPlaceholder || t(
+      isChatHome
+        ? 'workspace.composer.homePlaceholder'
+        : isChatVariant
+          ? 'workspace.composer.placeholder'
+          : 'workspace.composer.codePlaceholder',
+    );
 
   return (
     <div className="chat-composer-shell relative flex-shrink-0 px-2 pb-2 pt-0 sm:px-4 sm:pb-4 md:px-4 md:pb-6">
@@ -395,8 +473,11 @@ export default function ChatComposer({
         />
 
         <PromptInput
-          onSubmit={onSubmit as (event: FormEvent<HTMLFormElement>) => void}
+          onSubmit={handleComposerSubmit as (event: FormEvent<HTMLFormElement>) => void}
           status={isLoading ? 'streaming' : 'ready'}
+          data-composer-variant={composerVariant}
+          data-has-attachments={attachedFiles.length > 0 || Boolean(attachmentUpload) ? 'true' : undefined}
+          data-voice-status={voice.status}
           className={isTextareaExpanded ? 'chat-input-expanded' : ''}
         >
           {attachmentUpload && (
@@ -452,29 +533,135 @@ export default function ChatComposer({
               onFocus={() => onInputFocusChange?.(true)}
               onBlur={() => onInputFocusChange?.(false)}
               onInput={onTextareaInput}
-              placeholder={suggestion || customPlaceholder || t(isChatHome ? 'workspace.composer.homePlaceholder' : 'workspace.composer.placeholder')}
-              data-has-suggestion={suggestion ? 'true' : undefined}
+              placeholder={resolvedPlaceholder}
+              data-has-suggestion={suggestion && voice.status !== 'connecting' ? 'true' : undefined}
               title={suggestion ? t('workspace.composer.acceptSuggestion') : undefined}
             />
-            <PromptInputSubmit
-              onClick={
-                canQueueDraft
-                  ? (e: MouseEvent<HTMLButtonElement>) => {
-                      e.preventDefault();
-                      onSubmit(e);
-                    }
-                  : isLoading
-                    ? onAbortSession
-                    : undefined
-              }
-              disabled={isLoading ? isStopping && !canQueueDraft : !input.trim() && attachedFiles.length === 0}
-              aria-busy={isStopping && !canQueueDraft}
-              aria-label={submitAriaLabel}
-              title={submitAriaLabel}
-              className="workspace-send"
-            >
-              {canQueueDraft ? <ArrowUpIcon className="h-4 w-4" /> : isStopping ? <Loader2Icon className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : undefined}
-            </PromptInputSubmit>
+
+            <div className="workspace-composer-actions">
+              {voice.isActive ? (
+                <ComposerVoiceActiveControls
+                  status={voice.status}
+                  intent={voice.intent}
+                  audioLevel={voice.audioLevel}
+                  onStop={() => { void voice.stopVoice(); }}
+                  onCancel={voice.cancelVoice}
+                />
+              ) : isChatVariant ? (
+                <>
+                  <button
+                    ref={micButtonRef}
+                    type="button"
+                    className="workspace-voice-icon-btn"
+                    aria-label={t('voice.dictate')}
+                    title={t('voice.dictate')}
+                    onClick={handleStartDictation}
+                  >
+                    <Mic className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <ComposerMicSelector
+                    isOpen={isMicMenuOpen}
+                    onToggle={() => {
+                      voice.dismissNotice();
+                      setIsMicMenuOpen((open) => !open);
+                    }}
+                    onClose={() => setIsMicMenuOpen(false)}
+                    devices={micDevices.devices}
+                    selectedDeviceId={micDevices.selectedDeviceId}
+                    onSelectDevice={micDevices.selectDevice}
+                    audioLevel={micDevices.audioLevel}
+                    loading={micDevices.loading}
+                  />
+                  {showStopButton ? (
+                    <PromptInputSubmit
+                      onClick={onAbortSession}
+                      disabled={isStopping}
+                      aria-busy={isStopping}
+                      aria-label={submitAriaLabel}
+                      title={submitAriaLabel}
+                      className="workspace-send workspace-send-stop"
+                    >
+                      {isStopping ? <Loader2Icon className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : undefined}
+                    </PromptInputSubmit>
+                  ) : hasDraftContent ? (
+                    <PromptInputSubmit
+                      onClick={
+                        canQueueDraft
+                          ? (e: MouseEvent<HTMLButtonElement>) => {
+                              e.preventDefault();
+                              handleComposerSubmit(e);
+                            }
+                          : undefined
+                      }
+                      aria-label={submitAriaLabel}
+                      title={submitAriaLabel}
+                      className="workspace-send workspace-send-chat"
+                    >
+                      <ArrowUpIcon className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                    </PromptInputSubmit>
+                  ) : (
+                    <button
+                      ref={waveformButtonRef}
+                      type="button"
+                      className="workspace-voice-icon-btn workspace-voice-waveform-btn"
+                      aria-label={t('voice.voiceMode')}
+                      title={t('voice.voiceMode')}
+                      onClick={handleStartHandsfree}
+                    >
+                      <VoiceWaveformIcon className="h-[19px] w-[19px]" />
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  {showStopButton ? (
+                    <PromptInputSubmit
+                      onClick={onAbortSession}
+                      disabled={isStopping}
+                      aria-busy={isStopping}
+                      aria-label={submitAriaLabel}
+                      title={submitAriaLabel}
+                      className="workspace-send workspace-send-stop"
+                    >
+                      {isStopping ? <Loader2Icon className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : undefined}
+                    </PromptInputSubmit>
+                  ) : hasDraftContent ? (
+                    <PromptInputSubmit
+                      onClick={
+                        canQueueDraft
+                          ? (e: MouseEvent<HTMLButtonElement>) => {
+                              e.preventDefault();
+                              handleComposerSubmit(e);
+                            }
+                          : undefined
+                      }
+                      aria-label={submitAriaLabel}
+                      title={submitAriaLabel}
+                      className="workspace-send workspace-send-code"
+                    >
+                      <CornerDownLeft className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                    </PromptInputSubmit>
+                  ) : null}
+                  <button
+                    ref={micButtonRef}
+                    type="button"
+                    className="workspace-voice-icon-btn"
+                    aria-label={t('voice.dictate')}
+                    title={t('voice.dictate')}
+                    onClick={handleStartDictation}
+                  >
+                    <Mic className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <ComposerVoiceNoticePopover
+              notice={voice.notice}
+              anchorEl={noticeAnchorEl}
+              onDismiss={voice.dismissNotice}
+              onOpenSettings={onOpenTasksSettings}
+            />
         </PromptInputBody>
 
 

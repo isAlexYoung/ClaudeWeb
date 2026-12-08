@@ -75,6 +75,7 @@ import { sideChatsRoutes, closeSideChats } from './modules/side-chats/index.js';
 import { projectMemoryRoutes } from './modules/project-memory/index.js';
 import { fileTreeRoutes } from './modules/file-tree/index.js';
 import { worktreesRoutes } from './modules/worktrees/index.js';
+import { handleVoiceConnection, voiceRoutes } from './modules/voice/index.js';
 import { providerMcpService } from './modules/providers/index.js';
 import { initializeDatabase, sessionsDb } from './modules/database/index.js';
 import { configureWebPush } from './modules/notifications/index.js';
@@ -140,6 +141,7 @@ createWebSocketServer(server, {
     getPluginPort,
     browser: browserService,
     desktop: desktopService,
+    voice: { handleConnection: handleVoiceConnection },
     sessionAlive: loginSessionAlive,
     trackSessionConnection: trackLoginSessionConnection,
 });
@@ -250,6 +252,7 @@ app.use('/api/providers', authenticateToken, providerRoutes);
 app.use('/api/scheduled-messages', authenticateToken, scheduledMessagesRoutes);
 app.use('/api/scheduled-tasks', authenticateToken, scheduledTasksRoutes);
 app.use('/api/artefacts', authenticateToken, artefactsRoutes);
+app.use('/api/voice', authenticateToken, voiceRoutes);
 
 // Agent API Routes (uses API key authentication)
 app.use('/api/agent', agentRoutes);

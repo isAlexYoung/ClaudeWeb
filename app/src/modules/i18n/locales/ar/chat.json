@@ -587,7 +587,8 @@
       "initTaskMaster": "تهيئة TaskMaster",
       "initTaskMasterHint": "إعداد إدارة المهام لهذا المشروع",
       "moreModels": "نماذج أخرى",
-      "acceptSuggestion": "قبول الاقتراح"
+      "acceptSuggestion": "قبول الاقتراح",
+      "codePlaceholder": "صف مهمة أو اطرح سؤالاً"
     }
   },
   "toolGroup": {
@@ -710,5 +711,26 @@
     "allowOnce": "السماح هذه المرة",
     "refuse": "رفض",
     "refused": "رفض المستخدم الوصول إلى معلوماته الحساسة."
+  },
+  "voice": {
+    "dictate": "الإملاء الصوتي",
+    "voiceMode": "الوضع الصوتي (إرسال تلقائي)",
+    "selectMicrophone": "اختيار الميكروفون",
+    "connecting": "جارٍ الاتصال...",
+    "cancel": "إلغاء",
+    "finishDictation": "إنهاء الإملاء",
+    "noMicTitle": "لم يتم العثور على ميكروفون",
+    "noMicDescription": "قم بتوصيل ميكروفون ثم حاول مرة أخرى.",
+    "permissionDeniedTitle": "تم حظر الوصول إلى الميكروفون",
+    "permissionDeniedDescription": "اسمح بالوصول إلى الميكروفون في إعدادات المتصفح ثم حاول مرة أخرى.",
+    "httpsRequiredTitle": "يتطلب الميكروفون اتصال HTTPS",
+    "httpsRequiredDescription": "تسمح المتصفحات بالوصول إلى الميكروفون فقط عبر HTTPS أو localhost.",
+    "notConfiguredTitle": "لم يتم إعداد الإدخال الصوتي",
+    "notConfiguredDescription": "أضف مفتاح API ونموذجاً في الإعدادات ← المهام والجلسات لتفعيل الإدخال الصوتي.",
+    "errorTitle": "خطأ في الإدخال الصوتي",
+    "openSettings": "فتح الإعدادات",
+    "gotIt": "حسناً",
+    "noDevicesFound": "لم يتم العثور على أجهزة",
+    "loadingDevices": "جارٍ البحث عن الميكروفونات…"
   }
 }

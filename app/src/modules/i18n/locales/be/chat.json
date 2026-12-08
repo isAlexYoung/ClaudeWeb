@@ -571,7 +571,8 @@
       "initTaskMaster": "Ініцыялізаваць TaskMaster",
       "initTaskMasterHint": "Наладзіць кіраванне задачамі для гэтага праекта",
       "moreModels": "Іншыя мадэлі",
-      "acceptSuggestion": "Прыняць прапанову"
+      "acceptSuggestion": "Прыняць прапанову",
+      "codePlaceholder": "Апішыце задачу або задайце пытанне"
     }
   },
   "toolGroup": {
@@ -688,5 +689,26 @@
     "allowOnce": "Дазволіць адзін раз",
     "refuse": "Адмовіць",
     "refused": "Карыстальнік адмовіў у доступе да сваёй канфідэнцыйнай інфармацыі."
+  },
+  "voice": {
+    "dictate": "Галасавы ўвод",
+    "voiceMode": "Галасавы рэжым (аўтаадпраўка)",
+    "selectMicrophone": "Выбраць мікрафон",
+    "connecting": "Падключэнне...",
+    "cancel": "Скасаваць",
+    "finishDictation": "Завяршыць дыктоўку",
+    "noMicTitle": "Мікрафон не знойдзены",
+    "noMicDescription": "Падключыце мікрафон і паспрабуйце зноў.",
+    "permissionDeniedTitle": "Доступ да мікрафона заблакіраваны",
+    "permissionDeniedDescription": "Дазвольце доступ да мікрафона ў наладах браўзера і паспрабуйце зноў.",
+    "httpsRequiredTitle": "Для мікрафона патрэбны HTTPS",
+    "httpsRequiredDescription": "Браўзеры дазваляюць доступ да мікрафона толькі праз HTTPS або localhost.",
+    "notConfiguredTitle": "Галасавы ўвод не наладжаны",
+    "notConfiguredDescription": "Дадайце API-ключ і мадэль у раздзеле Налады → Задачы і сесіі, каб уключыць галасавы ўвод.",
+    "errorTitle": "Памылка галасавога ўводу",
+    "openSettings": "Адкрыць налады",
+    "gotIt": "Зразумела",
+    "noDevicesFound": "Прылады не знойдзены",
+    "loadingDevices": "Пошук мікрафонаў…"
   }
 }
