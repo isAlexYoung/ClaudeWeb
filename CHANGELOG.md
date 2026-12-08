@@ -5,6 +5,10 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.6 - 2026-12-08 (stable)
+
+- Keep CMCP device pairings across network outages and ClaudeWeb restarts so authorized devices can reconnect automatically.
+
 ## 2.4.5 - 2026-12-08 (stable)
 
 - Added real-time **Voice input** (speech-to-text) configurable under **Settings → Tasks & sessions**, supporting both **OpenAI-compatible REST** (pause-based incremental live transcription for OpenAI, Groq, SiliconFlow, and self-hosted Whisper) and **OpenAI Realtime WebSocket** (word-by-word live streaming via `/voice-ws`), with API keys kept strictly on the server and a setup guide in `doc/VOICE_INPUT.md`.

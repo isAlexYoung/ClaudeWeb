@@ -35,7 +35,7 @@ ClaudeWeb runs on your own server; a computer and a phone open the same address 
 
 ## Install
 
-The current stable release is **2.4.5**. Run this as root on the server:
+The current stable release is **2.4.6**. Run this as root on the server:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ If signed in as a user with sudo access, replace `bash` with `sudo bash`. To ins
 
 You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, and your own Claude account or API credentials.
 
-| System | 2.4.5 |
+| System | 2.4.6 |
 | --- | --- |
 | Debian 12 | Supported |
 | Debian 13 | Supported |

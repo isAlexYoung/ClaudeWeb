@@ -26,7 +26,7 @@ function createHarness(options: { password?: string | null; generation?: string 
   let verifyCalls = 0;
   let nextSession = 0;
 
-  const service = createAuthService<User>({
+  const makeService = () => createAuthService<User>({
     owner: {
       ensure: () => owner,
       getById: (userId) => (userId === owner.id ? owner : undefined),
@@ -70,7 +70,8 @@ function createHarness(options: { password?: string | null; generation?: string 
   });
 
   return {
-    service,
+    service: makeService(),
+    makeService,
     sessions,
     advance: (milliseconds: number) => { now += milliseconds; },
     setGeneration: (value: string | null) => { generation = value; },
@@ -426,4 +427,31 @@ test('paired Windows devices stay separate across web and SSH; permission change
   assert.equal(harness.service.authenticatePairedCmcp(spare.secret), null);
   assert.throws(() => harness.service.redeemCmcpCode({ ...input, code: agentCode.code, pairing: spare.pairing }), rejectsWith('AUTH_CMCP_CODE_INVALID'));
   assert.deepEqual([...harness.sessions.keys()], ['session-4']);
+});
+
+test('an authorized CMCP device can reconnect after extended downtime and a server restart', async () => {
+  const harness = createHarness();
+  const secret = 'c'.repeat(64);
+  const pairing = {
+    id: 'd'.repeat(16), claim: createHash('sha256').update(secret).digest('hex'),
+    platform: 'windows', route: 'web',
+  };
+  await harness.service.login({ password: 'right-password', ip: '127.0.0.1', userAgent: 'test', pairing });
+  const disconnect = harness.service.trackSessionConnection('session-1');
+  disconnect();
+  harness.advance(10 * 24 * 60 * 60_000);
+  const restarted = harness.makeService();
+  await restarted.login({ password: 'right-password', ip: '127.0.0.1', userAgent: 'test', mode: 'join' });
+
+  assert.equal(restarted.pairedCmcpStatus(secret).paired, true);
+  assert.equal(restarted.authenticatePairedCmcp(secret)?.sessionId, 'session-1');
+  const ref = restarted.listDevices('session-2').logins[0].ref;
+  restarted.setDeviceMcp(ref, false);
+  assert.equal(restarted.authenticatePairedCmcp(secret), null);
+  restarted.setDeviceMcp(ref, true);
+  assert.equal(restarted.authenticatePairedCmcp(secret)?.sessionId, 'session-1');
+
+  harness.setGeneration('rotated');
+  assert.deepEqual(restarted.pairedCmcpStatus(secret), { paired: false });
+  assert.equal(restarted.authenticatePairedCmcp(secret), null);
 });

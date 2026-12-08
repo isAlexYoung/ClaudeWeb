@@ -89,6 +89,10 @@ function readPairing(session: LoginSessionRecord): CmcpPairing | null {
   return session.cmcp_pairing ? parsePairing(JSON.parse(session.cmcp_pairing)) : null;
 }
 
+function hasDevicePairing(session: LoginSessionRecord): boolean {
+  return session.via === 'cmcp' && readPairing(session) !== null;
+}
+
 /** The device list never shows session ids, only this stand-in for one. */
 function sessionRef(sessionId: string): string {
   return createHash('sha256').update(sessionId).digest('hex').slice(0, 16);
@@ -132,9 +136,11 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
   // expire after DISCONNECTED_SESSION_LIMIT_MS.
   const activeConnections = new Map<string, number>();
   const isConnected = (sessionId: string) => (activeConnections.get(sessionId) ?? 0) > 0;
-  const expired = (session: LoginSessionRecord, now: number) =>
-    (!isConnected(session.id) && now - session.last_seen_at > DISCONNECTED_SESSION_LIMIT_MS)
-    || (session.via === 'web' && now - session.last_active_at > WEB_IDLE_LIMIT_MS);
+  // A device pairing authorizes reconnection after either side restarts. Its
+  // lifetime follows explicit sign-out, takeover and password changes.
+  const expired = (session: LoginSessionRecord, now: number, paired = hasDevicePairing(session)) =>
+    !paired && ((!isConnected(session.id) && now - session.last_seen_at > DISCONNECTED_SESSION_LIMIT_MS)
+      || (session.via === 'web' && now - session.last_active_at > WEB_IDLE_LIMIT_MS));
   const mcpRevocations = new Map<string, Set<() => void>>();
   const pairPolls = new Map<string, number>();
   const revokeLinks = (sessionId: string) => {
@@ -257,8 +263,9 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
     const now = dependencies.now();
     const live: LoginSessionRecord[] = [];
     for (const session of dependencies.sessions.list()) {
-      if (session.password_generation !== generation || expired(session, now)
-        || now - session.last_seen_at > SESSION_UNUSED_LIMIT_MS) {
+      const paired = hasDevicePairing(session);
+      if (session.password_generation !== generation || expired(session, now, paired)
+        || (!paired && now - session.last_seen_at > SESSION_UNUSED_LIMIT_MS)) {
         removeSession(session.id);
       } else {
         live.push(session);
@@ -366,9 +373,9 @@ export function createAuthService<User extends AuthUser>(dependencies: AuthDepen
 
     /**
      * Second half: the page signs in with the code. The device choice works as
-     * for a password; the code stays usable while the user chooses. CMCP logins
-     * stay alive while connected (not ended by the web idle hour), and expire
-     * after DISCONNECTED_SESSION_LIMIT_MS once all connections close.
+     * for a password; the code stays usable while the user chooses. Paired
+     * devices keep their authorization during offline periods. Legacy CMCP
+     * logins still expire after DISCONNECTED_SESSION_LIMIT_MS offline.
      */
     redeemCmcpCode(input: { code: unknown; ip: string; userAgent: string | null; mode?: unknown; replace?: unknown; pairing?: unknown }) {
       const now = dependencies.now();
