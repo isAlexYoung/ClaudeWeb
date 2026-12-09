@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.10",
+   "channel": "stable",
+   "published_at": "2026-12-09T10:46:53Z",
+   "notes": "Recover incomplete Firefox setup when updating directly from 2.4.8 and preserve existing settings.",
+   "package": {
+    "name": "claudeweb-2.4.10-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.10/claudeweb-2.4.10-linux-x64.tar.xz",
+    "bytes": 115719604,
+    "sha256": "61718f7136f7b11da336ad82e3be735a389c90b09e7bca8dc9c7a38e2e1f7f49"
+   }
+  },
+  {
    "version": "2.4.9",
    "channel": "stable",
    "published_at": "2026-12-09T10:26:42Z",
@@ -554,5 +566,5 @@
    }
   }
  ],
- "generated_at": "2026-12-09T10:26:43Z"
+ "generated_at": "2026-12-09T10:46:54Z"
 }
