@@ -5,6 +5,11 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.8 - 2026-12-09 (stable)
+
+- The built-in Firefox starts with a fresh set of tabs after it closes. Minimizing the panel keeps its current tabs.
+- Added the opt-in `claudeweb configure-firefox` command. It uses the VPS egress IP to set the Linux locale and time zone and to configure native Firefox website language and approximate geolocation. It disables WebRTC peer connections and accepts optional WebGL vendor and renderer overrides.
+
 ## 2.4.7 - 2026-12-08 (stable)
 
 - Choose Firefox or Chromium under **Settings → Appearance**. ClaudeWeb remembers the last choice and uses it when the browser panel starts a new session. New installations use Firefox 156.0.1 by default, and upgrades keep the existing Chromium installation and profile.

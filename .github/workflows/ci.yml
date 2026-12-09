@@ -64,6 +64,7 @@ jobs:
           python3 packaging/sync-platform.py --check
           bash -n install.sh
           python3 packaging/test-install-output.py
+          python3 packaging/test-firefox-environment.py
           . packaging/platform.sh
           cw_platform_detect
           cw_ensure_minisign

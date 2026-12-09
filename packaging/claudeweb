@@ -20,6 +20,7 @@ readonly PORT=3001
 readonly RELEASES="$OPT_DIR/releases"
 readonly INSTALL_RECORD="$ETC_DIR/install.json"
 readonly BROWSERS_DIR="$OPT_DIR/browsers"
+readonly FIREFOX_ENVIRONMENT="$ETC_DIR/firefox-environment.json"
 readonly SUDO_PASSWORD_FILE="$ETC_DIR/sudo-password"
 # The sudo password must not also open SSH for claudeweb.
 readonly SSHD_DROPIN=/etc/ssh/sshd_config.d/90-claudeweb.conf
@@ -248,6 +249,8 @@ Commands:
                              in ClaudeWeb to allow a sudo command Claude asks for
   sudo-password --set        Set a new, generated sudo password (--stdin: type your own)
   install-browser [firefox|chromium]  Install or repair an engine (default: Firefox)
+  configure-firefox [--webgl-vendor=TEXT] [--webgl-renderer=TEXT]
+                             Set the Linux locale, time zone and native Firefox preferences using the VPS egress IP
   swap                       Show swap
   swap --size=<N>G           Create or resize ClaudeWeb's swap file to N GiB (1-16)
   swap --auto                Add swap sized from this machine if there is none
@@ -778,6 +781,69 @@ install_chromium() {
   cw_configure_graphical_sandbox || die "browser sandbox policy could not be prepared"
 }
 
+# Firefox loads this from its installation before it uses the profile's preferences.
+apply_firefox_environment() (
+  local browser="$1" config="$2" tool="$3" work
+  work="$(mktemp -d "$browser/.claudeweb-environment.XXXXXXXX")"
+  trap 'rm -rf -- "$work"' EXIT
+  python3 "$tool" render "$config" > "$work/claudeweb-environment.cfg"
+  printf '%s\n' \
+    'pref("general.config.filename", "claudeweb-environment.cfg");' \
+    'pref("general.config.obscure_value", 0);' > "$work/claudeweb-environment.js"
+  install -d -m 0755 "$browser/defaults/pref"
+  chmod 0644 "$work/"*
+  mv -Tf "$work/claudeweb-environment.cfg" "$browser/claudeweb-environment.cfg"
+  mv -Tf "$work/claudeweb-environment.js" "$browser/defaults/pref/claudeweb-environment.js"
+)
+
+cmd_configure_firefox() (
+  need_root configure-firefox
+  local browser work locale timezone old_timezone
+  local tool="$CURRENT/share/firefox-environment.py"
+  local -a options=()
+  while (( $# )); do
+    case "$1" in
+      --webgl-vendor=*|--webgl-renderer=*) options+=("$1") ;;
+      *) die "usage: claudeweb configure-firefox [--webgl-vendor=TEXT] [--webgl-renderer=TEXT]" ;;
+    esac
+    shift
+  done
+  [[ -x $BROWSERS_DIR/firefox/firefox ]] || die "install Firefox first: claudeweb install-browser"
+  exec 8>"$BROWSERS_DIR/firefox.lock"
+  flock 8
+  browser="$(readlink -f -- "$BROWSERS_DIR/firefox")"
+  [[ $browser == "$BROWSERS_DIR/firefox-"* && -x $browser/firefox ]] || die "could not resolve the bundled Firefox"
+  old_timezone="$(timedatectl show --property=Timezone --value)" || die "could not read the system time zone"
+  work="$(mktemp -d "$ETC_DIR/.firefox-environment.XXXXXXXX")"
+  trap 'rm -rf -- "$work"' EXIT
+  curl -q -fsS --proto '=https' --connect-timeout 10 --max-time 25 --max-filesize 65536 \
+    https://ipapi.co/json/ -o "$work/location.json" || die "could not locate the VPS egress IP"
+  jq -e 'type == "object" and ((.error // false) == false) and has("timezone") and has("languages")' "$work/location.json" >/dev/null \
+    || die "the IP lookup did not return a region"
+  if [[ ! -r /usr/share/i18n/SUPPORTED ]] || ! command -v update-locale >/dev/null; then
+    cw_platform_detect || die "this server's platform is not supported"
+    cw_prepare_apt
+    DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends locales
+  fi
+  python3 "$tool" prepare "$work/location.json" /usr/share/i18n/SUPPORTED "$FIREFOX_ENVIRONMENT" "${options[@]}" \
+    > "$work/firefox-environment.json"
+  locale="$(jq -er .locale "$work/firefox-environment.json")"
+  timezone="$(jq -er .timezone "$work/firefox-environment.json")"
+  localedef -i "${locale/.UTF-8/}" -f UTF-8 "$locale"
+  if ! grep -Fxq "$locale UTF-8" /etc/locale.gen; then
+    printf '\n%s UTF-8\n' "$locale" >> /etc/locale.gen
+  fi
+  timedatectl set-timezone "$timezone"
+  if ! update-locale "LANG=$locale"; then
+    timedatectl set-timezone "$old_timezone" || true
+    die "could not set the system locale"
+  fi
+  apply_firefox_environment "$browser" "$work/firefox-environment.json" "$tool"
+  chmod 0600 "$work/firefox-environment.json"
+  mv -Tf "$work/firefox-environment.json" "$FIREFOX_ENVIRONMENT"
+  echo "Linux locale: $locale. Time zone: $timezone. Reopen the Firefox panel to apply its native preferences."
+)
+
 # The signed release pins the Mozilla download and its SHA-256. Stage beside the
 # destination so readers see a complete installation when the symlink changes.
 install_firefox() (
@@ -805,6 +871,9 @@ install_firefox() (
     install -d -m 0755 "$work/firefox/distribution"
     printf '%s\n' '{"policies":{"DisableAppUpdate":true,"DontCheckDefaultBrowser":true}}' > "$work/firefox/distribution/policies.json"
     mv -T "$work/firefox" "$BROWSERS_DIR/$folder"
+  fi
+  if [[ -f $FIREFOX_ENVIRONMENT ]]; then
+    apply_firefox_environment "$BROWSERS_DIR/$folder" "$FIREFOX_ENVIRONMENT" "$release/share/firefox-environment.py"
   fi
   ln -s "$folder" "$work/firefox-current"
   mv -Tf "$work/firefox-current" "$BROWSERS_DIR/firefox"
@@ -1290,6 +1359,7 @@ case "$command" in
   rollback) cmd_rollback "$@" ;;
   serve-update) cmd_serve_update "$@" ;;
   install-browser) cmd_install_browser "$@" ;;
+  configure-firefox) cmd_configure_firefox "$@" ;;
   download-claudedesktop) cmd_install_desktop "$@" ;;
   install-desktop)
     # Older updaters call this alias on the target release with their update lock inherited on fd 9.

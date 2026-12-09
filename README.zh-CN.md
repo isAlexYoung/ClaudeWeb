@@ -35,7 +35,7 @@ ClaudeWeb 运行在你自己的服务器上，电脑和手机用浏览器打开�
 
 ## 安装
 
-当前正式版为 **2.4.7**。在服务器上以 root 运行：
+当前正式版为 **2.4.8**。在服务器上以 root 运行：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 需要一台 amd64（x86_64）服务器，至少 **2 核 CPU、2 GB 内存**，以及你自己的 Claude 账号或 API 凭据。
 
-| 系统 | 2.4.7 |
+| 系统 | 2.4.8 |
 | --- | --- |
 | Debian 12 | 支持 |
 | Debian 13 | 支持 |
@@ -157,6 +157,12 @@ claudeweb update
 **浏览器或 ClaudeDesktop 打不开怎么办？**
 
 运行 `claudeweb doctor`，通过 `claudeweb logs` 查看日志。以 root 运行 `claudeweb install-browser` 安装或修复 Firefox，运行 `claudeweb install-browser chromium` 按需安装 Chromium，或运行 `claudeweb download-claudedesktop` 安装 ClaudeDesktop。
+
+**如何配置 VPS 地区和 Firefox？**
+
+以 root 运行 `claudeweb configure-firefox`，通过 ipapi.co 查询 VPS 出口 IP 并设置 Linux 系统语言和时区。Firefox 使用对应的网页首选语言和近似位置，保留网站定位权限确认，并禁用 WebRTC 点对点连接。Firefox 界面语言独立设置。关闭并重新打开 Firefox 后应用浏览器配置。出口变动后重新运行命令。如果 Firefox 使用单独的代理，查询结果对应的是 VPS 发起查询时的出口。
+
+`--webgl-vendor=文字` 和 `--webgl-renderer=文字` 分别设置 Firefox 的厂商名和渲染器名。省略参数会沿用上次设置，传入空值会恢复使用驱动信息。
 
 **日志和管理命令在哪里？**
 

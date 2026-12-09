@@ -10,6 +10,7 @@ import { WebSocket } from 'ws';
 import { AppError } from '@/shared/utils.js';
 import type { BuiltinBrowser, GraphicalReply } from '@/shared/types.js';
 import { cleanDesktopCaches, startDesktopKeyring } from '@/modules/graphical-session/desktop-profile.service.js';
+import { clearFirefoxSessionFiles } from '@/modules/graphical-session/firefox-session-files.js';
 
 // Each tool gets one browser or official ClaudeDesktop instance. It runs as the
 // service account on its own private X display (Xvnc, reachable only through a 0600
@@ -321,6 +322,7 @@ export function createGraphicalSessionService(dependencies: Dependencies) {
     } else if (engine === 'firefox') {
       const profile = path.join(profileDirectory, 'firefox');
       fs.mkdirSync(profile, { recursive: true, mode: 0o700 });
+      clearFirefoxSessionFiles(profile);
       args = ['--profile', profile, '--new-tab', takePendingUrl() ?? 'about:newtab'];
     } else {
       args = [`--user-data-dir=${path.join(profileDirectory, 'chromium')}`, '--no-first-run', '--no-default-browser-check',

@@ -35,7 +35,7 @@ ClaudeWeb runs on your own server; a computer and a phone open the same address 
 
 ## Install
 
-The current stable release is **2.4.7**. Run this as root on the server:
+The current stable release is **2.4.8**. Run this as root on the server:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ If signed in as a user with sudo access, replace `bash` with `sudo bash`. To ins
 
 You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, and your own Claude account or API credentials.
 
-| System | 2.4.7 |
+| System | 2.4.8 |
 | --- | --- |
 | Debian 12 | Supported |
 | Debian 13 | Supported |
@@ -157,6 +157,12 @@ Run `claudeweb password` or `claudeweb sudo-password` as root. `claudeweb passwo
 **The browser or ClaudeDesktop will not open.**
 
 Run `claudeweb doctor` and check `claudeweb logs`. As root, use `claudeweb install-browser` for Firefox, `claudeweb install-browser chromium` for optional Chromium, or `claudeweb download-claudedesktop` for ClaudeDesktop.
+
+**How do I configure the VPS region and Firefox?**
+
+Run `claudeweb configure-firefox` as root to look up the VPS egress IP with ipapi.co and set the system locale and time zone. Firefox uses the corresponding website language and approximate location, keeps site permission prompts, and disables WebRTC peer connections. The Firefox interface language is independent of its website language. Close and reopen Firefox to apply its preferences. Run the command again when the egress changes. If Firefox uses a separate proxy, the detected region is for the VPS lookup route.
+
+Use `--webgl-vendor=TEXT` or `--webgl-renderer=TEXT` to set the respective Firefox field. Omit an option to keep its saved value or pass it with an empty value to use the driver value.
 
 **Where are the logs and management commands?**
 
