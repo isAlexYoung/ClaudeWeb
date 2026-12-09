@@ -5,6 +5,10 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.10 - 2026-12-09 (stable)
+
+- Ensure the 2.4.8 updater invokes Firefox setup when a previous attempt failed. Successful installations keep their existing country-derived and browser settings.
+
 ## 2.4.9 - 2026-12-09 (stable)
 
 - Use a backup IP location service when the primary service is unavailable or rate-limited. Updates retry previously unsuccessful setup on enrolled installations and keep settings on installations first set up before 2.4.8.

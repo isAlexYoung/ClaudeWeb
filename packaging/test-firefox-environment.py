@@ -197,6 +197,14 @@ need_root() { :; }
             self.assertFalse(applied.exists())
 
             (root / "firefox-defaults-managed").write_text("2.4.8\n")
+            old_defaults = {key: value for key, value in DEFAULTS.items() if key != "setupRevision"}
+            applied.write_text(json.dumps(old_defaults))
+            self.assertNotEqual(applied.read_bytes(), packaged.read_bytes())
+            self.assertEqual(sync().returncode, 0)
+            self.assertEqual(json.loads(applied.read_text()), DEFAULTS)
+            self.assertFalse(log.exists())
+
+            applied.unlink()
             self.assertEqual(sync().returncode, 0)
             self.assertEqual(json.loads(applied.read_text()), DEFAULTS)
             self.assertEqual(sync().returncode, 0)
