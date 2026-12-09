@@ -87,7 +87,7 @@ type Session = {
 
 type Dependencies = { homeDirectory: string } & (
   | { application: 'claude-desktop' }
-  | { getBrowser: () => { engine: BuiltinBrowser; executable: string | null } }
+  | { getBrowser: () => { engine: BuiltinBrowser; executable: string | null }; resetFirefoxTabs?: () => boolean }
 );
 
 function jsonReply(value: unknown, status = 200): GraphicalReply {
@@ -322,7 +322,9 @@ export function createGraphicalSessionService(dependencies: Dependencies) {
     } else if (engine === 'firefox') {
       const profile = path.join(profileDirectory, 'firefox');
       fs.mkdirSync(profile, { recursive: true, mode: 0o700 });
-      clearFirefoxSessionFiles(profile);
+      if ('getBrowser' in dependencies && dependencies.resetFirefoxTabs?.()) {
+        clearFirefoxSessionFiles(profile);
+      }
       args = ['--profile', profile, '--new-tab', takePendingUrl() ?? 'about:newtab'];
     } else {
       args = [`--user-data-dir=${path.join(profileDirectory, 'chromium')}`, '--no-first-run', '--no-default-browser-check',

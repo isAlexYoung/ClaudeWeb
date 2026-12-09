@@ -7,11 +7,12 @@ import type { BuiltinBrowser } from '@/shared/types.js';
 import { AppError } from '@/shared/utils.js';
 
 /** Resolves the installed engines and persists the selection for the shared browser panel. */
-export function createBrowserService({ homeDirectory, chromiumPath, firefoxPath, defaultBrowser }: {
+export function createBrowserService({ homeDirectory, chromiumPath, firefoxPath, defaultBrowser, firefoxDefaultsFile }: {
   homeDirectory: string;
   chromiumPath?: string;
   firefoxPath?: string;
   defaultBrowser?: BuiltinBrowser;
+  firefoxDefaultsFile?: string;
 }) {
   const configDirectory = path.join(homeDirectory, '.config', 'claudeweb-browser');
   const preferenceFile = path.join(configDirectory, 'preferred-engine');
@@ -53,6 +54,15 @@ export function createBrowserService({ homeDirectory, chromiumPath, firefoxPath,
     getBrowser: () => {
       const { selected, paths } = preference();
       return { engine: selected, executable: paths[selected] };
+    },
+    resetFirefoxTabs: () => {
+      if (!firefoxDefaultsFile) return false;
+      try {
+        return JSON.parse(fs.readFileSync(firefoxDefaultsFile, 'utf8'))?.freshTabs === true;
+      } catch {
+        // Legacy installations have no managed defaults.
+        return false;
+      }
     },
   });
 

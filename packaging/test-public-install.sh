@@ -24,6 +24,17 @@ check_browser_settings() {
       '.selected == $selected and .installed.firefox == true and .installed.chromium == $chromium' >/dev/null
 }
 
+snapshot_environment() {
+  local setting
+  for setting in /etc/localtime /etc/timezone /etc/locale.conf /etc/default/locale /etc/locale.gen \
+    /etc/claudeweb/firefox-environment.json /etc/claudeweb/firefox-defaults.json \
+    /opt/claudeweb/browsers/firefox/claudeweb-environment.cfg; do
+    if [[ -f $setting ]]; then sha256sum "$setting"
+    else printf 'absent %s\n' "$setting"; fi
+  done
+  fc-list | LC_ALL=C sort | sha256sum
+}
+
 # Only meaningful while no stable release exists; then the default install takes the newest stable one.
 # The list is read whole first: piping curl into `grep -q` lets grep exit early, curl then fails
 # writing (error 23) and, with pipefail, a list that has stable releases reads as one that has none.
@@ -54,7 +65,16 @@ if ! systemd-detect-virt --container >/dev/null 2>&1; then
   check "swap is active on the VM" "[[ \$(awk '/^SwapTotal:/ {print \$2}' /proc/meminfo) -gt 0 ]]"
 fi
 check "update --check works against the published list" "claudeweb update --check > /tmp/cw-p-check.out 2>&1"
+if [[ -f /opt/claudeweb/current/share/firefox-defaults.json ]]; then
+  check "a clean installation enrolls in the native defaults rules" "[[ $(cat /etc/claudeweb/firefox-defaults-managed) == $FIRST ]]"
+  check "the initial Firefox and VPS rules were applied" "cmp -s /opt/claudeweb/current/share/firefox-defaults.json /etc/claudeweb/firefox-defaults.json"
+fi
 if [[ -n $FROM ]]; then
+  legacy_installation=0
+  if [[ ! -f /etc/claudeweb/firefox-defaults-managed ]]; then
+    legacy_installation=1
+    snapshot_environment > /tmp/cw-p-environment-before
+  fi
   claudeweb update --version="$VERSION" > /tmp/cw-p-update.out 2>&1
   check "claudeweb update --version=$VERSION from $FROM exits 0" "[[ $? -eq 0 ]]"
   check "$VERSION is installed after the update" "[[ \$(cat /opt/claudeweb/current/VERSION) == $VERSION ]]"
@@ -62,6 +82,11 @@ if [[ -n $FROM ]]; then
   check "the login password still works after the update" "[[ \$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' -d \"{\\\"password\\\":\\\"\$password\\\",\\\"mode\\\":\\\"takeover\\\"}\" http://127.0.0.1:3001/api/auth/login) == 200 ]]"
   if [[ -f /opt/claudeweb/current/share/firefox-release ]]; then
     check "the update installs Firefox and preserves the prior browser" "check_browser_settings $initial_browser $initial_chromium"
+  fi
+  if (( legacy_installation )); then
+    snapshot_environment > /tmp/cw-p-environment-after
+    check "the update keeps the legacy timezone, locale, font inventory and Firefox configuration" \
+      "[[ ! -e /etc/claudeweb/firefox-defaults-managed ]] && cmp -s /tmp/cw-p-environment-before /tmp/cw-p-environment-after"
   fi
   check "$FROM is kept for rollback" "[[ -d /opt/claudeweb/releases/$FROM ]]"
   tail -n 5 /tmp/cw-p-update.out

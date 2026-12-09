@@ -7,8 +7,8 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## 2.4.8 - 2026-12-09 (stable)
 
-- The built-in Firefox starts with a fresh set of tabs after it closes. Minimizing the panel keeps its current tabs.
-- Added the opt-in `claudeweb configure-firefox` command. It uses the VPS egress IP to set the Linux locale and time zone and to configure native Firefox website language and approximate geolocation. It disables WebRTC peer connections and accepts optional WebGL vendor and renderer overrides.
+- Fresh one-line installations enroll in the native Firefox and VPS defaults. They use the VPS egress IP for the Linux locale, time zone, Firefox website language, and approximate geolocation. Firefox disables WebRTC peer connections and restarts with fresh tabs after closing. Minimizing keeps the current tabs.
+- Upgrades preserve the existing configuration of installations first set up before 2.4.8. Enrolled installations apply changed defaults on future updates. A Firefox-only change preserves the current system locale and time zone. The root `claudeweb configure-firefox` command can apply the IP-based configuration and optional WebGL names on demand.
 
 ## 2.4.7 - 2026-12-08 (stable)
 

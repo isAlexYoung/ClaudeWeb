@@ -8,6 +8,7 @@ export const browserService = createBrowserService({
   homeDirectory: os.homedir(),
   chromiumPath: process.env.CLAUDEWEB_CHROMIUM || undefined,
   firefoxPath: process.env.CLAUDEWEB_FIREFOX || '/opt/claudeweb/browsers/firefox/firefox',
+  firefoxDefaultsFile: '/etc/claudeweb/firefox-defaults.json',
   defaultBrowser: process.env.CLAUDEWEB_DEFAULT_BROWSER === 'firefox' ? 'firefox' : undefined,
 });
 

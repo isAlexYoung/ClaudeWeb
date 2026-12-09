@@ -25,11 +25,12 @@ LOOKUP = {
     "longitude": -46.6333,
 }
 LOCALES = {"pt_BR.UTF-8", "pt_PT.UTF-8", "en_US.UTF-8"}
+DEFAULTS = json.loads((HERE / "firefox-defaults.json").read_text())
 
 
 class FirefoxEnvironmentTest(unittest.TestCase):
     def test_ip_location_and_language_are_used_without_changing_graphics_or_site_permissions(self):
-        config = ENVIRONMENT.prepare(LOOKUP, LOCALES, {}, None, None)
+        config = ENVIRONMENT.prepare(LOOKUP, LOCALES, {}, None, None, DEFAULTS)
         self.assertEqual(config["locale"], "pt_BR.UTF-8")
         self.assertEqual(config["timezone"], "America/Sao_Paulo")
         prefs = config["preferences"]
@@ -49,8 +50,8 @@ class FirefoxEnvironmentTest(unittest.TestCase):
         self.assertFalse(any(key.startswith(("gfx.", "canvas.", "dom.webaudio.")) for key in prefs))
 
     def test_webgl_vendor_and_renderer_persist_and_can_be_cleared_independently(self):
-        first = ENVIRONMENT.prepare(LOOKUP, LOCALES, {}, "Mesa/X.org", 'Test "renderer"')
-        refreshed = ENVIRONMENT.prepare(LOOKUP, LOCALES, first, None, "")
+        first = ENVIRONMENT.prepare(LOOKUP, LOCALES, {}, "Mesa/X.org", 'Test "renderer"', DEFAULTS)
+        refreshed = ENVIRONMENT.prepare(LOOKUP, LOCALES, first, None, "", DEFAULTS)
         self.assertEqual(refreshed["preferences"][ENVIRONMENT.VENDOR], "Mesa/X.org")
         self.assertEqual(refreshed["preferences"][ENVIRONMENT.RENDERER], "")
 
@@ -58,7 +59,7 @@ class FirefoxEnvironmentTest(unittest.TestCase):
         for override in ({"error": True}, {"timezone": "../../etc/passwd"}, {"timezone": "Unknown/Region"},
                          {"latitude": "0"}, {"longitude": 181}, {"country_code": None}, {"languages": "zzz"}):
             with self.subTest(override=override), self.assertRaises(ValueError):
-                ENVIRONMENT.prepare({**LOOKUP, **override}, LOCALES, {}, None, None)
+                ENVIRONMENT.prepare({**LOOKUP, **override}, LOCALES, {}, None, None, DEFAULTS)
 
     def test_management_command_applies_native_files_and_restores_timezone_on_locale_failure(self):
         source = (HERE / "claudeweb").read_text()
@@ -73,6 +74,7 @@ class FirefoxEnvironmentTest(unittest.TestCase):
                 share = root / "current/share"
                 share.mkdir(parents=True)
                 shutil.copy(HERE / "firefox-environment.py", share)
+                shutil.copy(HERE / "firefox-defaults.json", share)
                 (root / "etc").mkdir()
                 (root / "locale.gen").touch()
                 (root / "SUPPORTED").write_text("pt_BR.UTF-8 UTF-8\n")
@@ -119,6 +121,82 @@ update-locale() {
                     self.assertNotEqual(result.returncode, 0)
                     self.assertEqual(operations[-1], "timezone UTC")
                     self.assertFalse((browser / "claudeweb-environment.cfg").exists())
+
+    def test_only_enrolled_installations_apply_new_default_revisions(self):
+        source = (HERE / "claudeweb").read_text()
+        command = source[source.index("apply_firefox_environment() ("):source.index("# The signed release pins")]
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "current/share").mkdir(parents=True)
+            (root / "current/bin").mkdir()
+            shutil.copy(HERE / "firefox-environment.py", root / "current/share")
+            browser = root / "browsers/firefox-156.0.1"
+            browser.mkdir(parents=True)
+            (browser / "firefox").touch(mode=0o755)
+            (browser.parent / "firefox").symlink_to(browser)
+            packaged = root / "current/share/firefox-defaults.json"
+            packaged.write_text(json.dumps(DEFAULTS))
+            provision = root / "current/bin/claudeweb"
+            provision.write_text('#!/usr/bin/env bash\nprintf "%s\n" "$1" >> "$SYNC_LOG"\n[[ ! -f $SYNC_LOG.fail ]]\n')
+            provision.chmod(0o755)
+            script = r'''
+set -euo pipefail
+readonly CURRENT="$1/current" ETC_DIR="$1"
+readonly FIREFOX_DEFAULTS_MANAGED="$ETC_DIR/firefox-defaults-managed"
+readonly FIREFOX_DEFAULTS="$ETC_DIR/firefox-defaults.json"
+readonly FIREFOX_ENVIRONMENT="$ETC_DIR/firefox-environment.json"
+readonly BROWSERS_DIR="$ETC_DIR/browsers"
+export SYNC_LOG="$ETC_DIR/sync.log"
+need_root() { :; }
+'''
+            script += command + "\ncmd_sync_firefox_defaults\n"
+
+            def sync():
+                return subprocess.run(["bash", "-c", script, "test", directory], capture_output=True, text=True)
+
+            applied = root / "firefox-defaults.json"
+            log = root / "sync.log"
+            # Upgrading an older installation must never enroll it or alter its defaults.
+            self.assertEqual(sync().returncode, 0)
+            self.assertFalse(log.exists())
+            self.assertFalse(applied.exists())
+
+            (root / "firefox-defaults-managed").write_text("2.4.8\n")
+            self.assertEqual(sync().returncode, 0)
+            self.assertEqual(json.loads(applied.read_text()), DEFAULTS)
+            self.assertEqual(sync().returncode, 0)
+            self.assertEqual(log.read_text().splitlines(), ["configure-firefox"])
+
+            tab_change = {**DEFAULTS, "freshTabs": False}
+            packaged.write_text(json.dumps(tab_change))
+            self.assertEqual(sync().returncode, 0)
+            self.assertEqual(json.loads(applied.read_text()), tab_change)
+            self.assertEqual(log.read_text().splitlines(), ["configure-firefox"])
+
+            # A preference-only update cannot rerun the IP lookup or touch the
+            # VPS language, time zone, previously selected GPU name or location.
+            environment_file = root / "firefox-environment.json"
+            environment = ENVIRONMENT.prepare(LOOKUP, LOCALES, {}, "Existing vendor", None, DEFAULTS)
+            environment_file.write_text(json.dumps(environment))
+            prefs_change = {**tab_change, "preferences": {**DEFAULTS["preferences"], "media.peerconnection.enabled": True}}
+            packaged.write_text(json.dumps(prefs_change))
+            self.assertEqual(sync().returncode, 0)
+            refreshed = json.loads(environment_file.read_text())
+            self.assertEqual(refreshed, {**environment, "preferences": {
+                **environment["preferences"], "media.peerconnection.enabled": True,
+            }})
+            self.assertEqual(log.read_text().splitlines(), ["configure-firefox"])
+
+            updated = {**prefs_change, "regionRevision": 2}
+            packaged.write_text(json.dumps(updated))
+            fail = root / "sync.log.fail"
+            fail.touch()
+            self.assertNotEqual(sync().returncode, 0)
+            self.assertEqual(json.loads(applied.read_text()), prefs_change)
+            fail.unlink()
+            self.assertEqual(sync().returncode, 0)
+            self.assertEqual(json.loads(applied.read_text()), updated)
+            self.assertEqual(log.read_text().splitlines(), ["configure-firefox"] * 3)
 
 
 if __name__ == "__main__":

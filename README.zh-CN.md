@@ -160,7 +160,9 @@ claudeweb update
 
 **如何配置 VPS 地区和 Firefox？**
 
-以 root 运行 `claudeweb configure-firefox`，通过 ipapi.co 查询 VPS 出口 IP 并设置 Linux 系统语言和时区。Firefox 使用对应的网页首选语言和近似位置，保留网站定位权限确认，并禁用 WebRTC 点对点连接。Firefox 界面语言独立设置。关闭并重新打开 Firefox 后应用浏览器配置。出口变动后重新运行命令。如果 Firefox 使用单独的代理，查询结果对应的是 VPS 发起查询时的出口。
+首次一键安装 2.4.8 或更高版本会应用 Linux 和 Firefox 原生默认规则。ipapi.co 根据 VPS 出口 IP 提供系统语言、时区、Firefox 网页语言和近似位置所需的地区信息。Firefox 禁用 WebRTC 点对点连接，关闭重开后从新标签页开始。网站定位仍需授权。更早安装的实例直接升级时保留现有配置。使用新规则的实例会在后续升级时应用发生变化的规则，只有 Firefox 规则变化时保留现有系统语言和时区。
+
+以 root 运行 `claudeweb configure-firefox` 可手动应用 IP 地区配置，关闭并重新打开 Firefox 后生效。Firefox 界面语言独立于网页首选语言。如果 Firefox 使用单独的代理，查询结果对应的是 VPS 查询时的出口。首次安装查询失败时，可用 `claudeweb sync-firefox-defaults` 重试。
 
 `--webgl-vendor=文字` 和 `--webgl-renderer=文字` 分别设置 Firefox 的厂商名和渲染器名。省略参数会沿用上次设置，传入空值会恢复使用驱动信息。
 

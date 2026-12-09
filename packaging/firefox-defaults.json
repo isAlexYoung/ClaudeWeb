@@ -1,0 +1,9 @@
+{
+  "regionRevision": 1,
+  "freshTabs": true,
+  "preferences": {
+    "media.peerconnection.enabled": false,
+    "geo.provider.use_geoclue": false,
+    "geo.provider.network.scan": false
+  }
+}

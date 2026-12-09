@@ -30,7 +30,7 @@ def languages(raw, country, supported):
     raise ValueError("no supported UTF-8 locale matches the IP lookup's languages")
 
 
-def prepare(lookup, supported, previous, vendor, renderer):
+def prepare(lookup, supported, previous, vendor, renderer, defaults):
     if not isinstance(lookup, dict) or lookup.get("error"):
         raise ValueError("the IP lookup did not return a location")
     timezone = lookup.get("timezone")
@@ -57,10 +57,8 @@ def prepare(lookup, supported, previous, vendor, renderer):
     location = json.dumps({"location": coordinates, "accuracy": 100_000}, separators=(",", ":"))
     location_url = "data:application/json;base64," + base64.b64encode(location.encode()).decode()
     prefs = {
-        "media.peerconnection.enabled": False,
+        **defaults["preferences"],
         "intl.accept_languages": browser_language,
-        "geo.provider.use_geoclue": False,
-        "geo.provider.network.scan": False,
         "geo.provider.network.url": location_url,
     }
     for key, value in ((VENDOR, vendor), (RENDERER, renderer)):
@@ -79,6 +77,7 @@ def main():
     config.add_argument("lookup", type=pathlib.Path)
     config.add_argument("locales", type=pathlib.Path)
     config.add_argument("previous", type=pathlib.Path)
+    config.add_argument("defaults", type=pathlib.Path)
     config.add_argument("--webgl-vendor")
     config.add_argument("--webgl-renderer")
     render = subcommands.add_parser("render")
@@ -90,7 +89,7 @@ def main():
                          if len(fields) == 2 and fields[1] == "UTF-8" and ".UTF-8" in fields[0]}
             previous = json.loads(args.previous.read_text()) if args.previous.exists() else {}
             output = prepare(json.loads(args.lookup.read_text()), supported, previous,
-                             args.webgl_vendor, args.webgl_renderer)
+                             args.webgl_vendor, args.webgl_renderer, json.loads(args.defaults.read_text()))
             print(json.dumps(output, indent=2))
         else:
             prefs = json.loads(args.config.read_text())["preferences"]

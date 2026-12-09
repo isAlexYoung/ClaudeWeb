@@ -21,6 +21,8 @@ readonly RELEASES="$OPT_DIR/releases"
 readonly INSTALL_RECORD="$ETC_DIR/install.json"
 readonly BROWSERS_DIR="$OPT_DIR/browsers"
 readonly FIREFOX_ENVIRONMENT="$ETC_DIR/firefox-environment.json"
+readonly FIREFOX_DEFAULTS_MANAGED="$ETC_DIR/firefox-defaults-managed"
+readonly FIREFOX_DEFAULTS="$ETC_DIR/firefox-defaults.json"
 readonly SUDO_PASSWORD_FILE="$ETC_DIR/sudo-password"
 # The sudo password must not also open SSH for claudeweb.
 readonly SSHD_DROPIN=/etc/ssh/sshd_config.d/90-claudeweb.conf
@@ -251,6 +253,7 @@ Commands:
   install-browser [firefox|chromium]  Install or repair an engine (default: Firefox)
   configure-firefox [--webgl-vendor=TEXT] [--webgl-renderer=TEXT]
                              Set the Linux locale, time zone and native Firefox preferences using the VPS egress IP
+  sync-firefox-defaults      Retry the defaults for an enrolled installation
   swap                       Show swap
   swap --size=<N>G           Create or resize ClaudeWeb's swap file to N GiB (1-16)
   swap --auto                Add swap sized from this machine if there is none
@@ -669,6 +672,11 @@ cmd_update() {
   echo "Database copied to $backup"
   switch_to "$target"
   if health_ok 120; then
+    if [[ -f $FIREFOX_DEFAULTS_MANAGED && -f $CURRENT/share/firefox-defaults.json ]] \
+      && ! cmp -s "$RELEASES/$current/share/firefox-defaults.json" "$CURRENT/share/firefox-defaults.json"; then
+      "$CURRENT/bin/claudeweb" sync-firefox-defaults \
+        || echo "warning: new Firefox defaults could not be applied; retry with: claudeweb sync-firefox-defaults" >&2
+    fi
     record_install "$target" "$current"
     rm -f "$UPDATE_STATE"
     prune_releases "$target" "$current"
@@ -796,6 +804,13 @@ apply_firefox_environment() (
   mv -Tf "$work/claudeweb-environment.js" "$browser/defaults/pref/claudeweb-environment.js"
 )
 
+save_firefox_environment() {
+  local browser="$1" config="$2"
+  apply_firefox_environment "$browser" "$config" "$CURRENT/share/firefox-environment.py"
+  chmod 0600 "$config"
+  mv -Tf "$config" "$FIREFOX_ENVIRONMENT"
+}
+
 cmd_configure_firefox() (
   need_root configure-firefox
   local browser work locale timezone old_timezone
@@ -825,7 +840,8 @@ cmd_configure_firefox() (
     cw_prepare_apt
     DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends locales
   fi
-  python3 "$tool" prepare "$work/location.json" /usr/share/i18n/SUPPORTED "$FIREFOX_ENVIRONMENT" "${options[@]}" \
+  python3 "$tool" prepare "$work/location.json" /usr/share/i18n/SUPPORTED "$FIREFOX_ENVIRONMENT" \
+    "$CURRENT/share/firefox-defaults.json" "${options[@]}" \
     > "$work/firefox-environment.json"
   locale="$(jq -er .locale "$work/firefox-environment.json")"
   timezone="$(jq -er .timezone "$work/firefox-environment.json")"
@@ -838,10 +854,41 @@ cmd_configure_firefox() (
     timedatectl set-timezone "$old_timezone" || true
     die "could not set the system locale"
   fi
-  apply_firefox_environment "$browser" "$work/firefox-environment.json" "$tool"
-  chmod 0600 "$work/firefox-environment.json"
-  mv -Tf "$work/firefox-environment.json" "$FIREFOX_ENVIRONMENT"
+  save_firefox_environment "$browser" "$work/firefox-environment.json"
   echo "Linux locale: $locale. Time zone: $timezone. Reopen the Firefox panel to apply its native preferences."
+)
+
+# Only install.sh records enrollment. An update neither infers it from the
+# current version nor rewrites settings for an identical defaults revision.
+cmd_sync_firefox_defaults() (
+  need_root sync-firefox-defaults
+  [[ $# -eq 0 ]] || die "usage: claudeweb sync-firefox-defaults"
+  [[ -f $FIREFOX_DEFAULTS_MANAGED ]] || return 0
+  local defaults="$CURRENT/share/firefox-defaults.json" work browser
+  [[ -f $defaults ]] || return 0
+  exec 7>"$ETC_DIR/.firefox-defaults.lock"
+  flock 7
+  cmp -s "$defaults" "$FIREFOX_DEFAULTS" && return 0
+  work="$(mktemp -d "$ETC_DIR/.firefox-defaults.XXXXXXXX")"
+  trap 'rm -rf -- "$work"' EXIT
+  install -m 0644 "$defaults" "$work/defaults.json"
+  if [[ -f $FIREFOX_DEFAULTS ]] && jq -es '.[0].regionRevision == .[1].regionRevision' "$FIREFOX_DEFAULTS" "$defaults" >/dev/null; then
+    # Browser-only revisions keep the current VPS locale, time zone and
+    # IP-derived location, even if the egress or user settings have changed.
+    if ! jq -es '.[0].preferences == .[1].preferences' "$FIREFOX_DEFAULTS" "$defaults" >/dev/null; then
+      exec 8>"$BROWSERS_DIR/firefox.lock"
+      flock 8
+      browser="$(readlink -f -- "$BROWSERS_DIR/firefox")"
+      [[ $browser == "$BROWSERS_DIR/firefox-"* && -x $browser/firefox ]] || die "could not resolve the bundled Firefox"
+      jq --slurpfile old "$FIREFOX_DEFAULTS" --slurpfile new "$defaults" \
+        '.preferences |= (delpaths($old[0].preferences | keys | map([.])) + $new[0].preferences)' \
+        "$FIREFOX_ENVIRONMENT" > "$work/firefox-environment.json"
+      save_firefox_environment "$browser" "$work/firefox-environment.json"
+    fi
+  else
+    "$CURRENT/bin/claudeweb" configure-firefox
+  fi
+  mv -Tf "$work/defaults.json" "$FIREFOX_DEFAULTS"
 )
 
 # The signed release pins the Mozilla download and its SHA-256. Stage beside the
@@ -1360,6 +1407,7 @@ case "$command" in
   serve-update) cmd_serve_update "$@" ;;
   install-browser) cmd_install_browser "$@" ;;
   configure-firefox) cmd_configure_firefox "$@" ;;
+  sync-firefox-defaults) cmd_sync_firefox_defaults "$@" ;;
   download-claudedesktop) cmd_install_desktop "$@" ;;
   install-desktop)
     # Older updaters call this alias on the target release with their update lock inherited on fd 9.

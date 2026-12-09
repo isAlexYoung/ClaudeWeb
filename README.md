@@ -160,7 +160,9 @@ Run `claudeweb doctor` and check `claudeweb logs`. As root, use `claudeweb insta
 
 **How do I configure the VPS region and Firefox?**
 
-Run `claudeweb configure-firefox` as root to look up the VPS egress IP with ipapi.co and set the system locale and time zone. Firefox uses the corresponding website language and approximate location, keeps site permission prompts, and disables WebRTC peer connections. The Firefox interface language is independent of its website language. Close and reopen Firefox to apply its preferences. Run the command again when the egress changes. If Firefox uses a separate proxy, the detected region is for the VPS lookup route.
+First-time one-line installations starting with 2.4.8 apply the native Firefox and VPS defaults. IP lookup with ipapi.co sets the system locale, time zone, Firefox website language and approximate position. WebRTC peer connections are disabled and reopening Firefox starts with fresh tabs. Site location still requires permission. Earlier installations retain their settings on update. Enrolled installations apply changed rules on later updates, and browser-only rule changes preserve the system locale and time zone.
+
+Run `claudeweb configure-firefox` as root to apply the IP-based settings on demand, then reopen Firefox. Its interface language is independent of the website language. With a separate Firefox proxy, the detected region follows the VPS lookup route. If automatic setup cannot reach the lookup service, use `claudeweb sync-firefox-defaults` to retry on an enrolled installation.
 
 Use `--webgl-vendor=TEXT` or `--webgl-renderer=TEXT` to set the respective Firefox field. Omit an option to keep its saved value or pass it with an empty value to use the driver value.
 

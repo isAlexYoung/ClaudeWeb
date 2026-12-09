@@ -387,6 +387,12 @@ cw_check_release_platform "$unpacked" || fail "the release package is incompatib
 if [[ -n $installed_version && $installed_version != "$package_version" ]]; then
   fail "ClaudeWeb $installed_version is installed; update it with: claudeweb update"
 fi
+fresh_firefox_defaults=0
+if [[ -z $installed_version && ! -e $ENV_FILE && ! -e $DATA_DIR/auth.db &&
+      ! -e $ETC_DIR/install.json && ! -d $SERVICE_HOME/.config/claudeweb-browser &&
+      -f $unpacked/share/firefox-defaults.json ]]; then
+  fresh_firefox_defaults=1
+fi
 say "ClaudeWeb $package_version$( [[ -n $installed_version ]] && echo ' (repairing the existing installation)')"
 
 step "Creating the claudeweb user and folders"
@@ -405,6 +411,9 @@ if [[ ! -d $target ]]; then
   chown -R root:root "$unpacked"
   mv "$unpacked" "$target.partial"
   mv "$target.partial" "$target"
+fi
+if (( fresh_firefox_defaults )); then
+  printf '%s\n' "$package_version" > "$ETC_DIR/firefox-defaults-managed"
 fi
 ln -sfn "$target" "$CURRENT.new"
 mv -Tf "$CURRENT.new" "$CURRENT"
@@ -448,6 +457,10 @@ fi
 step "Installing the browser"
 "$CURRENT/bin/claudeweb" install-browser \
   || warn "The built-in browser could not be installed; everything else works. Retry later with: claudeweb install-browser"
+if [[ -f $ETC_DIR/firefox-defaults-managed && -f $CURRENT/share/firefox-defaults.json ]]; then
+  "$CURRENT/bin/claudeweb" sync-firefox-defaults \
+    || warn "The native Firefox and VPS defaults could not be applied. Retry with: claudeweb sync-firefox-defaults"
+fi
 step "Checking optional ClaudeDesktop installation"
 if (( INSTALL_DESKTOP )); then
   # Use the original command name so --desktop works with older release packages too.
