@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.9",
+   "channel": "stable",
+   "published_at": "2026-12-09T10:26:42Z",
+   "notes": "Fall back to GeoJS on IP lookup failure and retry incomplete native Firefox setup on enrolled installations.",
+   "package": {
+    "name": "claudeweb-2.4.9-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.9/claudeweb-2.4.9-linux-x64.tar.xz",
+    "bytes": 115705328,
+    "sha256": "d61600d40c16a789942dd9bf5830f3dfd75f064c0dd7360a1155012b4d20d2bb"
+   }
+  },
+  {
    "version": "2.4.8",
    "channel": "stable",
    "published_at": "2026-12-09T09:53:54Z",
@@ -542,5 +554,5 @@
    }
   }
  ],
- "generated_at": "2026-12-09T09:53:54Z"
+ "generated_at": "2026-12-09T10:26:43Z"
 }
