@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -61,11 +62,27 @@ class FirefoxEnvironmentTest(unittest.TestCase):
             with self.subTest(override=override), self.assertRaises(ValueError):
                 ENVIRONMENT.prepare({**LOOKUP, **override}, LOCALES, {}, None, None, DEFAULTS)
 
+    def test_backup_ip_lookup_uses_territory_languages_and_string_coordinates(self):
+        from types import SimpleNamespace
+
+        babel = SimpleNamespace(languages=SimpleNamespace(get_territory_language_info=lambda country: {
+            "en": {"population_percent": 95},
+            "pt": {"population_percent": 90, "official_status": "official"},
+        }))
+        with patch.dict("sys.modules", {"babel": babel, "babel.languages": babel.languages}):
+            lookup = ENVIRONMENT.geojs_lookup({
+                "country_code": "BR", "timezone": "America/Sao_Paulo",
+                "latitude": "-23.5505", "longitude": "-46.6333",
+            })
+        self.assertEqual(lookup["languages"], "pt,en")
+        self.assertEqual(lookup["latitude"], -23.5505)
+        self.assertEqual(ENVIRONMENT.prepare(lookup, LOCALES, {}, None, None, DEFAULTS)["locale"], "pt_BR.UTF-8")
+
     def test_management_command_applies_native_files_and_restores_timezone_on_locale_failure(self):
         source = (HERE / "claudeweb").read_text()
         functions = source[source.index("apply_firefox_environment() ("):source.index("# The signed release pins")]
-        for locale_succeeds in (True, False):
-            with self.subTest(locale_succeeds=locale_succeeds), tempfile.TemporaryDirectory() as directory:
+        for locale_succeeds, use_backup in ((True, False), (False, False), (True, True)):
+            with self.subTest(locale_succeeds=locale_succeeds, use_backup=use_backup), tempfile.TemporaryDirectory() as directory:
                 root = pathlib.Path(directory)
                 browser = root / "browsers/firefox-156.0.1"
                 browser.mkdir(parents=True)
@@ -79,15 +96,32 @@ class FirefoxEnvironmentTest(unittest.TestCase):
                 (root / "locale.gen").touch()
                 (root / "SUPPORTED").write_text("pt_BR.UTF-8 UTF-8\n")
                 (root / "lookup.json").write_text(json.dumps(LOOKUP))
+                (root / "geojs.json").write_text(json.dumps({**LOOKUP, "latitude": "-23.5505", "longitude": "-46.6333"}))
+                (root / "babel").mkdir()
+                (root / "babel/__init__.py").touch()
+                (root / "babel/languages.py").write_text(
+                    'def get_territory_language_info(country):\n'
+                    '    return {"pt": {"official_status": "official", "population_percent": 95}}\n'
+                )
                 script = r'''
 set -euo pipefail
 readonly CURRENT="$1/current" ETC_DIR="$1/etc" BROWSERS_DIR="$1/browsers"
 readonly FIREFOX_ENVIRONMENT="$ETC_DIR/firefox-environment.json"
 fixture="$1"
 locale_success="$2"
+use_backup="$3"
+export PYTHONPATH="$fixture"
 need_root() { :; }
 die() { printf '%s\n' "$*" >&2; exit 1; }
-curl() { cp "$fixture/lookup.json" "${@: -1}"; }
+curl() {
+  case "${@: -3:1}" in
+    https://ipapi.co/json/)
+      [[ $use_backup == false ]] || return 22
+      cp "$fixture/lookup.json" "${@: -1}" ;;
+    https://get.geojs.io/v1/ip/geo.json) cp "$fixture/geojs.json" "${@: -1}" ;;
+    *) return 1 ;;
+  esac
+}
 localedef() { printf 'localedef %s\n' "$*" >> "$fixture/operations"; }
 timedatectl() {
   if [[ $1 == show ]]; then printf 'UTC\n'
@@ -101,8 +135,9 @@ update-locale() {
                 script += functions.replace("/usr/share/i18n/SUPPORTED", shlex.quote(str(root / "SUPPORTED"))) \
                     .replace("/etc/locale.gen", shlex.quote(str(root / "locale.gen")))
                 script += 'cmd_configure_firefox --webgl-vendor="Fixture vendor"\n'
-                result = subprocess.run(["bash", "-c", script, "test", directory, str(locale_succeeds).lower()],
-                                        capture_output=True, text=True)
+                result = subprocess.run(["bash", "-c", script, "test", directory, str(locale_succeeds).lower(),
+                                         str(use_backup).lower()], capture_output=True, text=True)
+                self.assertEqual("Trying the backup IP location service" in result.stderr, use_backup, result.stderr)
                 operations = (root / "operations").read_text().splitlines()
                 self.assertEqual(operations[:3], [
                     "localedef -i pt_BR -f UTF-8 pt_BR.UTF-8",

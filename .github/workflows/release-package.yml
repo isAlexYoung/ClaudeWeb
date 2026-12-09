@@ -77,3 +77,28 @@ jobs:
           path: release-out
           retention-days: 7
           compression-level: 0
+
+  fresh-install:
+    name: Install the candidate on Debian 12
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: claudeweb-${{ inputs.version }}
+          path: release-out
+      - name: VM tools
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils genisoimage
+          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/claudeweb-ci
+          key: claudeweb-vm-debian-12-20261122
+      - name: Fresh install of the exact release package
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 packaging/ci/run-vm.py --os debian-12 --test candidate --version "$VERSION" --releases release-out --out vm-results

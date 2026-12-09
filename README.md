@@ -35,7 +35,7 @@ ClaudeWeb runs on your own server; a computer and a phone open the same address 
 
 ## Install
 
-The current stable release is **2.4.8**. Run this as root on the server:
+The current stable release is **2.4.9**. Run this as root on the server:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ If signed in as a user with sudo access, replace `bash` with `sudo bash`. To ins
 
 You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, and your own Claude account or API credentials.
 
-| System | 2.4.8 |
+| System | 2.4.9 |
 | --- | --- |
 | Debian 12 | Supported |
 | Debian 13 | Supported |
@@ -160,7 +160,7 @@ Run `claudeweb doctor` and check `claudeweb logs`. As root, use `claudeweb insta
 
 **How do I configure the VPS region and Firefox?**
 
-First-time one-line installations starting with 2.4.8 apply the native Firefox and VPS defaults. IP lookup with ipapi.co sets the system locale, time zone, Firefox website language and approximate position. WebRTC peer connections are disabled and reopening Firefox starts with fresh tabs. Site location still requires permission. Earlier installations retain their settings on update. Enrolled installations apply changed rules on later updates, and browser-only rule changes preserve the system locale and time zone.
+First-time one-line installations starting with 2.4.8 apply the native Firefox and VPS defaults. IP lookup uses ipapi.co first and GeoJS as a backup to set the system locale, time zone, Firefox website language and approximate position. WebRTC peer connections are disabled and reopening Firefox starts with fresh tabs. Site location still requires permission. Earlier installations retain their settings on update. Enrolled installations apply changed rules on later updates and retry setup if it has yet to succeed. Browser-only rule changes preserve the system locale and time zone.
 
 Run `claudeweb configure-firefox` as root to apply the IP-based settings on demand, then reopen Firefox. Its interface language is independent of the website language. With a separate Firefox proxy, the detected region follows the VPS lookup route. If automatic setup cannot reach the lookup service, use `claudeweb sync-firefox-defaults` to retry on an enrolled installation.
 

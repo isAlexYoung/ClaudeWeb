@@ -2,6 +2,7 @@
 
 usage: python3 packaging/ci/run-vm.py --os debian-12|debian-13|ubuntu-22.04|ubuntu-24.04|ubuntu-26.04 --test install|update|browser|devices|sudo --releases DIR --out DIR
        python3 packaging/ci/run-vm.py --test public --version X.Y.Z --out DIR   (a published release, from the internet)
+       python3 packaging/ci/run-vm.py --test candidate --version X.Y.Z --releases DIR --out DIR
 
 The GitHub runner boots a pinned Debian/Ubuntu cloud image (digest checked
 against the publisher's checksum file) under QEMU, 2 vCPUs and 4 GiB, logs
@@ -63,6 +64,7 @@ TESTS = {
     'update': ('test-update.sh', 'releases', None),
     # A published release: the VM fetches everything itself, nothing is copied but the test.
     'public': ('test-public-install.sh', None, []),
+    'candidate': ('test-public-install.sh', None, None),
 }
 
 
@@ -109,8 +111,9 @@ def main():
     options = parser.parse_args()
     script, argument, packages = TESTS[options.test]
     public = options.test == 'public'
-    if public and not re.fullmatch(r'\d{1,4}\.\d{1,4}\.\d{1,4}', options.version or ''):
-        raise SystemExit('--version=X.Y.Z is required for the public test')
+    candidate = options.test == 'candidate'
+    if (public or candidate) and not re.fullmatch(r'\d{1,4}\.\d{1,4}\.\d{1,4}', options.version or ''):
+        raise SystemExit('--version=X.Y.Z is required for the release test')
     if options.from_version and not (public and re.fullmatch(r'\d{1,4}\.\d{1,4}\.\d{1,4}', options.from_version)):
         raise SystemExit('--from=X.Y.Z is only for the public test')
     if not public and not options.releases:
@@ -153,7 +156,8 @@ def main():
         with tarfile.open(bundle, 'w') as tar:
             tar.add(ROOT / 'packaging', 'cw/packaging', filter=lambda item: None if '/ci' in item.name else item)
             if not public:
-                tar.add(options.releases / 'install.sh', 'cw/install.sh')
+                installer = ROOT if candidate else options.releases
+                tar.add(installer / 'install.sh', 'cw/install.sh')
                 for item in sorted(options.releases.iterdir()):
                     if packages is None or item.name in packages or item.name in [p + '.sha256' for p in packages]:
                         tar.add(item, 'cw/releases/' + item.name)
@@ -183,7 +187,12 @@ def main():
                 run(ssh + ['sudo tar -x --no-same-owner -C /root'], stdin=stream, timeout=900)
             print(f'== {script}', flush=True)
             with (out / 'test.log').open('wb') as log:
-                target = ' '.join(filter(None, [options.version, options.from_version])) if public else f'/root/cw/{argument}'
+                if candidate:
+                    target = f"{options.version} '' /root/cw/releases/claudeweb-{options.version}-linux-x64.tar.xz"
+                elif public:
+                    target = ' '.join(filter(None, [options.version, options.from_version]))
+                else:
+                    target = f'/root/cw/{argument}'
                 test = subprocess.Popen(ssh + [f'sudo bash -c "cd /root/cw && bash packaging/{script} {target}"'],
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 for line in test.stdout:

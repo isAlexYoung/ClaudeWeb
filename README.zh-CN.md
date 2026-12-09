@@ -35,7 +35,7 @@ ClaudeWeb 运行在你自己的服务器上，电脑和手机用浏览器打开�
 
 ## 安装
 
-当前正式版为 **2.4.8**。在服务器上以 root 运行：
+当前正式版为 **2.4.9**。在服务器上以 root 运行：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 需要一台 amd64（x86_64）服务器，至少 **2 核 CPU、2 GB 内存**，以及你自己的 Claude 账号或 API 凭据。
 
-| 系统 | 2.4.8 |
+| 系统 | 2.4.9 |
 | --- | --- |
 | Debian 12 | 支持 |
 | Debian 13 | 支持 |
@@ -160,7 +160,7 @@ claudeweb update
 
 **如何配置 VPS 地区和 Firefox？**
 
-首次一键安装 2.4.8 或更高版本会应用 Linux 和 Firefox 原生默认规则。ipapi.co 根据 VPS 出口 IP 提供系统语言、时区、Firefox 网页语言和近似位置所需的地区信息。Firefox 禁用 WebRTC 点对点连接，关闭重开后从新标签页开始。网站定位仍需授权。更早安装的实例直接升级时保留现有配置。使用新规则的实例会在后续升级时应用发生变化的规则，只有 Firefox 规则变化时保留现有系统语言和时区。
+首次一键安装 2.4.8 或更高版本会应用 Linux 和 Firefox 原生默认规则。地区查询优先使用 ipapi.co，并使用 GeoJS 作为备用来源，根据 VPS 出口 IP 设置系统语言、时区、Firefox 网页语言和近似位置。Firefox 禁用 WebRTC 点对点连接，关闭重开后从新标签页开始。网站定位仍需授权。更早安装的实例直接升级时保留现有配置。使用新规则的实例会在后续升级时应用发生变化的规则，首次配置失败时会自动重试。只有 Firefox 规则变化时保留现有系统语言和时区。
 
 以 root 运行 `claudeweb configure-firefox` 可手动应用 IP 地区配置，关闭并重新打开 Firefox 后生效。Firefox 界面语言独立于网页首选语言。如果 Firefox 使用单独的代理，查询结果对应的是 VPS 查询时的出口。首次安装查询失败时，可用 `claudeweb sync-firefox-defaults` 重试。
 

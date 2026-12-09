@@ -30,6 +30,25 @@ def languages(raw, country, supported):
     raise ValueError("no supported UTF-8 locale matches the IP lookup's languages")
 
 
+def geojs_lookup(lookup):
+    from babel.languages import get_territory_language_info
+
+    country = lookup.get("country_code") if isinstance(lookup, dict) else None
+    if not isinstance(country, str) or not re.fullmatch(r"[A-Z]{2}", country):
+        raise ValueError("the backup IP lookup did not return a country")
+    territory_languages = get_territory_language_info(country)
+    ordered = sorted(territory_languages, key=lambda code: (
+        territory_languages[code].get("official_status") == "official",
+        territory_languages[code].get("population_percent", 0),
+    ), reverse=True)
+    return {
+        **lookup,
+        "languages": ",".join(code.replace("_", "-") for code in ordered),
+        "latitude": float(lookup["latitude"]),
+        "longitude": float(lookup["longitude"]),
+    }
+
+
 def prepare(lookup, supported, previous, vendor, renderer, defaults):
     if not isinstance(lookup, dict) or lookup.get("error"):
         raise ValueError("the IP lookup did not return a location")
@@ -78,6 +97,7 @@ def main():
     config.add_argument("locales", type=pathlib.Path)
     config.add_argument("previous", type=pathlib.Path)
     config.add_argument("defaults", type=pathlib.Path)
+    config.add_argument("--geojs", action="store_true")
     config.add_argument("--webgl-vendor")
     config.add_argument("--webgl-renderer")
     render = subcommands.add_parser("render")
@@ -88,7 +108,10 @@ def main():
             supported = {fields[0] for fields in map(str.split, args.locales.read_text().splitlines())
                          if len(fields) == 2 and fields[1] == "UTF-8" and ".UTF-8" in fields[0]}
             previous = json.loads(args.previous.read_text()) if args.previous.exists() else {}
-            output = prepare(json.loads(args.lookup.read_text()), supported, previous,
+            lookup = json.loads(args.lookup.read_text())
+            if args.geojs:
+                lookup = geojs_lookup(lookup)
+            output = prepare(lookup, supported, previous,
                              args.webgl_vendor, args.webgl_renderer, json.loads(args.defaults.read_text()))
             print(json.dumps(output, indent=2))
         else:
@@ -96,7 +119,7 @@ def main():
             print("// Managed by ClaudeWeb. Settings are applied by Firefox AutoConfig.")
             for key, value in prefs.items():
                 print(f"lockPref({json.dumps(key)}, {json.dumps(value)});")
-    except (KeyError, OSError, TypeError, ValueError) as error:
+    except (ImportError, KeyError, OSError, TypeError, ValueError) as error:
         parser.exit(1, f"Firefox environment: {error}\n")
 
 

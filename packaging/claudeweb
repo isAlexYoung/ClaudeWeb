@@ -673,7 +673,7 @@ cmd_update() {
   switch_to "$target"
   if health_ok 120; then
     if [[ -f $FIREFOX_DEFAULTS_MANAGED && -f $CURRENT/share/firefox-defaults.json ]] \
-      && ! cmp -s "$RELEASES/$current/share/firefox-defaults.json" "$CURRENT/share/firefox-defaults.json"; then
+      && ! cmp -s "$FIREFOX_DEFAULTS" "$CURRENT/share/firefox-defaults.json"; then
       "$CURRENT/bin/claudeweb" sync-firefox-defaults \
         || echo "warning: new Firefox defaults could not be applied; retry with: claudeweb sync-firefox-defaults" >&2
     fi
@@ -811,6 +811,12 @@ save_firefox_environment() {
   mv -Tf "$config" "$FIREFOX_ENVIRONMENT"
 }
 
+install_firefox_locale_packages() {
+  cw_platform_detect || die "this server's platform is not supported"
+  cw_prepare_apt
+  DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends "$@"
+}
+
 cmd_configure_firefox() (
   need_root configure-firefox
   local browser work locale timezone old_timezone
@@ -831,18 +837,23 @@ cmd_configure_firefox() (
   old_timezone="$(timedatectl show --property=Timezone --value)" || die "could not read the system time zone"
   work="$(mktemp -d "$ETC_DIR/.firefox-environment.XXXXXXXX")"
   trap 'rm -rf -- "$work"' EXIT
-  curl -q -fsS --proto '=https' --connect-timeout 10 --max-time 25 --max-filesize 65536 \
-    https://ipapi.co/json/ -o "$work/location.json" || die "could not locate the VPS egress IP"
-  jq -e 'type == "object" and ((.error // false) == false) and has("timezone") and has("languages")' "$work/location.json" >/dev/null \
-    || die "the IP lookup did not return a region"
   if [[ ! -r /usr/share/i18n/SUPPORTED ]] || ! command -v update-locale >/dev/null; then
-    cw_platform_detect || die "this server's platform is not supported"
-    cw_prepare_apt
-    DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 install -y -q --no-install-recommends locales
+    install_firefox_locale_packages locales || die "could not install the locale data"
   fi
-  python3 "$tool" prepare "$work/location.json" /usr/share/i18n/SUPPORTED "$FIREFOX_ENVIRONMENT" \
-    "$CURRENT/share/firefox-defaults.json" "${options[@]}" \
-    > "$work/firefox-environment.json"
+  local -a lookup=(curl -q -fsS --proto '=https' --connect-timeout 10 --max-time 25 --max-filesize 65536)
+  local -a prepare=("$tool" prepare "$work/location.json" /usr/share/i18n/SUPPORTED "$FIREFOX_ENVIRONMENT"
+    "$CURRENT/share/firefox-defaults.json" "${options[@]}")
+  if ! "${lookup[@]}" https://ipapi.co/json/ -o "$work/location.json" \
+    || ! python3 "${prepare[@]}" > "$work/firefox-environment.json"; then
+    echo "Trying the backup IP location service (GeoJS)." >&2
+    "${lookup[@]}" https://get.geojs.io/v1/ip/geo.json -o "$work/location.json" \
+      || die "could not locate the VPS egress IP"
+    if ! /usr/bin/python3 -c 'from babel.languages import get_territory_language_info' 2>/dev/null; then
+      install_firefox_locale_packages python3-babel || die "could not install the territory language data"
+    fi
+    /usr/bin/python3 "${prepare[@]}" --geojs > "$work/firefox-environment.json" \
+      || die "the backup IP lookup did not return a usable region"
+  fi
   locale="$(jq -er .locale "$work/firefox-environment.json")"
   timezone="$(jq -er .timezone "$work/firefox-environment.json")"
   localedef -i "${locale/.UTF-8/}" -f UTF-8 "$locale"

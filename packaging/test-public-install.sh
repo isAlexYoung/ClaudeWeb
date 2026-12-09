@@ -8,6 +8,7 @@
 set -uo pipefail
 VERSION="$1"
 FROM="${2:-}"
+CANDIDATE="${3:-}"
 FIRST="${FROM:-$VERSION}"
 URL=https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh
 failures=0
@@ -35,17 +36,19 @@ snapshot_environment() {
   fc-list | LC_ALL=C sort | sha256sum
 }
 
-# Only meaningful while no stable release exists; then the default install takes the newest stable one.
-# The list is read whole first: piping curl into `grep -q` lets grep exit early, curl then fails
-# writing (error 23) and, with pipefail, a list that has stable releases reads as one that has none.
-published="$(curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/releases/releases.json)"
-if ! grep -q '"channel": "stable"' <<<"$published"; then
-  curl -fsSL "$URL" | bash > /tmp/cw-p-default.out 2>&1
-  check "without --version the installer refuses: no stable release yet" "grep -q 'no stable release is published yet' /tmp/cw-p-default.out"
+if [[ -n $CANDIDATE ]]; then
+  bash /root/cw/install.sh --package="$CANDIDATE" > /tmp/cw-p-install.out 2>&1
+  check "the candidate install of $FIRST exits 0" "[[ $? -eq 0 ]]"
+else
+  # Read the list whole before grepping to avoid closing curl's output pipe early.
+  published="$(curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/releases/releases.json)"
+  if ! grep -q '"channel": "stable"' <<<"$published"; then
+    curl -fsSL "$URL" | bash > /tmp/cw-p-default.out 2>&1
+    check "without --version the installer refuses: no stable release yet" "grep -q 'no stable release is published yet' /tmp/cw-p-default.out"
+  fi
+  curl -fsSL "$URL" | bash -s -- --version="$FIRST" > /tmp/cw-p-install.out 2>&1
+  check "the public one-line install of $FIRST exits 0" "[[ $? -eq 0 ]]"
 fi
-
-curl -fsSL "$URL" | bash -s -- --version="$FIRST" > /tmp/cw-p-install.out 2>&1
-check "the public one-line install of $FIRST exits 0" "[[ $? -eq 0 ]]"
 check "$FIRST is installed" "[[ \$(cat /opt/claudeweb/current/VERSION) == $FIRST ]]"
 check "the service answers" "curl -fsS http://127.0.0.1:3001/api/auth/status >/dev/null"
 check "CMCP finds standalone ClaudeWeb" "curl -fsS http://127.0.0.1:3001/api/auth/cmcp | grep -q claudeweb-cmcp"
@@ -64,13 +67,17 @@ check "a sudo password was set" "[[ -s /etc/claudeweb/sudo-password ]]"
 if ! systemd-detect-virt --container >/dev/null 2>&1; then
   check "swap is active on the VM" "[[ \$(awk '/^SwapTotal:/ {print \$2}' /proc/meminfo) -gt 0 ]]"
 fi
-check "update --check works against the published list" "claudeweb update --check > /tmp/cw-p-check.out 2>&1"
+if [[ -z $CANDIDATE ]]; then
+  check "update --check works against the published list" "claudeweb update --check > /tmp/cw-p-check.out 2>&1"
+fi
 if [[ -f /opt/claudeweb/current/share/firefox-defaults.json ]]; then
   check "a clean installation enrolls in the native defaults rules" "[[ $(cat /etc/claudeweb/firefox-defaults-managed) == $FIRST ]]"
-  check "the initial Firefox and VPS rules were applied" "cmp -s /opt/claudeweb/current/share/firefox-defaults.json /etc/claudeweb/firefox-defaults.json"
-  if [[ ! -f /etc/claudeweb/firefox-defaults.json ]]; then
-    sed -n '/^\[[0-9][0-9]\/.* Installing the browser$/,/^\[[0-9][0-9]\/.* Checking optional ClaudeDesktop installation$/p' \
-      /var/log/claudeweb/install.log
+  if [[ -z $FROM ]]; then
+    check "the initial Firefox and VPS rules were applied" "cmp -s /opt/claudeweb/current/share/firefox-defaults.json /etc/claudeweb/firefox-defaults.json"
+    if [[ ! -f /etc/claudeweb/firefox-defaults.json ]]; then
+      sed -n '/^\[[0-9][0-9]\/.* Installing the browser$/,/^\[[0-9][0-9]\/.* Checking optional ClaudeDesktop installation$/p' \
+        /var/log/claudeweb/install.log
+    fi
   fi
 fi
 if [[ -n $FROM ]]; then
@@ -91,6 +98,9 @@ if [[ -n $FROM ]]; then
     snapshot_environment > /tmp/cw-p-environment-after
     check "the update keeps the legacy timezone, locale, font inventory and Firefox configuration" \
       "[[ ! -e /etc/claudeweb/firefox-defaults-managed ]] && cmp -s /tmp/cw-p-environment-before /tmp/cw-p-environment-after"
+  else
+    check "the enrolled installation has the applied package rules after updating" \
+      "cmp -s /opt/claudeweb/current/share/firefox-defaults.json /etc/claudeweb/firefox-defaults.json"
   fi
   check "$FROM is kept for rollback" "[[ -d /opt/claudeweb/releases/$FROM ]]"
   tail -n 5 /tmp/cw-p-update.out

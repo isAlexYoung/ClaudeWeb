@@ -5,6 +5,10 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.9 - 2026-12-09 (stable)
+
+- Use a backup IP location service when the primary service is unavailable or rate-limited. Updates retry previously unsuccessful setup on enrolled installations and keep settings on installations first set up before 2.4.8.
+
 ## 2.4.8 - 2026-12-09 (stable)
 
 - Fresh one-line installations enroll in the native Firefox and VPS defaults. They use the VPS egress IP for the Linux locale, time zone, Firefox website language, and approximate geolocation. Firefox disables WebRTC peer connections and restarts with fresh tabs after closing. Minimizing keeps the current tabs.
