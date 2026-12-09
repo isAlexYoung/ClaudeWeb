@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.8",
+   "channel": "stable",
+   "published_at": "2026-12-09T09:53:54Z",
+   "notes": "Preserve existing VPS and Firefox settings on upgrade. Apply versioned defaults only to new installations that enroll.",
+   "package": {
+    "name": "claudeweb-2.4.8-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.8/claudeweb-2.4.8-linux-x64.tar.xz",
+    "bytes": 115698580,
+    "sha256": "b7d4beaf487ffeef8f3b9f09220d85f79c16ac798041a3a462b0dcf1c0103c94"
+   }
+  },
+  {
    "version": "2.4.7",
    "channel": "stable",
    "published_at": "2026-12-08T12:48:16Z",
@@ -530,5 +542,5 @@
    }
   }
  ],
- "generated_at": "2026-12-08T12:48:17Z"
+ "generated_at": "2026-12-09T09:53:54Z"
 }
