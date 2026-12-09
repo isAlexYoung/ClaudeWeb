@@ -68,6 +68,10 @@ check "update --check works against the published list" "claudeweb update --chec
 if [[ -f /opt/claudeweb/current/share/firefox-defaults.json ]]; then
   check "a clean installation enrolls in the native defaults rules" "[[ $(cat /etc/claudeweb/firefox-defaults-managed) == $FIRST ]]"
   check "the initial Firefox and VPS rules were applied" "cmp -s /opt/claudeweb/current/share/firefox-defaults.json /etc/claudeweb/firefox-defaults.json"
+  if [[ ! -f /etc/claudeweb/firefox-defaults.json ]]; then
+    sed -n '/^\[[0-9][0-9]\/.* Installing the browser$/,/^\[[0-9][0-9]\/.* Checking optional ClaudeDesktop installation$/p' \
+      /var/log/claudeweb/install.log
+  fi
 fi
 if [[ -n $FROM ]]; then
   legacy_installation=0
