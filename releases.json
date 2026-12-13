@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.11",
+   "channel": "stable",
+   "published_at": "2026-12-13T04:07:49Z",
+   "notes": "Install ClaudeWeb through CMCP over SSH with optional, resumable Cloudflare domain binding.",
+   "package": {
+    "name": "claudeweb-2.4.11-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.11/claudeweb-2.4.11-linux-x64.tar.xz",
+    "bytes": 115716280,
+    "sha256": "07735167ce2020cd82ccf584f42d3d7dacf899f026ad66a459360b80f91fe9d6"
+   }
+  },
+  {
    "version": "2.4.10",
    "channel": "stable",
    "published_at": "2026-12-09T10:46:53Z",
@@ -566,5 +578,5 @@
    }
   }
  ],
- "generated_at": "2026-12-09T10:46:54Z"
+ "generated_at": "2026-12-13T04:07:49Z"
 }
