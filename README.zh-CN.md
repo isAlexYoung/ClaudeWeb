@@ -35,7 +35,7 @@ ClaudeWeb 运行在你自己的服务器上，电脑和手机用浏览器打开�
 
 ## 安装
 
-当前正式版为 **2.4.10**。在服务器上以 root 运行：
+当前正式版为 **2.4.11**。在服务器上以 root 运行：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 需要一台 amd64（x86_64）服务器，至少 **2 核 CPU、2 GB 内存**，以及你自己的 Claude 账号或 API 凭据。
 
-| 系统 | 2.4.10 |
+| 系统 | 2.4.11 |
 | --- | --- |
 | Debian 12 | 支持 |
 | Debian 13 | 支持 |
@@ -63,6 +63,12 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash -s -- --desktop
+```
+
+**自动绑定 Cloudflare 域名（可选）**。使用已托管并激活的域名，按顺序提供区域 ID（Zone ID）、账户 ID（Account ID）和 API Token。安装器会创建随机子域名，已有不同绑定时会停止，不会替换它。通过 CMCP 搭建时，这些信息通过 SSH 标准输入传递。手动传参时，令牌可能出现在进程参数或终端历史中。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash -s -- --domain "$ZONE_ID" "$ACCOUNT_ID" "$API_TOKEN"
 ```
 
 也可以之后以 root 运行 `claudeweb download-claudedesktop`。即使升级前已经安装 ClaudeDesktop，右上角图标也会默认隐藏。安装后在「设置 → 外观」开启「是否显示ClaudeDesktop」即可显示图标。未安装时，开关置灰并提示安装命令。详见 [ClaudeDesktop 说明](doc/CLAUDE_DESKTOP.md)。

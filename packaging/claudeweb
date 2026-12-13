@@ -1217,7 +1217,21 @@ domain_new() {
   zone="$(ask "Zone ID of $domain: ")" || return 1
   [[ $zone =~ ^[0-9a-f]{32}$ ]] || { echo "A Zone ID is 32 characters of 0-9 and a-f." >&2; return 1; }
   read_cf_token || return 1
+  domain_create "$domain" "$host" "$zone" "$account"
+}
+
+domain_create() {
+  local domain=$1 host=$2 zone=$3 account=$4 zone_info
   zone_info="$(cf_api GET "/zones/$zone")" || return 1
+  local actual owner
+  actual="$(jq -r '.name // empty' <<<"$zone_info")"
+  owner="$(jq -r '.account.id // empty' <<<"$zone_info")"
+  [[ -z $owner || $owner == "$account" ]] || { echo "Cloudflare account does not own this zone." >&2; return 1; }
+  [[ $actual =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || return 1
+  domain=${domain:-$actual}
+  if [[ -z $host ]]; then
+    host="$(head -c 10 /dev/urandom | od -An -tx1 | tr -d ' \n').$domain"
+  fi
   [[ "$(jq -r '.name' <<<"$zone_info")" == "$domain" ]] || { echo "Zone $zone is $(jq -r '.name' <<<"$zone_info"), not $domain." >&2; return 1; }
   [[ "$(jq -r '.status' <<<"$zone_info")" == active ]] || { echo "$domain is not active in Cloudflare yet." >&2; return 1; }
   # Checked before anything is created, so a taken name leaves nothing behind.
@@ -1285,11 +1299,33 @@ domain_remove() {
   echo "The domain was removed."
 }
 
+# CMCP or installer. Reuse the same DNS collision checks and resumable tunnel.
+domain_from_stdin() {
+  local domain zone account CF_TOKEN phase
+  { IFS= read -r domain && IFS= read -r zone && IFS= read -r account && IFS= read -r CF_TOKEN; } || die "incomplete domain settings"
+  [[ $zone =~ ^[0-9a-f]{32}$ && $account =~ ^[0-9a-f]{32}$ && $CF_TOKEN =~ ^[A-Za-z0-9_-]{20,200}$ ]] || die "invalid Cloudflare credentials format"
+  domain=${domain,,}
+  if [[ -f $DOMAIN_STATE ]]; then
+    [[ $(domain_get zone_id) == "$zone" && $(domain_get account_id) == "$account" && ( -z $domain || $domain == "$(domain_get domain)" ) ]] || die "a different domain is already configured"
+    phase="$(domain_get phase)"
+    case "$phase" in
+      ready) domain_status; return ;;
+      running) domain_check; return ;;
+      start|tunnel|dns|token) ;;
+      *) die "unrecognized domain state" ;;
+    esac
+  else
+    domain_create "$domain" "" "$zone" "$account" || return 1
+  fi
+  domain_provision
+}
+
 cmd_domain() {
   need_root domain
   case "${1:-}" in
     "") domain_setup ;;
     --ask) domain_setup ask ;;
+    --stdin) domain_from_stdin ;;
     --status) domain_status ;;
     --remove) domain_remove "${2:-}" ;;
     *) die "usage: claudeweb domain [--status | --remove [--local]]" ;;

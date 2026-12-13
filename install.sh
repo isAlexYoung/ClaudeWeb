@@ -304,13 +304,30 @@ on_exit() {
 }
 trap on_exit EXIT
 
-for argument in "$@"; do
+bind_domain=0
+zone_name=""
+while (( $# )); do
+  argument=$1
+  shift
   case "$argument" in
+    --domain|--domain-stdin)
+      (( ! bind_domain )) || fail "duplicate domain options"
+      bind_domain=1
+      if [[ $argument == --domain ]]; then
+        (( $# >= 3 )) || fail "expected --domain ZONE_ID ACCOUNT_ID API_TOKEN"
+        zone_id=$1 account_id=$2 api_token=$3
+        shift 3
+      else
+        # CMCP supplies four lines over SSH, never via argv or environment.
+        { IFS= read -r zone_name && IFS= read -r zone_id && IFS= read -r account_id && IFS= read -r api_token; } || fail "incomplete domain settings"
+      fi
+      [[ $zone_id =~ ^[0-9a-f]{32}$ && $account_id =~ ^[0-9a-f]{32}$ && $api_token =~ ^[A-Za-z0-9_-]{20,200}$ ]] || fail "invalid Cloudflare credentials format"
+      ;;
     --version=*) VERSION="${argument#--version=}" ;;
     --package=*) PACKAGE="${argument#--package=}" ;;
     --desktop) INSTALL_DESKTOP=1 ;;
-    -h|--help) say "Usage: install.sh [--version=X.Y.Z] [--package=FILE] [--desktop]"; exit 0 ;;
-    *) fail "unknown option $argument (see --help)" ;;
+    -h|--help) say "Usage: install.sh [--version=X.Y.Z] [--package=FILE] [--desktop] [--domain ZONE_ID ACCOUNT_ID API_TOKEN | --domain-stdin]"; exit 0 ;;
+    *) fail "unknown option (see --help)" ;;
   esac
 done
 
@@ -325,7 +342,7 @@ memory_mib="$(awk '/^MemTotal:/ {print int($2/1024)}' /proc/meminfo)"
 (( memory_mib >= MIN_MEMORY_MIB )) || fail "ClaudeWeb needs at least 2 GB of memory (found ${memory_mib} MiB)"
 
 start_logging
-printf '%s installer started with: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"
+printf '%s installer started\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 say "Download and installation details: $INSTALL_LOG"
 
 installed_version=""
@@ -528,7 +545,11 @@ fi
 
 step "Domain (optional)"
 DOMAIN_STATE="$ETC_DIR/domain.json"
-if [[ -f $DOMAIN_STATE && "$(jq -r '.phase // empty' "$DOMAIN_STATE")" == ready ]]; then
+if (( bind_domain )); then
+  printf '%s\n' "$zone_name" "$zone_id" "$account_id" "$api_token" | "$CURRENT/bin/claudeweb" domain --stdin \
+    || fail "ClaudeWeb installed, but domain setup failed. Check the Cloudflare settings and retry."
+  unset api_token
+elif [[ -f $DOMAIN_STATE && "$(jq -r '.phase // empty' "$DOMAIN_STATE")" == ready ]]; then
   install -m 0644 "$CURRENT/share/claudeweb-tunnel.service" /etc/systemd/system/claudeweb-tunnel.service
   systemctl daemon-reload
   say "Domain already set up: https://$(jq -r .hostname "$DOMAIN_STATE")"

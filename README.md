@@ -35,7 +35,7 @@ ClaudeWeb runs on your own server; a computer and a phone open the same address 
 
 ## Install
 
-The current stable release is **2.4.10**. Run this as root on the server:
+The current stable release is **2.4.11**. Run this as root on the server:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash
@@ -45,7 +45,7 @@ If signed in as a user with sudo access, replace `bash` with `sudo bash`. To ins
 
 You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, and your own Claude account or API credentials.
 
-| System | 2.4.10 |
+| System | 2.4.11 |
 | --- | --- |
 | Debian 12 | Supported |
 | Debian 13 | Supported |
@@ -63,6 +63,12 @@ To include ClaudeDesktop in a fresh install, run this as root:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash -s -- --desktop
+```
+
+**Optional Cloudflare binding.** For an active Cloudflare zone, supply the Zone ID, Account ID and API token in that order. The installer creates a random subdomain and refuses to replace a different binding. CMCP sends credentials via SSH standard input. Passing the token on the command line can expose it in process listings or shell history.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh | bash -s -- --domain "$ZONE_ID" "$ACCOUNT_ID" "$API_TOKEN"
 ```
 
 To add it later, run `claudeweb download-claudedesktop` as root. The toolbar icon starts hidden even if ClaudeDesktop was already installed before an upgrade. To show it, open **Settings → Appearance** and turn on **Show ClaudeDesktop**. The switch is disabled until ClaudeDesktop is installed. See the [ClaudeDesktop guide](doc/CLAUDE_DESKTOP.md).

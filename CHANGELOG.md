@@ -5,6 +5,11 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.11 - 2026-12-13 (stable)
+
+- Support optional Cloudflare domain setup during installation and non-interactive deployment from CMCP over SSH.
+- Validate the zone and account before binding, preserve existing bindings, and resume interrupted setup without duplicating DNS records.
+
 ## 2.4.10 - 2026-12-09 (stable)
 
 - Ensure the 2.4.8 updater invokes Firefox setup when a previous attempt failed. Successful installations keep their existing country-derived and browser settings.
