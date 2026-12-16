@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.12",
+   "channel": "stable",
+   "published_at": "2026-12-16T15:45:16Z",
+   "notes": "Fix unstoppable background tasks and multi-device live turn sync, improve dark-mode typography contrast, and show the text-selection toolbar after selection completes with a softer highlight.",
+   "package": {
+    "name": "claudeweb-2.4.12-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.12/claudeweb-2.4.12-linux-x64.tar.xz",
+    "bytes": 115710840,
+    "sha256": "d792f2f008e4e95d34f9917a4598f6f036e99240a3d654af240c1beba4de7bc3"
+   }
+  },
+  {
    "version": "2.4.11",
    "channel": "stable",
    "published_at": "2026-12-13T04:07:49Z",
@@ -578,5 +590,5 @@
    }
   }
  ],
- "generated_at": "2026-12-13T04:07:49Z"
+ "generated_at": "2026-12-16T15:45:16Z"
 }
