@@ -86,21 +86,21 @@
 
   .dark {
     --background: 0 0% 8%;
-    --foreground: 40 8% 93%;
+    --foreground: 0 0% 97%;
     --card: 0 0% 12%;
-    --card-foreground: 40 8% 93%;
+    --card-foreground: 0 0% 97%;
     --popover: 0 0% 12%;
-    --popover-foreground: 40 8% 93%;
+    --popover-foreground: 0 0% 97%;
     --primary: 217.2 91.2% 59.8%;
     --primary-foreground: 0 0% 8%;
     --secondary: 0 0% 17%;
-    --secondary-foreground: 40 8% 93%;
+    --secondary-foreground: 0 0% 97%;
     --muted: 0 0% 17%;
-    --muted-foreground: 0 0% 60%;
+    --muted-foreground: 0 0% 85%;
     --accent: 0 0% 17%;
-    --accent-foreground: 40 8% 93%;
+    --accent-foreground: 0 0% 97%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 40 8% 93%;
+    --destructive-foreground: 0 0% 97%;
     --border: 0 0% 17%;
     --input: 0 0% 23%;
     --ring: 217.2 91.2% 59.8%;
@@ -442,36 +442,36 @@
   }
   
   .dark textarea {
-    color: rgb(243 244 246) !important; /* gray-100 */
-    -webkit-text-fill-color: rgb(243 244 246) !important;
-    caret-color: rgb(243 244 246) !important;
+    color: rgb(247 247 247) !important;
+    -webkit-text-fill-color: rgb(247 247 247) !important;
+    caret-color: rgb(247 247 247) !important;
   }
   
   /* Fix for focus state in dark mode */
   .dark textarea:focus {
-    color: rgb(243 244 246) !important;
-    -webkit-text-fill-color: rgb(243 244 246) !important;
+    color: rgb(247 247 247) !important;
+    -webkit-text-fill-color: rgb(247 247 247) !important;
   }
   
   /* Fix for iOS/Safari dark mode textarea issues */
   @supports (-webkit-touch-callout: none) {
     .dark textarea {
       background-color: transparent !important;
-      color: rgb(243 244 246) !important;
-      -webkit-text-fill-color: rgb(243 244 246) !important;
+      color: rgb(247 247 247) !important;
+      -webkit-text-fill-color: rgb(247 247 247) !important;
     }
     
     .dark textarea:focus {
       background-color: transparent !important;
-      color: rgb(243 244 246) !important;
-      -webkit-text-fill-color: rgb(243 244 246) !important;
+      color: rgb(247 247 247) !important;
+      -webkit-text-fill-color: rgb(247 247 247) !important;
     }
   }
   
   /* Ensure parent container doesn't override textarea styles */
   .dark .bg-gray-800 textarea {
-    color: rgb(243 244 246) !important;
-    -webkit-text-fill-color: rgb(243 244 246) !important;
+    color: rgb(247 247 247) !important;
+    -webkit-text-fill-color: rgb(247 247 247) !important;
   }
   
   /* Fix focus-within container issues in dark mode */
@@ -482,27 +482,27 @@
   /* Ensure textarea remains transparent with visible text */
   .dark textarea.bg-transparent {
     background-color: transparent !important;
-    color: rgb(243 244 246) !important;
-    -webkit-text-fill-color: rgb(243 244 246) !important;
+    color: rgb(247 247 247) !important;
+    -webkit-text-fill-color: rgb(247 247 247) !important;
   }
   
-  /* Fix placeholder text color to be properly gray */
+  /* Fix placeholder text color to stay legible across themes */
   textarea::placeholder {
     color: rgb(156 163 175) !important; /* gray-400 */
     opacity: 1 !important;
   }
   
   .dark textarea::placeholder {
-    color: rgb(75 85 99) !important; /* gray-600 - darker gray */
+    color: rgba(255, 255, 255, 0.58) !important;
     opacity: 1 !important;
   }
   
   /* More specific selector for chat input textarea */
   .dark .bg-gray-800 textarea::placeholder,
   .dark textarea.bg-transparent::placeholder {
-    color: rgb(75 85 99) !important; /* gray-600 - darker gray */
+    color: rgba(255, 255, 255, 0.58) !important;
     opacity: 1 !important;
-    -webkit-text-fill-color: rgb(75 85 99) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.58) !important;
   }
   
   /* Custom class for chat input placeholder */
@@ -512,9 +512,9 @@
   }
 
   .dark .chat-input-placeholder::placeholder {
-    color: rgb(75 85 99) !important;
+    color: rgba(255, 255, 255, 0.58) !important;
     opacity: 1 !important;
-    -webkit-text-fill-color: rgb(75 85 99) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.58) !important;
   }
 
   .chat-input-placeholder::-webkit-input-placeholder {
@@ -523,9 +523,9 @@
   }
 
   .dark .chat-input-placeholder::-webkit-input-placeholder {
-    color: rgb(75 85 99) !important;
+    color: rgba(255, 255, 255, 0.58) !important;
     opacity: 1 !important;
-    -webkit-text-fill-color: rgb(75 85 99) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.58) !important;
   }
   
   /* WebKit specific placeholder styles */
@@ -535,7 +535,7 @@
   }
   
   .dark textarea::-webkit-input-placeholder {
-    color: rgb(75 85 99) !important; /* gray-600 - darker gray */
+    color: rgba(255, 255, 255, 0.58) !important;
     opacity: 1 !important;
   }
   
@@ -546,7 +546,7 @@
   }
   
   .dark textarea::-moz-placeholder {
-    color: rgb(75 85 99) !important; /* gray-600 - darker gray */
+    color: rgba(255, 255, 255, 0.58) !important;
     opacity: 1 !important;
   }
   
@@ -557,7 +557,7 @@
   }
   
   .dark textarea:-ms-input-placeholder {
-    color: rgb(75 85 99) !important; /* gray-600 - darker gray */
+    color: rgba(255, 255, 255, 0.58) !important;
     opacity: 1 !important;
   }
 }

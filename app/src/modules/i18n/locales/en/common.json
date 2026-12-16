@@ -540,7 +540,8 @@
         "cancelling": "Cancelling…",
         "cancel": "Cancel {{name}}",
         "busy": "Claude is replying. Cancel it again once the reply ends.",
-        "cancelPrompt": "Cancel scheduled task {{id}} ({{name}}) with CronDelete. Do nothing else."
+        "cancelPrompt": "Cancel scheduled task {{id}} ({{name}}) with CronDelete. Do nothing else.",
+        "cancelWakeupPrompt": "Cancel the scheduled wake-up ({{name}}): use CronList to find its job id and cancel it with CronDelete. Do nothing else."
       }
     },
     "home": {

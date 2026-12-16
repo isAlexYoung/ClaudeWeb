@@ -534,7 +534,8 @@
         "cancelling": "취소 중…",
         "cancel": "{{name}} 취소",
         "busy": "Claude가 응답 중입니다. 응답이 끝나면 다시 취소하세요.",
-        "cancelPrompt": "CronDelete로 예약된 작업 {{id}} ({{name}})을(를) 취소하세요. 다른 작업은 하지 마세요."
+        "cancelPrompt": "CronDelete로 예약된 작업 {{id}} ({{name}})을(를) 취소하세요. 다른 작업은 하지 마세요.",
+        "cancelWakeupPrompt": "예약된 깨우기({{name}})를 취소하세요: 먼저 CronList로 작업 ID를 찾은 뒤 CronDelete로 취소하세요. 다른 작업은 하지 마세요."
       }
     },
     "home": {

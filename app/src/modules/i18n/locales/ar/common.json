@@ -564,7 +564,8 @@
         "cancelling": "جارٍ الإلغاء…",
         "cancel": "إلغاء {{name}}",
         "busy": "Claude يردّ الآن. ألغِها مرة أخرى بعد انتهاء الرد.",
-        "cancelPrompt": "ألغِ المهمة المجدولة {{id}} ({{name}}) باستخدام CronDelete. لا تفعل أي شيء آخر."
+        "cancelPrompt": "ألغِ المهمة المجدولة {{id}} ({{name}}) باستخدام CronDelete. لا تفعل أي شيء آخر.",
+        "cancelWakeupPrompt": "ألغِ التنبيه المجدول ({{name}}): استخدم CronList لمعرفة معرّفه ثم ألغِه باستخدام CronDelete. لا تفعل أي شيء آخر."
       }
     },
     "home": {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { renderHook } from '@testing-library/react';
 import { test } from 'vitest';
 
+import { normalizedToChatMessages } from '@/modules/chat/hooks/useChatMessages';
 import { useChatRealtimeHandlers } from '@/modules/chat/hooks/useChatRealtimeHandlers';
 import type { BackgroundTaskSummary, NormalizedMessage, ProjectSession, ServerEvent, SessionActivity } from '@/shared/types';
 import type { SessionStore } from '@/modules/chat/hooks/useSessionStore';
@@ -312,4 +313,118 @@ test('a send refused because the session is answering leaves it running', () => 
   const { dispatch, log } = renderHandlers();
   dispatch(event({ kind: 'protocol_error', code: 'RUN_IN_PROGRESS', error: 'Session already has a run in progress.' }));
   assert.deepEqual(log, [{ sessionId: 'viewed-session', processing: true }]);
+});
+
+test('a task_updated without toolUseId settles a reloaded Bash or Agent row via its folded toolResult', () => {
+  const { dispatch, log, stored } = renderHandlers();
+
+  // Persisted history folds tool_result onto the tool_use row (no standalone tool_result, no prior task_started).
+  stored.push({
+    id: 'row-bash-1',
+    sessionId: 'viewed-session',
+    provider: 'claude',
+    timestamp: '2026-08-21T10:32:10.000Z',
+    kind: 'tool_use',
+    toolId: 'toolu_bash_reloaded',
+    toolName: 'Bash',
+    toolInput: { command: 'sleep 3900', run_in_background: true },
+    toolResult: { content: 'Running in background', isError: false, toolUseResult: { backgroundTaskId: 'b_reloaded' } },
+  } as NormalizedMessage);
+  stored.push({
+    id: 'row-agent-1',
+    sessionId: 'viewed-session',
+    provider: 'claude',
+    timestamp: '2026-08-21T10:32:10.000Z',
+    kind: 'tool_use',
+    toolId: 'toolu_agent_reloaded',
+    toolName: 'Agent',
+    toolInput: { description: 'Watch training' },
+    subagent: { id: 'a_reloaded', description: 'Watch training', status: 'running' },
+    toolResult: { content: '', isError: false, toolUseResult: { isAsync: true, status: 'async_launched', agentId: 'a_reloaded' } },
+  } as NormalizedMessage);
+
+  // Turn ended so the session is in background-only mode.
+  dispatch(event({ kind: 'complete', success: true }));
+  assert.deepEqual((log.at(-1) as { tasks: BackgroundTaskSummary[] }).tasks.map((task) => task.taskId), ['a_reloaded']);
+
+  // `task_updated` carries only `taskId` (no `toolUseId`), as in SDKTaskUpdatedMessage.
+  dispatch(event({ kind: 'task_status', event: 'updated', taskId: 'a_reloaded', status: 'stopped' }));
+  assert.deepEqual(log.at(-1), { sessionId: 'viewed-session', tasks: [] });
+
+  dispatch(event({ kind: 'task_status', event: 'updated', taskId: 'b_reloaded', status: 'stopped' }));
+  // Verify the Bash row itself received the folded stopped taskStatus so BackgroundTasksStrip hides it from fromMap too.
+  const bashRow = normalizedToChatMessages(stored).find((message) => message.toolId === 'toolu_bash_reloaded');
+  assert.equal(bashRow?.taskStatus?.status, 'stopped');
+  assert.equal(bashRow?.taskStatus?.taskId, 'b_reloaded');
+});
+
+test('NO_SUCH_TASK clears a reloaded Bash task known only from the activity map without erroring, and keeps siblings', () => {
+  const stored: NormalizedMessage[] = [{
+    id: 'row-bash-1',
+    sessionId: 'viewed-session',
+    provider: 'claude',
+    timestamp: '2026-08-21T10:32:10.000Z',
+    kind: 'tool_use',
+    toolId: 'toolu_bash_1',
+    toolName: 'Bash',
+    toolInput: { command: 'sleep 3900', run_in_background: true },
+    toolResult: { content: 'Running in background', isError: false, toolUseResult: { backgroundTaskId: 'b_one' } },
+  } as NormalizedMessage];
+  let listener: ((event: ServerEvent) => void) | null = null;
+  const log: ActivityLog = [];
+  const activityBySession = new Map<string, SessionActivity>([
+    ['viewed-session', {
+      statusText: null,
+      canInterrupt: false,
+      startedAt: 1,
+      background: true,
+      tasks: [
+        { taskId: 'b_one', toolUseId: 'toolu_bash_1', taskType: 'local_bash', description: 'Wait 65 minutes', startedAt: 1 },
+        { taskId: 'b_two', toolUseId: 'toolu_bash_2', taskType: 'local_bash', description: 'Tail logs', startedAt: 2 },
+      ],
+    }],
+  ]);
+
+  renderHook(() => useChatRealtimeHandlers({
+    isActive: true,
+    subscribe: (fn) => {
+      listener = fn;
+      return () => { listener = null; };
+    },
+    provider: 'claude',
+    selectedSession: { id: 'viewed-session' } as ProjectSession,
+    currentSessionId: 'viewed-session',
+    setTokenBudget: () => {},
+    pendingPermissionRequests: [],
+    setPendingPermissionRequests: () => {},
+    streamTimerRef: { current: null },
+    accumulatedStreamRef: { current: '' },
+    lastSeqRef: { current: new Map() },
+    statusCheckSentAtRef: { current: new Map() },
+    onSessionBackground: (sessionId, tasks) => {
+      if (tasks.length > 0) {
+        activityBySession.set(sessionId, { statusText: null, canInterrupt: false, startedAt: tasks[0].startedAt, background: true, tasks });
+      } else {
+        activityBySession.delete(sessionId);
+      }
+      log.push({ sessionId, tasks });
+    },
+    getSessionActivity: (sessionId) => activityBySession.get(sessionId),
+    requestLatestMessages: async () => {},
+    sessionStore: {
+      appendRealtime: (_sessionId: string, msg: NormalizedMessage) => { stored.push(msg); },
+      getMessages: () => stored,
+      updateStreaming: () => {},
+      finalizeStreaming: () => {},
+    } as unknown as SessionStore,
+  }));
+
+  const dispatch = (incoming: ServerEvent) => listener?.(incoming);
+  dispatch(event({ kind: 'protocol_error', code: 'NO_SUCH_TASK', error: 'no running background task', taskId: 'b_one' }));
+  assert.equal(stored.some((message) => message.kind === 'error'), false);
+  assert.deepEqual((log.at(-1) as { tasks: BackgroundTaskSummary[] }).tasks.map((task) => task.taskId), ['b_two']);
+
+  // Stopping the remaining activity-map task clears the session completely.
+  dispatch(event({ kind: 'protocol_error', code: 'NO_SUCH_TASK', error: 'no running background task', taskId: 'b_two' }));
+  assert.deepEqual(log.at(-1), { sessionId: 'viewed-session', tasks: [] });
 });

@@ -80,6 +80,39 @@ it('shows a repeated user prompt immediately instead of acknowledging it with an
   assert.equal(messages.some((m) => m.id === 'local_repeat'), false);
 });
 
+it('dedupes a replayed local_detached_ user message against this client\'s own optimistic send, while showing another device\'s send', async () => {
+  const view = await loadedStore();
+  const optimistic: NormalizedMessage = {
+    ...row('local_own_1', 'from phone', 'unused'),
+    transcriptAnchorId: undefined,
+    timestamp: '2026-01-01T00:00:10.000Z',
+  };
+  const replayedOwn: NormalizedMessage = {
+    ...row('local_detached_1', 'from phone', 'unused'),
+    transcriptAnchorId: undefined,
+    timestamp: '2026-01-01T00:00:11.000Z',
+  };
+  const fromOtherDevice: NormalizedMessage = {
+    ...row('local_detached_2', 'from desktop', 'unused'),
+    transcriptAnchorId: undefined,
+    timestamp: '2026-01-01T00:00:12.000Z',
+  };
+
+  act(() => {
+    view.result.current.appendRealtime('session-1', optimistic);
+    view.result.current.appendRealtime('session-1', replayedOwn);
+    view.result.current.appendRealtime('session-1', fromOtherDevice);
+    // Replaying the exact same id a second time is also ignored.
+    view.result.current.appendRealtime('session-1', fromOtherDevice);
+  });
+
+  const userContents = view.result.current
+    .getMessages('session-1')
+    .filter((m) => m.role === 'user')
+    .map((m) => m.content);
+  assert.deepEqual(userContents, ['first prompt', 'second prompt', 'from phone', 'from desktop']);
+});
+
 describe('truncateAt', () => {
   it('drops the anchored message and everything after it', async () => {
     const { result } = await loadedStore();

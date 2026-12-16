@@ -1,19 +1,19 @@
 /* Approved HTML prototype palettes, shared by the real workspace and settings. */
 :root[data-theme="dark"] {
   --background: 120.0 1.5% 12.7%;
-  --foreground: 80.0 15.0% 92.2%;
+  --foreground: 0 0% 97%;
   --card: 120.0 1.8% 11.2%;
-  --card-foreground: 80.0 15.0% 92.2%;
+  --card-foreground: 0 0% 97%;
   --popover: 120.0 1.8% 11.2%;
-  --popover-foreground: 80.0 15.0% 92.2%;
+  --popover-foreground: 0 0% 97%;
   --primary: 216.3 41.8% 64.3%;
   --primary-foreground: 120.0 1.5% 12.7%;
   --secondary: 90.0 2.4% 16.5%;
-  --secondary-foreground: 80.0 15.0% 92.2%;
+  --secondary-foreground: 0 0% 97%;
   --muted: 90.0 2.4% 16.5%;
-  --muted-foreground: 80.0 4.3% 59.4%;
+  --muted-foreground: 0 0% 85%;
   --accent: 90.0 2.1% 18.8%;
-  --accent-foreground: 80.0 15.0% 92.2%;
+  --accent-foreground: 0 0% 97%;
   --border: 75.0 3.8% 20.4%;
   --input: 75.0 3.8% 20.4%;
   --ring: 217.4 41.7% 75.1%;
@@ -73,6 +73,16 @@
 }
 
 /* Workspace layout. Colors come exclusively from the chosen palette above. */
+/* Soft translucent warm-orange text selection across themes instead of harsh OS defaults. */
+::selection {
+  background-color: rgba(217, 119, 87, 0.22);
+  color: inherit;
+}
+:root[data-theme="dark"] ::selection,
+.dark ::selection {
+  background-color: rgba(235, 148, 96, 0.28);
+  color: inherit;
+}
 .workspace-input-row { display: flex; flex-direction: row; align-items: center; position: relative; gap: 8px; padding: 8px 10px 8px 12px; }
 .chat-input-expanded .workspace-input-row { align-items: flex-end; }
 .workspace-input-row textarea { flex: 1; min-width: 0; width: 0; min-height: 30px; padding: 3px 0; resize: none; border: 0; }
@@ -283,6 +293,56 @@
 /* The user's own messages stay in the interface font, as in Claude Desktop. */
 .workspace-chat .workspace-user-bubble .font-serif { font-family: var(--workspace-ui-font); }
 .workspace-chat .prose { font-size: var(--transcript-size, 16px); line-height: var(--transcript-leading, 1.8); }
+/* Clear size and weight ladder for headings and bold emphasis in chat prose. */
+.workspace-chat .prose :is(h1, h2, h3, h4, h5, h6) { letter-spacing: -0.012em; }
+.workspace-chat .prose h1 { font-size: 1.8em; font-weight: 800; line-height: 1.28; }
+.workspace-chat .prose h2 { font-size: 1.42em; font-weight: 700; line-height: 1.35; }
+.workspace-chat .prose h3 { font-size: 1.2em; font-weight: 700; line-height: 1.4; }
+.workspace-chat .prose h4 { font-size: 1.08em; font-weight: 600; line-height: 1.45; }
+.workspace-chat .prose :is(h5, h6) { font-size: 1em; font-weight: 600; line-height: 1.5; }
+.workspace-chat .prose :is(strong, b) { font-weight: 700; }
+.workspace-chat .prose th { font-weight: 700; }
+.workspace-chat [data-quote-kind="thinking"] .prose { font-size: calc(var(--transcript-size, 16px) * 0.92); line-height: 1.7; }
+/* Dark mode: crisp white prose and clear heading weights rather than dim low-contrast grays. */
+:root[data-theme="dark"] .prose,
+.dark .prose {
+  --tw-prose-body: hsl(var(--foreground));
+  --tw-prose-invert-body: hsl(var(--foreground));
+  --tw-prose-headings: #ffffff;
+  --tw-prose-invert-headings: #ffffff;
+  --tw-prose-lead: hsl(var(--foreground));
+  --tw-prose-invert-lead: hsl(var(--foreground));
+  --tw-prose-bold: #ffffff;
+  --tw-prose-invert-bold: #ffffff;
+  --tw-prose-counters: hsl(var(--foreground) / .9);
+  --tw-prose-invert-counters: hsl(var(--foreground) / .9);
+  --tw-prose-bullets: hsl(var(--foreground) / .8);
+  --tw-prose-invert-bullets: hsl(var(--foreground) / .8);
+  --tw-prose-quotes: hsl(var(--foreground) / .94);
+  --tw-prose-invert-quotes: hsl(var(--foreground) / .94);
+  --tw-prose-quote-borders: hsl(var(--foreground) / .35);
+  --tw-prose-invert-quote-borders: hsl(var(--foreground) / .35);
+  --tw-prose-captions: hsl(var(--muted-foreground));
+  --tw-prose-invert-captions: hsl(var(--muted-foreground));
+  --tw-prose-code: #ffffff;
+  --tw-prose-invert-code: #ffffff;
+  --tw-prose-pre-code: hsl(var(--foreground));
+  --tw-prose-invert-pre-code: hsl(var(--foreground));
+  --tw-prose-hr: hsl(var(--foreground) / .2);
+  --tw-prose-invert-hr: hsl(var(--foreground) / .2);
+  --tw-prose-th-borders: hsl(var(--foreground) / .25);
+  --tw-prose-invert-th-borders: hsl(var(--foreground) / .25);
+  --tw-prose-td-borders: hsl(var(--foreground) / .15);
+  --tw-prose-invert-td-borders: hsl(var(--foreground) / .15);
+}
+:root[data-theme="dark"] .workspace-header-title { font-weight: 600; }
+:root[data-theme="dark"] .workspace-header-project { font-size: 12.5px; font-weight: 400; }
+:root[data-theme="dark"] .workspace-inspector-heading h2 { font-weight: 600; }
+:root[data-theme="dark"] .workspace-navigation section h2,
+:root[data-theme="dark"] .workspace-recents-toggle { font-weight: 600; }
+:root[data-theme="dark"] .workspace-response-process > summary { font-size: 12.5px; font-weight: 400; transition: color 120ms ease; }
+:root[data-theme="dark"] .workspace-response-process > summary:hover { color: hsl(var(--foreground)); }
+:root[data-theme="dark"] .workspace-response-process[open] > summary { font-weight: 500; color: hsl(var(--foreground)); }
 .workspace-chat .workspace-user-bubble { border: 0; border-radius: 17px; background: var(--workspace-bubble); box-shadow: none; padding: 13px 19px; }
 .workspace-chat .workspace-user-bubble .prose { font-size: var(--transcript-size, 16px); line-height: var(--transcript-leading, 1.8); }
 .workspace-chat .chat-composer-shell { padding: 15px 30px 20px; }

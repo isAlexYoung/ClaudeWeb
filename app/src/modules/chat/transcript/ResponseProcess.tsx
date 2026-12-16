@@ -7,13 +7,13 @@ import { ChevronRight } from 'lucide-react';
 export function ResponseProcess({ running, children }: { running: boolean; children: ReactNode }) {
   const { t } = useTranslation('chat');
   // A live process starts expanded and the user's collapse choice survives every
-  // streaming update. When the response finishes the process folds away, so the
-  // answer is what remains on screen.
+  // streaming update. When the response finishes the process folds away, and a
+  // new live turn starting in the same slot opens fresh.
   const [open, setOpen] = useState(running);
   const [wasRunning, setWasRunning] = useState(running);
   if (wasRunning !== running) {
     setWasRunning(running);
-    if (!running) setOpen(false);
+    setOpen(running);
   }
   return <details className="workspace-response-process" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary><ChevronRight size={14} /><span>{t(running ? 'responseProcess.running' : 'responseProcess.label')}</span></summary>

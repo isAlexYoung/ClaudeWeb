@@ -477,22 +477,30 @@ async function dispatchRun(
     // be taken back. Inside the try so a rewind that throws still releases the
     // run instead of leaving the session processing forever.
     await beforeRun?.(run);
-    if (announceUserMessage) {
-      // A browser shows its own send at once, but a turn the server starts
-      // (a scheduled or queued message, a plugin) has no one to do that, so
-      // the message only appeared once the turn was over. This stands in for
-      // it, live and in the run's replay. The `local_` id makes clients retire
-      // it against the transcript row, exactly like their own optimistic send.
-      run.writer.send(createNormalizedMessage({
-        id: `local_detached_${randomUUID()}`,
-        sessionId,
-        provider,
-        kind: 'text',
-        role: 'user',
-        content: command,
-        images: runtimeOptions.images.length > 0 ? runtimeOptions.images : undefined,
-        files: runtimeOptions.files.length > 0 ? runtimeOptions.files : undefined,
-      }));
+    const hasUserPayload = command.trim().length > 0
+      || runtimeOptions.images.length > 0
+      || runtimeOptions.files.length > 0;
+    if (announceUserMessage || (ws !== null && hasUserPayload)) {
+      // Every turn needs its user prompt in the live stream and replay buffer so
+      // other open devices/tabs watching this session (e.g. PC watching a phone
+      // send) and late-joining tabs split the new turn cleanly instead of merging
+      // its thinking/tools into the previous assistant answer. For an ordinary
+      // browser send (`announceUserMessage` false), the originating socket `ws`
+      // already rendered its own optimistic bubble, so skip only `ws`. The
+      // `local_` id lets clients retire this row once persisted history loads.
+      run.writer.send(
+        createNormalizedMessage({
+          id: `local_detached_${randomUUID()}`,
+          sessionId,
+          provider,
+          kind: 'text',
+          role: 'user',
+          content: command,
+          images: runtimeOptions.images.length > 0 ? runtimeOptions.images : undefined,
+          files: runtimeOptions.files.length > 0 ? runtimeOptions.files : undefined,
+        }),
+        { excludeConnection: announceUserMessage ? null : ws },
+      );
     }
     await dependencies.runtime.run(provider, command, runtimeOptions, run.writer);
     // Provider runtimes (e.g. Claude SDK) handle errors internally and report

@@ -128,3 +128,28 @@ test('soonestFireAt reads across the session\'s jobs', () => {
   assert.equal(tracker.soonestFireAt('s1'), at('2026-12-03T10:15:00'));
   assert.equal(tracker.soonestFireAt('nobody'), undefined);
 });
+
+test('reconcile pairs a sole provisional wake-up with a sole new one-shot even when the prompt text differs', () => {
+  const tracker = createSessionCronTracker();
+  const scheduledFor = at('2026-12-03T20:08:00');
+  tracker.apply('s1', call('t1', 'ScheduleWakeup', { delaySeconds: 60, reason: 'wait for build', prompt: 'Check build' }));
+  tracker.apply('s1', result('t1', { scheduledFor, clampedDelaySeconds: 60, wasClamped: false }));
+
+  tracker.reconcile('s1', [{ id: 'real99', schedule: '8 20 3 12 *', recurring: false, prompt: 'Check build (normalized)' }]);
+  const [wakeup] = tracker.list('s1');
+  assert.equal(wakeup.id, 'real99');
+  assert.equal(wakeup.kind, 'wakeup');
+  assert.equal(wakeup.reason, 'wait for build');
+});
+
+test('CronDelete of a real id drops an unreconciled sole provisional wake-up', () => {
+  const tracker = createSessionCronTracker();
+  const scheduledFor = at('2026-12-03T20:08:00');
+  tracker.apply('s1', call('t1', 'ScheduleWakeup', { delaySeconds: 60, reason: 'wait for build', prompt: 'Check build' }));
+  tracker.apply('s1', result('t1', { scheduledFor, clampedDelaySeconds: 60, wasClamped: false }));
+  assert.equal(tracker.list('s1')[0]?.id, 'wakeup:t1');
+
+  tracker.apply('s1', call('t2', 'CronDelete', { id: 'real99' }));
+  assert.equal(tracker.apply('s1', result('t2', { id: 'real99' })), true);
+  assert.equal(tracker.has('s1'), false);
+});

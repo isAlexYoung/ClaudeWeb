@@ -722,3 +722,167 @@ test('a session\'s jobs are kept as dormant when its process ends', async () => 
     await rm(cwd, { recursive: true, force: true });
   }
 });
+
+test('a killed task_updated patch releases the held process when no task remains', async () => {
+  await withRun(async ({ script, sent }) => {
+    script.emit(init());
+    script.emit(toolUse('toolu_bash', 'Bash', { command: 'sleep 3900', run_in_background: true }));
+    script.emit(taskStarted('b_sleep', 'toolu_bash', 'local_bash'));
+    script.emit(ack('toolu_bash', 'Running in background', { backgroundTaskId: 'b_sleep' }));
+    script.emit(result());
+    await waitFor(() => sent.some((message) => message.kind === 'complete'));
+    assert.equal(script.released(), false);
+
+    assert.equal(await stopClaudeSDKTask(SESSION_ID, 'b_sleep'), true);
+    // CLI reports only a `task_updated` patch with `status: 'killed'` and no `task_notification`.
+    script.emit({ type: 'system', subtype: 'task_updated', session_id: NATIVE_ID, task_id: 'b_sleep', patch: { status: 'killed' } });
+    await waitFor(script.released);
+
+    assert.deepEqual(listClaudeSDKBackgroundWork(), []);
+    assert.equal(script.released(), true);
+  });
+});
+
+test('stopClaudeSDKTask retires a held process when stopTask never emits a terminal event', async () => {
+  const prevSettle = process.env.CLAUDE_STOP_TASK_SETTLE_MS;
+  process.env.CLAUDE_STOP_TASK_SETTLE_MS = '60';
+  try {
+    await withRun(async ({ script, sent }) => {
+      script.emit(init());
+      script.emit(toolUse('toolu_bash', 'Bash', { command: 'sleep 3900', run_in_background: true }));
+      script.emit(taskStarted('b_stuck', 'toolu_bash', 'local_bash'));
+      script.emit(ack('toolu_bash', 'Running in background', { backgroundTaskId: 'b_stuck' }));
+      script.emit(result());
+      await waitFor(() => sent.some((message) => message.kind === 'complete'));
+
+      // stopTask resolves silently, and the CLI never sends task_notification or task_updated.
+      assert.equal(await stopClaudeSDKTask(SESSION_ID, 'b_stuck'), true);
+      await waitFor(() => script.closed() && listClaudeSDKBackgroundWork().length === 0);
+
+      const stoppedNotice = sent.find(
+        (message) => message.kind === 'task_status' && message.taskId === 'b_stuck' && message.status === 'stopped',
+      );
+      assert.ok(stoppedNotice, 'clients receive a synthetic stopped task_status event');
+      assert.equal(stoppedNotice?.toolUseId, 'toolu_bash');
+      assert.equal(script.released(), true);
+    });
+  } finally {
+    if (prevSettle === undefined) delete process.env.CLAUDE_STOP_TASK_SETTLE_MS;
+    else process.env.CLAUDE_STOP_TASK_SETTLE_MS = prevSettle;
+  }
+});
+
+test('stopClaudeSDKTask falls back cleanly when stopTask rejects or times out without killing sibling tasks', async () => {
+  const prevTimeout = process.env.CLAUDE_STOP_TASK_TIMEOUT_MS;
+  const prevSettle = process.env.CLAUDE_STOP_TASK_SETTLE_MS;
+  process.env.CLAUDE_STOP_TASK_TIMEOUT_MS = '60';
+  process.env.CLAUDE_STOP_TASK_SETTLE_MS = '60';
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'claude-runtime-stop-fallback-'));
+  const { createQuery, script } = createScriptedQuery();
+  const sent: NormalizedMessage[] = [];
+  const writer = { send: (message: NormalizedMessage) => { sent.push(message); }, userId: null };
+  const sessions = new ClaudeSessionsProvider({ getLiveRunStartTime: () => null });
+  const failingStop: NonNullable<ProviderRuntimeContext['createQuery']> = (options) =>
+    Object.assign(createQuery(options), {
+      stopTask: async (taskId: string) => {
+        if (taskId === 'b_fail') throw new Error('CLI rejected stop_task');
+        // Hang forever for b_hang to exercise the timeout path.
+        await new Promise<void>(() => {});
+      },
+    });
+  const context: ProviderRuntimeContext = {
+    resolveProviderSessionId: () => null,
+    resolveResumeModel: async () => undefined,
+    getProviderModels: async () => CLAUDE_PREDEFINED_MODELS as never,
+    normalizeMessage: (raw, sessionId) => sessions.normalizeMessage(raw, sessionId),
+    isProviderInstalled: async () => true,
+    createQuery: failingStop,
+  };
+  const sessionId = 'app-stop-fallback-session';
+  try {
+    const done = queryClaudeSDK('start two commands', { sessionId, cwd }, writer as never, context);
+    await waitFor(script.created);
+    script.emit(init());
+    script.emit(toolUse('toolu_b1', 'Bash', { command: 'sleep 100', run_in_background: true }));
+    script.emit(taskStarted('b_fail', 'toolu_b1', 'local_bash'));
+    script.emit(toolUse('toolu_b2', 'Bash', { command: 'sleep 200', run_in_background: true }));
+    script.emit(taskStarted('b_hang', 'toolu_b2', 'local_bash'));
+    script.emit(result());
+    await waitFor(() => sent.some((message) => message.kind === 'complete'));
+
+    // Failing stopTask on one of two tasks settles only that task and keeps the sibling alive.
+    assert.equal(await stopClaudeSDKTask(sessionId, 'b_fail'), true);
+    assert.equal(script.released(), false, 'sibling task still holds the process');
+    assert.deepEqual(
+      listClaudeSDKBackgroundWork().find((entry) => entry.sessionId === sessionId)?.tasks.map((task) => task.taskId),
+      ['b_hang'],
+    );
+
+    // Timing out on the last remaining task retires the held process cleanly.
+    assert.equal(await stopClaudeSDKTask(sessionId, 'b_hang'), true);
+    await waitFor(() => script.closed());
+    assert.deepEqual(listClaudeSDKBackgroundWork().filter((entry) => entry.sessionId === sessionId), []);
+    script.end();
+    await done;
+  } finally {
+    if (prevTimeout === undefined) delete process.env.CLAUDE_STOP_TASK_TIMEOUT_MS;
+    else process.env.CLAUDE_STOP_TASK_TIMEOUT_MS = prevTimeout;
+    if (prevSettle === undefined) delete process.env.CLAUDE_STOP_TASK_SETTLE_MS;
+    else process.env.CLAUDE_STOP_TASK_SETTLE_MS = prevSettle;
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test('rapid concurrent stopClaudeSDKTask calls coalesce onto a single SDK stopTask request', async () => {
+  const prevTimeout = process.env.CLAUDE_STOP_TASK_TIMEOUT_MS;
+  process.env.CLAUDE_STOP_TASK_TIMEOUT_MS = '200';
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'claude-runtime-stop-dedupe-'));
+  const { createQuery, script } = createScriptedQuery();
+  const sent: NormalizedMessage[] = [];
+  const writer = { send: (message: NormalizedMessage) => { sent.push(message); }, userId: null };
+  const sessions = new ClaudeSessionsProvider({ getLiveRunStartTime: () => null });
+  let stopCalls = 0;
+  let resolveStop: () => void = () => {};
+  const slowStop: NonNullable<ProviderRuntimeContext['createQuery']> = (options) =>
+    Object.assign(createQuery(options), {
+      stopTask: async () => {
+        stopCalls += 1;
+        await new Promise<void>((resolve) => { resolveStop = resolve; });
+      },
+    });
+  const context: ProviderRuntimeContext = {
+    resolveProviderSessionId: () => null,
+    resolveResumeModel: async () => undefined,
+    getProviderModels: async () => CLAUDE_PREDEFINED_MODELS as never,
+    normalizeMessage: (raw, sessionId) => sessions.normalizeMessage(raw, sessionId),
+    isProviderInstalled: async () => true,
+    createQuery: slowStop,
+  };
+  const sessionId = 'app-stop-dedupe-session';
+  try {
+    const done = queryClaudeSDK('start command', { sessionId, cwd }, writer as never, context);
+    await waitFor(script.created);
+    script.emit(init());
+    script.emit(toolUse('toolu_b1', 'Bash', { command: 'sleep 100', run_in_background: true }));
+    script.emit(taskStarted('b_dup', 'toolu_b1', 'local_bash'));
+    script.emit(result());
+    await waitFor(() => sent.some((message) => message.kind === 'complete'));
+
+    const p1 = stopClaudeSDKTask(sessionId, 'b_dup');
+    const p2 = stopClaudeSDKTask(sessionId, 'b_dup');
+    const p3 = stopClaudeSDKTask(sessionId, 'b_dup');
+    await settle();
+    assert.equal(stopCalls, 1, 'repeated clicks while stopping only issue one SDK stop_task request');
+
+    resolveStop();
+    script.emit(taskNotification('b_dup', 'toolu_b1', 'stopped'));
+    assert.deepEqual(await Promise.all([p1, p2, p3]), [true, true, true]);
+    await waitFor(script.released);
+    script.end();
+    await done;
+  } finally {
+    if (prevTimeout === undefined) delete process.env.CLAUDE_STOP_TASK_TIMEOUT_MS;
+    else process.env.CLAUDE_STOP_TASK_TIMEOUT_MS = prevTimeout;
+    await rm(cwd, { recursive: true, force: true });
+  }
+});

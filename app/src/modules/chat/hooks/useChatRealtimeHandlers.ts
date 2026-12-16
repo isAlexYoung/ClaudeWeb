@@ -9,6 +9,9 @@ import type { SessionStore, StreamBlockType } from '@/modules/chat/hooks/useSess
 import { normalizedToChatMessages } from '@/modules/chat/hooks/useChatMessages';
 import { collectRunningBackgroundTasks, listRunningBackgroundLaunches, readBackgroundTaskId, readBackgroundTaskStatus } from '@/modules/chat/utils/backgroundTasks';
 
+const isTerminalTaskStatus = (status: unknown): boolean =>
+  status === 'completed' || status === 'failed' || status === 'stopped';
+
 const isActionablePermissionRequest = (request: { toolName?: unknown } | null | undefined): boolean => {
   return request?.toolName !== 'ExitPlanMode' && request?.toolName !== 'exit_plan_mode';
 };
@@ -139,8 +142,32 @@ export function useChatRealtimeHandlers({
       }
     };
 
-    const reportRemainingBackgroundWork = (sid: string) => {
-      onSessionBackground?.(sid, collectRunningBackgroundTasks(normalizedToChatMessages(sessionStore.getMessages(sid))));
+    const reportRemainingBackgroundWork = (sid: string, settledTaskId?: string) => {
+      const chatRows = normalizedToChatMessages(sessionStore.getMessages(sid));
+      const fromRows = collectRunningBackgroundTasks(chatRows);
+      if (settledTaskId === undefined) {
+        onSessionBackground?.(sid, fromRows);
+        return;
+      }
+      // Tasks known only from the activity map (e.g. a backgrounded Bash
+      // command after reload, whose persisted row carries no status) do not
+      // appear in `fromRows`. Preserve sibling tasks still tracked in the
+      // activity map while removing the settled task and any row now settled.
+      const rowToolIds = new Set(fromRows.map((task) => task.toolUseId));
+      const settledToolIds = new Set(
+        chatRows
+          .filter((message) => {
+            const status = readBackgroundTaskStatus(message);
+            return status !== undefined && status !== 'running';
+          })
+          .map((message) => message.toolId),
+      );
+      const remainingFromActivity = (getSessionActivity?.(sid)?.tasks ?? []).filter(
+        (task) => task.taskId !== settledTaskId
+          && !rowToolIds.has(task.toolUseId)
+          && !settledToolIds.has(task.toolUseId),
+      );
+      onSessionBackground?.(sid, [...fromRows, ...remainingFromActivity]);
     };
 
     const handleEvent = (msg: ServerEvent) => {
@@ -236,6 +263,32 @@ export function useChatRealtimeHandlers({
               const status = readBackgroundTaskStatus(message);
               return status !== undefined && status !== 'running';
             })) {
+              return;
+            }
+            // A task listed only from the activity map (e.g. a reloaded Bash
+            // command whose history row carries no status, an older unloaded
+            // page, or a nested task): settle any matching row and remove it
+            // from the activity map instead of surfacing an error.
+            const activity = getSessionActivity?.(sid);
+            const inActivityMap = Boolean(activity?.tasks?.some((task) => task.taskId === msg.taskId));
+            if (inActivityMap) {
+              for (const row of rows) {
+                if (!row.toolId) continue;
+                sessionStore.appendRealtime(sid, {
+                  kind: 'task_status',
+                  event: 'updated',
+                  id: `task_gone_${row.toolId}`,
+                  sessionId: sid,
+                  provider,
+                  timestamp: new Date().toISOString(),
+                  taskId: msg.taskId,
+                  toolUseId: row.toolId,
+                  status: 'stopped',
+                } as NormalizedMessage);
+              }
+              if (activity?.background) {
+                reportRemainingBackgroundWork(sid, msg.taskId);
+              }
               return;
             }
           }
@@ -485,12 +538,14 @@ export function useChatRealtimeHandlers({
           // A task's notification, or the patch that killed it, can leave a
           // session that was only doing background work with nothing left
           // to do. A turn in flight is left alone: its `complete` reports.
+          const isTaskSettled = msg.event === 'notification'
+            || (msg.event === 'updated' && isTerminalTaskStatus(msg.status));
           if (
             sid
-            && (msg.event === 'notification' || msg.event === 'updated')
+            && isTaskSettled
             && getSessionActivity?.(sid)?.background
           ) {
-            reportRemainingBackgroundWork(sid);
+            reportRemainingBackgroundWork(sid, typeof msg.taskId === 'string' ? msg.taskId : undefined);
           }
           // The notification carries only a summary; the task's actual result
           // is folded onto its card by the history reader, so a card that

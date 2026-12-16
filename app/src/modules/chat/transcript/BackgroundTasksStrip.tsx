@@ -188,7 +188,7 @@ export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMess
               <span className="h-1.5 w-1.5 flex-shrink-0 animate-pulse rounded-full bg-purple-500 dark:bg-purple-400" />
               <span className="flex-shrink-0 font-medium text-foreground">{kind}</span>
               {name && <span className="min-w-0 truncate">{name}</span>}
-              {progress && <span className="min-w-0 truncate text-muted-foreground/70">· {progress}</span>}
+              {progress && <span className="min-w-0 truncate text-muted-foreground/70 dark:text-muted-foreground">· {progress}</span>}
             </button>
             {sessionId && taskId && (
               <button
@@ -196,7 +196,7 @@ export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMess
                 onClick={() => sendMessage({ type: 'chat.stop-task', sessionId, taskId })}
                 aria-label={t('workflow.stopTask', 'Stop')}
                 title={t('workflow.stopTask', 'Stop')}
-                className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded text-muted-foreground/60 hover:bg-muted hover:text-destructive"
+                className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded text-muted-foreground/60 hover:bg-muted hover:text-destructive dark:text-muted-foreground"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -241,7 +241,7 @@ export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMess
                 onClick={() => sendMessage({ type: 'chat.stop-task', sessionId, taskId: task.taskId })}
                 aria-label={t('workflow.stopTask', 'Stop')}
                 title={t('workflow.stopTask', 'Stop')}
-                className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded text-muted-foreground/60 hover:bg-muted hover:text-destructive"
+                className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded text-muted-foreground/60 hover:bg-muted hover:text-destructive dark:text-muted-foreground"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -253,7 +253,7 @@ export const BackgroundTasksStrip = memo(({ messages, tasks, sessionId, sendMess
 
   const title = t('workflow.backgroundTasks', 'Background tasks');
   const shell = 'rounded-md border border-border/60 bg-background/95 text-[11px] text-muted-foreground shadow-sm backdrop-blur';
-  const iconButton = 'flex h-5 flex-shrink-0 items-center justify-center gap-0.5 rounded px-1 text-muted-foreground/70 hover:bg-muted hover:text-foreground';
+  const iconButton = 'flex h-5 flex-shrink-0 items-center justify-center gap-0.5 rounded px-1 text-muted-foreground/70 hover:bg-muted hover:text-foreground dark:text-muted-foreground';
   const hideButton = (
     <button
       type="button"

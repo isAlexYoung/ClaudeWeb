@@ -186,6 +186,17 @@ function appendCompactionRow(
 }
 
 /**
+ * Reads the background task id from a tool launch acknowledgement: `taskId`
+ * for workflows/monitors, `backgroundTaskId` for backgrounded Bash commands,
+ * and `agentId` for subagents.
+ */
+function readLaunchedTaskId(toolUseResult: unknown): string | undefined {
+  const ack = toolUseResult as { taskId?: unknown; backgroundTaskId?: unknown; agentId?: unknown } | undefined;
+  const launched = ack?.taskId ?? ack?.backgroundTaskId ?? ack?.agentId;
+  return typeof launched === 'string' && launched ? launched : undefined;
+}
+
+/**
  * Merges one live `task_status` event into the task map.
  *
  * Events arrive in order, so each one overwrites what it knows and keeps the
@@ -199,13 +210,13 @@ function foldTaskStatus(
   liveTasksByToolUseId: Map<string, LiveTaskStatus>,
   toolUseIdByTaskId: Map<string, string>,
   lastTaskSourceByToolUseId: Map<string, NormalizedMessage>,
-): void {
+): boolean {
   if (msg.taskId && msg.toolUseId) {
     toolUseIdByTaskId.set(msg.taskId, msg.toolUseId);
   }
   const toolUseId = msg.toolUseId ?? (msg.taskId ? toolUseIdByTaskId.get(msg.taskId) : undefined);
   if (!toolUseId) {
-    return;
+    return false;
   }
 
   const previous = liveTasksByToolUseId.get(toolUseId);
@@ -229,6 +240,7 @@ function foldTaskStatus(
     ...(agents ? { agents } : {}),
   });
   lastTaskSourceByToolUseId.set(toolUseId, msg);
+  return true;
 }
 
 /**
@@ -280,9 +292,13 @@ export function normalizedToChatMessages(messages: NormalizedMessage[]): ChatMes
   const toolUseIdByTaskId = new Map<string, string>();
   /** Newest event folded per launch, so its cached projection knows to rebuild. */
   const lastTaskSourceByToolUseId = new Map<string, NormalizedMessage>();
+  /** Task-status events whose task id was not mapped yet when visited (e.g. slight clock skew). */
+  const deferredTaskStatuses: NormalizedMessage[] = [];
   for (const msg of messages) {
     if (msg.kind === 'task_status') {
-      foldTaskStatus(msg, liveTasksByToolUseId, toolUseIdByTaskId, lastTaskSourceByToolUseId);
+      if (!foldTaskStatus(msg, liveTasksByToolUseId, toolUseIdByTaskId, lastTaskSourceByToolUseId)) {
+        deferredTaskStatuses.push(msg);
+      }
       continue;
     }
 
@@ -344,18 +360,28 @@ export function normalizedToChatMessages(messages: NormalizedMessage[]): ChatMes
 
     if (msg.kind === 'tool_use' && msg.toolId) {
       toolUseIds.add(msg.toolId);
+      // Persisted history folds tool_result onto the launching tool_use row and
+      // drops standalone tool_result rows. Index its task id here so a later
+      // `task_updated` (which carries no tool_use_id) still finds the row after
+      // a reload for workflows, backgrounded Bash commands, and subagents.
+      const launchedTaskId = readLaunchedTaskId(msg.toolResult?.toolUseResult) ?? (msg.subagent?.id || undefined);
+      if (launchedTaskId) {
+        toolUseIdByTaskId.set(launchedTaskId, msg.toolId);
+      }
     }
 
     if (msg.kind === 'tool_result' && msg.toolId) {
       toolResultMap.set(msg.toolId, msg);
-      // A launch acknowledgement names its task, so an `updated` event for a
-      // task launched before this page loaded — which carries no tool-use id
-      // and follows no `started` event here — still finds its call.
-      const launchedTaskId = (msg.toolUseResult as { taskId?: unknown } | undefined)?.taskId;
-      if (typeof launchedTaskId === 'string' && launchedTaskId) {
+      // A live launch acknowledgement names its task before history is folded.
+      const launchedTaskId = readLaunchedTaskId(msg.toolUseResult);
+      if (launchedTaskId) {
         toolUseIdByTaskId.set(launchedTaskId, msg.toolId);
       }
     }
+  }
+
+  for (const msg of deferredTaskStatuses) {
+    foldTaskStatus(msg, liveTasksByToolUseId, toolUseIdByTaskId, lastTaskSourceByToolUseId);
   }
 
   // Whether any row describes a compaction at all. Used only to suppress the

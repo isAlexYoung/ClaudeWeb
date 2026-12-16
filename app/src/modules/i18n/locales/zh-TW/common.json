@@ -279,7 +279,8 @@
         "cancelling": "正在取消…",
         "cancel": "取消 {{name}}",
         "busy": "Claude 正在回覆，回覆結束後再按一次取消。",
-        "cancelPrompt": "請用 CronDelete 取消定時任務 {{id}}（{{name}}），不用做別的。"
+        "cancelPrompt": "請用 CronDelete 取消定時任務 {{id}}（{{name}}），不用做別的。",
+        "cancelWakeupPrompt": "請先用 CronList 查出喚醒任務（{{name}}）的 ID，再用 CronDelete 取消它，不用做別的。"
       }
     },
     "desktop": {

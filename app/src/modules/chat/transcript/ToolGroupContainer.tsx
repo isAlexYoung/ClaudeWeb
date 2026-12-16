@@ -54,7 +54,7 @@ function totalDiffStats(
   return counted > 0 ? { added, removed } : null;
 }
 
-const ROW_CLASS = 'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-start text-sm text-muted-foreground transition-colors hover:text-foreground';
+const ROW_CLASS = 'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-start text-[13px] font-normal text-muted-foreground transition-colors hover:text-foreground';
 
 type ToolCallRowProps = {
   message: ChatMessage;
@@ -86,7 +86,7 @@ function ToolCallRow({ message, preview, createDiff, children }: ToolCallRowProp
           aria-hidden
         />
         <span className="flex-shrink-0">{label}</span>
-        {preview && <span className="min-w-0 truncate font-mono text-xs text-muted-foreground/80">{preview}</span>}
+        {preview && <span className="min-w-0 truncate font-mono text-xs text-muted-foreground/80 dark:text-muted-foreground">{preview}</span>}
         {failed && <span className="flex-shrink-0 text-xs text-destructive">{t('toolGroup.callFailed')}</span>}
         {diffStats && <DiffStatsBadge stats={diffStats} className="ms-auto ps-2" />}
       </button>

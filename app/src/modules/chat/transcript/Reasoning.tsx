@@ -157,7 +157,7 @@ export const ReasoningTrigger = React.memo<ReasoningTriggerProps>(
     return (
       <CollapsibleTrigger
         className={cn(
-          'flex w-full items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground',
+          'flex w-full items-center gap-2 text-[13px] font-normal text-muted-foreground transition-colors hover:text-foreground',
           className
         )}
         {...props}

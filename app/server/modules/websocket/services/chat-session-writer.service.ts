@@ -83,7 +83,7 @@ export class ChatSessionWriter {
     this.providerSessionId = options.providerSessionId;
   }
 
-  send(data: unknown): void {
+  send(data: unknown, options?: { excludeConnection?: RealtimeClientConnection | null }): void {
     const record = readObjectRecord(data);
     if (!record || typeof record.kind !== 'string') {
       // Provider runtimes only emit kind-based normalized messages. Anything
@@ -110,7 +110,7 @@ export class ChatSessionWriter {
 
     const outbound = this.options.decorateOutboundEvent(message);
     if (outbound) {
-      this.forward(outbound);
+      this.forward(outbound, options?.excludeConnection ?? null);
     }
   }
 
@@ -157,7 +157,7 @@ export class ChatSessionWriter {
     this.options.onProviderSessionId(providerSessionId);
   }
 
-  private forward(message: NormalizedMessage): void {
+  private forward(message: NormalizedMessage, excludeConnection: RealtimeClientConnection | null = null): void {
     const payload = JSON.stringify(message);
 
     // Sending is also when dead sockets get collected: a refreshed tab leaves
@@ -165,6 +165,9 @@ export class ChatSessionWriter {
     // grow for the whole life of the run. Deleting during iteration is safe
     // for a Set — the removed entry is simply not revisited.
     for (const connection of this.connections) {
+      if (connection === excludeConnection) {
+        continue;
+      }
       if (connection.readyState === WS_OPEN_STATE) {
         connection.send(payload);
       } else {

@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 
 import { api } from '@/shared/api';
+import { useOptionalSessionProcessing } from '@/shared/context/SessionProtectionContext';
 import { publishSessionCrons, useSessionCrons } from '@/shared/sessionCrons';
 import type { SessionCronSummary } from '@/shared/types';
 import { cronDisplayName, describeCronSchedule } from '@/modules/project-workspace/cronText';
 
 /** How often the list is read again while open: fire times move on, and a process can end quietly. */
 const REFRESH_MS = 60_000;
+/** Safety release for the cancelling spinner if no session processing transition clears it. */
+const CANCEL_UNLOCK_TIMEOUT_MS = 30_000;
 
 /** `19:53`, or with the date when it is not today. */
 function formatFireTime(time: number, now: number, language: string): string {
@@ -37,9 +40,47 @@ function formatUntil(time: number, now: number, language: string): string {
 export default function WorkspaceCronList({ sessionId }: { sessionId: string | null }) {
   const { t, i18n } = useTranslation('common');
   const { crons, sendPrompt } = useSessionCrons(sessionId);
+  const isProcessing = useOptionalSessionProcessing(sessionId);
   const [now, setNow] = useState(() => Date.now());
+  // Tracks `${sessionId}:${cron.id}` entries currently awaiting cancellation so
+  // switching sessions never needs an effect reset.
   const [cancelling, setCancelling] = useState<ReadonlySet<string>>(() => new Set());
-  const [busyNote, setBusyNote] = useState(false);
+  // Session id that last hit a busy rejection when clicking cancel.
+  const [busySessionId, setBusySessionId] = useState<string | null>(null);
+  const wasProcessingRef = useRef(false);
+
+  const cancelKey = (id: string) => `${sessionId ?? ''}:${id}`;
+  const activeCancellingCount = crons.filter((cron) => cancelling.has(cancelKey(cron.id))).length;
+  const busyNote = busySessionId !== null && busySessionId === sessionId;
+
+  // Once a cancellation turn finishes, unlock any job that is still in the
+  // list (e.g. CronDelete failed or the turn was aborted) so the user can retry.
+  // Also arm a fallback timer when no processing transition was observed.
+  useEffect(() => {
+    if (isProcessing === null) {
+      if (activeCancellingCount === 0) return undefined;
+      const timer = setTimeout(() => {
+        setCancelling(new Set());
+      }, CANCEL_UNLOCK_TIMEOUT_MS);
+      return () => clearTimeout(timer);
+    }
+    const justFinished = wasProcessingRef.current && !isProcessing;
+    wasProcessingRef.current = isProcessing;
+    if (activeCancellingCount === 0) return undefined;
+    if (justFinished) {
+      const timer = setTimeout(() => {
+        setCancelling(new Set());
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+    if (!isProcessing) {
+      const timer = setTimeout(() => {
+        setCancelling(new Set());
+      }, CANCEL_UNLOCK_TIMEOUT_MS);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [activeCancellingCount, isProcessing, sessionId]);
 
   // The server's list when the session is opened, and again now and then.
   useEffect(() => {
@@ -81,14 +122,26 @@ export default function WorkspaceCronList({ sessionId }: { sessionId: string | n
 
   const cancel = async (cron: SessionCronSummary) => {
     if (!sendPrompt) return;
-    setBusyNote(false);
-    setCancelling((current) => new Set(current).add(cron.id));
-    const sent = await sendPrompt(t('workspace.inspector.cron.cancelPrompt', { id: cron.id, name: cronDisplayName(cron) }));
+    const key = cancelKey(cron.id);
+    setBusySessionId(null);
+    setCancelling((current) => new Set(current).add(key));
+    const name = cronDisplayName(cron);
+    // A provisional ScheduleWakeup has no CLI job id yet (`wakeup:<toolUseId>`),
+    // so asking CronDelete to delete that placeholder fails; ask the model to
+    // look up the real id with CronList first.
+    const isProvisionalWakeup = cron.kind === 'wakeup' && cron.id.startsWith('wakeup:');
+    const prompt = isProvisionalWakeup
+      ? t('workspace.inspector.cron.cancelWakeupPrompt', {
+          name,
+          defaultValue: 'Cancel the scheduled wake-up ({{name}}): use CronList to find its job id and cancel it with CronDelete. Do nothing else.',
+        })
+      : t('workspace.inspector.cron.cancelPrompt', { id: cron.id, name });
+    const sent = await sendPrompt(prompt);
     if (!sent) {
-      setBusyNote(true);
+      setBusySessionId(sessionId);
       setCancelling((current) => {
         const next = new Set(current);
-        next.delete(cron.id);
+        next.delete(key);
         return next;
       });
     }
@@ -101,8 +154,8 @@ export default function WorkspaceCronList({ sessionId }: { sessionId: string | n
         {crons.map((cron) => {
           const name = cronDisplayName(cron);
           const schedule = describeCronSchedule(cron, t);
-          // Stays set until the job leaves the list, which is the session confirming it.
-          const isCancelling = cancelling.has(cron.id);
+          // Stays set until the job leaves the list, the turn finishes, or the safety timeout elapses.
+          const isCancelling = cancelling.has(cancelKey(cron.id));
           const next = cron.nextFireAt;
           const detail = cron.dormant
             ? t('workspace.inspector.cron.dormant')

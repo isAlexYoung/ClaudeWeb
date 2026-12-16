@@ -136,3 +136,73 @@ test('an external chat.send streams user prompt, thinking and orange-dot status 
     );
   });
 });
+
+test('a browser chat.send announces the user prompt to other watching tabs and replay buffer without echoing to the sender', async () => {
+  await withIsolatedDatabase(async () => {
+    let finishRun: () => void = () => {};
+    const runtime = {
+      hasRuntime: () => true,
+      hasBackgroundWork: () => false,
+      getPendingApprovalsForSession: () => [],
+      abort: async () => true,
+      stopBackgroundTask: async () => false,
+      resolveToolApproval: () => {},
+      run: async (_provider: string, _command: string, _options: Record<string, unknown>, writer: ProviderRuntimeWriter) => {
+        writer.send({ kind: 'thinking', provider: 'claude', sessionId: 'native-2', content: 'Planning the report folder.' });
+        await new Promise<void>((resolve) => { finishRun = resolve; });
+        writer.send({ kind: 'text', provider: 'claude', sessionId: 'native-2', role: 'assistant', content: '报告已整理完成。' });
+        writer.send({ kind: 'complete', provider: 'claude', sessionId: 'native-2', exitCode: 0 });
+      },
+    };
+
+    // Desktop tab is already watching SESSION_ID while idle.
+    const desktopTab = createFakeSocket();
+    handleChatConnection(desktopTab as never, { user: { id: 1 } } as never, { runtime: runtime as never });
+    desktopTab.emit('message', JSON.stringify({ type: 'chat.subscribe', sessions: [{ sessionId: SESSION_ID, lastSeq: 0 }] }));
+
+    // Phone tab sends a normal browser `chat.send` (no `announceUserMessage` flag).
+    const phoneTab = createFakeSocket();
+    handleChatConnection(phoneTab as never, { user: { id: 1 } } as never, { runtime: runtime as never });
+    await settle();
+
+    desktopTab.frames.length = 0;
+    phoneTab.frames.length = 0;
+
+    phoneTab.emit('message', JSON.stringify({
+      type: 'chat.send',
+      sessionId: SESSION_ID,
+      content: '生成500字实验报告',
+    }));
+    await settle();
+
+    // Desktop watcher receives the phone's user prompt BEFORE the turn's thinking block,
+    // so the new turn splits cleanly from the previous assistant reply.
+    const userFrameIndex = desktopTab.frames.findIndex(
+      (frame) => frame.kind === 'text' && frame.role === 'user' && frame.content === '生成500字实验报告',
+    );
+    const thinkingFrameIndex = desktopTab.frames.findIndex((frame) => frame.kind === 'thinking');
+    assert.ok(userFrameIndex >= 0, 'desktop watcher must receive the phone user prompt');
+    assert.ok(thinkingFrameIndex > userFrameIndex, 'user prompt must arrive before thinking');
+    assert.ok(String(desktopTab.frames[userFrameIndex]?.id ?? '').startsWith('local_detached_'));
+
+    // The originating phone tab already drew its optimistic bubble, so it must NOT get a duplicate echo.
+    assert.equal(
+      phoneTab.frames.some((frame) => frame.kind === 'text' && frame.role === 'user'),
+      false,
+      'sender socket must not receive its own announced user echo',
+    );
+    assert.ok(phoneTab.frames.some((frame) => frame.kind === 'thinking'));
+
+    // A late-joining tab subscribing mid-run still replays the user prompt from the run buffer.
+    const lateTab = createFakeSocket();
+    handleChatConnection(lateTab as never, { user: { id: 1 } } as never, { runtime: runtime as never });
+    lateTab.emit('message', JSON.stringify({ type: 'chat.subscribe', sessions: [{ sessionId: SESSION_ID, lastSeq: 0 }] }));
+    await settle();
+
+    assert.ok(lateTab.frames.some((frame) => frame.kind === 'text' && frame.role === 'user' && frame.content === '生成500字实验报告'));
+    assert.ok(lateTab.frames.some((frame) => frame.kind === 'thinking'));
+
+    finishRun();
+    await settle();
+  });
+});

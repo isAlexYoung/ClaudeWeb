@@ -36,3 +36,13 @@ test('historical processes start closed and a navigation request can open them w
   view.rerender(<ResponseProcess running={false}><p>Old progress after hydration</p></ResponseProcess>);
   expect(details.open).toBe(true);
 });
+
+test('a reused live process slot reopens when a new turn starts running', () => {
+  const view = render(<ResponseProcess running={false}><p>Previous turn</p></ResponseProcess>);
+  const details = view.container.querySelector('details')!;
+  expect(details.open).toBe(false);
+  view.rerender(<ResponseProcess running><p>New turn thinking</p></ResponseProcess>);
+  expect(details.open).toBe(true);
+  view.rerender(<ResponseProcess running={false}><p>New turn done</p></ResponseProcess>);
+  expect(details.open).toBe(false);
+});

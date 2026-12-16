@@ -570,7 +570,8 @@
         "cancelling": "Cancelando…",
         "cancel": "Cancelar {{name}}",
         "busy": "Claude está respondiendo. Vuelve a cancelarla cuando termine la respuesta.",
-        "cancelPrompt": "Cancela la tarea programada {{id}} ({{name}}) con CronDelete. No hagas nada más."
+        "cancelPrompt": "Cancela la tarea programada {{id}} ({{name}}) con CronDelete. No hagas nada más.",
+        "cancelWakeupPrompt": "Cancela el aviso programado ({{name}}): usa CronList para obtener su ID y cancélalo con CronDelete. No hagas nada más."
       }
     },
     "home": {

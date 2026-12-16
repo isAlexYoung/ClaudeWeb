@@ -255,7 +255,20 @@ export function createSessionCronTracker(now: () => number = Date.now) {
           });
         } else if (call.name === 'CronDelete') {
           const id = readString(result.id) ?? readString(call.input.id);
-          if (id) remove(sessionKey, id);
+          if (id) {
+            const crons = sessions.get(sessionKey);
+            if (crons?.has(id)) {
+              remove(sessionKey, id);
+            } else if (crons) {
+              // If the user cancelled a provisional wake-up by finding its real
+              // id via CronList before a Stop hook reconciled it, drop the
+              // sole provisional placeholder so the card does not linger.
+              const provisionalWakeups = Array.from(crons.values()).filter((cron) => cron.provisional);
+              if (provisionalWakeups.length === 1) {
+                remove(sessionKey, provisionalWakeups[0].id);
+              }
+            }
+          }
         } else {
           const scheduledFor = readNumber(result.scheduledFor);
           if (scheduledFor === undefined) continue;
@@ -294,6 +307,7 @@ export function createSessionCronTracker(now: () => number = Date.now) {
       const unclaimed = Array.from(previous.values()).filter((cron) => cron.provisional);
       const next = new Map<string, TrackedCron>();
       const at = now();
+      const unmatchedEntries: Array<{ id: string; schedule: string; recurring: boolean; prompt: string }> = [];
       for (const entry of reported as AnyRecord[]) {
         const id = readString(entry?.id);
         const schedule = readString(entry?.schedule);
@@ -308,9 +322,39 @@ export function createSessionCronTracker(now: () => number = Date.now) {
             unclaimed.splice(index, 1);
           }
         }
-        next.set(id, known
-          ? { ...known, id, schedule, recurring }
-          : { id, schedule, recurring, prompt, kind: 'cron', createdAt: at, jitterMs: 0 });
+        if (known) {
+          next.set(id, { ...known, id, schedule, recurring });
+        } else {
+          unmatchedEntries.push({ id, schedule, recurring, prompt });
+        }
+      }
+      // If one provisional wake-up is still unclaimed (e.g. prompt wording was
+      // normalized by the CLI) and exactly one new one-shot job appeared, pair
+      // them so the real id replaces the synthetic `wakeup:` placeholder.
+      const unmatchedOneShots = unmatchedEntries.filter((entry) => !entry.recurring);
+      if (unclaimed.length === 1 && unmatchedOneShots.length === 1) {
+        const onlyWakeup = unclaimed.pop()!;
+        const onlyOneShot = unmatchedOneShots[0];
+        next.set(onlyOneShot.id, {
+          ...onlyWakeup,
+          provisional: false,
+          id: onlyOneShot.id,
+          schedule: onlyOneShot.schedule,
+          recurring: false,
+        });
+      }
+      for (const entry of unmatchedEntries) {
+        if (!next.has(entry.id)) {
+          next.set(entry.id, {
+            id: entry.id,
+            schedule: entry.schedule,
+            recurring: entry.recurring,
+            prompt: entry.prompt,
+            kind: 'cron',
+            createdAt: at,
+            jitterMs: 0,
+          });
+        }
       }
       if (next.size > 0) sessions.set(sessionKey, next);
       else sessions.delete(sessionKey);

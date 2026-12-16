@@ -246,6 +246,23 @@ export function useProcessingSessions(): SessionActivityMap {
   return processingSessions;
 }
 
+/**
+ * Used by project-workspace's WorkspaceCronList to tell when a cancellation
+ * turn has ended so a failed cancellation does not leave the cancel button
+ * disabled. Returns null when rendered outside SessionProtectionProvider.
+ */
+export function useOptionalSessionProcessing(sessionId: string | null): boolean | null {
+  const processingSessions = useContext(SessionProtectionStateContext);
+  if (!processingSessions) {
+    return null;
+  }
+  if (!sessionId) {
+    return false;
+  }
+  const activity = processingSessions.get(sessionId);
+  return Boolean(activity && !activity.background);
+}
+
 export function useSessionProtectionActions(): SessionProtectionActions {
   const actions = useContext(SessionProtectionActionsContext);
   if (!actions) {

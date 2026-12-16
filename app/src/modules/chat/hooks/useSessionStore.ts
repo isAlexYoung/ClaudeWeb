@@ -551,6 +551,45 @@ async function refreshLatestSlotFromServer(
 const STALE_THRESHOLD_MS = 30_000;
 
 const MAX_REALTIME_MESSAGES = 500;
+/** Time window for treating a replayed `local_detached_` user row as a duplicate of this client's own optimistic send. */
+const REPLAY_OPTIMISTIC_USER_WINDOW_MS = 30_000;
+
+/**
+ * True when an incoming server-announced user message (`local_detached_...`,
+ * e.g. from a mid-run reconnect replay) matches an optimistic user bubble this
+ * tab already appended locally for the same send.
+ */
+function matchesLocalOptimisticUserSend(
+  realtimeMessages: NormalizedMessage[],
+  incoming: NormalizedMessage,
+): boolean {
+  if (!incoming.id.startsWith('local_detached_') || incoming.kind !== 'text' || incoming.role !== 'user') {
+    return false;
+  }
+  const incomingText = (incoming.content || '').trim();
+  const incomingImages = Array.isArray(incoming.images) ? incoming.images.length : 0;
+  const incomingFiles = Array.isArray(incoming.files) ? incoming.files.length : 0;
+  const incomingTime = readMessageTime(incoming);
+
+  return realtimeMessages.some((existing) => {
+    if (
+      !existing.id.startsWith('local_')
+      || existing.id.startsWith('local_detached_')
+      || existing.kind !== 'text'
+      || existing.role !== 'user'
+    ) {
+      return false;
+    }
+    if ((existing.content || '').trim() !== incomingText) return false;
+    if ((Array.isArray(existing.images) ? existing.images.length : 0) !== incomingImages) return false;
+    if ((Array.isArray(existing.files) ? existing.files.length : 0) !== incomingFiles) return false;
+    const existingTime = readMessageTime(existing);
+    if (incomingTime !== null && existingTime !== null) {
+      return Math.abs(incomingTime - existingTime) <= REPLAY_OPTIMISTIC_USER_WINDOW_MS;
+    }
+    return true;
+  });
+}
 
 // ─── Page-lifetime cache ───────────────────────────────────────────────────────
 
@@ -821,6 +860,15 @@ export function useSessionStore() {
       msg.sessionId === sessionId
         ? msg
         : { ...msg, sessionId };
+    if (
+      normalizedMessage.id.startsWith('local_detached_')
+      && (
+        slot.realtimeMessages.some((existing) => existing.id === normalizedMessage.id)
+        || matchesLocalOptimisticUserSend(slot.realtimeMessages, normalizedMessage)
+      )
+    ) {
+      return;
+    }
     // A server-started turn (`local_detached_`) can be replayed after its
     // transcript row has already loaded, so the rows on screen now are not
     // "before the send" for it; only the time window and text match it.

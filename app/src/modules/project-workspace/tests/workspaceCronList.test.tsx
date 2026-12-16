@@ -89,4 +89,37 @@ describe('the scheduled jobs under Memory', () => {
     expect(cronDisplayName({ id: 'a', prompt: 'Run the tests\nthen report' })).toBe('Run the tests');
     expect(cronDisplayName({ id: 'a', prompt: '' })).toBe('a');
   });
+
+  it('asks Claude to look up the real id via CronList when cancelling a provisional wake-up', async () => {
+    const provisional = cron({ id: 'wakeup:toolu_123', kind: 'wakeup', recurring: false, reason: 'Wait 65 min' });
+    vi.spyOn(api.providers, 'sessionCrons').mockImplementation(() => respond([provisional]));
+    const send = vi.fn((_text: string) => Promise.resolve(true));
+    act(() => registerSessionPromptSender('session-1', send));
+    render(<WorkspaceCronList sessionId="session-1" />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel Wait 65 min' }));
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    expect(send.mock.calls[0][0]).toContain('CronList');
+    expect(send.mock.calls[0][0]).toContain('CronDelete');
+    expect(send.mock.calls[0][0]).not.toContain('wakeup:toolu_123');
+  });
+
+  it('unlocks the cancel button if the job is still present after the safety timeout', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.spyOn(api.providers, 'sessionCrons').mockImplementation(() => respond([cron()]));
+      const send = vi.fn(() => Promise.resolve(true));
+      act(() => registerSessionPromptSender('session-1', send));
+      render(<WorkspaceCronList sessionId="session-1" />);
+
+      const button = (await screen.findByRole('button', { name: 'Cancel CI check' })) as HTMLButtonElement;
+      fireEvent.click(button);
+      await waitFor(() => expect(button.disabled).toBe(true));
+
+      await act(async () => { vi.advanceTimersByTime(31_000); });
+      expect(button.disabled).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

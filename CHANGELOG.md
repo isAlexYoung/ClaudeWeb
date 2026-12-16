@@ -5,6 +5,13 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.12 - 2026-12-16 (stable)
+
+- Wait until text selection completes (mouse release or settled touch/keyboard selection) before showing the floating selection action toolbar, and soften the text selection highlight to a gentle translucent warm orange in dark and light themes.
+- Improve dark mode text legibility and typographic hierarchy: raise dark-mode foreground, prose, secondary UI labels, tool-call summaries, activity indicators, and composer placeholders from dim grays to crisp white tones while differentiating headings, bold emphasis, body prose, and process metadata through clear font-size and font-weight contrast.
+- Fix multi-device live conversation sync when sending or editing a message from another device (such as a phone while the desktop is open): broadcast the user message to other watching tabs and the run replay buffer (excluding only the originating socket, with client-side replay deduplication) and reopen the live thinking-and-work panel cleanly when a new turn begins so a new turn never merges into the previous reply's thinking block.
+- Fix stopping background commands and scheduled wake-ups that could silently ignore clicks on the close (`×`) button: fall back to settling and retiring a held Claude process when `stopTask` fails, times out, runs after stdin closed, or never emits a terminal event; coalesce rapid repeat stop clicks; release held processes on `task_updated` (`killed`); map folded `backgroundTaskId`/`agentId` history rows and clear stale activity-map tasks on `NO_SUCH_TASK`; avoid sending synthetic `wakeup:` ids to `CronDelete` and unlock the cron cancel button if cancellation does not remove the job.
+
 ## 2.4.11 - 2026-12-13 (stable)
 
 - Support optional Cloudflare domain setup during installation and non-interactive deployment from CMCP over SSH.

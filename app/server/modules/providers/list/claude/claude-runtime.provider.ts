@@ -87,6 +87,10 @@ type ActiveSession = {
   status: 'active' | 'aborted';
   writer: ClaudeRuntimeWriter | null;
   releaseInput: (() => void) | null;
+  /** Whether the CLI is currently idle between turns, held open only for background work or crons. */
+  isHeld?: () => boolean;
+  /** True once the held stdin stream has been closed (control requests can no longer reach the CLI). */
+  isInputReleased?: () => boolean;
 };
 
 type ToolApprovalDecision = AnyRecord | null;
@@ -155,6 +159,12 @@ const abortedInstances = new WeakSet<ClaudeQuery>();
 const retiredInstances = new WeakSet<ClaudeQuery>();
 // The pending forced close of each retired process; cancelled when it exits first.
 const retireTimers = new WeakMap<ClaudeQuery, ReturnType<typeof setTimeout>>();
+// Per-task settle watchdogs armed when a user clicks stop on a background task;
+// cleared as soon as the CLI reports the task settled or the process retires.
+const stopTaskWatchdogs = new WeakMap<ClaudeQuery, Map<string, ReturnType<typeof setTimeout>>>();
+// In-flight `stopClaudeSDKTask` calls per query+task, so rapid repeated clicks
+// on ✕ coalesce onto one stop request instead of stacking control requests.
+const pendingTaskStops = new WeakMap<ClaudeQuery, Map<string, Promise<boolean>>>();
 // Query instances interrupted because a newer run took over their session id
 // (see addSession). Their run loops must stay silent on wind-down: the map
 // entry, the abort flag, and all client-facing events belong to the new run.
@@ -172,6 +182,13 @@ const retireGraceMs = () => parseInt(process.env.CLAUDE_RETIRE_GRACE_MS ?? '', 1
 // background work) is ended all the same once this passes. Read per call so
 // tests can shorten it.
 const interruptTimeoutMs = () => parseInt(process.env.CLAUDE_INTERRUPT_TIMEOUT_MS ?? '', 10) || 5000;
+
+// How long a user-requested `stopTask` waits for the SDK control response, and
+// how long we wait afterwards for the CLI to emit `task_notification` or
+// `task_updated (killed)` before falling back to retiring a stuck held process.
+// Read per call so tests can shorten both.
+const stopTaskTimeoutMs = () => parseInt(process.env.CLAUDE_STOP_TASK_TIMEOUT_MS ?? '', 10) || 5000;
+const stopTaskSettleMs = () => parseInt(process.env.CLAUDE_STOP_TASK_SETTLE_MS ?? '', 10) || 3000;
 
 // After the grace, the SDK's close ends stdin and sends SIGTERM about two
 // seconds later. A process still there this long after the grace is killed
@@ -557,11 +574,33 @@ To propose a follow-up from a visual, use a button with data-claude-prompt="your
  * @param {Object} writer - WebSocket writer for reconnect support
  * @param {Function} releaseInput - Closes the held stdin stream so the CLI can exit
  */
+function clearStopTaskWatchdog(instance: ClaudeQuery | null | undefined, taskId?: string) {
+  if (!instance) return;
+  const timers = stopTaskWatchdogs.get(instance);
+  if (!timers) return;
+  if (taskId !== undefined) {
+    const timer = timers.get(taskId);
+    if (timer) {
+      clearTimeout(timer);
+      timers.delete(taskId);
+    }
+    if (timers.size === 0) {
+      stopTaskWatchdogs.delete(instance);
+    }
+    return;
+  }
+  for (const timer of timers.values()) {
+    clearTimeout(timer);
+  }
+  stopTaskWatchdogs.delete(instance);
+}
+
 function addSession(
   sessionId: string,
   queryInstance: ClaudeQuery,
   writer: ClaudeRuntimeWriter | null = null,
   releaseInput: (() => void) | null = null,
+  probes: Pick<ActiveSession, 'isHeld' | 'isInputReleased'> = {},
 ) {
   const existing = activeSessions.get(sessionId);
   // A different live instance under the same key means an earlier run was
@@ -596,7 +635,9 @@ function addSession(
     status: 'active',
     writer,
     // Re-registered mid-run once the provider session id lands; keep the closer.
-    releaseInput: releaseInput || carried?.releaseInput || null
+    releaseInput: releaseInput || carried?.releaseInput || null,
+    isHeld: probes.isHeld ?? carried?.isHeld,
+    isInputReleased: probes.isInputReleased ?? carried?.isInputReleased,
   });
   // The history reader reports a background agent as running or stopped by
   // whether this entry exists, and the cached history does not see this map.
@@ -772,6 +813,7 @@ function retireInstance(sessionId: string, instance: ClaudeQuery, releaseInput: 
     return;
   }
   retiredInstances.add(instance);
+  clearStopTaskWatchdog(instance);
   for (const task of backgroundWork.outstanding(sessionId)) {
     // A stop that cannot be delivered changes nothing about what happens
     // next: the process is on its way out either way. Guard the synchronous
@@ -800,7 +842,9 @@ function retireInstance(sessionId: string, instance: ClaudeQuery, releaseInput: 
  * @param {string} sessionId - Session identifier
  */
 function removeSession(sessionId: string) {
-  const writer = activeSessions.get(sessionId)?.writer;
+  const existing = activeSessions.get(sessionId);
+  const writer = existing?.writer;
+  clearStopTaskWatchdog(existing?.instance);
   activeSessions.delete(sessionId);
   // Nothing fires the session's jobs until it is resumed.
   if (sessionCrons.setDormant(sessionId, true)) {
@@ -1255,6 +1299,12 @@ export function createBackgroundWorkTracker() {
       return Boolean(sessions.get(sessionKey)?.has(taskId));
     },
 
+    get(sessionKey: string, taskId: string): BackgroundTaskSummary | undefined {
+      return sessions.get(sessionKey)?.get(taskId);
+    },
+
+    remove,
+
     outstanding(sessionKey: string): BackgroundTaskSummary[] {
       return Array.from(sessions.get(sessionKey)?.values() ?? []);
     },
@@ -1318,8 +1368,13 @@ async function buildPromptMessages(command: string, images: unknown, files: unkn
  * @returns {{ stream: AsyncIterable, release: () => void }} Stream plus its closer
  */
 function createHeldPromptStream(messages: unknown[]) {
-  let release: () => void = () => {};
-  const held = new Promise<void>((resolve) => { release = resolve; });
+  let released = false;
+  let resolveHeld: () => void = () => {};
+  const held = new Promise<void>((resolve) => { resolveHeld = resolve; });
+  const release = () => {
+    released = true;
+    resolveHeld();
+  };
 
   const stream = (async function* () {
     for (const message of messages) {
@@ -1329,7 +1384,7 @@ function createHeldPromptStream(messages: unknown[]) {
     await held;
   })();
 
-  return { stream, release };
+  return { stream, release, isReleased: () => released };
 }
 
 /**
@@ -1844,8 +1899,12 @@ async function queryClaudeSDK(
     processHandles.set(queryInstance, processHandle);
 
     // Track the query instance for abort capability
+    const sessionProbes = {
+      isHeld: () => heldForBackgroundWork,
+      isInputReleased: () => heldPrompt.isReleased(),
+    };
     if (sessionKey()) {
-      addSession(sessionKey()!, queryInstance, ws, releasePromptStream);
+      addSession(sessionKey()!, queryInstance, ws, releasePromptStream, sessionProbes);
     }
 
     // Process streaming messages
@@ -1876,7 +1935,7 @@ async function queryClaudeSDK(
       if (message.session_id && !capturedSessionId) {
 
         capturedSessionId = message.session_id;
-        addSession(sessionKey()!, queryInstance, ws, releasePromptStream);
+        addSession(sessionKey()!, queryInstance, ws, releasePromptStream, sessionProbes);
 
         // Set session ID on writer
         if (ws.setSessionId && typeof ws.setSessionId === 'function') {
@@ -2019,21 +2078,30 @@ async function queryClaudeSDK(
         sawTaskEventThisTurn = true;
       }
       backgroundWork.apply(sessionKey()!, message);
+      if (
+        message.type === 'system'
+        && typeof message.task_id === 'string'
+        && !backgroundWork.has(sessionKey()!, message.task_id)
+      ) {
+        clearStopTaskWatchdog(queryInstance, message.task_id);
+      }
       if (sessionKey() && sessionCrons.apply(sessionKey()!, message)) {
         publishSessionCrons(sessionKey()!, ws);
       }
 
       // A task the user stopped gets no follow-up turn from the CLI — only its
-      // `stopped` notification — so when that was the last outstanding task
-      // nothing will ever push the `result` the release below waits for, and
-      // the process would sit until the idle ceiling. Release it here. A
-      // completed task is different: the CLI relays its result in a turn of
-      // its own, which closing stdin now would cut short.
+      // `stopped` notification or a `killed` task_updated patch — so when that
+      // was the last outstanding task nothing will ever push the `result` the
+      // release below waits for, and the process would sit until the idle
+      // ceiling. Release it here. A completed task is different: the CLI relays
+      // its result in a turn of its own, which closing stdin now would cut short.
+      const taskStopped = message.type === 'system' && (
+        (message.subtype === 'task_notification' && message.status === 'stopped')
+        || (message.subtype === 'task_updated' && message.patch?.status === 'killed')
+      );
       if (
         heldForBackgroundWork
-        && message.type === 'system'
-        && message.subtype === 'task_notification'
-        && message.status === 'stopped'
+        && taskStopped
         && !backgroundWork.hasOutstanding(sessionKey()!)
         && !sessionCrons.has(sessionKey()!)
       ) {
@@ -2121,6 +2189,10 @@ async function queryClaudeSDK(
         backgroundWorkPending = false;
         sawTaskEventThisTurn = false;
         if (holdForTurn) {
+          if (suggestionReleaseTimer) {
+            clearTimeout(suggestionReleaseTimer);
+            suggestionReleaseTimer = null;
+          }
           heldForBackgroundWork = true;
           scheduleRelease();
         } else {
@@ -2129,6 +2201,7 @@ async function queryClaudeSDK(
           heldForBackgroundWork = false;
           if (sdkOptions.promptSuggestions && !abortPending && !message.is_error && message.subtype === 'success') {
             if (suggestionReleaseTimer) clearTimeout(suggestionReleaseTimer);
+    clearStopTaskWatchdog(queryInstance);
             suggestionReleaseTimer = setTimeout(releasePromptStream, 10_000);
             suggestionReleaseTimer.unref?.();
           } else {
@@ -2234,6 +2307,7 @@ async function queryClaudeSDK(
     }
   } finally {
     if (suggestionReleaseTimer) clearTimeout(suggestionReleaseTimer);
+    clearStopTaskWatchdog(queryInstance);
     // Always close stdin — otherwise an aborted or failed run leaves the CLI
     // process (and its MCP servers) alive until the server exits.
     if (idleReleaseTimer) {
@@ -2334,20 +2408,164 @@ function listClaudeSDKSessionCrons(sessionId: string): SessionCronSummary[] {
 }
 
 /**
- * Stops one outstanding background task through the SDK, which then emits a
- * `task_notification` with status `stopped` — the same event that drops the
- * task from the tracker and settles its card.
+ * Drops a stuck task from the tracker and announces it as stopped on the
+ * session's live stream so every attached tab settles its chip immediately.
+ */
+function settleTaskAsStopped(sessionId: string, session: ActiveSession, task: BackgroundTaskSummary) {
+  clearStopTaskWatchdog(session.instance, task.taskId);
+  if (!backgroundWork.has(sessionId, task.taskId)) {
+    return;
+  }
+  backgroundWork.remove(sessionId, task.taskId);
+  session.writer?.send(createNormalizedMessage({
+    kind: 'task_status',
+    event: 'notification',
+    taskId: task.taskId,
+    toolUseId: task.toolUseId,
+    status: 'stopped',
+    summary: 'Stopped',
+    sessionId,
+    provider: 'claude',
+  }));
+}
+
+/**
+ * Fallback when `stopTask` could not settle the sole remaining task on a held
+ * (idle-between-turns) process: announce it stopped, then end the held CLI
+ * process so stdin EOF wind-down and close() actually terminate any lingering
+ * background shell (e.g. a long `sleep`).
+ */
+async function forceStopHeldTask(sessionId: string, session: ActiveSession, task: BackgroundTaskSummary) {
+  settleTaskAsStopped(sessionId, session, task);
+  await endInstance(sessionId, session.instance, session.releaseInput);
+  if (getSession(sessionId)?.instance === session.instance) {
+    removeSession(sessionId);
+  }
+}
+
+/**
+ * Stops one outstanding background task through the SDK, which normally emits
+ * a `task_notification` (status `stopped`) or `task_updated` (status `killed`)
+ * that drops the task from the tracker and settles its card.
+ *
+ * When the CLI cannot stop the task politely — its stdin already closed after
+ * the idle ceiling, `stopTask` rejects/times out, or the CLI accepts the stop
+ * request but never settles a lingering background command — this falls back
+ * to settling the task and retiring a held process whose sole remaining task
+ * was the one being stopped, so clicking stop never silently stalls.
  * @param {string} sessionId - Session identifier
  * @param {string} taskId - The task's `task_id` as reported on `task_started`
  * @returns {Promise<boolean>} False when no live process is tracking the task
  */
 async function stopClaudeSDKTask(sessionId: string, taskId: string) {
   const session = getSession(sessionId);
-  if (!session || !backgroundWork.has(sessionId, taskId)) {
+  const task = backgroundWork.get(sessionId, taskId);
+  if (!session || !task || retiredInstances.has(session.instance)) {
     return false;
   }
-  await session.instance.stopTask!(taskId);
-  return true;
+
+  const existingStop = pendingTaskStops.get(session.instance)?.get(taskId);
+  if (existingStop) {
+    return existingStop;
+  }
+
+  let inFlight = pendingTaskStops.get(session.instance);
+  if (!inFlight) {
+    inFlight = new Map();
+    pendingTaskStops.set(session.instance, inFlight);
+  }
+
+  const stopPromise = (async () => {
+    const isSoleHeldTask = () =>
+      Boolean(session.isHeld?.())
+      && backgroundWork.has(sessionId, taskId)
+      && backgroundWork.outstanding(sessionId).length === 1;
+
+    // Once stdin is closed (e.g. after the 30-minute idle ceiling), SDK control
+    // requests can no longer reach the CLI. End a held process outright when this
+    // is its only task, otherwise clear the unreachable entry so the UI settles.
+    if (session.isInputReleased?.() || typeof session.instance.stopTask !== 'function') {
+      if (isSoleHeldTask()) {
+        await forceStopHeldTask(sessionId, session, task);
+      } else {
+        settleTaskAsStopped(sessionId, session, task);
+      }
+      return true;
+    }
+
+    let stopFailed = false;
+    const stopRequest = Promise.resolve()
+      .then(() => session.instance.stopTask!(taskId))
+      .catch((error: unknown) => {
+        stopFailed = true;
+        console.warn(`[Claude SDK] stopTask(${taskId}) for session ${sessionId} failed:`, (error as Error)?.message || error);
+      });
+    const answered = await settlesWithin(stopRequest, stopTaskTimeoutMs());
+
+    // Already settled while awaiting the control response.
+    if (!backgroundWork.has(sessionId, taskId) || getSession(sessionId)?.instance !== session.instance || retiredInstances.has(session.instance)) {
+      clearStopTaskWatchdog(session.instance, taskId);
+      return true;
+    }
+
+    if (stopFailed || !answered) {
+      if (isSoleHeldTask()) {
+        await forceStopHeldTask(sessionId, session, task);
+      } else if (stopFailed) {
+        // The CLI rejected the stop (typically because it already dropped the task).
+        settleTaskAsStopped(sessionId, session, task);
+      }
+      return true;
+    }
+
+    // The CLI accepted `stop_task`, but some background commands (notably shell
+    // pipelines or `sleep` timers) can fail to emit `task_notification` promptly
+    // or at all. Arm one watchdog per task so a sole stuck held task is forcibly
+    // retired instead of leaving the stop button silently unresponsive.
+    let timers = stopTaskWatchdogs.get(session.instance);
+    if (!timers) {
+      timers = new Map();
+      stopTaskWatchdogs.set(session.instance, timers);
+    }
+    if (!timers.has(taskId)) {
+      const timer = setTimeout(() => {
+        clearStopTaskWatchdog(session.instance, taskId);
+        if (
+          getSession(sessionId)?.instance !== session.instance
+          || retiredInstances.has(session.instance)
+          || !backgroundWork.has(sessionId, taskId)
+        ) {
+          return;
+        }
+        const currentTask = backgroundWork.get(sessionId, taskId);
+        if (!currentTask) return;
+        if (isSoleHeldTask()) {
+          console.warn(`[Claude SDK] Task ${taskId} in session ${sessionId} did not settle after stopTask; retiring held process`);
+          void forceStopHeldTask(sessionId, session, currentTask);
+        } else if (!session.isInputReleased?.()) {
+          // Other work still shares this process — retry once without killing siblings.
+          try {
+            Promise.resolve(session.instance.stopTask?.(taskId)).catch(() => {});
+          } catch {
+            // Best-effort retry.
+          }
+        }
+      }, stopTaskSettleMs());
+      timer.unref?.();
+      timers.set(taskId, timer);
+    }
+
+    return true;
+  })().finally(() => {
+    const map = pendingTaskStops.get(session.instance);
+    if (map?.get(taskId) === stopPromise) {
+      map.delete(taskId);
+      if (map.size === 0) pendingTaskStops.delete(session.instance);
+    }
+  });
+
+  inFlight.set(taskId, stopPromise);
+  return stopPromise;
 }
 
 /**

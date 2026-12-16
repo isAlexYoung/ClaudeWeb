@@ -106,9 +106,9 @@ export default function ActivityIndicator({ activity }: ActivityIndicatorProps) 
       />
       <Shimmer className="shrink-0 font-medium">{`${label}…`}</Shimmer>
       {detail && (
-        <span className="min-w-0 truncate text-muted-foreground" title={detail}>{detail}</span>
+        <span className="min-w-0 truncate text-xs text-muted-foreground" title={detail}>{detail}</span>
       )}
-      <span className="shrink-0 tabular-nums text-muted-foreground/60">{elapsedLabel}</span>
+      <span className="shrink-0 text-xs tabular-nums text-muted-foreground/60 dark:text-muted-foreground">{elapsedLabel}</span>
     </div>
   );
 }

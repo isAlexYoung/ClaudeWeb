@@ -39,21 +39,85 @@ export function SelectionTools(props: Props) {
   useEffect(() => { if (!memorySaved) return; const timer = setTimeout(() => setMemorySaved(false), 5000); return () => clearTimeout(timer); }, [memorySaved]);
   useEffect(() => {
     if (!props.active) return;
+    // Wait until a drag finishes (pointerup) or a touch/keyboard selection settles
+    // before showing the toolbar so it never pops up and jumps around mid-selection.
+    const SETTLE_DELAY_MS = 260;
     let frame = 0;
-    const changed = () => {
+    let settleTimer: ReturnType<typeof setTimeout> | null = null;
+    let isPointerSelecting = false;
+
+    const clearScheduled = () => {
       cancelAnimationFrame(frame);
+      if (settleTimer !== null) {
+        clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+    };
+
+    const captureNow = () => {
+      clearScheduled();
       frame = requestAnimationFrame(() => {
-        const root = props.containerRef.current; const selected = window.getSelection();
+        const root = props.containerRef.current;
+        const selected = window.getSelection();
         setSelection(root && selected ? captureTextQuote(root, selected) : null);
       });
     };
-    const outside = (event: PointerEvent) => {
-      if (!toolbarRef.current?.contains(event.target as Node)) setSelection(null);
+
+    const handleSelectionChange = () => {
+      const selected = window.getSelection();
+      if (!selected || selected.isCollapsed || selected.rangeCount === 0) {
+        clearScheduled();
+        setSelection(null);
+        return;
+      }
+      if (isPointerSelecting) return;
+      clearScheduled();
+      settleTimer = setTimeout(captureNow, SETTLE_DELAY_MS);
     };
-    document.addEventListener('selectionchange', changed);
-    document.addEventListener('pointerup', changed);
-    document.addEventListener('pointerdown', outside);
-    return () => { cancelAnimationFrame(frame); document.removeEventListener('selectionchange', changed); document.removeEventListener('pointerup', changed); document.removeEventListener('pointerdown', outside); };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (toolbarRef.current?.contains(event.target as Node)) return;
+      if (event.button === 0 || event.button === undefined) isPointerSelecting = true;
+      clearScheduled();
+      setSelection(null);
+    };
+
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (!isPointerSelecting) return;
+      isPointerSelecting = false;
+      if (toolbarRef.current?.contains(event.target as Node)) return;
+      captureNow();
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        clearScheduled();
+        setSelection(null);
+        return;
+      }
+      if (isPointerSelecting || event.shiftKey || settleTimer === null) return;
+      captureNow();
+    };
+
+    const handleWindowBlur = () => {
+      isPointerSelecting = false;
+    };
+
+    document.addEventListener('selectionchange', handleSelectionChange);
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
+    document.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleWindowBlur);
+    return () => {
+      clearScheduled();
+      document.removeEventListener('selectionchange', handleSelectionChange);
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerEnd);
+      window.removeEventListener('pointercancel', handlePointerEnd);
+      document.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
   }, [props.active, props.containerRef]);
   useEffect(() => {
     const root = props.containerRef.current;
