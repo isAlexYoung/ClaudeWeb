@@ -20,11 +20,11 @@ export function useModeSwapMotion(mode: WorkspaceMode) {
     previousMode.current = mode;
     const element = ref.current;
     if (!element?.animate || reducedMotion) return undefined;
-    const offset = mode === 'project' ? 10 : -10;
+    const offset = mode === 'project' ? 16 : -16;
     const animation = element.animate([
-      { opacity: 0, transform: `translateX(${offset}px)` },
-      { opacity: 1, transform: 'none' },
-    ], { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      { opacity: 0, transform: `translate3d(${offset}px, 0, 0)` },
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+    ], { duration: 360, easing: 'cubic-bezier(0.42, 0, 0.18, 1)' });
     return () => animation.cancel();
   }, [mode, reducedMotion]);
 

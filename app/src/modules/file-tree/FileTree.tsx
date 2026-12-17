@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Check, X, Loader2, Folder, Upload } from 'lucide-react';
 
 import { cn } from '@/shared/utils';
+import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
 import { ICON_SIZE_CLASS, getFileIconData } from '@/modules/file-tree/utils/fileIcons';
 import { useExpandedDirectories } from '@/modules/file-tree/hooks/useExpandedDirectories';
 import { useFileTreeData } from '@/modules/file-tree/hooks/useFileTreeData';
@@ -27,16 +28,22 @@ import ImageViewer from '@/modules/file-tree/ImageViewer';
 type FileTreeProps = {
   selectedProject: Project | null;
   onFileOpen?: (filePath: string) => void;
+  onBack?: () => void;
+  activeFilePath?: string | null;
   // Directory to reveal (from an in-chat `path/` reference): its ancestors are
   // expanded so the folder is visible without hunting through the tree.
   revealDirectory?: DirectoryRevealRequest | null;
 };
 
+// Below this width, hide size/modified metadata so the file tree stays readable beside an open preview.
+const NARROW_TREE_WIDTH = 360;
+
 /** Exported through the file-tree barrel; the project-workspace module renders it as the Files sidebar tab. */
-export default function FileTree({ selectedProject, onFileOpen, revealDirectory }: FileTreeProps) {
+export default function FileTree({ selectedProject, onFileOpen, onBack, activeFilePath, revealDirectory }: FileTreeProps) {
   const { t } = useTranslation();
   const [selectedImage, setSelectedImage] = useState<FileTreeImageSelection | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [isNarrow, setIsNarrow] = useState(false);
   const newItemInputRef = useRef<HTMLInputElement>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
   // Browsing has its own location; it must not change the conversation's project or survive a new reveal request.
@@ -116,6 +123,22 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
   });
   const operationLoading = operations.operationLoading || upload.operationLoading;
 
+  useEffect(() => {
+    const element = treeRef.current;
+    if (!element) return;
+    const syncWidth = (width: number) => {
+      if (width > 0) setIsNarrow(width < NARROW_TREE_WIDTH);
+    };
+    syncWidth(element.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? element.clientWidth;
+      syncWidth(width);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [loading, treeRef]);
+
   // Folder-targeted uploads (context menu / hover button) share one hidden
   // input; the target path is remembered until the user picks the files.
   const folderUploadInputRef = useRef<HTMLInputElement>(null);
@@ -190,6 +213,32 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
     [t],
   );
 
+  const effectiveViewMode = isNarrow ? 'simple' : viewMode;
+  const wantSize = effectiveViewMode === 'detailed' || effectiveViewMode === 'compact';
+  const wantModified = effectiveViewMode === 'detailed';
+  const sizePresence = useSurfacePresence(wantSize, 320);
+  const modifiedPresence = useSurfacePresence(wantModified, 320);
+  const [prevWantMeta, setPrevWantMeta] = useState({ size: wantSize, modified: wantModified });
+  const [sizeEntering, setSizeEntering] = useState(false);
+  const [modifiedEntering, setModifiedEntering] = useState(false);
+  if (prevWantMeta.size !== wantSize || prevWantMeta.modified !== wantModified) {
+    const justEnabledSize = !prevWantMeta.size && wantSize;
+    const justEnabledModified = !prevWantMeta.modified && wantModified;
+    setPrevWantMeta({ size: wantSize, modified: wantModified });
+    if (justEnabledSize) setSizeEntering(true);
+    else if (!wantSize) setSizeEntering(false);
+    if (justEnabledModified) setModifiedEntering(true);
+    else if (!wantModified) setModifiedEntering(false);
+  }
+  useEffect(() => {
+    if (!sizeEntering && !modifiedEntering) return;
+    const timer = window.setTimeout(() => {
+      setSizeEntering(false);
+      setModifiedEntering(false);
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [sizeEntering, modifiedEntering]);
+
   if (loading) {
     return <FileTreeLoadingState />;
   }
@@ -197,7 +246,9 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
   return (
     <div
       ref={treeRef}
-      className="relative flex h-full flex-col bg-background"
+      data-size-entering={sizeEntering ? 'true' : undefined}
+      data-modified-entering={modifiedEntering ? 'true' : undefined}
+      className="relative flex h-full min-h-0 flex-col overflow-hidden bg-background"
       onDragEnter={upload.handleDragEnter}
       onDragOver={upload.handleDragOver}
       onDragLeave={upload.handleDragLeave}
@@ -241,6 +292,8 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
         currentPath={location?.path}
         onParentDirectory={location?.parentPath ? () => browseDirectory(location.parentPath!) : undefined}
         onProjectDirectory={directoryPath ? () => setBrowsedDirectory(null) : undefined}
+        onBack={onBack}
+        narrow={isNarrow}
         onRefresh={refreshFiles}
         onCollapseAll={collapseAll}
         loading={loading}
@@ -251,9 +304,9 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
 
       <FileTreeUploadProgress upload={upload.uploadProgress} />
 
-      {viewMode === 'detailed' && filteredFiles.length > 0 && <FileTreeDetailedColumns />}
+      <FileTreeDetailedColumns visible={wantModified && filteredFiles.length > 0} />
 
-      <ScrollArea className="flex-1 px-2 py-1">
+      <ScrollArea className="min-h-0 flex-1 px-2 py-1" viewportClassName="[scrollbar-gutter:stable]">
         {/* New item input */}
         {operations.isCreating && (
           <div
@@ -287,8 +340,13 @@ export default function FileTree({ selectedProject, onFileOpen, revealDirectory 
           filteredFiles={filteredFiles}
           error={error}
           searchQuery={searchQuery}
-          viewMode={viewMode}
+          viewMode={effectiveViewMode}
+          showSize={wantSize}
+          mountSize={sizePresence.isPresent}
+          showModified={wantModified}
+          mountModified={modifiedPresence.isPresent}
           expandedDirs={expandedDirs}
+          activeFilePath={activeFilePath}
           onItemClick={handleItemClick}
           renderFileIcon={renderFileIcon}
           formatFileSize={formatFileSize}

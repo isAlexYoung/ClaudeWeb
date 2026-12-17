@@ -126,3 +126,65 @@ test('a dialog closed before its autofocus frame cannot steal focus during exit'
   act(() => vi.advanceTimersByTime(30));
   assert.equal(document.activeElement, trigger);
 });
+
+test('mode switches play a directional slow-in/slow-out glide that is not interrupted by immediate session resolution', () => {
+  const cancel = vi.fn();
+  const animate = vi.fn((_frames: Keyframe[], _options: KeyframeAnimationOptions) => ({ cancel }));
+  Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
+  function ModeView({ identity, mode }: { identity: string; mode: 'chat' | 'project' }) {
+    const ref = useViewMotion(identity, { mode });
+    return <div ref={ref}>{identity}</div>;
+  }
+  try {
+    const view = render(<ModeView identity="chat:s1" mode="chat" />);
+    assert.equal(animate.mock.calls.length, 1);
+
+    // Switch Chat -> Code: directional slide from the right with slow-in/slow-out easing.
+    view.rerender(<ModeView identity="project:pending" mode="project" />);
+    assert.equal(animate.mock.calls.length, 2);
+    const [frames, options] = animate.mock.calls[1];
+    assert.equal(options.duration, 380);
+    assert.equal(options.easing, 'cubic-bezier(0.42, 0, 0.18, 1)');
+    assert.equal((frames[0] as Keyframe).transform, 'translate3d(24px, 0, 0) scale(0.992)');
+
+    // Follow-up session identity resolution 20ms later must not cut off the running mode glide.
+    act(() => vi.advanceTimersByTime(20));
+    view.rerender(<ModeView identity="project:s2" mode="project" />);
+    assert.equal(animate.mock.calls.length, 2);
+
+    // Switch Code -> Chat: directional slide from the left.
+    view.rerender(<ModeView identity="chat:s1" mode="chat" />);
+    assert.equal(animate.mock.calls.length, 3);
+    assert.equal((animate.mock.calls[2][0][0] as Keyframe).transform, 'translate3d(-24px, 0, 0) scale(0.992)');
+  } finally {
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+  }
+});
+
+test('panel slide option skips initial mount and plays directional slow-in/slow-out transitions between views', () => {
+  const cancel = vi.fn();
+  const animate = vi.fn((_frames: Keyframe[], _options: KeyframeAnimationOptions) => ({ cancel }));
+  Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
+  function InspectorView({ view, slide }: { view: string; slide: number }) {
+    const ref = useViewMotion(view, { slide });
+    return <div ref={ref}>{view}</div>;
+  }
+  try {
+    const view = render(<InspectorView view="context" slide={22} />);
+    assert.equal(animate.mock.calls.length, 0, 'initial mount leaves opening motion to the outer dock');
+
+    // Open Files from overview: slides in from the right.
+    view.rerender(<InspectorView view="files" slide={22} />);
+    assert.equal(animate.mock.calls.length, 1);
+    assert.equal(animate.mock.calls[0][1].duration, 360);
+    assert.equal(animate.mock.calls[0][1].easing, 'cubic-bezier(0.42, 0, 0.18, 1)');
+    assert.equal((animate.mock.calls[0][0][0] as Keyframe).transform, 'translate3d(22px, 0, 0) scale(0.992)');
+
+    // Return to overview from Files: slides back in from the left.
+    view.rerender(<InspectorView view="context" slide={-22} />);
+    assert.equal(animate.mock.calls.length, 2);
+    assert.equal((animate.mock.calls[1][0][0] as Keyframe).transform, 'translate3d(-22px, 0, 0) scale(0.992)');
+  } finally {
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+  }
+});

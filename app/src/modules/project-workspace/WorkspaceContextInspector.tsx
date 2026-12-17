@@ -25,6 +25,7 @@ type WorkspaceContextInspectorProps = {
   session: ProjectSession | null;
   onBack: () => void;
   onFileOpen: (filePath: string) => void;
+  activeFilePath?: string | null;
   /** The turn and file a change summary card opened, for the Changes view. */
   changes?: { changes: TurnChanges; path: string } | null;
   onSelectChange?: (path: string) => void;
@@ -42,9 +43,16 @@ const categoryColor = (color?: string) => {
 };
 
 /** Used by WorkspaceMain as the live Context/Connectors inspector and as the dock for the existing shell and file modules. */
-export default function WorkspaceContextInspector({ view, project, session, onBack, onFileOpen, changes, onSelectChange }: WorkspaceContextInspectorProps) {
+export default function WorkspaceContextInspector({ view, project, session, onBack, onFileOpen, activeFilePath, changes, onSelectChange }: WorkspaceContextInspectorProps) {
   const { t } = useTranslation('common');
-  const viewRef = useViewMotion(view);
+  const [prevView, setPrevView] = useState(view);
+  const [viewSlide, setViewSlide] = useState(22);
+  if (prevView !== view) {
+    // Entering Files/Terminal from overview pushes in from the right; returning to overview glides back from the left.
+    setViewSlide(view === 'context' ? -22 : prevView === 'context' ? 22 : 18);
+    setPrevView(view);
+  }
+  const viewRef = useViewMotion(view, { slide: viewSlide });
   const categoryLabel = (name: string) => {
     const keys: Record<string, string> = {
       messages: 'messages', 'system tools': 'systemTools', 'mcp tools': 'mcpTools', 'system prompt': 'systemPrompt',
@@ -147,15 +155,21 @@ export default function WorkspaceContextInspector({ view, project, session, onBa
   if (view !== 'context') {
     return (
       <aside ref={viewRef} className="workspace-inspector">
-        <div className="workspace-inspector-heading">
-          <h2>{t('workspace.inspector.files')}</h2>
-          <button className="workspace-icon-button" aria-label={t('workspace.inspector.back')} onClick={onBack}>
-            <ArrowLeft size={18} />
-          </button>
-        </div>
-        {!project
-          ? <p className="workspace-inspector-note">{t('workspace.inspector.chooseProject')}</p>
-          : <FileTree selectedProject={project} onFileOpen={onFileOpen} />}
+        {!project ? (
+          <>
+            <div className="workspace-inspector-heading">
+              <h2>{t('workspace.inspector.files')}</h2>
+              <button className="workspace-icon-button" aria-label={t('workspace.inspector.back')} onClick={onBack}>
+                <X size={18} />
+              </button>
+            </div>
+            <p className="workspace-inspector-note">{t('workspace.inspector.chooseProject')}</p>
+          </>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <FileTree selectedProject={project} onFileOpen={onFileOpen} onBack={onBack} activeFilePath={activeFilePath} />
+          </div>
+        )}
       </aside>
     );
   }

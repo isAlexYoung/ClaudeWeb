@@ -4,26 +4,28 @@ import { useTranslation } from 'react-i18next';
 
 import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
 
-const MIN_WIDTH = 240;
-// The browser view has its own, wider width, so it does not change the other tools' width.
+// Each layout mode keeps its own stored width so opening a file preview beside the file tree
+// smoothly narrows the tree without overwriting the user's standalone inspector width.
 const SIZES = {
-  normal: { defaultWidth: 292, maxWidth: 560, storageKey: 'workspace-inspector-width' },
-  wide: { defaultWidth: 720, maxWidth: 1400, storageKey: 'workspace-inspector-width-browser' },
+  compact: { defaultWidth: 236, minWidth: 180, maxWidth: 460, storageKey: 'workspace-inspector-width-files-split' },
+  normal: { defaultWidth: 292, minWidth: 240, maxWidth: 560, storageKey: 'workspace-inspector-width' },
+  wide: { defaultWidth: 720, minWidth: 240, maxWidth: 1400, storageKey: 'workspace-inspector-width-browser' },
 };
 
-const storedWidth = ({ defaultWidth, maxWidth, storageKey }: typeof SIZES.normal) => {
+const storedWidth = ({ defaultWidth, minWidth, maxWidth, storageKey }: typeof SIZES.normal) => {
   try {
     const stored = Number(localStorage.getItem(storageKey));
-    return stored > 0 && Number.isFinite(stored) ? Math.max(MIN_WIDTH, Math.min(maxWidth, stored)) : defaultWidth;
+    return stored > 0 && Number.isFinite(stored) ? Math.max(minWidth, Math.min(maxWidth, stored)) : defaultWidth;
   } catch { return defaultWidth; }
 };
 
 /** Used by WorkspaceMain to resize the Context, terminal, files and browser dock without replacing the chat. */
-export default function WorkspaceInspectorDock({ mobile, open = true, wide = false, children }: { mobile: boolean; open?: boolean; wide?: boolean; children: ReactNode }) {
+export default function WorkspaceInspectorDock({ mobile, open = true, wide = false, compact = false, children }: { mobile: boolean; open?: boolean; wide?: boolean; compact?: boolean; children: ReactNode }) {
   const { t } = useTranslation('common');
-  const { isPresent, presenceProps } = useSurfacePresence(open, 240);
-  const size = wide ? SIZES.wide : SIZES.normal;
-  const { defaultWidth: DEFAULT_WIDTH, maxWidth: MAX_WIDTH, storageKey: STORAGE_KEY } = size;
+  const { isPresent, presenceProps } = useSurfacePresence(open, 380);
+  const mode = wide ? 'wide' : compact ? 'compact' : 'normal';
+  const size = SIZES[mode];
+  const { defaultWidth: DEFAULT_WIDTH, minWidth: MIN_WIDTH, maxWidth: MAX_WIDTH, storageKey: STORAGE_KEY } = size;
   // Only the desktop dock has a stored width; mobile keeps its overlay layout.
   const [width, setWidth] = useState(() => storedWidth(size));
   const root = useRef<HTMLDivElement>(null);
@@ -31,12 +33,12 @@ export default function WorkspaceInspectorDock({ mobile, open = true, wide = fal
   const latestWidth = useRef(width);
   const previousUserSelect = useRef('');
 
-  // Switching to or from the browser view restores that view's own width.
+  // Switching between normal, wide (browser/changes), and compact (files beside editor) restores that mode's width.
   useEffect(() => {
-    const next = storedWidth(wide ? SIZES.wide : SIZES.normal);
+    const next = storedWidth(SIZES[mode]);
     latestWidth.current = next;
     setWidth(next);
-  }, [wide]);
+  }, [mode]);
 
   const updateWidth = useCallback((next: number, persist = true) => {
     const available = root.current?.parentElement?.clientWidth ?? MAX_WIDTH + 240;
@@ -47,7 +49,7 @@ export default function WorkspaceInspectorDock({ mobile, open = true, wide = fal
     if (persist) {
       try { localStorage.setItem(STORAGE_KEY, String(clamped)); } catch { /* Width remains usable without storage. */ }
     }
-  }, [MAX_WIDTH, STORAGE_KEY]);
+  }, [MAX_WIDTH, MIN_WIDTH, STORAGE_KEY]);
 
   const finishDrag = useCallback(() => {
     if (!origin.current) return;
@@ -94,7 +96,7 @@ export default function WorkspaceInspectorDock({ mobile, open = true, wide = fal
   if (!isPresent) return null;
   // A display:contents wrapper lets the mobile overlay animate without consuming chat space.
   if (mobile) return <div className="workspace-mobile-inspector" {...presenceProps}>{children}</div>;
-  return <div className="workspace-inspector-dock" {...presenceProps} ref={root} style={{ width: open ? width : 0 }}>
+  return <div className="workspace-inspector-dock" {...presenceProps} data-compact={compact ? 'true' : undefined} data-target-width={open ? width : 0} ref={root} style={{ width: open ? width : 0 }}>
     <div role="separator" aria-orientation="vertical" aria-label={t('workspace.inspector.resize')}
       aria-valuemin={MIN_WIDTH} aria-valuemax={MAX_WIDTH} aria-valuenow={width} tabIndex={0}
       className="workspace-inspector-resize" onPointerDown={startDrag} onPointerMove={moveDrag}

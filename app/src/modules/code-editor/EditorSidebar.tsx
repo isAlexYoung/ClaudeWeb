@@ -1,6 +1,8 @@
 import { useCallback, useState, useEffect, useRef } from 'react';
-import type { MouseEvent, MutableRefObject } from 'react';
+import type { CSSProperties, MouseEvent, MutableRefObject } from 'react';
 
+import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
+import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
 import type { CodeEditorFile } from '@/shared/types';
 import GeneratedFilePreview from '@/modules/code-editor/GeneratedFilePreview';
 import CodeEditor from '@/modules/code-editor/CodeEditor';
@@ -10,6 +12,7 @@ type EditorSidebarProps = {
   isMobile: boolean;
   editorExpanded: boolean;
   editorWidth: number;
+  isResizing?: boolean;
   hasManualWidth: boolean;
   resizeHandleRef: MutableRefObject<HTMLDivElement | null>;
   onResizeStart: (event: MouseEvent<HTMLDivElement>) => void;
@@ -35,6 +38,7 @@ export default function EditorSidebar({
   isMobile,
   editorExpanded,
   editorWidth,
+  isResizing = false,
   hasManualWidth,
   resizeHandleRef,
   onResizeStart,
@@ -46,6 +50,39 @@ export default function EditorSidebar({
   onContinueEditing,
   onOpenSource,
 }: EditorSidebarProps) {
+  const isOpen = Boolean(editingFile);
+  const reducedMotion = useReducedMotion();
+  const { isPresent, presenceProps } = useSurfacePresence(isOpen, 380);
+  const [retainedFile, setRetainedFile] = useState<CodeEditorFile | null>(editingFile);
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+  const [openGeneration, setOpenGeneration] = useState(0);
+  // Hold width at 0 for one painted frame on open so the slow-in/slow-out width & fade
+  // transition always plays reliably from 0 -> target width across all browsers.
+  const [entered, setEntered] = useState(() => reducedMotion && isOpen);
+  if (editingFile && editingFile !== retainedFile) {
+    setRetainedFile(editingFile);
+  }
+  if (prevOpen !== isOpen) {
+    setPrevOpen(isOpen);
+    if (isOpen) {
+      setOpenGeneration((generation) => generation + 1);
+      setEntered(reducedMotion);
+    } else {
+      setEntered(false);
+    }
+  }
+  useEffect(() => {
+    if (!isOpen || entered || reducedMotion) return;
+    let innerFrame = 0;
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => setEntered(true));
+    });
+    return () => {
+      cancelAnimationFrame(outerFrame);
+      cancelAnimationFrame(innerFrame);
+    };
+  }, [isOpen, entered, reducedMotion]);
+  const activeFile = editingFile ?? retainedFile;
   const [poppedOut, setPoppedOut] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   // Only the ceiling is state; the applied width is derived below. Holding a
@@ -55,16 +92,27 @@ export default function EditorSidebar({
   const [maxEditorWidth, setMaxEditorWidth] = useState<number | null>(null);
 
   // Track how much room the container can spare so the left content keeps at
-  // least MIN_LEFT_CONTENT_WIDTH as the window resizes.
+  // least MIN_LEFT_CONTENT_WIDTH (and any open right Files dock keeps its width)
+  // as the window resizes.
   useEffect(() => {
-    if (!editingFile || isMobile || poppedOut) return;
+    if (!isOpen || isMobile || poppedOut) return;
 
     const updateAvailableWidth = () => {
       if (!containerRef.current) return;
       const parentElement = containerRef.current.parentElement;
       if (!parentElement) return;
 
-      const availableWidth = parentElement.clientWidth - MIN_LEFT_CONTENT_WIDTH;
+      const rightDockWidth = Array.from(parentElement.children)
+        .filter((child) => child !== containerRef.current && child.classList.contains('workspace-inspector-dock'))
+        .reduce((sum, child) => {
+          const target = Number(child.getAttribute('data-target-width'));
+          if (Number.isFinite(target) && target >= 0 && child.hasAttribute('data-target-width')) {
+            return sum + target;
+          }
+          return sum + child.getBoundingClientRect().width;
+        }, 0);
+
+      const availableWidth = parentElement.clientWidth - rightDockWidth - MIN_LEFT_CONTENT_WIDTH;
 
       if (availableWidth < MIN_EDITOR_WIDTH) {
         // Not enough space - pop out the editor so user can still see everything
@@ -83,13 +131,18 @@ export default function EditorSidebar({
     const parentEl = containerRef.current?.parentElement;
     if (parentEl) {
       resizeObserver.observe(parentEl);
+      for (const child of Array.from(parentEl.children)) {
+        if (child !== containerRef.current && child.classList.contains('workspace-inspector-dock')) {
+          resizeObserver.observe(child);
+        }
+      }
     }
 
     return () => {
       window.removeEventListener('resize', updateAvailableWidth);
       resizeObserver.disconnect();
     };
-  }, [editingFile, isMobile, poppedOut]);
+  }, [isOpen, isMobile, poppedOut]);
 
   const effectiveWidth = maxEditorWidth === null
     ? editorWidth
@@ -105,7 +158,7 @@ export default function EditorSidebar({
 
   const handlePopOut = useCallback(() => setPoppedOut(true), []);
 
-  if (!editingFile) {
+  if (!isPresent || !activeFile) {
     return null;
   }
 
@@ -114,7 +167,15 @@ export default function EditorSidebar({
   const isFloating = isMobile || poppedOut;
 
   // In files tab, fill the remaining width unless user has dragged manually.
-  const useFlexLayout = editorExpanded || (fillSpace && !hasManualWidth);
+  const isExpandedVisual = isOpen && (entered || reducedMotion);
+  const useFlexLayout = isExpandedVisual && (editorExpanded || (fillSpace && !hasManualWidth));
+  const surfaceMinWidth = Math.max(MIN_EDITOR_WIDTH, effectiveWidth - 4);
+  const dockPresenceProps = !isFloating
+    ? { ...presenceProps, 'data-motion-state': !isOpen ? 'closed' : isExpandedVisual ? 'open' : 'entering' }
+    : undefined;
+  const floatingPresenceProps = isFloating
+    ? { ...presenceProps, 'data-motion-state': !isOpen ? 'closed' : isExpandedVisual ? 'open' : 'entering' }
+    : undefined;
 
   // The resize handle sits in a fixed child slot, so dropping it never shifts
   // the editor's position and remounts it. `contents` makes the wrappers give
@@ -122,7 +183,10 @@ export default function EditorSidebar({
   return (
     <div
       ref={containerRef}
-      className={isFloating ? 'contents' : `flex h-full min-w-0 ${editorExpanded ? 'flex-1' : ''}`}
+      {...dockPresenceProps}
+      data-resizing={isResizing ? 'true' : undefined}
+      className={isFloating ? 'contents' : `workspace-editor-dock flex h-full min-w-0 shrink-0 overflow-hidden ${useFlexLayout ? 'flex-1' : ''}`}
+      style={isFloating || useFlexLayout ? undefined : { width: isExpandedVisual ? `${effectiveWidth}px` : '0px' } as CSSProperties}
     >
       {!isFloating && !editorExpanded && (
         <div
@@ -136,16 +200,18 @@ export default function EditorSidebar({
       )}
 
       <div
+        {...floatingPresenceProps}
         className={'workspace-editor-surface ' + (isFloating
-          ? (editingFile.view === 'preview' ? 'fixed inset-0 z-[9999] overflow-hidden' : 'contents')
-          : `h-full overflow-hidden border-s border-gray-200 dark:border-gray-700 ${useFlexLayout ? 'min-w-0 flex-1' : ''}`)}
-        style={isFloating || useFlexLayout ? undefined : { width: `${effectiveWidth}px`, minWidth: `${MIN_EDITOR_WIDTH}px` }}
+          ? (activeFile.view === 'preview' ? 'fixed inset-0 z-[9999] overflow-hidden' : 'contents')
+          : `h-full min-w-0 flex-1 overflow-hidden border-s border-gray-200 dark:border-gray-700`)}
+        style={isFloating || useFlexLayout ? undefined : { minWidth: `${surfaceMinWidth}px` }}
       >
-        {editingFile.view === 'preview' ? (
-          <GeneratedFilePreview key={editingFile.projectId + ':' + editingFile.path} file={editingFile}
+        {activeFile.view === 'preview' ? (
+          <GeneratedFilePreview key={activeFile.projectId + ':' + activeFile.path} file={activeFile}
             onClose={handleClose} onContinueEditing={onContinueEditing ? path => { onContinueEditing(path); if (isFloating) handleClose(); } : undefined} onOpenSource={onOpenSource} />
         ) : <CodeEditor
-          file={editingFile}
+          key={openGeneration}
+          file={activeFile}
           onClose={handleClose}
           onUnsavedChangesChange={onUnsavedChangesChange}
           projectPath={projectPath}

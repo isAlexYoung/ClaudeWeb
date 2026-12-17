@@ -6,7 +6,12 @@ import FileTreeNode from '@/modules/file-tree/FileTreeNode';
 type FileTreeListProps = {
   items: FileTreeNodeType[];
   viewMode: FileTreeViewMode;
+  showSize?: boolean;
+  mountSize?: boolean;
+  showModified?: boolean;
+  mountModified?: boolean;
   expandedDirs: Set<string>;
+  activeFilePath?: string | null;
   onItemClick: (item: FileTreeNodeType) => void;
   renderFileIcon: (filename: string) => ReactNode;
   formatFileSize: (bytes?: number) => string;
@@ -36,7 +41,12 @@ type FileTreeListProps = {
 export default function FileTreeList({
   items,
   viewMode,
+  showSize,
+  mountSize,
+  showModified,
+  mountModified,
   expandedDirs,
+  activeFilePath,
   onItemClick,
   renderFileIcon,
   formatFileSize,
@@ -67,7 +77,12 @@ export default function FileTreeList({
           item={item}
           level={0}
           viewMode={viewMode}
+          showSize={showSize}
+          mountSize={mountSize}
+          showModified={showModified}
+          mountModified={mountModified}
           expandedDirs={expandedDirs}
+          activeFilePath={activeFilePath}
           onItemClick={onItemClick}
           renderFileIcon={renderFileIcon}
           formatFileSize={formatFileSize}

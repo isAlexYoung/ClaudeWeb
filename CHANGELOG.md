@@ -3,7 +3,14 @@
 All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 2.0.0 to 2.0.3 were test releases and 2.1.0 is the first stable release.
 
-## Unreleased
+## 2.4.13 - 2026-12-17 (stable)
+
+- Hide the terminal header's Bypass / Disconnect / Restart buttons with a smooth ease-in-out animation when the terminal panel is narrow, and add directional ease-in-out transitions when switching between the right overview sidebar and the Files / Terminal panels.
+- Add coordinated ease-in-out (`cubic-bezier(0.42, 0, 0.18, 1)`) transitions for expanding/collapsing the left sidebar (desktop and mobile drawer), switching between Chat and Code modes (tab indicator, sidebar list, and main workspace panel), and opening/leaving the Plugins, Artefacts, and Scheduled Tasks pages.
+- Keep the Files sidebar open on the right when opening a file preview (Chat | File Preview | Files) with smooth ease-in-out open/close slide transitions for the preview pane and right dock, animated show/hide transitions for file size, modified time, and column headers (auto-hiding when narrow and highlighting the active file), a streamlined header without the redundant top "Files" bar (using an `×` close button in the toolbar), stable folder expand/collapse layout without vertical squeezing or scrollbar jitter, and no permissions column in detailed or compact views.
+- Add macOS-style directional open and minimize animations for side-chat windows, with optimistic expand/minimize updates (eliminating the 0.5–1s pause while waiting for the server) and an instant launch animation shell when opening a new side chat.
+- Fix side-chat dashed source underlines so they measure only actual selected text and atomic math/media elements (avoiding full-width block overhangs, double-layered underlines, table blank-space bars, and stray underlines inside KaTeX fractions or superscripts), and anchor them inside the centered transcript column with synchronous resize updates so underlines move in lockstep with text when sidebars expand or collapse.
+- Render LaTeX math formulas (`$$...$$`, `\(...\)`, and `\[...\]`) with KaTeX in side-chat messages while keeping prices and code blocks literal, with horizontal overflow scrolling for wide display equations.
 
 ## 2.4.12 - 2026-12-16 (stable)
 

@@ -293,7 +293,7 @@ function ChatMessagesPane({
           )}
         </div>
       )}
-      <div className="mx-auto w-full max-w-[54.25rem] space-y-3 px-4 sm:space-y-4">
+      <div data-side-chat-marker-host="true" className="relative mx-auto w-full max-w-[54.25rem] space-y-3 px-4 sm:space-y-4">
       {transcriptHeader}
       {(isLoadingSessionMessages || isProcessing) && chatMessages.length === 0 ? (
         <div className="mt-8 text-center text-gray-500 dark:text-muted-foreground">

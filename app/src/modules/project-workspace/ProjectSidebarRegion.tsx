@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
@@ -29,6 +29,17 @@ function ProjectSidebarRegion({
   // width and the drag handle only apply while the full sidebar is on screen.
   const { sidebarVisible } = useUiPreferences();
   const isSidebarResizable = !isMobile && sidebarVisible;
+  const [prevSidebarVisible, setPrevSidebarVisible] = useState(sidebarVisible);
+  const [sidebarMotion, setSidebarMotion] = useState<'expanding' | 'collapsing' | null>(null);
+  if (prevSidebarVisible !== sidebarVisible) {
+    setPrevSidebarVisible(sidebarVisible);
+    setSidebarMotion(sidebarVisible ? 'expanding' : 'collapsing');
+  }
+  useEffect(() => {
+    if (!sidebarMotion) return;
+    const timer = window.setTimeout(() => setSidebarMotion(null), 400);
+    return () => window.clearTimeout(timer);
+  }, [sidebarMotion]);
   // Drag origin; null while no resize is in progress.
   const resizeOriginRef = useRef<{ pointerX: number; width: number } | null>(null);
   const resizeFrameRef = useRef<number | null>(null);
@@ -125,6 +136,7 @@ function ProjectSidebarRegion({
         ref={desktopRef}
         className="workspace-sidebar-region relative h-full flex-shrink-0 border-e border-border/50"
         data-collapsed={!sidebarVisible}
+        data-sidebar-motion={sidebarMotion ?? undefined}
         style={{ width: isSidebarResizable ? sidebarWidth : 52 }}
       >
         <Sidebar {...sidebarSharedProps} />

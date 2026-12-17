@@ -134,11 +134,13 @@ export const useEditorSidebar = ({
       }
 
       const containerRect = mainContainer.getBoundingClientRect();
-      // Calculate new editor width: distance from mouse to right edge of main container
-      const newWidth = containerRect.right - event.clientX;
+      const editorRect = editorContainer.getBoundingClientRect();
+      // Measure from the editor's own right edge so dragging tracks the cursor 1:1 even when
+      // the Files inspector dock remains open to the right of the editor.
+      const newWidth = editorRect.right - event.clientX;
 
       const minWidth = 300;
-      const maxWidth = containerRect.width * 0.8;
+      const maxWidth = Math.max(minWidth, Math.min(containerRect.width * 0.8, editorRect.right - containerRect.left - 200));
 
       if (newWidth >= minWidth && newWidth <= maxWidth) {
         pendingWidth = newWidth;
@@ -175,6 +177,7 @@ export const useEditorSidebar = ({
     editingFile,
     editorWidth,
     editorExpanded,
+    isResizing,
     hasManualWidth,
     resizeHandleRef,
     handleFileOpen,

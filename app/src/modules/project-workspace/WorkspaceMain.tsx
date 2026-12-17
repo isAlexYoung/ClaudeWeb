@@ -174,7 +174,28 @@ function WorkspaceMain({
     // Manual toggles remain available until the next home request or mobile transition.
     if (isMobile || experience.home) setInspectorOpen(false);
   }, [isMobile, experience.home, experience.homeRequest]);
-  const viewRef = useViewMotion([activeTab, selectedProject?.projectId, selectedSession?.id, newSessionTrigger, experience.mode, isLoading].join(':'));
+  const activeMainPage = experience.pluginsOpen
+    ? 'plugins'
+    : experience.artefactsOpen
+      ? 'artefacts'
+      : experience.scheduledTasksOpen
+        ? 'scheduled-tasks'
+        : 'workspace';
+  const [prevMainPage, setPrevMainPage] = useState(activeMainPage);
+  const [returningToWorkspace, setReturningToWorkspace] = useState(false);
+  if (prevMainPage !== activeMainPage) {
+    setReturningToWorkspace(prevMainPage !== 'workspace' && activeMainPage === 'workspace');
+    setPrevMainPage(activeMainPage);
+  }
+  useEffect(() => {
+    if (!returningToWorkspace) return;
+    const timer = window.setTimeout(() => setReturningToWorkspace(false), 400);
+    return () => window.clearTimeout(timer);
+  }, [returningToWorkspace]);
+  const viewRef = useViewMotion(
+    [activeTab, selectedProject?.projectId, selectedSession?.id, newSessionTrigger, experience.mode, isLoading].join(':'),
+    { mode: experience.mode, disabled: returningToWorkspace },
+  );
   const preferences = useUiPreferences();
   const showClaudeDesktop = preferences.showClaudeDesktop === true;
   const desktopStatus = useClaudeDesktopStatus(showClaudeDesktop);
@@ -193,6 +214,7 @@ function WorkspaceMain({
     editingFile,
     editorWidth,
     editorExpanded,
+    isResizing: isEditorResizing,
     hasManualWidth,
     resizeHandleRef,
     handleFileOpen,
@@ -469,7 +491,7 @@ function WorkspaceMain({
   );
 
   if (experience.pluginsOpen) {
-    return <div className="workspace-main flex h-full min-w-0 overflow-hidden">
+    return <div key="plugins" className="workspace-main workspace-page-enter flex h-full min-w-0 overflow-hidden">
       <PluginsPage currentProjects={projects} menuButton={isMobile ? <MobileMenuButton onMenuClick={onMenuClick} /> : null}
         browserMinimized={tools.minimized.browser}
         onOpenBrowser={(url) => {
@@ -495,26 +517,30 @@ function WorkspaceMain({
       onNavigateToSession(sessionId);
     };
     return (
-      <ArtefactsPage
-        menuButton={menuButton}
-        onOpenArtefact={handleOpenArtefact}
-        onArtefactCreated={() => onProjectsRefresh()}
-        onOpenSession={openSession}
-        onNewChat={() => experience.openHome('chat')}
-      />
+      <div key="artefacts" className="workspace-page-enter flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+        <ArtefactsPage
+          menuButton={menuButton}
+          onOpenArtefact={handleOpenArtefact}
+          onArtefactCreated={() => onProjectsRefresh()}
+          onOpenSession={openSession}
+          onNewChat={() => experience.openHome('chat')}
+        />
+      </div>
     );
   }
 
   if (experience.scheduledTasksOpen) {
     return (
-      <ScheduledTasksPage
-        menuButton={isMobile ? <MobileMenuButton onMenuClick={onMenuClick} /> : null}
-        onOpenSession={(sessionId) => {
-          experience.enterSession(sessionId);
-          onNavigateToSession(sessionId);
-        }}
-        onStartChat={experience.startChatWithDraft}
-      />
+      <div key="scheduled-tasks" className="workspace-page-enter flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+        <ScheduledTasksPage
+          menuButton={isMobile ? <MobileMenuButton onMenuClick={onMenuClick} /> : null}
+          onOpenSession={(sessionId) => {
+            experience.enterSession(sessionId);
+            onNavigateToSession(sessionId);
+          }}
+          onStartChat={experience.startChatWithDraft}
+        />
+      </div>
     );
   }
 
@@ -557,7 +583,7 @@ function WorkspaceMain({
 
   if (!selectedProject && !isCodeHome && !mountedArtefactId) {
     return (
-      <div ref={viewRef} className="workspace-main flex h-full flex-col">
+      <div ref={viewRef} className={`workspace-main flex h-full flex-col ${returningToWorkspace ? 'workspace-page-return' : ''}`}>
         {header}
           {/* Standalone chat is waiting for its working directory to be registered. */}
           <div className="workspace-preparing">
@@ -573,7 +599,7 @@ function WorkspaceMain({
   }
 
   return (
-    <div ref={viewRef} className="workspace-main flex h-full flex-col overflow-hidden">
+    <div ref={viewRef} className={`workspace-main flex h-full flex-col overflow-hidden ${returningToWorkspace ? 'workspace-page-return' : ''}`}>
       <div
         ref={splitStageRef}
         className={`workspace-split-stage ${splitOpen ? 'is-split-open' : ''} ${splitOpen && !splitChatOpen ? 'is-chat-collapsed' : ''} ${splitAnimating ? 'is-split-animating' : ''} ${chatToggling ? 'is-chat-toggling' : ''}`}
@@ -668,6 +694,7 @@ function WorkspaceMain({
                     <FileTree
                       selectedProject={selectedProject}
                       onFileOpen={handleFileOpen}
+                      activeFilePath={editingFile?.path ?? null}
                       revealDirectory={revealDirectory}
                     />
                   </div>
@@ -719,11 +746,6 @@ function WorkspaceMain({
                 )}
               </div>
 
-              <WorkspaceInspectorDock open={inspectorOpen && !editingFile && !splitOpen} mobile={isMobile} wide={inspectorView === 'browser' || inspectorView === 'changes'}>
-                <WorkspaceContextInspector view={inspectorView} project={selectedProject} session={selectedSession}
-                  onBack={() => setInspectorView('context')} onFileOpen={handleFileOpen}
-                  changes={openedChanges} onSelectChange={(path) => setOpenedChanges((current) => current && { ...current, path })} />
-              </WorkspaceInspectorDock>
               <EditorSidebar
                 onContinueEditing={(path) => {
                   setActiveTab('chat');
@@ -734,6 +756,7 @@ function WorkspaceMain({
                 isMobile={isMobile}
                 editorExpanded={editorExpanded}
                 editorWidth={editorWidth}
+                isResizing={isEditorResizing}
                 hasManualWidth={hasManualWidth}
                 resizeHandleRef={resizeHandleRef}
                 onResizeStart={handleResizeStart}
@@ -743,6 +766,17 @@ function WorkspaceMain({
                 projectPath={selectedProject?.path}
                 fillSpace={activeTab === 'files'}
               />
+              <WorkspaceInspectorDock
+                open={inspectorOpen && !splitOpen && (!editingFile || (!isMobile && inspectorView === 'files'))}
+                mobile={isMobile}
+                wide={inspectorView === 'browser' || inspectorView === 'changes'}
+                compact={!isMobile && Boolean(editingFile) && inspectorView === 'files'}
+              >
+                <WorkspaceContextInspector view={inspectorView} project={selectedProject} session={selectedSession}
+                  onBack={() => setInspectorView('context')} onFileOpen={handleFileOpen}
+                  activeFilePath={editingFile?.path ?? null}
+                  changes={openedChanges} onSelectChange={(path) => setOpenedChanges((current) => current && { ...current, path })} />
+              </WorkspaceInspectorDock>
             </div>
           </div>
         </div>

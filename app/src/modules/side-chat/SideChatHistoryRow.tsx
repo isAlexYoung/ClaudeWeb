@@ -4,6 +4,7 @@ import { MoreHorizontal, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { SideChat } from '@/shared/types';
+import { setSideChatMotionOrigin } from '@/modules/side-chat/hooks/useSideChats';
 
 type Props = { chat: SideChat; number: number; onJump: () => void; onOpen: () => void; onCopy: () => void; onExport: () => void; onDelete: () => void };
 
@@ -45,7 +46,11 @@ export function SideChatHistoryRow({ chat, number, onJump, onOpen, onCopy, onExp
       {!chat.messages.some(message => message.role === 'user') && <p>{chat.source.text}</p>}
     </div>, document.body)}
     {menu && createPortal(<div data-side-chat-surface="true" ref={menuRef} role="menu" className="side-chat-menu" style={{ position: 'fixed', left: Math.max(8, Math.min(menu.right - 165, window.innerWidth - 173)), top: Math.max(8, Math.min(menu.bottom + 4, window.innerHeight - 135)) }}>
-      <button role="menuitem" onClick={() => invoke(onOpen)}>{t('sideChat.expand')}</button>
+      <button role="menuitem" onClick={() => {
+        const rect = rowRef.current?.getBoundingClientRect();
+        if (rect && rect.width > 0) setSideChatMotionOrigin(chat.id, { x: rect.left, y: rect.top + rect.height / 2 });
+        invoke(onOpen);
+      }}>{t('sideChat.expand')}</button>
       <button role="menuitem" onClick={() => invoke(onCopy)}>{t('sideChat.copyQuote')}</button>
       <button role="menuitem" onClick={() => invoke(onExport)}>{t('sideChat.export')}</button>
     </div>, document.body)}

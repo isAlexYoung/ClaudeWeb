@@ -12,7 +12,12 @@ type FileTreeBodyProps = {
   error?: string | null;
   searchQuery: string;
   viewMode: FileTreeViewMode;
+  showSize?: boolean;
+  mountSize?: boolean;
+  showModified?: boolean;
+  mountModified?: boolean;
   expandedDirs: Set<string>;
+  activeFilePath?: string | null;
   onItemClick: (item: FileTreeNode) => void;
   renderFileIcon: (filename: string) => ReactNode;
   formatFileSize: (bytes?: number) => string;
@@ -45,7 +50,12 @@ export default function FileTreeBody({
   error,
   searchQuery,
   viewMode,
+  showSize,
+  mountSize,
+  showModified,
+  mountModified,
   expandedDirs,
+  activeFilePath,
   onItemClick,
   renderFileIcon,
   formatFileSize,
@@ -94,7 +104,12 @@ export default function FileTreeBody({
         <FileTreeList
           items={filteredFiles}
           viewMode={viewMode}
+          showSize={showSize}
+          mountSize={mountSize}
+          showModified={showModified}
+          mountModified={mountModified}
           expandedDirs={expandedDirs}
+          activeFilePath={activeFilePath}
           onItemClick={onItemClick}
           renderFileIcon={renderFileIcon}
           formatFileSize={formatFileSize}

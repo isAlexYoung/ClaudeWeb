@@ -205,3 +205,42 @@ test('an editor opened on mobile is floating from the start', async () => {
   assert.equal(isDocked(), false);
   assert.equal(toolbarPanels.at(-1)?.isSidebar, false);
 });
+
+test('closing a docked editor animates out to width 0 before unmounting', async () => {
+  const { container, rerender } = await renderSidebar(false);
+  const dock = container.querySelector<HTMLElement>('.workspace-editor-dock')!;
+  await waitFor(() => {
+    assert.equal(dock.dataset.motionState, 'open');
+    assert.equal(dock.style.width, '600px');
+  });
+
+  vi.useFakeTimers();
+  try {
+    rerender(
+      <div>
+        <EditorSidebar
+          editingFile={null}
+          isMobile={false}
+          editorExpanded={false}
+          editorWidth={600}
+          hasManualWidth={false}
+          resizeHandleRef={{ current: null }}
+          onResizeStart={() => undefined}
+          onCloseEditor={() => undefined}
+          onToggleEditorExpand={() => undefined}
+          onUnsavedChangesChange={onUnsavedChangesChange}
+          projectPath="/repo"
+        />
+      </div>,
+    );
+    const closingDock = container.querySelector<HTMLElement>('.workspace-editor-dock');
+    assert.ok(closingDock, 'editor stays mounted while its close animation plays');
+    assert.equal(closingDock?.dataset.motionState, 'closed');
+    assert.equal(closingDock?.style.width, '0px');
+
+    act(() => { vi.advanceTimersByTime(400); });
+    assert.equal(container.querySelector('.workspace-editor-dock'), null, 'editor unmounts after exit finishes');
+  } finally {
+    vi.useRealTimers();
+  }
+});

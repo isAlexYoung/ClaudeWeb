@@ -27,6 +27,8 @@ type FileTreeHeaderProps = {
   currentPath?: string;
   onParentDirectory?: () => void;
   onProjectDirectory?: () => void;
+  onBack?: () => void;
+  narrow?: boolean;
   readOnly?: boolean;
 };
 
@@ -48,6 +50,8 @@ export default function FileTreeHeader({
   currentPath,
   onParentDirectory,
   onProjectDirectory,
+  onBack,
+  narrow,
   readOnly,
 }: FileTreeHeaderProps) {
   const { t } = useTranslation();
@@ -62,10 +66,23 @@ export default function FileTreeHeader({
   };
 
   return (
-    <div className="space-y-2 border-b border-border px-3 pb-2 pt-3">
-      {/* Title and Toolbar */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-foreground">{t('fileTree.files')}</h3>
+    <div className={cn('shrink-0 space-y-2 border-b border-border pb-2 pt-3', narrow ? 'px-2' : 'px-3')}>
+      {/* Title / Close button and Toolbar */}
+      <div className="flex items-center justify-between gap-1">
+        {onBack ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
+            onClick={onBack}
+            title={t('workspace.inspector.back', 'Back')}
+            aria-label={t('workspace.inspector.back', 'Back')}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        ) : (
+          <h3 className="text-sm font-medium text-foreground">{t('fileTree.files')}</h3>
+        )}
         <div className="flex items-center gap-0.5">
           {/* Action buttons */}
           {onUploadFiles && (
@@ -163,39 +180,44 @@ export default function FileTreeHeader({
               <ChevronDown className="h-3.5 w-3.5" />
             </Button>
           )}
-          {/* Divider */}
-          <div className="mx-0.5 h-4 w-px bg-border" />
-          {/* View mode buttons */}
-          <Button
-            variant={viewMode === 'simple' ? 'default' : 'ghost'}
-            size="sm"
-            className="h-7 w-7 p-0"
-            onClick={() => onViewModeChange('simple')}
-            title={t('fileTree.simpleView')}
-            aria-label={t('fileTree.simpleView')}
-          >
-            <List className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant={viewMode === 'compact' ? 'default' : 'ghost'}
-            size="sm"
-            className="h-7 w-7 p-0"
-            onClick={() => onViewModeChange('compact')}
-            title={t('fileTree.compactView')}
-            aria-label={t('fileTree.compactView')}
-          >
-            <Eye className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant={viewMode === 'detailed' ? 'default' : 'ghost'}
-            size="sm"
-            className="h-7 w-7 p-0"
-            onClick={() => onViewModeChange('detailed')}
-            title={t('fileTree.detailedView')}
-            aria-label={t('fileTree.detailedView')}
-          >
-            <TableProperties className="h-3.5 w-3.5" />
-          </Button>
+          <div className="file-tree-view-modes flex items-center gap-0.5" data-hidden={narrow ? 'true' : undefined} aria-hidden={narrow || undefined}>
+            {/* Divider */}
+            <div className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+            {/* View mode buttons */}
+            <Button
+              variant={viewMode === 'simple' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 w-7 shrink-0 p-0"
+              onClick={() => onViewModeChange('simple')}
+              title={t('fileTree.simpleView')}
+              aria-label={t('fileTree.simpleView')}
+              tabIndex={narrow ? -1 : undefined}
+            >
+              <List className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant={viewMode === 'compact' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 w-7 shrink-0 p-0"
+              onClick={() => onViewModeChange('compact')}
+              title={t('fileTree.compactView')}
+              aria-label={t('fileTree.compactView')}
+              tabIndex={narrow ? -1 : undefined}
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant={viewMode === 'detailed' ? 'default' : 'ghost'}
+              size="sm"
+              className="h-7 w-7 shrink-0 p-0"
+              onClick={() => onViewModeChange('detailed')}
+              title={t('fileTree.detailedView')}
+              aria-label={t('fileTree.detailedView')}
+              tabIndex={narrow ? -1 : undefined}
+            >
+              <TableProperties className="h-3.5 w-3.5" />
+            </Button>
+          </div>
         </div>
       </div>
 

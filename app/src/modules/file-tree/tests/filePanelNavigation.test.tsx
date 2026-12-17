@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { beforeAll, test, vi } from 'vitest';
 
 import { i18n } from '@/modules/i18n';
@@ -56,4 +56,118 @@ test('a folder whose contents cannot be read closes again and says so', async ()
   fireEvent.click(await view.findByText('locked'));
   await view.findByText('无法打开“locked”');
   await waitFor(() => assert.equal(view.container.querySelector('.animate-spin'), null));
+});
+
+test('detailed and compact file views omit permissions while keeping name, size, and modified time', async () => {
+  const project: Project = { projectId: 'p3', displayName: 'Project', path: '/home/user/project', fullPath: '/home/user/project' };
+  harness.browse.mockReset();
+  harness.browse.mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      path: project.path,
+      projectPath: project.path,
+      parentPath: '/home/user',
+      readOnly: false,
+      files: [
+        { name: 'src', path: `${project.path}/src`, type: 'directory', permissionsRwx: 'rwxr-xr-x', modified: '2026-12-16T08:00:00Z' },
+        { name: 'notes.md', path: `${project.path}/notes.md`, type: 'file', size: 2048, permissionsRwx: 'rw-r--r--', modified: '2026-12-16T08:00:00Z' },
+      ],
+    }),
+  });
+  const view = render(<FileTree selectedProject={project} />);
+  await view.findByText('notes.md');
+
+  // Detailed view: shows Name / Size / Modified headers and values, never Permissions.
+  fireEvent.click(view.getByRole('button', { name: '详细视图' }));
+  assert.ok(view.getByText('名称'));
+  assert.ok(view.getByText('大小'));
+  assert.ok(view.getByText('修改时间'));
+  assert.equal(view.queryByText('权限'), null);
+  assert.equal(view.queryByText('rwxr-xr-x'), null);
+  assert.equal(view.queryByText('rw-r--r--'), null);
+  assert.ok(view.getByText('2 KB'));
+
+  // Compact view: shows file size, never permissions.
+  fireEvent.click(view.getByRole('button', { name: '紧凑视图' }));
+  assert.ok(view.getByText('2 KB'));
+  assert.equal(view.queryByText('rw-r--r--'), null);
+  view.unmount();
+});
+
+test('onBack replaces the duplicate Files title with a back arrow, narrow mode hides size and modified time, and activeFilePath highlights the open file', async () => {
+  const project: Project = { projectId: 'p4', displayName: 'Project', path: '/home/user/project', fullPath: '/home/user/project' };
+  const onBack = vi.fn();
+  harness.browse.mockReset();
+  harness.browse.mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      path: project.path,
+      projectPath: project.path,
+      parentPath: '/home/user',
+      readOnly: false,
+      files: [
+        { name: 'audit.json', path: `${project.path}/audit.json`, type: 'file', size: 4096, modified: '2026-12-16T08:00:00Z' },
+      ],
+    }),
+  });
+
+  const callbacks: ResizeObserverCallback[] = [];
+  const originalRO = globalThis.ResizeObserver;
+  class FakeResizeObserver {
+    constructor(callback: ResizeObserverCallback) { callbacks.push(callback); }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: FakeResizeObserver });
+
+  try {
+    const view = render(
+      <FileTree
+        selectedProject={project}
+        onBack={onBack}
+        activeFilePath={`${project.path}/audit.json`}
+      />,
+    );
+    await view.findByText('audit.json');
+
+    // Duplicate "文件" title in the toolbar is replaced by the back arrow button.
+    assert.equal(view.queryByRole('heading', { name: '文件' }), null);
+    fireEvent.click(view.getByRole('button', { name: '返回上下文与连接器' }));
+    assert.equal(onBack.mock.calls.length, 1);
+
+    // Switch to detailed view while wide: Name / Size / Modified are visible.
+    fireEvent.click(view.getByRole('button', { name: '详细视图' }));
+    assert.ok(view.getByText('名称'));
+    assert.ok(view.getByText('4 KB'));
+
+    // Shrink the sidebar below the narrow threshold (e.g., beside an open file preview).
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        for (const cb of callbacks) cb([{ contentRect: { width: 236 } } as ResizeObserverEntry], {} as ResizeObserver);
+      });
+      // During the 320ms exit animation, metadata enters the closed motion state before unmounting.
+      assert.equal(view.getByText('名称').closest('.file-tree-columns-wrap')?.getAttribute('data-motion-state'), 'closed');
+      assert.equal(view.getByText('4 KB').getAttribute('data-motion-state'), 'closed');
+      act(() => { vi.advanceTimersByTime(340); });
+      assert.equal(view.queryByText('名称'), null, 'detailed column header unmounts after exit animation');
+      assert.equal(view.queryByText('4 KB'), null, 'file size unmounts after exit animation');
+      assert.ok(view.getByText('audit.json'), 'file name stays visible when narrow');
+      assert.ok(view.getByText('audit.json').closest('.bg-accent\\/85'), 'active open file is highlighted');
+
+      // Widen again: detailed metadata enters and becomes visible automatically.
+      act(() => {
+        for (const cb of callbacks) cb([{ contentRect: { width: 460 } } as ResizeObserverEntry], {} as ResizeObserver);
+      });
+      assert.equal(view.getByText('名称').closest('.file-tree-columns-wrap')?.getAttribute('data-motion-state'), 'open');
+      assert.equal(view.getByText('4 KB').getAttribute('data-motion-state'), 'open');
+    } finally {
+      vi.useRealTimers();
+    }
+    view.unmount();
+  } finally {
+    if (originalRO) Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: originalRO });
+    else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+  }
 });

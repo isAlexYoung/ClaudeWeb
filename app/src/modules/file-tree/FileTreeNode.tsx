@@ -11,7 +11,12 @@ type FileTreeNodeProps = {
   item: FileTreeNodeType;
   level: number;
   viewMode: FileTreeViewMode;
+  showSize?: boolean;
+  mountSize?: boolean;
+  showModified?: boolean;
+  mountModified?: boolean;
   expandedDirs: Set<string>;
+  activeFilePath?: string | null;
   onItemClick: (item: FileTreeNodeType) => void;
   renderFileIcon: (filename: string) => ReactNode;
   formatFileSize: (bytes?: number) => string;
@@ -79,7 +84,12 @@ export default function FileTreeNode({
   item,
   level,
   viewMode,
+  showSize,
+  mountSize,
+  showModified,
+  mountModified,
   expandedDirs,
+  activeFilePath,
   onItemClick,
   renderFileIcon,
   formatFileSize,
@@ -105,6 +115,7 @@ export default function FileTreeNode({
   const { t } = useTranslation();
   const isDirectory = item.type === 'directory';
   const isOpen = isDirectory && expandedDirs.has(item.path);
+  const isActiveFile = !isDirectory && Boolean(activeFilePath) && item.path === activeFilePath;
   const hasChildren = Boolean(isDirectory && item.children && item.children.length > 0);
   const isRenaming = renamingItem?.path === item.path;
   const dragTargetPath = isDirectory ? item.path : getParentDirectoryPath(item.path);
@@ -112,16 +123,18 @@ export default function FileTreeNode({
 
   const nameClassName = cn(
     'text-[13px] leading-tight truncate',
-    isDirectory ? 'font-medium text-foreground' : 'text-foreground/90',
+    isDirectory || isActiveFile ? 'font-medium text-foreground' : 'text-foreground/90',
   );
 
-  // View mode only changes the row layout; selection, expansion, and recursion stay shared.
+  const visibleSize = showSize ?? (viewMode === 'detailed' || viewMode === 'compact');
+  const renderSize = mountSize ?? visibleSize;
+  const visibleModified = showModified ?? viewMode === 'detailed';
+  const renderModified = mountModified ?? visibleModified;
+
+  // Unified flex row keeps icon/name stable while size and modified columns animate smoothly in and out.
   const rowClassName = cn(
-    viewMode === 'detailed'
-      ? 'group grid grid-cols-12 gap-2 py-[3px] pe-2 hover:bg-accent/60 cursor-pointer items-center rounded-sm transition-colors duration-100'
-      : viewMode === 'compact'
-      ? 'group flex items-center justify-between py-[3px] pe-2 hover:bg-accent/60 cursor-pointer rounded-sm transition-colors duration-100'
-      : 'group flex items-center gap-1.5 py-[3px] pe-2 cursor-pointer rounded-sm hover:bg-accent/60 transition-colors duration-100',
+    'group flex items-center py-[3px] pe-2 hover:bg-accent/60 cursor-pointer rounded-md transition-colors duration-100',
+    isActiveFile && 'bg-accent/85',
     isDirectory && isOpen && 'border-s-2 border-primary/30',
     (isDirectory && !isOpen) || !isDirectory ? 'border-s-2 border-transparent' : '',
     'relative',
@@ -185,38 +198,34 @@ export default function FileTreeNode({
       onClick={() => onItemClick(item)}
       onDragOver={onItemDragOver ? (event) => onItemDragOver(event, dragTargetPath) : undefined}
     >
-      {viewMode === 'detailed' ? (
-        <>
-          <div className="col-span-5 flex min-w-0 items-center gap-1.5">
-            <TreeItemIcon item={item} isOpen={isOpen} renderFileIcon={renderFileIcon} />
-            <span className={nameClassName}>{item.name}</span>
-          </div>
-          <div className="col-span-2 text-sm tabular-nums text-muted-foreground">
-            {item.type === 'file' ? formatFileSize(item.size) : ''}
-          </div>
-          <div className="col-span-3 text-sm text-muted-foreground">{formatRelativeTime(item.modified)}</div>
-          <div className="col-span-2 font-mono text-sm text-muted-foreground">{item.permissionsRwx || ''}</div>
-        </>
-      ) : viewMode === 'compact' ? (
-        <>
-          <div className="flex min-w-0 items-center gap-1.5">
-            <TreeItemIcon item={item} isOpen={isOpen} renderFileIcon={renderFileIcon} />
-            <span className={nameClassName}>{item.name}</span>
-          </div>
-          <div className="ms-2 flex flex-shrink-0 items-center gap-3 text-sm text-muted-foreground">
-            {item.type === 'file' && (
-              <>
-                <span className="tabular-nums">{formatFileSize(item.size)}</span>
-                <span className="font-mono">{item.permissionsRwx}</span>
-              </>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          <TreeItemIcon item={item} isOpen={isOpen} renderFileIcon={renderFileIcon} />
-          <span className={nameClassName}>{item.name}</span>
-        </>
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+        <TreeItemIcon item={item} isOpen={isOpen} renderFileIcon={renderFileIcon} />
+        <span className={nameClassName}>{item.name}</span>
+      </div>
+      {(renderSize || renderModified) && (
+        <div className="flex shrink-0 items-center">
+          {renderSize && (
+            <div
+              className={cn(
+                'file-tree-meta-cell text-sm tabular-nums text-muted-foreground',
+                visibleModified ? 'file-tree-meta-size' : 'file-tree-meta-size-compact',
+              )}
+              data-motion-state={visibleSize ? 'open' : 'closed'}
+              aria-hidden={!visibleSize || undefined}
+            >
+              {item.type === 'file' ? formatFileSize(item.size) : ''}
+            </div>
+          )}
+          {renderModified && (
+            <div
+              className="file-tree-meta-cell file-tree-meta-modified text-sm text-muted-foreground"
+              data-motion-state={visibleModified ? 'open' : 'closed'}
+              aria-hidden={!visibleModified || undefined}
+            >
+              {formatRelativeTime(item.modified)}
+            </div>
+          )}
+        </div>
       )}
       {uploadHoverButton}
     </div>
@@ -258,7 +267,12 @@ export default function FileTreeNode({
               item={child}
               level={level + 1}
               viewMode={viewMode}
+              showSize={showSize}
+              mountSize={mountSize}
+              showModified={showModified}
+              mountModified={mountModified}
               expandedDirs={expandedDirs}
+              activeFilePath={activeFilePath}
               onItemClick={onItemClick}
               renderFileIcon={renderFileIcon}
               formatFileSize={formatFileSize}

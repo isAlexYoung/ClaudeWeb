@@ -1,4 +1,11 @@
+import { useEffect, useRef, useState } from 'react';
 import { Palette, RotateCcw, Shield, ShieldOff, X } from 'lucide-react';
+
+import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
+
+// Below this width, hide Bypass / Disconnect / Restart so the session status stays readable on one line.
+const NARROW_SHELL_HEADER_WIDTH = 430;
+const ACTIONS_MOTION_MS = 340;
 
 type ShellHeaderProps = {
   isConnected: boolean;
@@ -50,68 +57,114 @@ export default function ShellHeader({
   bypassLabel,
   bypassTitle,
 }: ShellHeaderProps) {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [isNarrow, setIsNarrow] = useState(false);
+  const showActions = !isNarrow;
+  const { isPresent: mountActions, presenceProps: actionsPresenceProps } = useSurfacePresence(showActions, ACTIONS_MOTION_MS);
+  const [prevShowActions, setPrevShowActions] = useState(showActions);
+  const [actionsEntering, setActionsEntering] = useState(false);
+  if (prevShowActions !== showActions) {
+    const justEnabled = !prevShowActions && showActions;
+    setPrevShowActions(showActions);
+    setActionsEntering(justEnabled);
+  }
+  useEffect(() => {
+    if (!actionsEntering) return;
+    const timer = window.setTimeout(() => setActionsEntering(false), ACTIONS_MOTION_MS + 20);
+    return () => window.clearTimeout(timer);
+  }, [actionsEntering]);
+
+  useEffect(() => {
+    const element = headerRef.current;
+    if (!element) return;
+    const syncWidth = (width: number) => {
+      if (width > 0) setIsNarrow(width < NARROW_SHELL_HEADER_WIDTH);
+    };
+    const frame = requestAnimationFrame(() => syncWidth(element.clientWidth));
+    if (typeof ResizeObserver === 'undefined') {
+      return () => cancelAnimationFrame(frame);
+    }
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? element.clientWidth;
+      syncWidth(width);
+    });
+    observer.observe(element);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
-    <div className="flex-shrink-0 border-b border-border bg-card px-4 py-2">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2 rtl:space-x-reverse">
-          <div className={`h-2 w-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
+    <div
+      ref={headerRef}
+      data-actions-entering={actionsEntering ? 'true' : undefined}
+      className="flex-shrink-0 border-b border-border bg-card px-4 py-2"
+    >
+      <div className="flex min-h-8 items-center justify-between">
+        <div className="flex min-w-0 flex-1 items-center space-x-2 rtl:space-x-reverse">
+          <div className={`h-2 w-2 shrink-0 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
 
           {hasSession && sessionDisplayNameShort && (
-            <span className="text-xs text-blue-600 dark:text-blue-300">({sessionDisplayNameShort}...)</span>
+            <span className="truncate text-xs text-blue-600 dark:text-blue-300" title={sessionDisplayNameShort}>
+              ({sessionDisplayNameShort}...)
+            </span>
           )}
 
-          {!hasSession && <span className="text-xs text-muted-foreground">{statusNewSessionText}</span>}
+          {!hasSession && <span className="truncate text-xs text-muted-foreground">{statusNewSessionText}</span>}
 
-          {!isInitialized && <span className="text-xs text-yellow-700 dark:text-yellow-400">{statusInitializingText}</span>}
+          {!isInitialized && <span className="shrink-0 text-xs text-yellow-700 dark:text-yellow-400">{statusInitializingText}</span>}
 
-          {isRestarting && <span className="text-xs text-blue-600 dark:text-blue-400">{statusRestartingText}</span>}
+          {isRestarting && <span className="shrink-0 text-xs text-blue-600 dark:text-blue-400">{statusRestartingText}</span>}
         </div>
 
-        <div className="flex items-center gap-2">
-          {showBypassToggle && (
+        {mountActions && (
+          <div className="shell-header-actions" {...actionsPresenceProps}>
+            {showBypassToggle && (
+              <button
+                type="button"
+                onClick={onToggleBypass}
+                aria-pressed={bypassEnabled}
+                className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-card ${
+                  bypassEnabled
+                    ? 'border-orange-700 bg-orange-700 text-white hover:bg-orange-800 focus:ring-orange-400/70 dark:border-orange-500/70 dark:bg-orange-600/80 dark:hover:bg-orange-700'
+                    : 'border-input bg-background text-foreground shadow-sm hover:border-orange-700 hover:bg-orange-700 hover:text-white focus:ring-orange-400/70 dark:hover:border-orange-400/70 dark:hover:bg-orange-600/60'
+                }`}
+                title={bypassTitle}
+              >
+                {bypassEnabled ? (
+                  <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{bypassLabel}</span>
+              </button>
+            )}
+
+            {isConnected && (
+              <button
+                type="button"
+                onClick={onDisconnect}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-red-600 px-3 text-xs font-medium text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-400/70 focus:ring-offset-2 focus:ring-offset-card"
+                title={disconnectTitle}
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{disconnectLabel}</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={onToggleBypass}
-              aria-pressed={bypassEnabled}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-card ${
-                bypassEnabled
-                  ? 'border-orange-700 bg-orange-700 text-white hover:bg-orange-800 focus:ring-orange-400/70 dark:border-orange-500/70 dark:bg-orange-600/80 dark:hover:bg-orange-700'
-                  : 'border-input bg-background text-foreground shadow-sm hover:border-orange-700 hover:bg-orange-700 hover:text-white focus:ring-orange-400/70 dark:hover:border-orange-400/70 dark:hover:bg-orange-600/60'
-              }`}
-              title={bypassTitle}
+              onClick={onRestart}
+              disabled={disableRestart}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground shadow-sm transition-colors hover:border-blue-400/70 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400/70 focus:ring-offset-2 focus:ring-offset-card disabled:cursor-not-allowed disabled:border-transparent disabled:bg-transparent disabled:text-muted-foreground disabled:opacity-60 disabled:shadow-none"
+              title={restartTitle}
             >
-              {bypassEnabled ? (
-                <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>{bypassLabel}</span>
+              <RotateCcw className={`h-3.5 w-3.5 ${isRestarting ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span>{restartLabel}</span>
             </button>
-          )}
-
-          {isConnected && (
-            <button
-              type="button"
-              onClick={onDisconnect}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-red-600 px-3 text-xs font-medium text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-400/70 focus:ring-offset-2 focus:ring-offset-card"
-              title={disconnectTitle}
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{disconnectLabel}</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onRestart}
-            disabled={disableRestart}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground shadow-sm transition-colors hover:border-blue-400/70 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400/70 focus:ring-offset-2 focus:ring-offset-card disabled:cursor-not-allowed disabled:border-transparent disabled:bg-transparent disabled:text-muted-foreground disabled:opacity-60 disabled:shadow-none"
-            title={restartTitle}
-          >
-            <RotateCcw className={`h-3.5 w-3.5 ${isRestarting ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>{restartLabel}</span>
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* A running Claude CLI keeps the theme it was launched in; Restart applies the new one. */}
