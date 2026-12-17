@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.13",
+   "channel": "stable",
+   "published_at": "2026-12-17T05:32:54Z",
+   "notes": "Render KaTeX LaTeX formulas in side-chat, fix dashed source underlines and sync them with sidebar transitions, add macOS-style side-chat open/minimize animations, keep the Files panel open beside an animated file preview with responsive metadata, and add ease-in-out transitions across the workspace.",
+   "package": {
+    "name": "claudeweb-2.4.13-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.13/claudeweb-2.4.13-linux-x64.tar.xz",
+    "bytes": 115712884,
+    "sha256": "da5b81e50823000dbfd6367b17b318cbdf776761be2f394cacebc8053f79c94f"
+   }
+  },
+  {
    "version": "2.4.12",
    "channel": "stable",
    "published_at": "2026-12-16T15:45:16Z",
@@ -590,5 +602,5 @@
    }
   }
  ],
- "generated_at": "2026-12-16T15:45:16Z"
+ "generated_at": "2026-12-17T05:32:54Z"
 }
