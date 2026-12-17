@@ -766,7 +766,7 @@ export const api = {
   claudewebUpdate: {
     status: () => get('/api/claudeweb-update/status'),
     check: () => post('/api/claudeweb-update/check', {}),
-    update: (version: string) => post('/api/claudeweb-update/update', { version }),
+    update: (version: string, previewKey?: string) => post('/api/claudeweb-update/update', { version, previewKey }),
     // How many conversations (scheduled tasks included) the restart would interrupt.
     activity: () => get('/api/claudeweb-update/activity'),
   },

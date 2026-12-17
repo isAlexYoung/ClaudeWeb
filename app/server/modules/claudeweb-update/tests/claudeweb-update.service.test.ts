@@ -88,3 +88,16 @@ test('update validates the version before asking root, and a plain file is not t
     await assert.rejects(service.check(), { code: 'CLAUDEWEB_UPDATE_UNSUPPORTED' });
   });
 });
+
+test('preview versions are readable and missing keys never reach the updater', async () => {
+  await withDirectory(async (directory) => {
+    const version = '2.5.0-preview.10';
+    await writeFile(path.join(directory, 'claudeweb.json'), JSON.stringify({ version }));
+    const service = createClaudeWebUpdateService({ appRoot: directory, socketPath: undefined, statusPath: undefined });
+    assert.equal((await service.status()).installed, version);
+    await assert.rejects(service.update(version), { code: 'CLAUDEWEB_PREVIEW_KEY_INVALID' });
+    await assert.rejects(service.update(version, 'bad'), { code: 'CLAUDEWEB_PREVIEW_KEY_INVALID' });
+    await assert.rejects(service.update(version, '6'.repeat(48)), { code: 'CLAUDEWEB_UPDATE_UNSUPPORTED' });
+    await assert.rejects(service.update('2.5.0-preview.0'), { code: 'CLAUDEWEB_VERSION_INVALID' });
+  });
+});

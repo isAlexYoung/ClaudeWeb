@@ -43,6 +43,8 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 If signed in as a user with sudo access, replace `bash` with `sudo bash`. To install a specific release, add `-s -- --version=X.Y.Z` after `bash`.
 
+**Preview builds** require a 48-digit key for each preview installation. After installing 2.4.14 or later, open Settings → About → Update to a preview, select the exact version and enter the key when prompted. The default update stays on stable. A stable release with the same base version or a newer one can be installed without a key. For a published preview, use the exact version shown, e.g. `bash install.sh --version=2.5.0-preview.1` on a fresh host or `claudeweb update --version=2.5.0-preview.1` as root on an existing host. Enter the key at the hidden terminal prompt, never on the command line.
+
 You need an amd64 (x86_64) server with at least **2 CPU cores and 2 GB RAM**, and your own Claude account or API credentials.
 
 | System | 2.4.12 |

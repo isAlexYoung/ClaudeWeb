@@ -5,7 +5,7 @@
 # dependencies (native modules compiled for that Node), the `claudeweb`
 # management command and the systemd unit. Servers only unpack it.
 #
-# Usage: packaging/build-release.sh --version=2.0.0 [--out=DIR] [--channel=test|stable]
+# Usage: packaging/build-release.sh --version=2.0.0 [--out=DIR] [--channel=test|stable|preview]
 # Needs: curl, xz-utils, tar, python3, build-essential (for native modules).
 set -euo pipefail
 
@@ -23,8 +23,14 @@ for argument in "$@"; do
     *) echo "Unknown option: $argument" >&2; exit 2 ;;
   esac
 done
-[[ "$VERSION" =~ ^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$ ]] || { echo "--version=X.Y.Z is required" >&2; exit 2; }
-[[ "$CHANNEL" == test || "$CHANNEL" == stable ]] || { echo "--channel must be test or stable" >&2; exit 2; }
+# Preview builds stay local until release-list.py preview encrypts the archive.
+BASE_VERSION=$VERSION
+if [[ $CHANNEL == preview ]]; then
+  [[ $VERSION =~ ^(.+)-preview\.([1-9][0-9]{0,5})$ ]] || { echo "expected X.Y.Z-preview.N" >&2; exit 2; }
+  BASE_VERSION=${BASH_REMATCH[1]}
+fi
+[[ "$BASE_VERSION" =~ ^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$ ]] || { echo "--version=X.Y.Z is required" >&2; exit 2; }
+[[ "$CHANNEL" == test || "$CHANNEL" == stable || "$CHANNEL" == preview ]] || { echo "--channel must be test, stable or preview" >&2; exit 2; }
 # The build changes directory; a relative --out must still mean where it was given.
 OUT="$(realpath -m "$OUT")"
 [[ "$(uname -m)" == x86_64 ]] || { echo "Build on amd64 (x86_64)." >&2; exit 2; }

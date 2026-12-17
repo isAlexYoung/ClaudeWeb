@@ -2,7 +2,7 @@
 # ClaudeWeb installer. Run as root on Debian 12 / Ubuntu 22.04 LTS (amd64):
 #   bash <(curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.sh)
 # Options:
-#   --version=X.Y.Z   install that release (default: the latest stable one)
+#   --version=X.Y.Z[-preview.N]   install that release (default: the latest stable one)
 #   --package=FILE    install from a local release package instead of downloading
 #   --desktop         also install the official ClaudeDesktop application
 # The release list is verified with the minisign key below before anything
@@ -40,7 +40,7 @@ readonly RELEASES_URL="${CLAUDEWEB_RELEASES_URL:-$DEFAULT_RELEASES_URL}"
 # the public one-line installer never sources another unverified download.
 cw_platform_select() {
   CW_PLATFORM=""
-  CW_BASE_PACKAGES=(ca-certificates curl git tar xz-utils procps util-linux iproute2 less jq sudo python3)
+  CW_BASE_PACKAGES=(ca-certificates curl git tar xz-utils procps util-linux iproute2 less jq sudo python3 openssl)
   CW_GUI_PACKAGES=(tigervnc-standalone-server openbox xauth x11-utils xdotool xclip
     xfonts-base fonts-dejavu-core fonts-noto-cjk dbus dbus-x11 fcitx5
     fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5)
@@ -211,6 +211,31 @@ cw_check_release_platform() {
     "$release/node/bin/node" "$release/share/check-runtime.cjs" "$release/app" || return
   fi
 }
+
+# Preview packages are encrypted separately from stable archives. Both hashes
+# and the key verifier are authenticated by the signed release catalogue.
+cw_preview_matches() {
+  [[ $2 =~ ^[0-9]{48}$ && $(printf 'claudeweb-preview-v1:%s' "$2" | sha256sum | cut -d' ' -f1) == "$(jq -r .package.key_id <<<"$1")" ]]
+}
+
+cw_prompt_preview() {
+  local key
+  printf 'ClaudeWeb %s · Preview / 预览版\n' "$1" >&2
+  if ! IFS= read -r -s -p 'Preview key / 请输入预览密钥: ' key </dev/tty; then
+    echo 'A terminal is required for the preview key.' >&2
+    return 1
+  fi
+  echo >&2
+  printf '%s' "$key"
+}
+
+cw_decrypt_preview() {
+  local entry=$1 archive=$2 decrypted=$3 key=$4
+  cw_preview_matches "$entry" "$key" || return 1
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass stdin \
+    -in "$archive" -out "$decrypted" <<<"$key" 2>/dev/null || return 1
+  [[ $(sha256sum "$decrypted" | cut -d' ' -f1) == "$(jq -r .package.plain_sha256 <<<"$entry")" ]]
+}
 # END GENERATED PLATFORM RULES
 
 VERSION=""
@@ -326,7 +351,7 @@ while (( $# )); do
     --version=*) VERSION="${argument#--version=}" ;;
     --package=*) PACKAGE="${argument#--package=}" ;;
     --desktop) INSTALL_DESKTOP=1 ;;
-    -h|--help) say "Usage: install.sh [--version=X.Y.Z] [--package=FILE] [--desktop] [--domain ZONE_ID ACCOUNT_ID API_TOKEN | --domain-stdin]"; exit 0 ;;
+    -h|--help) say "Usage: install.sh [--version=X.Y.Z[-preview.N]] [--package=FILE] [--desktop] [--domain ZONE_ID ACCOUNT_ID API_TOKEN | --domain-stdin]"; exit 0 ;;
     *) fail "unknown option (see --help)" ;;
   esac
 done
@@ -373,11 +398,15 @@ if [[ -z $PACKAGE ]]; then
   cw_minisign -Vq -P "$RELEASE_PUBKEY" -m "$WORK/releases.json" -x "$WORK/releases.json.minisig" \
     || fail "the release list signature is not valid"
   if [[ -n $VERSION ]]; then
-    entry="$(jq -c --arg v "$VERSION" '.releases[] | select(.version == $v)' "$WORK/releases.json")"
+    entry="$(jq -c --arg v "$VERSION" '(.releases[], .previews[]?) | select(.version == $v)' "$WORK/releases.json")"
     [[ -n $entry ]] || fail "release $VERSION is not in the release list"
   else
     entry="$(jq -c '[.releases[] | select(.channel == "stable")] | sort_by(.version | split(".") | map(tonumber)) | last // empty' "$WORK/releases.json")"
     [[ -n $entry ]] || fail "no stable release is published yet; a test release can be installed with --version=X.Y.Z"
+  fi
+  if [[ $(jq -r .channel <<<"$entry") == preview ]]; then
+    preview_key="$(cw_prompt_preview "$VERSION")" || fail "preview key required"
+    cw_preview_matches "$entry" "$preview_key" || fail "Invalid preview key / 预览密钥错误"
   fi
   say "Downloading ClaudeWeb $(jq -r .version <<<"$entry") ($(jq -r .channel <<<"$entry"))"
   PACKAGE="$WORK/$(jq -r .package.name <<<"$entry")"
@@ -385,6 +414,11 @@ if [[ -z $PACKAGE ]]; then
   [[ "$(stat -c %s "$PACKAGE")" == "$(jq -r .package.bytes <<<"$entry")" ]] || fail "the downloaded package has the wrong size"
   [[ "$(sha256sum "$PACKAGE" | cut -d' ' -f1)" == "$(jq -r .package.sha256 <<<"$entry")" ]] \
     || fail "the downloaded package does not match the release list"
+  if [[ $(jq -r .channel <<<"$entry") == preview ]]; then
+    cw_decrypt_preview "$entry" "$PACKAGE" "$WORK/preview.tar.xz" "$preview_key" || fail "preview verification failed"
+    unset preview_key
+    PACKAGE="$WORK/preview.tar.xz"
+  fi
 else
   [[ -f $PACKAGE ]] || fail "package not found: $PACKAGE"
   if [[ -f $PACKAGE.sha256 ]]; then

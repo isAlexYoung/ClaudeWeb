@@ -19,6 +19,6 @@ export function createClaudeWebUpdateRouter(service: ClaudeWebUpdateService): ex
   const router = express.Router();
   router.get('/status', respond(() => service.status()));
   router.post('/check', respond(() => service.check()));
-  router.post('/update', respond((req) => service.update(req.body?.version)));
+  router.post('/update', respond((req) => service.update(req.body?.version, req.body?.previewKey)));
   return router;
 }

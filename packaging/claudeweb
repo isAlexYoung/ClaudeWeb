@@ -58,7 +58,7 @@ need_root() { [[ $EUID -eq 0 ]] || die "run this as root (for example: sudo clau
 # the public one-line installer never sources another unverified download.
 cw_platform_select() {
   CW_PLATFORM=""
-  CW_BASE_PACKAGES=(ca-certificates curl git tar xz-utils procps util-linux iproute2 less jq sudo python3)
+  CW_BASE_PACKAGES=(ca-certificates curl git tar xz-utils procps util-linux iproute2 less jq sudo python3 openssl)
   CW_GUI_PACKAGES=(tigervnc-standalone-server openbox xauth x11-utils xdotool xclip
     xfonts-base fonts-dejavu-core fonts-noto-cjk dbus dbus-x11 fcitx5
     fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5)
@@ -229,6 +229,31 @@ cw_check_release_platform() {
     "$release/node/bin/node" "$release/share/check-runtime.cjs" "$release/app" || return
   fi
 }
+
+# Preview packages are encrypted separately from stable archives. Both hashes
+# and the key verifier are authenticated by the signed release catalogue.
+cw_preview_matches() {
+  [[ $2 =~ ^[0-9]{48}$ && $(printf 'claudeweb-preview-v1:%s' "$2" | sha256sum | cut -d' ' -f1) == "$(jq -r .package.key_id <<<"$1")" ]]
+}
+
+cw_prompt_preview() {
+  local key
+  printf 'ClaudeWeb %s · Preview / 预览版\n' "$1" >&2
+  if ! IFS= read -r -s -p 'Preview key / 请输入预览密钥: ' key </dev/tty; then
+    echo 'A terminal is required for the preview key.' >&2
+    return 1
+  fi
+  echo >&2
+  printf '%s' "$key"
+}
+
+cw_decrypt_preview() {
+  local entry=$1 archive=$2 decrypted=$3 key=$4
+  cw_preview_matches "$entry" "$key" || return 1
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass stdin \
+    -in "$archive" -out "$decrypted" <<<"$key" 2>/dev/null || return 1
+  [[ $(sha256sum "$decrypted" | cut -d' ' -f1) == "$(jq -r .package.plain_sha256 <<<"$entry")" ]]
+}
 # END GENERATED PLATFORM RULES
 
 show_help() {
@@ -260,7 +285,7 @@ Commands:
   swap --off                 Remove ClaudeWeb's swap file
   update                     Update to the latest stable release
   update --check             Only say whether a newer stable release exists
-  update --version=X.Y.Z     Update to that release (also test releases)
+  update --version=X.Y.Z     Update to that release (X.Y.Z-preview.N prompts for a key)
   rollback                   Return to the previous version; works in any unfinished
                              update state and keeps all user data as it is
   domain                     Set up a domain: HTTPS through a Cloudflare Tunnel, no open
@@ -493,11 +518,14 @@ fetch_release_list() {
     || { echo "the release list is malformed" >&2; return 1; }
 }
 
-# Stable releases newer than $2, newest first, from the verified list in $1.
-newer_stable() {
-  jq -c --arg current "$2" '
-    def v: split(".") | map(tonumber);
-    [.releases[] | select(.channel == "stable" and ((.version | v) > ($current | v)))]
+# Keep previews outside .releases so older installers cannot select them.
+# Stable has a higher rank than every preview of the same base version.
+newer_releases() {
+  jq -c --arg current "$2" --arg channel "$3" '
+    def v: split("-preview.") as $p |
+      ($p[0] | split(".") | map(tonumber)) + [($p[1] // "1000000" | tonumber)];
+    [ (if $channel == "preview" then .previews[]? else .releases[] end)
+      | select(.channel == $channel and ((.version | v) > ($current | v))) ]
     | sort_by(.version | v) | reverse' "$1"
 }
 
@@ -573,14 +601,22 @@ prune_releases() {  # keeps the newest few, and always the current and previous 
 cmd_update() {
   need_root update
   cw_platform_detect || die "this server's platform is not supported"
-  local wanted="" check_only=0 argument
+  local wanted="" check_only=0 argument ticket="" preview_key=""
   for argument in "$@"; do
     case "$argument" in
       --check) check_only=1 ;;
+      --preview-ticket=*) ticket="${argument#*=}" ;;
       --version=*) wanted="${argument#--version=}" ;;
       *) die "usage: claudeweb update [--check | --version=X.Y.Z]" ;;
     esac
   done
+  # The systemd job receives a single-use root-only file name, never the key in argv.
+  if [[ -n $ticket ]]; then
+    [[ $ticket =~ ^[a-zA-Z0-9]{12}$ ]] || die "invalid update ticket"
+    IFS= read -r preview_key < "/run/claudeweb-preview/$ticket" || die "missing preview ticket"
+    rm -f -- "/run/claudeweb-preview/$ticket"
+  fi
+  [[ -z $wanted || $wanted =~ ^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})(-preview\.[1-9][0-9]{0,5})?$ ]] || die "invalid release version"
   exec 9>"$UPDATE_LOCK"
   flock -n 9 || die "another update or rollback is running"
   if [[ -f $UPDATE_STATE ]]; then
@@ -599,10 +635,10 @@ cmd_update() {
   trap "rm -rf '$work'" EXIT   # expanded now: $work is local and gone by exit time
   fetch_release_list "$work" || update_failed CLAUDEWEB_CATALOGUE_UNAVAILABLE "the release list could not be used; nothing was changed"
   if [[ -n $wanted ]]; then
-    entry="$(jq -c --arg v "$wanted" '.releases[] | select(.version == $v)' "$work/releases.json")"
+    entry="$(jq -c --arg v "$wanted" '(.releases[], .previews[]?) | select(.version == $v)' "$work/releases.json")"
     [[ -n $entry ]] || update_failed CLAUDEWEB_VERSION_UNKNOWN "release $wanted is not in the release list"
   else
-    entry="$(newer_stable "$work/releases.json" "$current" | jq -c '.[0] // empty')"
+    entry="$(newer_releases "$work/releases.json" "$current" stable | jq -c '.[0] // empty')"
     if [[ -z $entry ]]; then
       (( check_only )) || write_status idle "$current"
       echo "ClaudeWeb $current is up to date."
@@ -621,6 +657,12 @@ cmd_update() {
     return 0
   fi
 
+  if [[ $target == *-preview.* ]]; then
+    if [[ -z $preview_key ]]; then
+      preview_key="$(cw_prompt_preview "$target")" || update_failed CLAUDEWEB_PREVIEW_KEY_INVALID "preview key required"
+    fi
+    cw_preview_matches "$entry" "$preview_key" || update_failed CLAUDEWEB_PREVIEW_KEY_INVALID "Invalid preview key / 预览密钥错误"
+  fi
   echo "Updating ClaudeWeb $current -> $target"
   local url bytes sha free_mib
   url="$(jq -r .package.url <<<"$entry")"; bytes="$(jq -r .package.bytes <<<"$entry")"; sha="$(jq -r .package.sha256 <<<"$entry")"
@@ -633,6 +675,11 @@ cmd_update() {
       || update_failed CLAUDEWEB_DOWNLOAD_FAILED "the downloaded package has the wrong size; nothing was changed"
     [[ "$(sha256sum "$work/package.tar.xz" | cut -d' ' -f1)" == "$sha" ]] \
       || update_failed CLAUDEWEB_DOWNLOAD_FAILED "the downloaded package does not match the release list; nothing was changed"
+    if [[ $target == *-preview.* ]]; then
+      cw_decrypt_preview "$entry" "$work/package.tar.xz" "$work/plain.tar.xz" "$preview_key" \
+        || update_failed CLAUDEWEB_DOWNLOAD_FAILED "preview verification failed"
+      mv "$work/plain.tar.xz" "$work/package.tar.xz"
+    fi
     write_status installing "$target"
     tar -xJf "$work/package.tar.xz" -C "$work"
     [[ "$(cat "$work/claudeweb-$target/VERSION" 2>/dev/null)" == "$target" ]] \
@@ -729,8 +776,7 @@ cmd_rollback() {
 
 # Answers one request from ClaudeWeb (Settings > About) on the root-owned
 # socket claudeweb-update.socket, which only root and the claudeweb group can
-# open. Only two requests exist: "check" and "update" to a stable release
-# newer than the installed one. The update itself runs as its own job.
+# open. Only newer signed targets may be submitted. Preview jobs also require a key.
 cmd_serve_update() {
   [[ $EUID -eq 0 ]] || die "serve-update runs as root from claudeweb-update.socket"
   reply() { printf '%s\n' "$1"; }
@@ -743,27 +789,47 @@ cmd_serve_update() {
   case "$op" in
     check)
       fetch_release_list "$work" 2>/dev/null || { reply '{"ok": false, "error": "CLAUDEWEB_CATALOGUE_UNAVAILABLE"}'; return 0; }
-      newer="$(newer_stable "$work/releases.json" "$current")"
-      jq -cn --arg installed "$current" --argjson newer "$newer" '{
-        ok: true, installed: $installed, latest: ($newer[0].version // $installed),
-        newer: [$newer[] | {version, notes: (.notes // ""), compatible: true, download_bytes: .package.bytes}]
-      }'
+      newer="$(newer_releases "$work/releases.json" "$current" stable)"
+      local previews
+      previews="$(newer_releases "$work/releases.json" "$current" preview)"
+      jq -cn --arg installed "$current" --argjson newer "$newer" --argjson previews "$previews" '
+        def offer: {version, notes: (.notes // ""), compatible: true, download_bytes: .package.bytes};
+        {ok: true, installed: $installed, latest: ($newer[0].version // $installed),
+          newer: [$newer[] | offer], previews: [$previews[] | offer]}'
       ;;
     update)
       version="$(jq -r '.version // empty' <<<"$line")"
-      [[ $version =~ ^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$ ]] \
+      [[ $version =~ ^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})(-preview\.[1-9][0-9]{0,5})?$ ]] \
         || { reply '{"ok": false, "error": "CLAUDEWEB_VERSION_INVALID"}'; return 0; }
       if [[ -f $UPDATE_STATE ]] || ! flock -n "$UPDATE_LOCK" true; then
         reply '{"ok": false, "error": "CLAUDEWEB_UPDATE_RUNNING"}'; return 0
       fi
       fetch_release_list "$work" 2>/dev/null || { reply '{"ok": false, "error": "CLAUDEWEB_CATALOGUE_UNAVAILABLE"}'; return 0; }
-      if ! newer_stable "$work/releases.json" "$current" | jq -e --arg v "$version" 'any(.[]; .version == $v)' >/dev/null; then
+      local channel=stable entry key ticket=""
+      local -a extra=()
+      if [[ $version == *-preview.* ]]; then channel=preview; fi
+      entry="$(newer_releases "$work/releases.json" "$current" "$channel" | jq -c --arg v "$version" '.[] | select(.version == $v)')"
+      if [[ -z $entry ]]; then
         reply '{"ok": false, "error": "CLAUDEWEB_NOT_NEWER"}'; return 0
       fi
+      if [[ $channel == preview ]]; then
+        key="$(jq -r '.previewKey // empty' <<<"$line")"
+        if ! cw_preview_matches "$entry" "$key"; then
+          reply '{"ok": false, "error": "CLAUDEWEB_PREVIEW_KEY_INVALID"}'; return 0
+        fi
+        install -d -m 0700 /run/claudeweb-preview
+        find /run/claudeweb-preview -maxdepth 1 -type f -mmin +10 -delete
+        ticket="$(mktemp /run/claudeweb-preview/XXXXXXXXXXXX)"
+        printf '%s\n' "$key" > "$ticket"
+        extra+=("--preview-ticket=${ticket##*/}")
+      fi
       write_status queued "$version"
-      systemd-run --quiet --collect --no-block --unit="claudeweb-update-job-$(date +%s)" \
-        "$CURRENT/bin/claudeweb" update --version="$version" >/dev/null 2>&1 \
-        || { write_status failed "$version" CLAUDEWEB_UPDATE_FAILED; reply '{"ok": false, "error": "CLAUDEWEB_UPDATE_FAILED"}'; return 0; }
+      if ! systemd-run --quiet --collect --no-block --unit=claudeweb-update-job \
+        "$CURRENT/bin/claudeweb" update --version="$version" "${extra[@]}" >/dev/null 2>&1; then
+        [[ -z $ticket ]] || rm -f -- "$ticket"
+        write_status failed "$version" CLAUDEWEB_UPDATE_FAILED
+        reply '{"ok": false, "error": "CLAUDEWEB_UPDATE_FAILED"}'; return 0
+      fi
       reply '{"ok": true}'
       ;;
     *) reply '{"ok": false, "error": "CLAUDEWEB_BAD_REQUEST"}' ;;

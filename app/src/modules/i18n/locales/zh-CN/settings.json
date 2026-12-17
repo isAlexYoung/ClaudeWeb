@@ -859,6 +859,14 @@
       "builtOnServer": "这个安装没有版本记录。",
       "unknown": "未知",
       "check": "检查更新",
+      "preview": "预览版",
+      "showPreview": "更新至预览版",
+      "showStable": "查看正式版",
+      "noPreview": "暂无可更新的预览版。",
+      "waitStable": "正在等待可切换的正式版。",
+      "returnStable": "切回正式版 {{version}}",
+      "keyLabel": "预览版可能不稳定。请备份数据并输入预览密钥。",
+      "keyHint": "48 位数字密钥",
       "upToDate": "已是最新版本。",
       "available": "有新版本 {{version}}（下载约 {{size}} MB）。",
       "notCompatible": "{{version}} 无法安装在这台服务器上。",
@@ -883,6 +891,7 @@
         "failed": "更新失败。"
       },
       "errors": {
+        "CLAUDEWEB_PREVIEW_KEY_INVALID": "预览密钥错误，请核对后重试。",
         "CLAUDEWEB_DISK_REQUIRED": "磁盘空间不足，无法更新。请先腾出空间后重试。",
         "CLAUDEWEB_UPDATE_TOO_SOON": "刚刚已经发起过更新，请两分钟后再试。",
         "CLAUDEWEB_UPDATE_RUNNING": "已有更新正在进行。",

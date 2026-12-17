@@ -43,6 +43,8 @@ curl -fsSL https://raw.githubusercontent.com/isAlexYoung/ClaudeWeb/main/install.
 
 使用有 sudo 权限的普通用户时，把 `bash` 换成 `sudo bash`。要安装指定版本，在 `bash` 后加 `-s -- --version=X.Y.Z`。
 
+**预览版** 每次安装均需输入 48 位数字密钥。先升级至 2.4.14 或更高版本，在「设置 → 关于 → 更新至预览版」选择指定版本，按提示输入密钥。普通更新默认只安装正式版。同一目标版本或更高版本的正式版发布后，可在「关于」切回正式版，无需密钥。终端安装请使用实际发布的完整预览版本号，例如新装用 `bash install.sh --version=2.5.0-preview.1`，已安装用 root 执行 `claudeweb update --version=2.5.0-preview.1`。在终端隐藏提示处输入密钥，请勿将密钥写在命令行中。
+
 需要一台 amd64（x86_64）服务器，至少 **2 核 CPU、2 GB 内存**，以及你自己的 Claude 账号或 API 凭据。
 
 | 系统 | 2.4.12 |

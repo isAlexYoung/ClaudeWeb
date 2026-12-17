@@ -2,7 +2,7 @@
 # the public one-line installer never sources another unverified download.
 cw_platform_select() {
   CW_PLATFORM=""
-  CW_BASE_PACKAGES=(ca-certificates curl git tar xz-utils procps util-linux iproute2 less jq sudo python3)
+  CW_BASE_PACKAGES=(ca-certificates curl git tar xz-utils procps util-linux iproute2 less jq sudo python3 openssl)
   CW_GUI_PACKAGES=(tigervnc-standalone-server openbox xauth x11-utils xdotool xclip
     xfonts-base fonts-dejavu-core fonts-noto-cjk dbus dbus-x11 fcitx5
     fcitx5-chinese-addons fcitx5-frontend-gtk3 fcitx5-frontend-qt5)
@@ -172,4 +172,29 @@ cw_check_release_platform() {
   if [[ -f $release/share/check-runtime.cjs ]]; then
     "$release/node/bin/node" "$release/share/check-runtime.cjs" "$release/app" || return
   fi
+}
+
+# Preview packages are encrypted separately from stable archives. Both hashes
+# and the key verifier are authenticated by the signed release catalogue.
+cw_preview_matches() {
+  [[ $2 =~ ^[0-9]{48}$ && $(printf 'claudeweb-preview-v1:%s' "$2" | sha256sum | cut -d' ' -f1) == "$(jq -r .package.key_id <<<"$1")" ]]
+}
+
+cw_prompt_preview() {
+  local key
+  printf 'ClaudeWeb %s · Preview / 预览版\n' "$1" >&2
+  if ! IFS= read -r -s -p 'Preview key / 请输入预览密钥: ' key </dev/tty; then
+    echo 'A terminal is required for the preview key.' >&2
+    return 1
+  fi
+  echo >&2
+  printf '%s' "$key"
+}
+
+cw_decrypt_preview() {
+  local entry=$1 archive=$2 decrypted=$3 key=$4
+  cw_preview_matches "$entry" "$key" || return 1
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass stdin \
+    -in "$archive" -out "$decrypted" <<<"$key" 2>/dev/null || return 1
+  [[ $(sha256sum "$decrypted" | cut -d' ' -f1) == "$(jq -r .package.plain_sha256 <<<"$entry")" ]]
 }

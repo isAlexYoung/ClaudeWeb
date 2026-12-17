@@ -31,7 +31,7 @@ type Dependencies = {
   request?: (socketPath: string, message: object) => Promise<Record<string, unknown>>;
 };
 
-const VERSION = /^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$/;
+const VERSION = /^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})(?:-preview\.[1-9][0-9]{0,5})?$/;
 const REQUEST_TIMEOUT_MS = 40_000;
 const MAX_REPLY_BYTES = 256 * 1024;
 
@@ -133,15 +133,23 @@ export function createClaudeWebUpdateService(dependencies: Dependencies) {
         installed: (reply.installed as string | null) ?? null,
         latest: (reply.latest as string | null) ?? null,
         newer,
+        previews: Array.isArray(reply.previews) ? (reply.previews as ClaudeWebAvailableVersion[]) : [],
       };
     },
 
     /** Starts the root update to `version`; ClaudeWeb restarts while it runs. */
-    async update(version: unknown) {
+    async update(version: unknown, previewKey?: unknown) {
       if (typeof version !== 'string' || !VERSION.test(version)) {
         throw new AppError('Choose a version to install.', { code: 'CLAUDEWEB_VERSION_INVALID', statusCode: 400 });
       }
-      await ask({ op: 'update', version });
+      if (version.includes('-preview.')) {
+        if (typeof previewKey !== 'string' || !/^[0-9]{48}$/.test(previewKey)) {
+          throw new AppError('Enter a valid preview key.', { code: 'CLAUDEWEB_PREVIEW_KEY_INVALID', statusCode: 400 });
+        }
+        await ask({ op: 'update', version, previewKey });
+      } else {
+        await ask({ op: 'update', version });
+      }
       return { started: true, version };
     },
   };

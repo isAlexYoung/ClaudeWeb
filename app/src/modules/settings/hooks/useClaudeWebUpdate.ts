@@ -124,11 +124,13 @@ export function useClaudeWebUpdate(reload: () => void = reloadPage) {
     setPhase('ready');
   }, [checkSharedOffer]);
 
-  const update = useCallback(async (version: string) => {
+  const update = useCallback(async (version: string, previewKey?: string) => {
     setError(null);
     setPhase('starting');
     try {
-      await readApiJson(await api.claudewebUpdate.update(version));
+      await readApiJson(await (previewKey
+        ? api.claudewebUpdate.update(version, previewKey)
+        : api.claudewebUpdate.update(version)));
       follow(version);
     } catch (caught) {
       const code = errorCode(caught);

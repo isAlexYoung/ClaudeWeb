@@ -220,3 +220,31 @@ test('explains refusals, a version that needs a newer WebDesktop, and hides the 
   expect(await screen.findByText('Unknown')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull();
 });
+
+test('preview requires an explicit version choice and key, while staying out of stable offers', async () => {
+  mocks.status.mockResolvedValue(json(status()));
+  mocks.check.mockResolvedValue(json({ ...offer, newer: [], previews:
+    ['1.0.1-preview.10', '1.0.1-preview.2'].map((version) => ({ ...offer.newer[0], version })) }));
+  mocks.update.mockResolvedValue(refusal('CLAUDEWEB_PREVIEW_KEY_INVALID'));
+  render(<ClaudeWebUpdateSection />);
+  fireEvent.click(await screen.findByText('Update to a preview'));
+  fireEvent.change(await screen.findByRole('combobox'), { target: { value: '1.0.1-preview.2' } });
+  fireEvent.click(screen.getByText('Update to 1.0.1-preview.2'));
+  const key = screen.getByPlaceholderText('48-digit preview key');
+  expect(key.getAttribute('type')).toBe('password');
+  fireEvent.change(key, { target: { value: '7'.repeat(48) } });
+  fireEvent.click(screen.getByText('Update to 1.0.1-preview.2 now'));
+  await screen.findByText('Invalid preview key. Check the key and try again.');
+  expect(mocks.update).toHaveBeenCalledWith('1.0.1-preview.2', '7'.repeat(48));
+  expect(screen.queryByPlaceholderText('48-digit preview key')).toBeNull();
+});
+
+test('stable of the same base version is offered without a key on a preview', async () => {
+  mocks.status.mockResolvedValue(json(status({ installed: '1.0.1-preview.10' })));
+  mocks.check.mockResolvedValue(json(offer));
+  render(<ClaudeWebUpdateSection pageVersion="1.0.1-preview.10" />);
+  fireEvent.click(await screen.findByText('Check for updates'));
+  fireEvent.click(await screen.findByText('Switch to stable 1.0.1'));
+  expect(screen.queryByPlaceholderText('48-digit preview key')).toBeNull();
+  expect(screen.getByText('Update to 1.0.1 now')).toBeTruthy();
+});

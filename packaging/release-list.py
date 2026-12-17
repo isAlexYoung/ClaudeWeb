@@ -19,6 +19,7 @@ import subprocess
 import sys
 
 VERSION = re.compile(r"(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})")
+PREVIEW = re.compile(VERSION.pattern + r"-preview\.([1-9][0-9]{0,5})")
 LIST = "releases.json"
 
 
@@ -73,6 +74,41 @@ def add(args) -> None:
     print(f"added {version} ({args.channel})")
 
 
+def preview(args) -> None:
+    """Encrypt a locally built archive. Only the .enc file may be published."""
+    package = pathlib.Path(args.package)
+    name = re.fullmatch(r"claudeweb-(.+)-linux-x64\.tar\.xz", package.name)
+    match = PREVIEW.fullmatch(name[1]) if name else None
+    if not match:
+        sys.exit("expected claudeweb-X.Y.Z-preview.N-linux-x64.tar.xz")
+    version = match[0]
+    directory = pathlib.Path(args.list)
+    data = load(directory)
+    previews = data.setdefault("previews", [])
+    if any(r["version"] == version for r in previews + data["releases"]):
+        sys.exit("version already listed")
+    key = pathlib.Path(args.key_file).read_bytes().strip()
+    if not re.fullmatch(rb"[0-9]{48}", key):
+        sys.exit("expected a 48-digit preview key")
+    encrypted = package.with_suffix(".xz.enc")
+    if not args.url.startswith("https://") or not args.url.endswith("/" + encrypted.name):
+        sys.exit("expected HTTPS download URL ending in /" + encrypted.name)
+    if encrypted.exists():
+        sys.exit("encrypted output exists")
+    with encrypted.open("xb") as out:
+        subprocess.run(["openssl", "enc", "-aes-256-cbc", "-salt", "-pbkdf2",
+                        "-iter", "200000", "-md", "sha256", "-pass", "stdin",
+                        "-in", str(package)], input=key+b"\n", stdout=out, check=True)
+    previews.append({
+        "version": version, "channel": "preview", "published_at": now(), "notes": args.notes,
+        "package": {"name": encrypted.name, "url": args.url, "bytes": encrypted.stat().st_size,
+                    "sha256": digest(encrypted), "plain_sha256": digest(package),
+                    "key_id": hashlib.sha256(b"claudeweb-preview-v1:" + key).hexdigest()},
+    })
+    save(directory, data)
+    print("added preview; publish only", encrypted.name)
+
+
 def promote(args) -> None:
     data = load(pathlib.Path(args.list))
     for release in data["releases"]:
@@ -101,6 +137,10 @@ def main() -> None:
     a.add_argument("--url", required=True)
     a.add_argument("--channel", choices=["test", "stable"], required=True)
     a.add_argument("--notes", default="")
+    v = commands.add_parser("preview", help="encrypt a preview locally and register its ciphertext")
+    for option in ("list", "package", "url", "key-file"):
+        v.add_argument("--" + option, required=True)
+    v.add_argument("--notes", default="")
     p = commands.add_parser("promote")
     p.add_argument("--list", required=True)
     p.add_argument("--version", required=True)
@@ -108,7 +148,7 @@ def main() -> None:
     s.add_argument("--list", required=True)
     s.add_argument("--key", required=True)
     args = parser.parse_args()
-    {"add": add, "promote": promote, "sign": sign}[args.command](args)
+    {"add": add, "preview": preview, "promote": promote, "sign": sign}[args.command](args)
 
 
 if __name__ == "__main__":

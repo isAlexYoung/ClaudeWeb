@@ -849,6 +849,14 @@
       "builtOnServer": "This installation has no version record.",
       "unknown": "Unknown",
       "check": "Check for updates",
+      "preview": "Preview",
+      "showPreview": "Update to a preview",
+      "showStable": "Show stable releases",
+      "noPreview": "No newer preview is available.",
+      "waitStable": "Waiting for a compatible stable release.",
+      "returnStable": "Switch to stable {{version}}",
+      "keyLabel": "Preview builds can be unstable. Back up your data and enter the preview key.",
+      "keyHint": "48-digit preview key",
       "upToDate": "ClaudeWeb is up to date.",
       "available": "Version {{version}} is available ({{size}} MB download).",
       "notCompatible": "Version {{version}} cannot be installed on this server.",
@@ -873,6 +881,7 @@
         "failed": "The update failed."
       },
       "errors": {
+        "CLAUDEWEB_PREVIEW_KEY_INVALID": "Invalid preview key. Check the key and try again.",
         "CLAUDEWEB_DISK_REQUIRED": "Not enough free disk space for the update. Free some space and try again.",
         "CLAUDEWEB_UPDATE_TOO_SOON": "An update was requested a moment ago. Wait two minutes and try again.",
         "CLAUDEWEB_UPDATE_RUNNING": "An update is already running.",

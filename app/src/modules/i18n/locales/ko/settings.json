@@ -863,6 +863,14 @@
       "builtOnServer": "이 설치에는 버전 기록이 없습니다.",
       "unknown": "알 수 없음",
       "check": "업데이트 확인",
+      "preview": "미리 보기",
+      "showPreview": "미리 보기 버전으로 업데이트",
+      "showStable": "정식 버전 보기",
+      "noPreview": "새 미리 보기 버전이 없습니다.",
+      "waitStable": "호환되는 정식 버전을 기다리는 중입니다.",
+      "returnStable": "정식 버전 {{version}}(으)로 전환",
+      "keyLabel": "미리 보기 버전은 불안정할 수 있습니다. 데이터를 백업하고 미리 보기 키를 입력하세요.",
+      "keyHint": "48자리 숫자 키",
       "upToDate": "ClaudeWeb가 최신 버전입니다.",
       "available": "버전 {{version}}을(를) 사용할 수 있습니다 ({{size}} MB 다운로드).",
       "notCompatible": "버전 {{version}}은(는) 이 서버에 설치할 수 없습니다.",
@@ -886,6 +894,7 @@
         "failed": "업데이트에 실패했습니다."
       },
       "errors": {
+        "CLAUDEWEB_PREVIEW_KEY_INVALID": "미리 보기 키가 올바르지 않습니다. 확인 후 다시 시도하세요.",
         "CLAUDEWEB_DISK_REQUIRED": "업데이트에 필요한 디스크 여유 공간이 부족합니다. 공간을 확보한 후 다시 시도하세요.",
         "CLAUDEWEB_UPDATE_TOO_SOON": "방금 업데이트가 요청되었습니다. 2분 후에 다시 시도하세요.",
         "CLAUDEWEB_UPDATE_RUNNING": "이미 업데이트가 진행 중입니다.",

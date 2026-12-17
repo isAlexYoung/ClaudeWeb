@@ -854,6 +854,14 @@
       "builtOnServer": "Esta instalación no tiene registro de versión.",
       "unknown": "Desconocida",
       "check": "Buscar actualizaciones",
+      "preview": "Vista previa",
+      "showPreview": "Actualizar a una versión preliminar",
+      "showStable": "Ver versiones estables",
+      "noPreview": "No hay versiones preliminares más recientes.",
+      "waitStable": "Esperando una versión estable compatible.",
+      "returnStable": "Cambiar a la versión estable {{version}}",
+      "keyLabel": "La versión preliminar puede ser inestable. Haz una copia de seguridad e introduce la clave.",
+      "keyHint": "Clave de 48 dígitos",
       "upToDate": "ClaudeWeb está actualizado.",
       "available": "La versión {{version}} está disponible (descarga de {{size}} MB).",
       "notCompatible": "La versión {{version}} no se puede instalar en este servidor.",
@@ -879,6 +887,7 @@
         "failed": "La actualización falló."
       },
       "errors": {
+        "CLAUDEWEB_PREVIEW_KEY_INVALID": "Clave de vista previa incorrecta. Revísala e inténtalo de nuevo.",
         "CLAUDEWEB_DISK_REQUIRED": "No hay suficiente espacio libre en disco para la actualización. Libera espacio e inténtalo de nuevo.",
         "CLAUDEWEB_UPDATE_TOO_SOON": "Se solicitó una actualización hace un momento. Espera dos minutos e inténtalo de nuevo.",
         "CLAUDEWEB_UPDATE_RUNNING": "Ya hay una actualización en curso.",

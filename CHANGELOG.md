@@ -3,6 +3,13 @@
 All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 2.0.0 to 2.0.3 were test releases and 2.1.0 is the first stable release.
 
+## Unreleased
+
+## 2.4.14 - 2026-12-18 (stable)
+
+- Add an opt-in preview picker and masked key entry in Settings → About. Stable updates stay public and a matching or newer stable version can replace a preview without a key.
+- Support encrypted preview packages in the signed release catalogue. Explicit preview installs and CLI updates prompt for the 48-digit key in a terminal.
+
 ## 2.4.13 - 2026-12-17 (stable)
 
 - Hide the terminal header's Bypass / Disconnect / Restart buttons with a smooth ease-in-out animation when the terminal panel is narrow, and add directional ease-in-out transitions when switching between the right overview sidebar and the Files / Terminal panels.

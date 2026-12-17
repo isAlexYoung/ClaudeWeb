@@ -2387,6 +2387,8 @@ export type ClaudeWebUpdateCheck = {
   installed: string | null;
   latest: string | null;
   newer: ClaudeWebAvailableVersion[];
+  /** Opt-in encrypted releases, excluded from public update notifications. Absent on older servers. */
+  previews?: ClaudeWebAvailableVersion[];
 };
 
 //----------------- BACKUP & RESTORE ------------
