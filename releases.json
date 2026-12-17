@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.14",
+   "channel": "stable",
+   "published_at": "2026-12-17T16:22:38Z",
+   "notes": "Optional encrypted preview builds in Settings and the terminal. Public stable updates remain key-free, including switching from a preview to the matching stable release or later.",
+   "package": {
+    "name": "claudeweb-2.4.14-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.14/claudeweb-2.4.14-linux-x64.tar.xz",
+    "bytes": 115706528,
+    "sha256": "eb6c47b711e1df757ffa06752b9dea79c363c02a7d67b6c22a8004876317fd66"
+   }
+  },
+  {
    "version": "2.4.13",
    "channel": "stable",
    "published_at": "2026-12-17T05:32:54Z",
@@ -602,5 +614,5 @@
    }
   }
  ],
- "generated_at": "2026-12-17T05:32:54Z"
+ "generated_at": "2026-12-17T16:22:41Z"
 }
