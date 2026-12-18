@@ -614,7 +614,7 @@
    }
   }
  ],
- "generated_at": "2026-12-18T09:15:24Z",
+ "generated_at": "2026-12-18T10:51:00Z",
  "previews": [
   {
    "version": "2.5.0-preview.1",
@@ -627,6 +627,20 @@
     "bytes": 114996384,
     "sha256": "8f7bc84902a036880d0e78e00d0c00d95483ccf236f2e0e6eca66dc550ea4afc",
     "plain_sha256": "fef0cb0c189e9ee4239e7d25b979ffdb15ecb607accaed0212dec4bf7941d853",
+    "key_id": "5b77d179a246323bda198844663a60908bf541d4c9fd1626a5c258a04e387eae"
+   }
+  },
+  {
+   "version": "2.5.0-preview.2",
+   "channel": "preview",
+   "published_at": "2026-12-18T10:50:59Z",
+   "notes": "\u7814\u7a76 / Research UI \u91cd\u6784\uff1a\u65b0\u7814\u7a76\u3001\u7edf\u4e00\u641c\u7d22\uff08\u65b0\u589e\u7814\u7a76\u5206\u9875\uff09\u3001\u5e93\u6a21\u7248\u9875\u3001\u53ef\u91cd\u547d\u540d\u9876\u680f\uff0c\u4ee5\u53ca\u542b\u9009\u62e9\u9879\u76ee/\u8054\u7f51\u641c\u7d22\u5f00\u5173/\u5b9e\u65f6\u6b65\u9aa4\u7684\u4e24\u5c42\u5bf9\u8bdd\u6846\u3002\u9700\u9884\u89c8\u5bc6\u94a5\uff0c\u5efa\u8bae\u5148\u5907\u4efd\u3002",
+   "package": {
+    "name": "claudeweb-2.5.0-preview.2-linux-x64.tar.xz.enc",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.5.0-preview.2/claudeweb-2.5.0-preview.2-linux-x64.tar.xz.enc",
+    "bytes": 115004640,
+    "sha256": "ed8c2259d0c5a160c6c9c4da2da09233207865835b90d87acc2b4a3b0b355eea",
+    "plain_sha256": "fbebb9cf723b7a7df5e76f382b67ab22391af13f5d36999d895f2d576b9045cc",
     "key_id": "5b77d179a246323bda198844663a60908bf541d4c9fd1626a5c258a04e387eae"
    }
   }
