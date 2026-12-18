@@ -614,7 +614,7 @@
    }
   }
  ],
- "generated_at": "2026-12-18T10:51:00Z",
+ "generated_at": "2026-12-18T11:55:14Z",
  "previews": [
   {
    "version": "2.5.0-preview.1",
@@ -641,6 +641,20 @@
     "bytes": 115004640,
     "sha256": "ed8c2259d0c5a160c6c9c4da2da09233207865835b90d87acc2b4a3b0b355eea",
     "plain_sha256": "fbebb9cf723b7a7df5e76f382b67ab22391af13f5d36999d895f2d576b9045cc",
+    "key_id": "5b77d179a246323bda198844663a60908bf541d4c9fd1626a5c258a04e387eae"
+   }
+  },
+  {
+   "version": "2.5.0-preview.3",
+   "channel": "preview",
+   "published_at": "2026-12-18T11:55:13Z",
+   "notes": "\u7814\u7a76 / Research \u6df7\u5408\u5206\u6b65\u8fdb\u5ea6\u67b6\u6784\uff1a\u65b0\u589e\u53f3\u4fa7\u4e94\u6807\u7b7e\u7814\u7a76\u5de5\u4f5c\u53f0\uff08\u9884\u89c8 / \u6b65\u9aa4 / \u6587\u4ef6 / \u5386\u53f2 / \u9879\u76ee\u8bbe\u7f6e\uff09\u3001SQLite \u6301\u4e45\u5316\u6b65\u9aa4\u8ba1\u5212\u4e0e\u540e\u7aef\u63d0\u793a\u8bcd\u81ea\u52a8\u6ce8\u5165\u3001\u6a21\u7248\u5206\u6b65\u84dd\u56fe\u3001\u300c\u4e3a\u4ec0\u4e48\u505c\u300d\u539f\u56e0\u63d0\u793a\u5361\u3001\u5355\u6b65\u6267\u884c/\u91cd\u8dd1/\u8df3\u8fc7\u53ca\u300c\u4ece\u5f53\u524d\u6b65\u8dd1\u5230\u6700\u540e\u300d\u8fde\u7eed\u63a8\u8fdb\uff0c\u5e76\u4e0e\u5e95\u90e8\u6b65\u9aa4\u6d6e\u5c42\u53cc\u5411\u540c\u6b65\u3002\u9700\u9884\u89c8\u5bc6\u94a5\uff0c\u5efa\u8bae\u5148\u5907\u4efd\u3002",
+   "package": {
+    "name": "claudeweb-2.5.0-preview.3-linux-x64.tar.xz.enc",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.5.0-preview.3/claudeweb-2.5.0-preview.3-linux-x64.tar.xz.enc",
+    "bytes": 115054512,
+    "sha256": "0e5f97e5d50c9dd1c5868932e6cc06fe7ab9bc9af95256097bd24770a32cdd7a",
+    "plain_sha256": "e52391e9eb17fd2f4cac000b7bf99f3c09c1f07c897e6f2a305f677809b2af15",
     "key_id": "5b77d179a246323bda198844663a60908bf541d4c9fd1626a5c258a04e387eae"
    }
   }
