@@ -614,5 +614,21 @@
    }
   }
  ],
- "generated_at": "2026-12-17T16:22:41Z"
+ "generated_at": "2026-12-18T09:15:24Z",
+ "previews": [
+  {
+   "version": "2.5.0-preview.1",
+   "channel": "preview",
+   "published_at": "2026-12-18T09:15:22Z",
+   "notes": "\u7814\u7a76 / Research\uff1a\u4ece\u5df2\u6709\u8d44\u6599\u751f\u6210\u62a5\u544a\u3001\u6587\u732e\u7efc\u8ff0\u3001\u6570\u636e\u5206\u6790\u4e0e\u53ef\u89c6\u5316\uff0c\u652f\u6301\u5ba1\u6838\u5927\u7eb2\u3001\u8bc1\u636e\u8ffd\u6eaf\u548c\u7248\u672c\u6062\u590d\u3002\u9700\u9884\u89c8\u5bc6\u94a5\uff0c\u5efa\u8bae\u5148\u5907\u4efd\u3002",
+   "package": {
+    "name": "claudeweb-2.5.0-preview.1-linux-x64.tar.xz.enc",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.5.0-preview.1/claudeweb-2.5.0-preview.1-linux-x64.tar.xz.enc",
+    "bytes": 114996384,
+    "sha256": "8f7bc84902a036880d0e78e00d0c00d95483ccf236f2e0e6eca66dc550ea4afc",
+    "plain_sha256": "fef0cb0c189e9ee4239e7d25b979ffdb15ecb607accaed0212dec4bf7941d853",
+    "key_id": "5b77d179a246323bda198844663a60908bf541d4c9fd1626a5c258a04e387eae"
+   }
+  }
+ ]
 }
