@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { fireEvent, render, within } from '@testing-library/react';
 import { beforeAll, beforeEach, test, vi } from 'vitest';
 
+import { ResearchProvider } from '@/modules/research';
 import { i18n } from '@/modules/i18n';
 import { WorkspaceExperienceProvider } from '@/shared/context/WorkspaceExperienceContext';
 import { readUserPreference, resetUserPreferences, writeUserPreference } from '@/shared/userSettings';
@@ -13,6 +14,7 @@ import { normalizeConversationPrefs, resetSessionViewsCache } from '@/modules/si
 
 vi.mock('@/shared/api', () => ({
   api: {
+    research: { list: async () => new Response('[]') },
     sessionDetails: vi.fn(async () => ({ ok: false })),
     deleteSession: vi.fn(async () => ({ ok: true })),
     deleteProject: vi.fn(async () => ({ ok: true })),
@@ -103,7 +105,7 @@ const createList = (overrides: Partial<SidebarProjectListProps> = {}) => ({
 }) as unknown as SidebarProjectListProps;
 
 const sidebarTree = (list = createList(), props: Record<string, unknown> = {}) => (
-  <WorkspaceExperienceProvider>
+  <WorkspaceExperienceProvider><ResearchProvider>
     <IntegratedSidebar
       list={list}
       collapsed={false}
@@ -129,7 +131,7 @@ const sidebarTree = (list = createList(), props: Record<string, unknown> = {}) =
       onDeleteArchivedSession={() => {}}
       {...props}
     />
-  </WorkspaceExperienceProvider>
+  </ResearchProvider></WorkspaceExperienceProvider>
 );
 
 const renderSidebar = (list = createList(), props: Record<string, unknown> = {}) => render(sidebarTree(list, props));
@@ -146,6 +148,17 @@ beforeEach(() => {
   resetSessionViewsCache();
   // chat-1 was started from New Chat, so it belongs to the Chats section.
   writeUserPreference('workspaceSessions', { chatSessionIds: ['chat-1'], pinnedSessionIds: [] });
+});
+
+test('Research is a third tab that returns to the previous workspace', async () => {
+  const view = renderSidebar();
+  const research = view.getByRole('tab', { name: 'Research' });
+  fireEvent.click(research);
+  assert.equal(research.getAttribute('aria-selected'), 'true');
+  assert.ok(await view.findByText('New research'));
+  fireEvent.click(view.getByRole('tab', { name: 'Project' }));
+  assert.equal(research.getAttribute('aria-selected'), 'false');
+  assert.equal(view.queryByText('New research'), null);
 });
 
 test.each([false, true])('the sidebar logo opens the source repository (collapsed=%s)', (collapsed) => {

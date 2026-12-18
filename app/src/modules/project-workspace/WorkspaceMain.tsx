@@ -23,6 +23,7 @@ import WorkspaceInspectorDock from '@/modules/project-workspace/WorkspaceInspect
 import WorkspaceProjectPicker from '@/modules/project-workspace/WorkspaceProjectPicker';
 import WorkspaceFolderList from '@/modules/project-workspace/WorkspaceFolderList';
 import { UsageDashboard } from '@/modules/usage-dashboard';
+import { ResearchPage } from '@/modules/research';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import WorkspaceStateView from '@/modules/project-workspace/WorkspaceStateView';
 import WorkspaceErrorBoundary from '@/modules/project-workspace/WorkspaceErrorBoundary';
@@ -174,7 +175,7 @@ function WorkspaceMain({
     // Manual toggles remain available until the next home request or mobile transition.
     if (isMobile || experience.home) setInspectorOpen(false);
   }, [isMobile, experience.home, experience.homeRequest]);
-  const activeMainPage = experience.pluginsOpen
+  const activeMainPage = experience.researchOpen ? 'research' : experience.pluginsOpen
     ? 'plugins'
     : experience.artefactsOpen
       ? 'artefacts'
@@ -368,6 +369,7 @@ function WorkspaceMain({
     if (
       !mountedArtefactId
       || experience.artefactsOpen
+      || experience.researchOpen
       || experience.pluginsOpen
       || experience.scheduledTasksOpen
       || prefersReducedMotion()
@@ -392,6 +394,7 @@ function WorkspaceMain({
     clearSplitTimers,
     experience.artefactsOpen,
     experience.openArtefactId,
+    experience.researchOpen,
     experience.pluginsOpen,
     experience.scheduledTasksOpen,
     mountedArtefactId,
@@ -489,6 +492,12 @@ function WorkspaceMain({
     () => <SheetConversationEmptyState kind={splitEmptyKind} onSelectSuggestion={handleSelectSheetSuggestion} />,
     [handleSelectSheetSuggestion, splitEmptyKind],
   );
+
+  if (experience.researchOpen) {
+    return <div className="workspace-main workspace-page-enter flex h-full min-w-0 overflow-hidden">
+      <ResearchPage menuButton={isMobile ? <MobileMenuButton onMenuClick={onMenuClick} /> : null} />
+    </div>;
+  }
 
   if (experience.pluginsOpen) {
     return <div key="plugins" className="workspace-main workspace-page-enter flex h-full min-w-0 overflow-hidden">

@@ -5,6 +5,12 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.5.0-preview.1 - 2026-12-18
+
+- Added Research (研究) next to Chat and Code, with report, literature review and data analysis templates. Projects use uploaded materials, an editable outline and explicit approval before drafting.
+- Research projects keep source passages, chart data, revision history and activity on the server. Resume across devices, replace individual sources, inspect citations, revise or restore drafts and export Markdown, Word, SVG or a portable project snapshot.
+- New installations include poppler-utils for PDF text extraction. Existing servers without it can use text and table uploads.
+
 ## 2.4.14 - 2026-12-18 (stable)
 
 - Add an opt-in preview picker and masked key entry in Settings → About. Stable updates stay public and a matching or newer stable version can replace a preview without a key.

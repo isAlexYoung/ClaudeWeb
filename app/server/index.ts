@@ -70,6 +70,7 @@ import {
     scheduledTasksRoutes,
 } from './modules/scheduled-tasks/index.js';
 import { assetsRoutes, indexOlderUploads, initializeUploadCleanup } from './modules/assets/index.js';
+import { initializeResearch, researchRoutes } from './modules/research/index.js';
 import { artefactsRoutes, initializeArtefacts } from './modules/artefacts/index.js';
 import { sideChatsRoutes, closeSideChats } from './modules/side-chats/index.js';
 import { projectMemoryRoutes } from './modules/project-memory/index.js';
@@ -251,6 +252,7 @@ app.use('/api/plugins', authenticateToken, pluginsRoutes);
 app.use('/api/providers', authenticateToken, providerRoutes);
 app.use('/api/scheduled-messages', authenticateToken, scheduledMessagesRoutes);
 app.use('/api/scheduled-tasks', authenticateToken, scheduledTasksRoutes);
+app.use('/api/research', authenticateToken, researchRoutes);
 app.use('/api/artefacts', authenticateToken, artefactsRoutes);
 app.use('/api/voice', authenticateToken, voiceRoutes);
 
@@ -433,6 +435,7 @@ async function startServer() {
         const listenTarget = process.env.LISTEN_FDS === '1' && process.env.LISTEN_PID === String(process.pid)
             ? [{ fd: 3 }] : [SERVER_PORT, HOST];
         server.listen(...(listenTarget as [number, string]), async () => {
+            initializeResearch();
             const appInstallPath = APP_ROOT;
             await writeLocalServerMarker().catch((error) => {
                 console.warn('[WARN] Could not write local server marker:', error.message);

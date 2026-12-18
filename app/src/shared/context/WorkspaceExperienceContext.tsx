@@ -32,8 +32,9 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
   // Only the New Chat entry shows the landing experience, never a project's new-session action.
   const [home, setHome] = useState(() => !location.pathname.includes('/session/'));
   // Main-area pages are mutually exclusive and leave the last conversation available to resume.
-  const [mainPage, setMainPage] = useState<'workspace' | 'scheduled-tasks' | 'plugins' | 'artefacts'>('workspace');
+  const [mainPage, setMainPage] = useState<'workspace' | 'scheduled-tasks' | 'plugins' | 'research' | 'artefacts'>('workspace');
   const scheduledTasksOpen = mainPage === 'scheduled-tasks';
+  const researchOpen = mainPage === 'research';
   const pluginsOpen = mainPage === 'plugins';
   const artefactsOpen = mainPage === 'artefacts';
   // The artefact currently open in split view alongside its Chat conversation; null shows normal Chat.
@@ -153,6 +154,12 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     setContextDetails(null);
   }, []);
 
+  const openResearch = useCallback(() => {
+    setMainPage('research');
+    openArtefactSessionRef.current = null;
+    setOpenArtefactId(null);
+  }, []);
+
   const openPlugins = useCallback(() => {
     setMainPage('plugins');
     openArtefactSessionRef.current = null;
@@ -207,6 +214,8 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     home,
     scheduledTasksOpen,
     openScheduledTasks,
+    researchOpen,
+    openResearch,
     pluginsOpen,
     openPlugins,
     artefactsOpen,
@@ -237,7 +246,7 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     setHomeError,
     setTranscriptActions,
   }), [
-    mode, home, scheduledTasksOpen, pluginsOpen, artefactsOpen, openArtefactId, homeRequest, homeError, contextUsage, contextDetails, transcriptActions, sessions,
+    mode, home, scheduledTasksOpen, researchOpen, openResearch, pluginsOpen, artefactsOpen, openArtefactId, homeRequest, homeError, contextUsage, contextDetails, transcriptActions, sessions,
     openHome, homeDraft, startChatWithDraft, consumeHomeDraft, switchMode, resumeSessionId, homeProject, openScheduledTasks, openPlugins,
     openArtefacts, openArtefact, closeArtefact, enterProject, enterSession, rememberSession, toggleSessionPin,
   ]);

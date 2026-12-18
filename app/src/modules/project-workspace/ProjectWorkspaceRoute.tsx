@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { ResearchProvider } from '@/modules/research';
 import { useLoginActivity } from '@/modules/auth';
 import { PaletteOpsProvider } from '@/modules/command-palette';
 import { ProjectsStateProvider } from '@/modules/project-workspace/context/ProjectsStateContext';
@@ -23,7 +24,7 @@ export default function ProjectWorkspaceRoute() {
   return (
     <WorkspaceExperienceProvider><SubscriptionQuotaProvider><SessionProtectionProvider>
       <PaletteOpsProvider><WorkspaceToolsProvider>
-        <MemoizedProjectWorkspaceRouteContent />
+        <ResearchProvider><MemoizedProjectWorkspaceRouteContent /></ResearchProvider>
       </WorkspaceToolsProvider></PaletteOpsProvider>
     </SessionProtectionProvider></SubscriptionQuotaProvider></WorkspaceExperienceProvider>
   );

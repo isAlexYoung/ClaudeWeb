@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clock,
   Code2,
+  FlaskConical,
   Files,
   Folder,
   FolderOpen,
@@ -53,6 +54,7 @@ import { useModeSwapMotion } from '@/modules/sidebar/hooks/useModeSwapMotion';
 import { api } from '@/shared/api';
 import { CHAT_WORKSPACE_PATH } from '@/shared/constants';
 import { getWorkspaceSessionMode } from '@/shared/utils';
+import { ResearchSidebar, useResearchLanguage } from '@/modules/research';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import { useHeightGlide } from '@/shared/hooks/useHeightGlide';
 import { useViewMotion } from '@/shared/hooks/useViewMotion';
@@ -121,6 +123,8 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
   const experience = useWorkspaceExperience();
   // Artefacts and Scheduled tasks are Chat features: Code mode does not list them.
   const showChatPages = experience.mode === 'chat';
+  const researchTitle = useResearchLanguage()('研究', 'Research');
+  const openResearch = () => { experience.openResearch(); props.onNavigatePage?.(); };
   const modeSwapRef = useModeSwapMotion(experience.mode);
   // Search lives in one modal instead of the navigation tree; the backend query is unchanged.
   const [searchOpen, setSearchOpen] = useState(false);
@@ -621,6 +625,9 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
             <Clock size={19} />
           </button>
         )}
+        <button className="workspace-icon-button" title={researchTitle} aria-label={researchTitle} aria-pressed={experience.researchOpen} onClick={openResearch}>
+          <FlaskConical size={19} />
+        </button>
         <button className="workspace-icon-button" aria-label={t('settings:mainTabs.plugins')} aria-pressed={experience.pluginsOpen} onClick={() => { experience.openPlugins(); props.onNavigatePage?.(); }}>
           <Plug size={19} />
         </button>
@@ -647,15 +654,19 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
         <button className="workspace-icon-button" aria-label={t('workspace.refresh')} title={t('workspace.refresh')} aria-busy={props.isRefreshing} disabled={props.isRefreshing} onClick={props.onRefresh}>
           <RefreshCw size={18} className={props.isRefreshing ? 'animate-spin motion-reduce:animate-none' : undefined} />
         </button>
-        <div className="workspace-mode-tabs" role="tablist" aria-label={t('workspace.modeTabs')} data-mode={experience.mode}>
-          <button role="tab" aria-label={t('workspace.modeChat')} aria-selected={experience.mode === 'chat'} onClick={() => experience.switchMode('chat')}>
+        <div className="workspace-mode-tabs" role="tablist" aria-label={t('workspace.modeTabs')} data-mode={experience.researchOpen ? 'research' : experience.mode}>
+          <button role="tab" aria-label={t('workspace.modeChat')} aria-selected={!experience.researchOpen && experience.mode === 'chat'} onClick={() => experience.switchMode('chat')}>
             <MessagesSquare size={19} />
           </button>
-          <button role="tab" aria-label={t('workspace.modeProject')} aria-selected={experience.mode === 'project'} onClick={() => experience.switchMode('project')}>
+          <button role="tab" aria-label={t('workspace.modeProject')} aria-selected={!experience.researchOpen && experience.mode === 'project'} onClick={() => experience.switchMode('project')}>
             <Code2 size={19} />
+          </button>
+          <button role="tab" title={researchTitle} aria-label={researchTitle} aria-selected={!!experience.researchOpen} onClick={openResearch}>
+            <FlaskConical size={18} />
           </button>
         </div>
       </div>
+      {experience.researchOpen ? <ResearchSidebar onNavigate={props.onNavigatePage} /> :
       <div ref={modeSwapRef} className="workspace-sidebar-body">
       <button className="workspace-new-chat" onClick={() => experience.openHome(experience.mode)}>
         <SquarePen size={18} />
@@ -804,7 +815,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
         </section>
         <PluginContributionSections slot="sidebar.section" props={pluginSectionProps} />
       </nav>
-      </div>
+      </div>}
       <WorkspaceAccount onSettings={props.onSettings} />
       <SectionDialog
         state={sectionDialog}

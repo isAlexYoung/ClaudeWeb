@@ -1920,3 +1920,7 @@ export type GraphicalReply = { status: number; headers: Record<string, string>; 
 
 /** Engine names shared by the browser settings API and the graphical session launcher. */
 export type BuiltinBrowser = 'firefox' | 'chromium';
+
+// ----------------- RESEARCH -----------------
+/** Versioned research workspace contracts. */
+export type { ResearchProject, ResearchRevision, ResearchSource, ResearchSummary } from '../../shared/research.js';

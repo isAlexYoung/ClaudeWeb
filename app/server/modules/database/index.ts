@@ -49,3 +49,4 @@ export type {
 } from './repositories/scheduled-tasks.db.js';
 
 export { sideChatsDb } from './repositories/side-chats.db.js';
+export { researchDb } from './repositories/research.db.js';

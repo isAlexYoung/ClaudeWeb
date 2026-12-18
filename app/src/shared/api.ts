@@ -232,6 +232,15 @@ const pluginStoragePath = (pluginName: string, key: string) =>
 // import a named method instead of assembling URLs of their own.
 
 export const api = {
+  research: {
+    list: () => authenticatedFetch('/api/research'),
+    read: (id: string) => authenticatedFetch('/api/research/' + encodeURIComponent(id)),
+    save: (id: string, data: unknown) => authenticatedFetch('/api/research/' + encodeURIComponent(id), {
+      method: 'POST', body: JSON.stringify(data),
+    }),
+    download: (id: string, version: number, format: 'md' | 'docx') =>
+      authenticatedFetch(`/api/research/${encodeURIComponent(id)}/${version}/${format}`),
+  },
   projectMemory: {
     list: (projectId: string) => authenticatedFetch(`/api/project-memory/${encodeURIComponent(projectId)}`),
     create: (projectId: string, body: unknown) => post(`/api/project-memory/${encodeURIComponent(projectId)}`, body),

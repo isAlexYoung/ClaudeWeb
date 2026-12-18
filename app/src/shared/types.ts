@@ -2684,6 +2684,8 @@ export type WorkspaceExperience = WorkspaceSessionPreferences & {
   scheduledTasksOpen: boolean;
   openScheduledTasks: () => void;
   /** The standalone plugin manager fills the main area without opening Settings. */
+  researchOpen: boolean;
+  openResearch: () => void;
   pluginsOpen: boolean;
   openPlugins: () => void;
   /** The Artefacts page (or one artefact's editor) fills the main area. */
@@ -3357,3 +3359,7 @@ export type BuiltinBrowser = 'firefox' | 'chromium';
 export type BuiltinBrowserSettings = { selected: BuiltinBrowser; installed: Record<BuiltinBrowser, boolean> };
 
 // ---------------------------
+
+// ----------------- RESEARCH -----------------
+/** Versioned research workspace contracts. */
+export type { ResearchProject, ResearchRevision, ResearchSource, ResearchSummary } from 'shared/research.js';
