@@ -380,7 +380,8 @@
       "cancel": "取消"
     },
     "sections": {
-      "recent": "最近使用"
+      "recent": "最近使用",
+      "recentResearch": "最近研究"
     },
     "restoreSession": "恢復對話",
     "conversationActions": "{{name}} 的選項",
@@ -442,6 +443,12 @@
       "moveTo": "移至分區",
       "removeFrom": "移出分區",
       "newWithConversation": "新增分區…"
+    },
+    "newResearch": "新研究",
+    "researchLibrary": "庫",
+    "modeResearch": "研究",
+    "searchDialog": {
+      "scopeResearch": "研究"
     }
   },
   "artefacts": {

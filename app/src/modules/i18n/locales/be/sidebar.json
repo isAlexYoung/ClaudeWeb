@@ -207,7 +207,8 @@
       "pinned": "Замацаваныя",
       "projects": "Праекты",
       "chats": "Чаты",
-      "recent": "Нядаўнія"
+      "recent": "Нядаўнія",
+      "recentResearch": "Апошнія даследаванні"
     },
     "untitled": "Новая размова",
     "pinSession": "Замацаваць размову",
@@ -270,7 +271,8 @@
       "searching": "Пошук…",
       "restoreProject": "Аднавіць праект",
       "restoreSession": "Аднавіць размову",
-      "deleteSession": "Выдаліць…"
+      "deleteSession": "Выдаліць…",
+      "scopeResearch": "Даследаванні"
     },
     "renameProjectTitle": "Перайменаваць праект",
     "renameSessionTitle": "Перайменаваць размову",
@@ -355,7 +357,10 @@
       "moveTo": "Перамясціць у раздзел",
       "removeFrom": "Прыбраць з раздзела",
       "newWithConversation": "Новы раздзел…"
-    }
+    },
+    "newResearch": "Новае даследаванне",
+    "researchLibrary": "Бібліятэка",
+    "modeResearch": "Даследаванне"
   },
   "scheduledTasks": {
     "title": "Запланаваныя задачы",

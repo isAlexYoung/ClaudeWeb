@@ -50,6 +50,8 @@ type UseChatComposerStateArgs = {
   onQuotesRestored?: (quotes: TextQuote[]) => void;
   /** A Code-home draft keeps its text when only its chosen working directory changes. */
   draftScopeOverride?: string;
+  /** Additional built-in tools to block for this turn (e.g. WebSearch/WebFetch when web search is toggled off). */
+  extraDisallowedTools?: readonly string[];
   mcpEnabled?: boolean;
   fastMode?: boolean;
   selectedProject: Project | null;
@@ -232,6 +234,7 @@ export function useChatComposerState({
   addMessage,
   setIsUserScrolledUp,
   setPendingPermissionRequests,
+  extraDisallowedTools,
   mcpEnabled,
   fastMode,
 }: UseChatComposerStateArgs) {
@@ -740,7 +743,13 @@ export function useChatComposerState({
       },
     );
 
-    const toolsSettings = getToolsSettings();
+    const baseToolsSettings = getToolsSettings();
+    const toolsSettings = extraDisallowedTools?.length
+      ? {
+          ...baseToolsSettings,
+          disallowedTools: [...new Set([...(baseToolsSettings.disallowedTools || []), ...extraDisallowedTools])],
+        }
+      : baseToolsSettings;
 
     return {
       model: currentProviderModel,
@@ -749,19 +758,20 @@ export function useChatComposerState({
       toolsSettings,
       skipPermissions: toolsSettings?.skipPermissions || false,
       ...(mcpEnabled === undefined ? {} : { mcpEnabled }),
-        ...(fastMode === undefined ? {} : { fastMode }),
+      ...(fastMode === undefined ? {} : { fastMode }),
       sessionSummary: getNotificationSessionSummary(selectedSession, currentInput),
       promptSuggestions: readStoredUiPreferences().promptSuggestionsEnabled,
     };
   }, [
     currentProviderEffort,
     currentProviderModel,
+    extraDisallowedTools,
     permissionMode,
     provider,
     resolvePermissionModeForProvider,
     selectedSession,
     mcpEnabled,
-      fastMode,
+    fastMode,
   ]);
 
   // Read at send time through a ref: the map changes on every poll, and a

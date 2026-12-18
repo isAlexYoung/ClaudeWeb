@@ -146,5 +146,16 @@
     "selectedSessions": "選択した{{count}}件のセッション",
     "archiveSessions": "{{count}}件のセッションをアーカイブ",
     "archiveSessionsNotice": "アーカイブすると、セッションはアクティブな一覧から外れますが、履歴は保持されます。"
+  },
+  "workspace": {
+    "newResearch": "新しいリサーチ",
+    "researchLibrary": "ライブラリ",
+    "modeResearch": "リサーチ",
+    "sections": {
+      "recentResearch": "最近のリサーチ"
+    },
+    "searchDialog": {
+      "scopeResearch": "リサーチ"
+    }
   }
 }

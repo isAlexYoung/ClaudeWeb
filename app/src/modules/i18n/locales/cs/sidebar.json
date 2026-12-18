@@ -196,5 +196,16 @@
     "deleteAllData": "Trvale smazat všechna data",
     "allConversationsDeleted": "Projekt bude odstraněn z postranního panelu. Vaše soubory, paměť a data relací zůstanou zachovány.",
     "cannotUndo": "Projekt můžete později znovu přidat."
+  },
+  "workspace": {
+    "newResearch": "Nový výzkum",
+    "researchLibrary": "Knihovna",
+    "modeResearch": "Výzkum",
+    "sections": {
+      "recentResearch": "Nedávný výzkum"
+    },
+    "searchDialog": {
+      "scopeResearch": "Výzkum"
+    }
   }
 }

@@ -21,8 +21,13 @@ function readSessions(): WorkspaceSessionPreferences {
   const saved = readUserPreference<Partial<WorkspaceSessionPreferences>>('workspaceSessions', {});
   return {
     chatSessionIds: readStringList(saved.chatSessionIds),
+    researchSessionIds: readStringList(saved.researchSessionIds),
     pinnedSessionIds: readStringList(saved.pinnedSessionIds),
   };
+}
+
+function readResearchWebSearch(): boolean {
+  return readUserPreference<boolean>('researchWebSearch', true) !== false;
 }
 
 /** Mounted by ProjectWorkspaceRoute; shares the approved navigation flow, inspector data and transcript actions. */
@@ -32,9 +37,9 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
   // Only the New Chat entry shows the landing experience, never a project's new-session action.
   const [home, setHome] = useState(() => !location.pathname.includes('/session/'));
   // Main-area pages are mutually exclusive and leave the last conversation available to resume.
-  const [mainPage, setMainPage] = useState<'workspace' | 'scheduled-tasks' | 'plugins' | 'research' | 'artefacts'>('workspace');
+  const [mainPage, setMainPage] = useState<'workspace' | 'scheduled-tasks' | 'plugins' | 'research-library' | 'artefacts'>('workspace');
   const scheduledTasksOpen = mainPage === 'scheduled-tasks';
-  const researchOpen = mainPage === 'research';
+  const researchLibraryOpen = mainPage === 'research-library';
   const pluginsOpen = mainPage === 'plugins';
   const artefactsOpen = mainPage === 'artefacts';
   // The artefact currently open in split view alongside its Chat conversation; null shows normal Chat.
@@ -45,17 +50,19 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
   const [homeRequest, setHomeRequest] = useState(0);
   // A failed chat-workspace preparation stays visible until a new attempt is requested.
   const [homeError, setHomeError] = useState<WorkspaceHomeError | null>(null);
-  // Text another page (scheduled tasks) wants the next Chat landing composer to start with.
-  // It must outlive the navigation: chat only mounts once the chat workspace is ready.
+  // Text another page (scheduled tasks or Research library) wants the next landing composer to start with.
+  // It must outlive the navigation: chat only mounts once the workspace directory is ready.
   const [homeDraft, setHomeDraft] = useState<string | null>(null);
-  // Each mode remembers the conversation it last displayed; explicit New Chat clears only its own slot.
-  const lastSessions = useRef<Record<WorkspaceMode, string | null>>({ chat: null, project: null });
+  // Each mode remembers the conversation it last displayed; explicit New Chat / New Research clears only its own slot.
+  const lastSessions = useRef<Record<WorkspaceMode, string | null>>({ chat: null, project: null, research: null });
   // Routing remains owned by project-workspace; the shared context only issues this navigation intent.
   const [resumeSessionId, setResumeSessionId] = useState<string | null>(null);
-  // A Code landing folder can change without throwing away its unsent composer draft.
+  // A Code or Research landing folder can change without throwing away its unsent composer draft.
   const [homeProject, selectHomeProject] = useState<Project | null>(null);
   // Classifications and pins follow the account across reloads/devices via user preferences.
   const [sessions, setSessions] = useState(readSessions);
+  // Research web search toggle, synced across devices via user preferences.
+  const [researchWebSearch, setResearchWebSearchState] = useState(readResearchWebSearch);
   // Published by the active chat, then read by the right-hand Context inspector.
   const [contextUsage, setContextUsage] = useState<Record<string, unknown> | null>(null);
   // SDK category snapshots are independent of input/output billing counters.
@@ -63,7 +70,10 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
   // Registered by the open transcript so the header's More menu can copy or export it.
   const [transcriptActions, setTranscriptActions] = useState<TranscriptActions | null>(null);
 
-  useEffect(() => subscribeToUserPreferences(() => setSessions(readSessions())), []);
+  useEffect(() => subscribeToUserPreferences(() => {
+    setSessions(readSessions());
+    setResearchWebSearchState(readResearchWebSearch());
+  }), []);
 
   const openHome = useCallback((nextMode: WorkspaceMode = 'chat') => {
     lastSessions.current[nextMode] = null;
@@ -87,6 +97,19 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     // Set after openHome's reset; both updates land in the same render.
     setHomeDraft(text);
   }, [openHome]);
+
+  const setResearchWebSearch = useCallback((enabled: boolean) => {
+    setResearchWebSearchState(enabled);
+    writeUserPreference('researchWebSearch', enabled);
+  }, []);
+
+  const startResearchWithDraft = useCallback((text: string, options?: { webSearch?: boolean }) => {
+    openHome('research');
+    setHomeDraft(text);
+    if (typeof options?.webSearch === 'boolean') {
+      setResearchWebSearch(options.webSearch);
+    }
+  }, [openHome, setResearchWebSearch]);
 
   const consumeHomeDraft = useCallback(() => setHomeDraft(null), []);
 
@@ -118,10 +141,18 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
 
   const enterSession = useCallback((id: string, modeHint?: WorkspaceMode, options?: { keepArtefact?: boolean }) => {
     const saved = readSessions();
-    const sessionMode = modeHint ?? (saved.chatSessionIds.includes(id) ? 'chat' : 'project');
-    // Persist a directory-derived classification before a subsequent URL change resolves the same session.
+    const sessionMode = modeHint ?? (
+      saved.researchSessionIds.includes(id)
+        ? 'research'
+        : saved.chatSessionIds.includes(id)
+          ? 'chat'
+          : 'project'
+    );
+    // Persist a directory-derived or research classification before a subsequent URL change resolves the same session.
     if (sessionMode === 'chat' && !saved.chatSessionIds.includes(id)) {
       writeUserPreference('workspaceSessions', { ...saved, chatSessionIds: [...saved.chatSessionIds, id] });
+    } else if (sessionMode === 'research' && !saved.researchSessionIds.includes(id)) {
+      writeUserPreference('workspaceSessions', { ...saved, researchSessionIds: [...saved.researchSessionIds, id] });
     }
     lastSessions.current[sessionMode] = id;
     setResumeSessionId(null);
@@ -142,6 +173,9 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     if (mode === 'chat') {
       const saved = readSessions();
       writeUserPreference('workspaceSessions', { ...saved, chatSessionIds: [...new Set([...saved.chatSessionIds, id])] });
+    } else if (mode === 'research') {
+      const saved = readSessions();
+      writeUserPreference('workspaceSessions', { ...saved, researchSessionIds: [...new Set([...saved.researchSessionIds, id])] });
     }
     setHome(false);
   }, [mode]);
@@ -154,10 +188,13 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     setContextDetails(null);
   }, []);
 
-  const openResearch = useCallback(() => {
-    setMainPage('research');
+  const openResearchLibrary = useCallback(() => {
+    setMode('research');
+    setMainPage('research-library');
     openArtefactSessionRef.current = null;
     setOpenArtefactId(null);
+    setContextUsage(null);
+    setContextDetails(null);
   }, []);
 
   const openPlugins = useCallback(() => {
@@ -214,8 +251,11 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     home,
     scheduledTasksOpen,
     openScheduledTasks,
-    researchOpen,
-    openResearch,
+    researchLibraryOpen,
+    openResearchLibrary,
+    startResearchWithDraft,
+    researchWebSearch,
+    setResearchWebSearch,
     pluginsOpen,
     openPlugins,
     artefactsOpen,
@@ -246,7 +286,8 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     setHomeError,
     setTranscriptActions,
   }), [
-    mode, home, scheduledTasksOpen, researchOpen, openResearch, pluginsOpen, artefactsOpen, openArtefactId, homeRequest, homeError, contextUsage, contextDetails, transcriptActions, sessions,
+    mode, home, scheduledTasksOpen, researchLibraryOpen, openResearchLibrary, startResearchWithDraft, researchWebSearch, setResearchWebSearch,
+    pluginsOpen, artefactsOpen, openArtefactId, homeRequest, homeError, contextUsage, contextDetails, transcriptActions, sessions,
     openHome, homeDraft, startChatWithDraft, consumeHomeDraft, switchMode, resumeSessionId, homeProject, openScheduledTasks, openPlugins,
     openArtefacts, openArtefact, closeArtefact, enterProject, enterSession, rememberSession, toggleSessionPin,
   ]);

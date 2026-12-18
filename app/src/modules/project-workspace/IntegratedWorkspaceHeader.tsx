@@ -125,11 +125,11 @@ export default function IntegratedWorkspaceHeader(props: IntegratedWorkspaceHead
     }
   };
 
-  // The two homes are named like the sidebar's Chat / Code switch, in every language.
-  const modeName = mode === 'project' ? 'Code' : 'Chat';
+  // The workspace homes are named like the sidebar's Chat / Code / Research switch, in every language.
+  const modeName = mode === 'research' ? 'Research' : mode === 'project' ? 'Code' : 'Chat';
   const sessionTitle = String(props.session?.summary || props.session?.title || '').trim();
-  // In Code the project says where the conversation runs; Chat's reserved workspace has no name worth showing.
-  const projectName = !home && mode === 'project' && sessionTitle ? props.project?.displayName : '';
+  // In Code and Research the project says where the conversation runs; Chat's reserved workspace has no name worth showing.
+  const projectName = !home && mode !== 'chat' && sessionTitle ? props.project?.displayName : '';
   const title = home ? modeName : sessionTitle || props.project?.displayName || modeName;
   const canRename = !home && Boolean(props.session && sessionTitle && props.onRenameSession);
   // Clicking the title edits it in place; Enter or leaving the field saves, Escape cancels.

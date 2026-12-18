@@ -378,7 +378,7 @@ export function useSidebarController({
   }, [fetchArchivedSessions]);
 
   useEffect(() => {
-    if (searchMode !== 'conversations' || debouncedSearchQuery.length >= 2) {
+    if ((searchMode !== 'conversations' && searchMode !== 'research') || debouncedSearchQuery.length >= 2) {
       return;
     }
 
@@ -477,7 +477,7 @@ export function useSidebarController({
     }
 
     const query = debouncedSearchQuery;
-    if (searchMode !== 'conversations' || query.length < 2) {
+    if ((searchMode !== 'conversations' && searchMode !== 'research') || query.length < 2) {
       searchSeqRef.current += 1;
       setConversationResults(null);
       setSearchProgress(null);

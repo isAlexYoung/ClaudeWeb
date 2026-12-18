@@ -22,7 +22,7 @@ function ModeDefaults({ mode, catalog, permissionModes }: {
   const { t } = useTranslation(['settings', 'chat']);
   const saved = useNewConversationDefaults(mode);
   const availableModels = catalog?.OPTIONS.filter((option) => !option.unavailable && !/\[1m\]/i.test(option.value)) ?? [];
-  const modeLabel = mode === 'chat' ? 'Chat' : 'Code';
+  const modeLabel = mode === 'chat' ? 'Chat' : mode === 'research' ? 'Research' : 'Code';
   const modelLabel = t('newConversationDefaults.model');
   const effortLabel = t('newConversationDefaults.effort');
   const permissionLabel = t('newConversationDefaults.permission');

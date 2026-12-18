@@ -180,7 +180,8 @@
       "pinned": "ပင်ထိုးထားသည်",
       "projects": "Project များ",
       "chats": "Chat များ",
-      "recent": "မကြာသေးမီက"
+      "recent": "မကြာသေးမီက",
+      "recentResearch": "လတ်တလော သုတေသနများ"
     },
     "untitled": "စကားဝိုင်းအသစ်",
     "pinSession": "စကားဝိုင်းကို ပင်ထိုးရန်",
@@ -240,7 +241,8 @@
       "searching": "ရှာဖွေနေသည်…",
       "restoreProject": "Project ပြန်ယူရန်",
       "restoreSession": "စကားဝိုင်း ပြန်ယူရန်",
-      "deleteSession": "ဖျက်ရန်…"
+      "deleteSession": "ဖျက်ရန်…",
+      "scopeResearch": "သုတေသန"
     },
     "renameProjectTitle": "Project အမည်ပြောင်းရန်",
     "renameSessionTitle": "စကားဝိုင်း အမည်ပြောင်းရန်",
@@ -325,7 +327,10 @@
       "moveTo": "အပိုင်းသို့ ရွှေ့ရန်",
       "removeFrom": "အပိုင်းမှ ဖယ်ရှားရန်",
       "newWithConversation": "အပိုင်းအသစ်…"
-    }
+    },
+    "newResearch": "သုတေသနအသစ်",
+    "researchLibrary": "စာကြည့်တိုက်",
+    "modeResearch": "သုတေသန"
   },
   "scheduledTasks": {
     "title": "အချိန်သတ်မှတ်ထားသော လုပ်ငန်းများ",

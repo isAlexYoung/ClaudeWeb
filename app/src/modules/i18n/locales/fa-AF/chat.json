@@ -556,7 +556,8 @@
       "initTaskMasterHint": "مدیریت کارها را برای این پروژه تنظیم کنید",
       "moreModels": "مدل‌های بیشتر",
       "acceptSuggestion": "قبول پیشنهاد",
-      "codePlaceholder": "کاری را شرح دهید یا پرسشی مطرح کنید"
+      "codePlaceholder": "کاری را شرح دهید یا پرسشی مطرح کنید",
+      "researchPlaceholder": "وظیفه پژوهشی خود را شرح دهید، / برای دستورها، @ برای ارجاع به فایل‌ها"
     }
   },
   "toolGroup": {

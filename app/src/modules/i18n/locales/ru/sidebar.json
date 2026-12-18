@@ -207,7 +207,8 @@
       "pinned": "Закреплённые",
       "projects": "Проекты",
       "chats": "Чаты",
-      "recent": "Недавние"
+      "recent": "Недавние",
+      "recentResearch": "Недавние исследования"
     },
     "untitled": "Новый разговор",
     "pinSession": "Закрепить разговор",
@@ -270,7 +271,8 @@
       "searching": "Поиск…",
       "restoreProject": "Восстановить проект",
       "restoreSession": "Восстановить разговор",
-      "deleteSession": "Удалить…"
+      "deleteSession": "Удалить…",
+      "scopeResearch": "Исследования"
     },
     "renameProjectTitle": "Переименовать проект",
     "renameSessionTitle": "Переименовать разговор",
@@ -355,7 +357,10 @@
       "moveTo": "Переместить в раздел",
       "removeFrom": "Убрать из раздела",
       "newWithConversation": "Новый раздел…"
-    }
+    },
+    "newResearch": "Новое исследование",
+    "researchLibrary": "Библиотека",
+    "modeResearch": "Исследование"
   },
   "scheduledTasks": {
     "title": "Задачи по расписанию",

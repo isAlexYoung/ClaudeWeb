@@ -303,5 +303,10 @@
     "customModelsOnlyHint": "Blendet die integrierten {{provider}}-Modelle in allen Modellauswahlen aus und macht dein erstes Modell zum Standard. Die integrierten Modelle bleiben sichtbar, bis du ein Modell hinzufügst.",
     "builtInModelsHidden": "In den Modellauswahlen ausgeblendet, solange „Nur meine Modelle verwenden“ aktiv ist.",
     "customModelsOnlyFailed": "Diese Einstellung konnte nicht geändert werden."
+  },
+  "workspace": {
+    "composer": {
+      "researchPlaceholder": "Beschreibe deine Forschungsaufgabe, / für Befehle, @ für Dateiverweise"
+    }
   }
 }

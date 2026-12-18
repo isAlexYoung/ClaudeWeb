@@ -585,3 +585,34 @@ test('a conversation active since it was last opened shows as unread until it is
   }));
   assert.equal(view.getAllByRole('button', { name: 'Hello' })[0].getAttribute('data-unread'), null);
 });
+
+test('Research mode shows New research, Search, Library, Recent research, and the shared Search dialog includes Research', () => {
+  writeUserPreference('workspaceSessions', {
+    chatSessionIds: ['chat-1'],
+    researchSessionIds: ['research-1'],
+    pinnedSessionIds: [],
+  });
+  const onSearchMode = vi.fn();
+  const researchSession = recentRow('research-1', 'Battery thermal analysis', { projectId: PROJECT.projectId, projectDisplayName: 'Website' });
+  const chatSession = recentRow('chat-1', 'Hello');
+  const view = renderSidebar(createList(), {
+    recent: [chatSession, researchSession],
+    searchMode: 'research',
+    onSearchMode,
+  });
+
+  fireEvent.click(view.getByRole('tab', { name: 'Research' }));
+  assert.ok(view.getByRole('button', { name: 'New research' }));
+  assert.ok(view.getByRole('button', { name: 'Search' }));
+  assert.ok(view.getByRole('button', { name: 'Library' }));
+  assert.ok(within(view.getByRole('region', { name: 'Recent research' })).getByRole('button', { name: 'Battery thermal analysis' }));
+
+  fireEvent.click(view.getByRole('button', { name: 'Search' }));
+  assert.deepEqual(onSearchMode.mock.calls, [['research']]);
+  const dialog = view.getByRole('dialog');
+  assert.ok(within(dialog).getByRole('button', { name: 'Projects' }));
+  assert.ok(within(dialog).getByRole('button', { name: 'Conversations' }));
+  assert.ok(within(dialog).getByRole('button', { name: 'Research' }));
+  assert.ok(within(dialog).getByRole('button', { name: /Battery thermal analysis/ }));
+  assert.equal(within(dialog).queryByRole('button', { name: /Hello/ }), null);
+});

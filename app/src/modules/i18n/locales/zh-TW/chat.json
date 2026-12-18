@@ -396,7 +396,8 @@
     },
     "composer": {
       "acceptSuggestion": "接受建議",
-      "codePlaceholder": "描述一項任務或提出問題"
+      "codePlaceholder": "描述一項任務或提出問題",
+      "researchPlaceholder": "描述你的研究任務，/ 觸發指令或技能，@ 引用檔案"
     },
     "modelMenu": {
       "unavailable": {

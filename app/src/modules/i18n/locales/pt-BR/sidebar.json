@@ -182,5 +182,16 @@
     "archiveSessionsNotice_one": "Arquivar mantém a sessão fora da lista ativa preservando seu histórico.",
     "archiveSessionsNotice_other": "Arquivar mantém as sessões fora da lista ativa preservando seu histórico.",
     "archiveSessionsNotice_many": "Arquivar mantém as sessões fora da lista ativa preservando seu histórico."
+  },
+  "workspace": {
+    "newResearch": "Nova pesquisa",
+    "researchLibrary": "Biblioteca",
+    "modeResearch": "Pesquisa",
+    "sections": {
+      "recentResearch": "Pesquisas recentes"
+    },
+    "searchDialog": {
+      "scopeResearch": "Pesquisa"
+    }
   }
 }

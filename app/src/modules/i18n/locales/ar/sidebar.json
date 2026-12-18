@@ -225,7 +225,8 @@
       "pinned": "المثبّتة",
       "projects": "المشاريع",
       "chats": "المحادثات",
-      "recent": "الأخيرة"
+      "recent": "الأخيرة",
+      "recentResearch": "الأبحاث الأخيرة"
     },
     "untitled": "محادثة جديدة",
     "pinSession": "تثبيت المحادثة",
@@ -290,7 +291,8 @@
       "searching": "جارٍ البحث…",
       "restoreProject": "استعادة المشروع",
       "restoreSession": "استعادة المحادثة",
-      "deleteSession": "حذف…"
+      "deleteSession": "حذف…",
+      "scopeResearch": "بحث"
     },
     "renameProjectTitle": "إعادة تسمية المشروع",
     "renameSessionTitle": "إعادة تسمية المحادثة",
@@ -375,7 +377,10 @@
       "moveTo": "نقل إلى قسم",
       "removeFrom": "إزالة من القسم",
       "newWithConversation": "قسم جديد…"
-    }
+    },
+    "newResearch": "بحث جديد",
+    "researchLibrary": "المكتبة",
+    "modeResearch": "بحث"
   },
   "scheduledTasks": {
     "title": "المهام المجدولة",

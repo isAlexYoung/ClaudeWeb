@@ -1,3 +1,10 @@
 export { ResearchProvider } from '@/modules/research/context/ResearchContext';
 export { useResearchLanguage } from '@/modules/research/hooks/useResearchLanguage';
 export { ResearchPage, ResearchSidebar } from '@/modules/research/components/ResearchPage';
+export { ResearchHomeTemplates } from '@/modules/research/components/ResearchHomeTemplates';
+export { ResearchLibraryPage } from '@/modules/research/components/ResearchLibraryPage';
+export { ResearchComposerTopBar } from '@/modules/research/components/ResearchComposerTopBar';
+export { RESEARCH_TEMPLATES, localizeTemplate } from '@/modules/research/templates';
+export type { ResearchTemplate, ResearchTemplateCategory } from '@/modules/research/templates';
+export { extractSessionSteps } from '@/modules/research/utils/sessionSteps';
+export type { ResearchStepItem, ResearchStepStatus } from '@/modules/research/utils/sessionSteps';

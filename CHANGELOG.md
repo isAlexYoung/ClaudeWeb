@@ -5,6 +5,12 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.5.0-preview.2 - 2026-12-18
+
+- Redesign Research as a first-class conversational workspace mode alongside Chat and Code: sidebar navigation now uses New research, unified Search (adding a Research scope tab alongside Projects and Conversations), Library (template catalog), and Recent research.
+- Align the Research header with Code (`Research` on New research, inline-renameable conversation title and bound project once active) and mirror Chat's greeting layout on New research without Clawd, paired with bento template cards.
+- Add a two-layer Research composer with Code's project picker, a persistent Web search toggle enforced via Claude Agent SDK `disallowedTools` (`WebSearch` / `WebFetch`), a live Steps progress pill and popover during active conversations, voice input, and Code's bottom-right model, effort, permission, and quota ring controls.
+
 ## 2.5.0-preview.1 - 2026-12-18
 
 - Added Research (研究) next to Chat and Code, with report, literature review and data analysis templates. Projects use uploaded materials, an editable outline and explicit approval before drafting.

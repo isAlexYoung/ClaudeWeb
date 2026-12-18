@@ -588,7 +588,8 @@
       "initTaskMasterHint": "إعداد إدارة المهام لهذا المشروع",
       "moreModels": "نماذج أخرى",
       "acceptSuggestion": "قبول الاقتراح",
-      "codePlaceholder": "صف مهمة أو اطرح سؤالاً"
+      "codePlaceholder": "صف مهمة أو اطرح سؤالاً",
+      "researchPlaceholder": "صف مهمة البحث الخاصة بك، / للأوامر، @ للإشارة إلى الملفات"
     }
   },
   "toolGroup": {

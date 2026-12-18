@@ -164,5 +164,16 @@
     "archiveSessions_other": "{{count}} oturumu arşivle",
     "archiveSessionsNotice_one": "Arşivleme, oturumu etkin listeden çıkarır ancak geçmişini korur.",
     "archiveSessionsNotice_other": "Arşivleme, oturumları etkin listeden çıkarır ancak geçmişlerini korur."
+  },
+  "workspace": {
+    "newResearch": "Yeni araştırma",
+    "researchLibrary": "Kütüphane",
+    "modeResearch": "Araştırma",
+    "sections": {
+      "recentResearch": "Son araştırmalar"
+    },
+    "searchDialog": {
+      "scopeResearch": "Araştırma"
+    }
   }
 }

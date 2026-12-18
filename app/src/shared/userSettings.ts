@@ -36,6 +36,10 @@ export type UserPreferences = {
   chatConversationDefaults: NewConversationDefaults;
   /** Defaults for a newly opened Code conversation. */
   codeConversationDefaults: NewConversationDefaults;
+  /** Defaults for a newly opened Research conversation. */
+  researchConversationDefaults: NewConversationDefaults;
+  /** Whether built-in web search is enabled for Research conversations. */
+  researchWebSearch: boolean;
   /** Settings > Tasks and sessions: days without activity before the server archives a session; 0 = never. */
   autoArchiveInactiveDays: number;
   /** The sidebar's Recents filters and the user's conversation sections; see modules/sidebar/conversationView. */
@@ -88,6 +92,8 @@ const LEGACY_STORAGE_KEYS: Record<UserPreferenceKey, string> = {
   composerFastMode: '',
   chatConversationDefaults: '',
   codeConversationDefaults: '',
+  researchConversationDefaults: '',
+  researchWebSearch: '',
   autoArchiveInactiveDays: '',
   sidebarConversations: '',
   pluginTheme: '',
@@ -187,7 +193,13 @@ export function readUserPreference<T>(key: UserPreferenceKey, fallback: T): T {
 }
 
 const emptyNewConversationDefaults: NewConversationDefaults = Object.freeze({});
-const conversationDefaultsKey = (mode: WorkspaceMode) => mode === 'chat' ? 'chatConversationDefaults' : 'codeConversationDefaults';
+const conversationDefaultsKey = (mode: WorkspaceMode) => (
+  mode === 'chat'
+    ? 'chatConversationDefaults'
+    : mode === 'research'
+      ? 'researchConversationDefaults'
+      : 'codeConversationDefaults'
+);
 
 /** Settings and the draft composer read the account's defaults for the same workspace mode. */
 export function readNewConversationDefaults(mode: WorkspaceMode): NewConversationDefaults {

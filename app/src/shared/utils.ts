@@ -23,12 +23,14 @@ export function resolveModelEffort(option: ProviderModelOption | null | undefine
 
 //----------------- WORKSPACE SESSION CLASSIFICATION ------------
 
-/** Used by navigation and the sidebar; legacy sessions in the Chat directory also belong to Chat. */
+/** Used by navigation and the sidebar; research ids take priority over directory-based Chat/Code inference. */
 export function getWorkspaceSessionMode(
   sessionId: string,
   project: Pick<Project, 'path' | 'fullPath'> | null | undefined,
   chatSessionIds: readonly string[],
+  researchSessionIds: readonly string[] = [],
 ): WorkspaceMode {
+  if (researchSessionIds.includes(sessionId)) return 'research';
   const path = (project?.fullPath || project?.path || '').replace(/\/+$/, '');
   // The server-resolved directory outranks a delayed or legacy preference classification.
   if (path) return path === CHAT_WORKSPACE_PATH ? 'chat' : 'project';

@@ -405,5 +405,10 @@
     "customModelsOnlyHint": "Oculta os modelos integrados do {{provider}} em todos os seletores de modelo e torna o seu primeiro modelo o padrão. Os integrados continuam visíveis até você adicionar um modelo.",
     "builtInModelsHidden": "Ocultos nos seletores de modelo enquanto “Usar apenas meus modelos” estiver ativado.",
     "customModelsOnlyFailed": "Não foi possível alterar esta configuração."
+  },
+  "workspace": {
+    "composer": {
+      "researchPlaceholder": "Descreva sua tarefa de pesquisa, / para comandos, @ para referenciar arquivos"
+    }
   }
 }

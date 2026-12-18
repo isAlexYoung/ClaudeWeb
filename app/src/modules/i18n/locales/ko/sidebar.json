@@ -189,7 +189,8 @@
       "pinned": "고정됨",
       "projects": "프로젝트",
       "chats": "채팅",
-      "recent": "최근 항목"
+      "recent": "최근 항목",
+      "recentResearch": "최근 연구"
     },
     "untitled": "새 대화",
     "pinSession": "대화 고정",
@@ -249,7 +250,8 @@
       "searching": "검색 중…",
       "restoreProject": "프로젝트 복원",
       "restoreSession": "대화 복원",
-      "deleteSession": "삭제…"
+      "deleteSession": "삭제…",
+      "scopeResearch": "연구"
     },
     "renameProjectTitle": "프로젝트 이름 변경",
     "renameSessionTitle": "대화 이름 변경",
@@ -334,7 +336,10 @@
       "moveTo": "섹션으로 이동",
       "removeFrom": "섹션에서 제거",
       "newWithConversation": "새 섹션…"
-    }
+    },
+    "newResearch": "새 연구",
+    "researchLibrary": "라이브러리",
+    "modeResearch": "연구"
   },
   "scheduledTasks": {
     "title": "예약된 작업",

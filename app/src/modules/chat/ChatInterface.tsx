@@ -82,9 +82,11 @@ type ChatInterfaceProps = {
   newSessionTrigger?: number;
   onTaskClick?: (...args: unknown[]) => void;
   onShowAllTasks?: (() => void) | null;
-  /** Code landing content and folder control supplied by project-workspace through the chat module's public API. */
-  homeContent?: ReactNode;
+  /** Code or Research landing content supplied by project-workspace through the chat module's public API. */
+  homeContent?: ReactNode | ((actions: { applyDraft: (text: string) => void }) => ReactNode);
   composerLeading?: ReactNode;
+  /** Optional upper options bar wrapped into a two-layer composer (used by Research mode). */
+  composerTopBar?: ReactNode | ((state: { messages: readonly ChatMessage[]; isProcessing: boolean }) => ReactNode);
   /** Optional header card at the top of the transcript (e.g. a minimized artefact). */
   transcriptHeader?: ReactNode;
   /** Optional composer placeholder override for specialised conversations (e.g. spreadsheets). */
@@ -128,6 +130,7 @@ function ChatInterface({
   onShowAllTasks,
   homeContent,
   composerLeading,
+  composerTopBar,
   transcriptHeader,
   composerPlaceholder,
   hideComposer = false,
@@ -276,7 +279,15 @@ function ChatInterface({
   }, [rememberNewSessionSelection, setCurrentSessionId, onSessionEstablished, onNavigateToSession]);
 
   const quoteDraft = useTextQuotes(selectedSession?.id || currentSessionId || `project:${selectedProject?.projectId || 'new'}`);
-  // Source navigation always uses the latest paginated transcript after a history load.
+  const researchDisallowedTools = useMemo(
+    () => (experience.mode === 'research' && !experience.researchWebSearch ? ['WebSearch', 'WebFetch'] as const : undefined),
+    [experience.mode, experience.researchWebSearch],
+  );
+  const homeDraftScope = experience.home && experience.mode === 'project'
+    ? `code-home:${experience.homeRequest}`
+    : experience.home && experience.mode === 'research'
+      ? `research-home:${experience.homeRequest}`
+      : undefined;
   const sourceNavigationRef = useRef({ chatMessages, revealMessage });
   sourceNavigationRef.current = { chatMessages, revealMessage };
   const captureSideContext = useCallback(async () => {
@@ -379,8 +390,9 @@ function ChatInterface({
     quotes: quoteDraft.quotes,
     onQuotesSent: quoteDraft.removeQuotes,
     onQuotesRestored: quoteDraft.replaceQuotes,
-    draftScopeOverride: experience.home && experience.mode === 'project' ? `code-home:${experience.homeRequest}` : undefined,
-    // Standalone chats follow the chat-mode MCP setting; project sessions keep their own configuration.
+    draftScopeOverride: homeDraftScope,
+    extraDisallowedTools: researchDisallowedTools,
+    // Standalone chats follow the chat-mode MCP setting; project and research sessions keep their own configuration.
     mcpEnabled: experience.mode !== 'chat' || chatMcpEnabled,
     // Sent only for a model the catalog marks as supporting it; the server checks again.
     fastMode: fastMode && currentProviderModelOptions.some((option) => option.value === currentProviderModel && option.supportsFastMode),
@@ -557,9 +569,13 @@ function ChatInterface({
     && selectedProject && (selectedProject.fullPath || selectedProject.path || '').replace(/\/+$/, '') === CHAT_WORKSPACE_PATH
     ? selectedProject.projectId
     : null;
+  const researchHomeDraftScope = experience.home && experience.mode === 'research' && selectedProject
+    ? `research-home:${experience.homeRequest}`
+    : null;
+  const targetHomeDraftScope = chatHomeProjectId ? `project:${chatHomeProjectId}` : researchHomeDraftScope;
   useEffect(() => {
-    if (!pendingHomeDraft || !chatHomeProjectId) return;
-    writeDraftText(`project:${chatHomeProjectId}`, pendingHomeDraft);
+    if (!pendingHomeDraft || !targetHomeDraftScope) return;
+    writeDraftText(targetHomeDraftScope, pendingHomeDraft);
     consumeHomeDraft?.();
     window.requestAnimationFrame(() => {
       const textarea = textareaRef.current;
@@ -567,7 +583,7 @@ function ChatInterface({
       textarea.focus();
       textarea.setSelectionRange(textarea.value.length, textarea.value.length);
     });
-  }, [pendingHomeDraft, chatHomeProjectId, consumeHomeDraft, textareaRef]);
+  }, [pendingHomeDraft, targetHomeDraftScope, consumeHomeDraft, textareaRef]);
 
   // Task prompts replace the draft: each one is a complete instruction the user reviews before sending.
   const replaceComposerText = useCallback((text: string) => {
@@ -755,19 +771,30 @@ function ChatInterface({
   const transcriptActivity = pendingPermissionRequests.length === 0 ? sessionActivity : null;
 
   const selectedProviderLabel = t('messageTypes.claude');
-  // New Chat in chat mode centres the composer under a greeting, as in the approved layout.
+  // New Chat and New Research centre the composer under a greeting; Research omits Clawd.
   const isChatHome = experience.home && experience.mode === 'chat';
   const isCodeHome = experience.home && experience.mode === 'project';
-  // Clawd above the composer acts out the open conversation; the home pages have their own greeting.
-  const showComposerClawd = clawdAboveComposer && !isChatHome && !isCodeHome && !hideComposer && !compactLayout;
+  const isResearchMode = experience.mode === 'research';
+  const isResearchHome = experience.home && isResearchMode;
+  const resolvedHomeContent = typeof homeContent === 'function'
+    ? homeContent({ applyDraft: replaceComposerText })
+    : homeContent;
+  const resolvedComposerTopBar = typeof composerTopBar === 'function'
+    ? composerTopBar({ messages: chatMessages, isProcessing })
+    : composerTopBar;
+  // Clawd above the composer acts out Chat/Code conversations; Research omits Clawd for now.
+  const showComposerClawd = clawdAboveComposer && !isChatHome && !isCodeHome && !isResearchMode && !hideComposer && !compactLayout;
 
   if (!selectedProject) {
-    if (isCodeHome) return <div className="workspace-chat workspace-code-home flex h-full min-h-0 flex-col">
-      <div className="workspace-code-home-content">{homeContent}</div>
+    if (isCodeHome || isResearchHome) return <div className={`workspace-chat ${isResearchHome ? 'workspace-research-home' : 'workspace-code-home'} flex h-full min-h-0 flex-col`}>
+      <div className={isResearchHome ? 'workspace-research-home-content' : 'workspace-code-home-content'}>
+        {isResearchHome && <ChatHomeGreeting key={experience.homeRequest} showClawd={false} />}
+        {resolvedHomeContent}
+      </div>
       <div className="workspace-code-home-preparing">
         <p role="status">{t(experience.homeError ? 'common:workspace.codeHome.unavailable' : 'common:workspace.codeHome.preparing')}</p>
         {composerLeading}
-        {experience.homeError && <button type="button" onClick={() => experience.openHome('project')}>{t('common:buttons.retry')}</button>}
+        {experience.homeError && <button type="button" onClick={() => experience.openHome(experience.mode)}>{t('common:buttons.retry')}</button>}
       </div>
     </div>;
     return (
@@ -788,9 +815,15 @@ function ChatInterface({
   return (
     <PermissionContext.Provider value={permissionContextValue}>
       {isActive && !hideComposer && <ChatAttachmentDropOverlay getRootProps={getRootProps} onEarlyDrop={handleAttachmentFiles} />}
-      <div className={`workspace-chat flex h-full min-h-0 flex-col ${isChatHome ? 'workspace-chat-home' : ''} ${isCodeHome ? 'workspace-code-home' : ''} ${compactLayout ? 'workspace-chat-compact' : ''} ${showComposerClawd ? 'workspace-chat-has-clawd' : ''}`}>
+      <div className={`workspace-chat flex h-full min-h-0 flex-col ${isChatHome ? 'workspace-chat-home' : ''} ${isCodeHome ? 'workspace-code-home' : ''} ${isResearchHome ? 'workspace-research-home' : ''} ${compactLayout ? 'workspace-chat-compact' : ''} ${showComposerClawd ? 'workspace-chat-has-clawd' : ''}`}>
         {isChatHome && <ChatHomeGreeting key={experience.homeRequest} />}
-        {isCodeHome && <div className="workspace-code-home-content">{homeContent}</div>}
+        {isResearchHome && (
+          <div className="workspace-research-home-content">
+            <ChatHomeGreeting key={experience.homeRequest} showClawd={false} />
+            {resolvedHomeContent}
+          </div>
+        )}
+        {isCodeHome && <div className="workspace-code-home-content">{resolvedHomeContent}</div>}
         <MarkdownWorkspaceContext.Provider value={markdownWorkspaceValue}>
           <TranscriptSessionContext.Provider value={transcriptSessionValue}>
           <UsageLimitResumeContext.Provider value={usageLimitResumeValue}>
@@ -926,7 +959,8 @@ function ChatInterface({
             suggestion={suggestion}
             onAcceptSuggestion={acceptSuggestion}
             isChatHome={isChatHome}
-            composerVariant={experience.mode === 'chat' ? 'chat' : 'code'}
+            composerVariant={experience.mode === 'chat' ? 'chat' : experience.mode === 'research' ? 'research' : 'code'}
+            topBar={resolvedComposerTopBar}
           leadingOptions={composerLeading}
           pendingPermissionRequests={pendingPermissionRequests}
           handlePermissionDecision={handlePermissionDecision}
@@ -1030,7 +1064,7 @@ function ChatInterface({
       </div>
 
       <SelectionTools parentSessionId={selectedSession?.id || currentSessionId || null} active={isActive && !experience.home}
-        memoryProject={experience.mode === 'project' && selectedProject?.projectId ? { id: selectedProject.projectId, name: selectedProject.displayName || selectedProject.projectId } : null}
+        memoryProject={experience.mode !== 'chat' && selectedProject?.projectId ? { id: selectedProject.projectId, name: selectedProject.displayName || selectedProject.projectId } : null}
         containerRef={scrollContainerRef} messages={chatMessages} modelOptions={currentProviderModelOptions} model={currentProviderModel} effort={currentProviderEffort}
         provider={provider} onQuote={quoteDraft.addQuote} onReveal={revealQuoteSource} captureContext={captureSideContext} />
       <CommandResultModal

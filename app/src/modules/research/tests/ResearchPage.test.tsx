@@ -6,7 +6,7 @@ import { test, vi } from 'vitest';
 import { ResearchPage, ResearchProvider } from '@/modules/research';
 import { api } from '@/shared/api';
 
-vi.mock('@/shared/context/WorkspaceExperienceContext', () => ({useWorkspaceExperience: () => ({researchOpen:true})}));
+vi.mock('@/shared/context/WorkspaceExperienceContext', () => ({useWorkspaceExperience: () => ({mode:'research'})}));
 vi.mock('react-i18next', () => ({useTranslation: () => ({i18n:{language:'zh-CN'}})}));
 vi.mock('@/shared/api', () => ({api:{research:{list:vi.fn(),read:vi.fn(),save:vi.fn()}}}));
 

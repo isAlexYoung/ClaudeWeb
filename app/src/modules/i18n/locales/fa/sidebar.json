@@ -189,7 +189,8 @@
       "pinned": "سنجاق‌شده",
       "projects": "پروژه‌ها",
       "chats": "گفت‌وگوها",
-      "recent": "اخیر"
+      "recent": "اخیر",
+      "recentResearch": "پژوهش‌های اخیر"
     },
     "untitled": "گفت‌وگوی جدید",
     "pinSession": "سنجاق کردن گفت‌وگو",
@@ -250,7 +251,8 @@
       "searching": "در حال جست‌وجو…",
       "restoreProject": "بازیابی پروژه",
       "restoreSession": "بازیابی گفت‌وگو",
-      "deleteSession": "حذف…"
+      "deleteSession": "حذف…",
+      "scopeResearch": "پژوهش"
     },
     "renameProjectTitle": "تغییر نام پروژه",
     "renameSessionTitle": "تغییر نام گفت‌وگو",
@@ -335,7 +337,10 @@
       "moveTo": "انتقال به بخش",
       "removeFrom": "حذف از بخش",
       "newWithConversation": "بخش جدید…"
-    }
+    },
+    "newResearch": "پژوهش جدید",
+    "researchLibrary": "کتابخانه",
+    "modeResearch": "پژوهش"
   },
   "scheduledTasks": {
     "title": "کارهای زمان‌بندی‌شده",

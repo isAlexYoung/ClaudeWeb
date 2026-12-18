@@ -172,5 +172,16 @@
     "archiveSessions_other": "Arsipkan {{count}} sesi",
     "archiveSessionsNotice_one": "Pengarsipan menyembunyikan sesi yang dipilih dari daftar aktif tanpa menghapus riwayatnya.",
     "archiveSessionsNotice_other": "Pengarsipan menyembunyikan sesi yang dipilih dari daftar aktif tanpa menghapus riwayatnya."
+  },
+  "workspace": {
+    "newResearch": "Riset baru",
+    "researchLibrary": "Pustaka",
+    "modeResearch": "Riset",
+    "sections": {
+      "recentResearch": "Riset terbaru"
+    },
+    "searchDialog": {
+      "scopeResearch": "Riset"
+    }
   }
 }

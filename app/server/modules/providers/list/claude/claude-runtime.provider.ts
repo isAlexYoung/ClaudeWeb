@@ -480,12 +480,14 @@ function mapCliOptionsToSDK(options: AnyRecord = {}) {
     sdkOptions.permissionMode = 'bypassPermissions';
   }
 
-  let allowedTools = [...(settings.allowedTools || [])];
+  const disallowedTools = settings.disallowedTools || [];
+  const disallowedSet = new Set(disallowedTools);
+  let allowedTools = [...(settings.allowedTools || [])].filter((tool) => !disallowedSet.has(tool));
 
   if (permissionMode === 'plan') {
     const planModeTools = ['Read', 'Task', 'exit_plan_mode', 'TodoRead', 'TodoWrite', 'WebFetch', 'WebSearch'];
     for (const tool of planModeTools) {
-      if (!allowedTools.includes(tool)) {
+      if (!disallowedSet.has(tool) && !allowedTools.includes(tool)) {
         allowedTools.push(tool);
       }
     }
@@ -498,7 +500,7 @@ function mapCliOptionsToSDK(options: AnyRecord = {}) {
   // but being explicit ensures forward compatibility and clarity.
   sdkOptions.tools = { type: 'preset', preset: 'claude_code' };
 
-  sdkOptions.disallowedTools = settings.disallowedTools || [];
+  sdkOptions.disallowedTools = disallowedTools;
 
   sdkOptions.model = options.model || options.effortModels?.DEFAULT || CLAUDE_PREDEFINED_MODELS.DEFAULT;
 

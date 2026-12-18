@@ -72,7 +72,7 @@ export default function WorkspaceContextInspector({ view, project, session, onBa
   const [connectorsOpen, setConnectorsOpen] = useState(false);
   // Retain the selected connector while its rename dialog is open.
   const [renamingConnector, setRenamingConnector] = useState<McpConnectionStatus | null>(null);
-  const connectorsEnabled = mode === 'project' || chatMcpEnabled;
+  const connectorsEnabled = mode !== 'chat' || chatMcpEnabled;
   const { servers, error: connectorError, refresh } = useConnectorStatus(
     project?.fullPath || project?.path, session?.id, view === 'context' && connectorsOpen && connectorsEnabled,
   );
@@ -247,7 +247,7 @@ export default function WorkspaceContextInspector({ view, project, session, onBa
           onClose={() => setRenamingConnector(null)} onSaved={refresh} />
       )}
       <SideChatInspector sessionId={session?.id || null} />
-      <ProjectMemoryInspector projectId={mode === 'project' ? project?.projectId || null : null} projectName={project?.displayName || ''} sessionId={session?.id || null} onFileOpen={onFileOpen} />
+      <ProjectMemoryInspector projectId={mode !== 'chat' ? project?.projectId || null : null} projectName={project?.displayName || ''} sessionId={session?.id || null} onFileOpen={onFileOpen} />
       <WorkspaceTaskList sessionId={session?.id || null} />
       <WorkspaceCronList sessionId={session?.id || null} />
       <PluginContributionSections slot="inspector.section" props={pluginSectionProps} />

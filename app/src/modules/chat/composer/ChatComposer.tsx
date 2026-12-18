@@ -55,8 +55,10 @@ type ChatComposerProps = {
   onAcceptSuggestion?: () => void;
   /** Chat's landing input has a full-width text area and a separate bottom row for Add and Send. */
   isChatHome?: boolean;
-  /** Visual layout variant: multi-row Chat card or single-row Code capsule. */
-  composerVariant?: 'chat' | 'code';
+  /** Visual layout variant: multi-row Chat card, single-row Code capsule, or two-layer Research card. */
+  composerVariant?: 'chat' | 'code' | 'research';
+  /** Optional upper options bar wrapped into a two-layer composer shell (used by Research mode). */
+  topBar?: ReactNode;
   /** Working-directory control on the Code landing page; all chat controls keep the same composer. */
   leadingOptions?: ReactNode;
   fastMode?: boolean;
@@ -165,6 +167,7 @@ export default function ChatComposer({
   onAcceptSuggestion,
   isChatHome = false,
   composerVariant = 'code',
+  topBar,
   leadingOptions,
   pendingPermissionRequests,
   handlePermissionDecision,
@@ -350,7 +353,7 @@ export default function ChatComposer({
   const hasQueuedDraft = Boolean(queuedDraft);
   const hasDraftContent = Boolean(input.trim() || attachedFiles.length > 0);
   const canQueueDraft = isLoading && hasDraftContent;
-  const isChatVariant = composerVariant === 'chat';
+  const isMultiRowVariant = composerVariant === 'chat' || composerVariant === 'research';
   const showStopButton = isLoading && !canQueueDraft;
   const submitAriaLabel = canQueueDraft
     ? hasQueuedDraft
@@ -362,11 +365,13 @@ export default function ChatComposer({
   const resolvedPlaceholder = voice.status === 'connecting'
     ? t('voice.connecting')
     : suggestion || customPlaceholder || t(
-      isChatHome
-        ? 'workspace.composer.homePlaceholder'
-        : isChatVariant
-          ? 'workspace.composer.placeholder'
-          : 'workspace.composer.codePlaceholder',
+      composerVariant === 'research'
+        ? 'workspace.composer.researchPlaceholder'
+        : isChatHome
+          ? 'workspace.composer.homePlaceholder'
+          : isMultiRowVariant
+            ? 'workspace.composer.placeholder'
+            : 'workspace.composer.codePlaceholder',
     );
 
   return (
@@ -472,6 +477,8 @@ export default function ChatComposer({
           frequentCommands={frequentCommands}
         />
 
+        <div className={topBar ? 'workspace-composer-layered' : undefined} data-layered={topBar ? 'true' : undefined}>
+        {topBar && <div className="workspace-composer-top-bar">{topBar}</div>}
         <PromptInput
           onSubmit={handleComposerSubmit as (event: FormEvent<HTMLFormElement>) => void}
           status={isLoading ? 'streaming' : 'ready'}
@@ -522,7 +529,7 @@ export default function ChatComposer({
 
             <PromptInputTextarea
               ref={textareaRef}
-              rows={isChatHome ? 3 : 1}
+              rows={isChatHome || composerVariant === 'research' ? 2 : 1}
               dir="auto"
               value={input}
               onChange={onInputChange}
@@ -547,7 +554,7 @@ export default function ChatComposer({
                   onStop={() => { void voice.stopVoice(); }}
                   onCancel={voice.cancelVoice}
                 />
-              ) : isChatVariant ? (
+              ) : isMultiRowVariant ? (
                 <>
                   <button
                     ref={micButtonRef}
@@ -666,6 +673,7 @@ export default function ChatComposer({
 
 
       </PromptInput>
+        </div>
       {/* Model, permission mode and quota sit under the input, as in the approved layout. */}
       <div className="workspace-composer-options">
         {suggestion && <button type="button" className="workspace-suggestion-accept" onClick={onAcceptSuggestion}>

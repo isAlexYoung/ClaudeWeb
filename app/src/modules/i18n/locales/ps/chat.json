@@ -556,7 +556,8 @@
       "initTaskMasterHint": "د دې پروژې لپاره د کارونو مدیریت جوړ کړئ",
       "moreModels": "نور ماډلونه",
       "acceptSuggestion": "وړاندیز منل",
-      "codePlaceholder": "یوه دنده تشریح کړئ یا پوښتنه وکړئ"
+      "codePlaceholder": "یوه دنده تشریح کړئ یا پوښتنه وکړئ",
+      "researchPlaceholder": "خپله څېړنیزه دنده بیان کړئ، / د بولۍ لپاره، @ د فایلونو یادولو لپاره"
     }
   },
   "toolGroup": {

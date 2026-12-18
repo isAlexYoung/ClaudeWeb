@@ -23,7 +23,13 @@ import WorkspaceInspectorDock from '@/modules/project-workspace/WorkspaceInspect
 import WorkspaceProjectPicker from '@/modules/project-workspace/WorkspaceProjectPicker';
 import WorkspaceFolderList from '@/modules/project-workspace/WorkspaceFolderList';
 import { UsageDashboard } from '@/modules/usage-dashboard';
-import { ResearchPage } from '@/modules/research';
+import {
+  localizeTemplate,
+  ResearchComposerTopBar,
+  ResearchHomeTemplates,
+  ResearchLibraryPage,
+  useResearchLanguage,
+} from '@/modules/research';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import WorkspaceStateView from '@/modules/project-workspace/WorkspaceStateView';
 import WorkspaceErrorBoundary from '@/modules/project-workspace/WorkspaceErrorBoundary';
@@ -125,6 +131,9 @@ function WorkspaceMain({
   const experience = useWorkspaceExperience();
   const sessionArtefact = useArtefactBySessionId(!experience.home ? selectedSession?.id : null);
   const isCodeHome = experience.home && experience.mode === 'project';
+  const isResearchMode = experience.mode === 'research';
+  const isResearchHome = experience.home && isResearchMode;
+  const isResearchZh = useResearchLanguage()('zh', 'en') === 'zh';
   const tools = useWorkspaceTools();
   const paletteOps = usePaletteOps();
   const pluginsCtx = useOptionalPlugins();
@@ -175,7 +184,7 @@ function WorkspaceMain({
     // Manual toggles remain available until the next home request or mobile transition.
     if (isMobile || experience.home) setInspectorOpen(false);
   }, [isMobile, experience.home, experience.homeRequest]);
-  const activeMainPage = experience.researchOpen ? 'research' : experience.pluginsOpen
+  const activeMainPage = experience.researchLibraryOpen ? 'research-library' : experience.pluginsOpen
     ? 'plugins'
     : experience.artefactsOpen
       ? 'artefacts'
@@ -369,7 +378,7 @@ function WorkspaceMain({
     if (
       !mountedArtefactId
       || experience.artefactsOpen
-      || experience.researchOpen
+      || experience.researchLibraryOpen
       || experience.pluginsOpen
       || experience.scheduledTasksOpen
       || prefersReducedMotion()
@@ -394,7 +403,7 @@ function WorkspaceMain({
     clearSplitTimers,
     experience.artefactsOpen,
     experience.openArtefactId,
-    experience.researchOpen,
+    experience.researchLibraryOpen,
     experience.pluginsOpen,
     experience.scheduledTasksOpen,
     mountedArtefactId,
@@ -493,9 +502,9 @@ function WorkspaceMain({
     [handleSelectSheetSuggestion, splitEmptyKind],
   );
 
-  if (experience.researchOpen) {
+  if (experience.researchLibraryOpen) {
     return <div className="workspace-main workspace-page-enter flex h-full min-w-0 overflow-hidden">
-      <ResearchPage menuButton={isMobile ? <MobileMenuButton onMenuClick={onMenuClick} /> : null} />
+      <ResearchLibraryPage menuButton={isMobile ? <MobileMenuButton onMenuClick={onMenuClick} /> : null} />
     </div>;
   }
 
@@ -590,7 +599,7 @@ function WorkspaceMain({
     />
   );
 
-  if (!selectedProject && !isCodeHome && !mountedArtefactId) {
+  if (!selectedProject && !isCodeHome && !isResearchHome && !mountedArtefactId) {
     return (
       <div ref={viewRef} className={`workspace-main flex h-full flex-col ${returningToWorkspace ? 'workspace-page-return' : ''}`}>
         {header}
@@ -659,8 +668,37 @@ function WorkspaceMain({
                 <div className={`h-full ${activeTab === 'chat' ? 'block' : 'hidden'}`}>
                   <WorkspaceErrorBoundary showDetails>
                     <ChatInterface
-                      homeContent={isCodeHome ? <UsageDashboard folders={<WorkspaceFolderList />} /> : undefined}
+                      homeContent={
+                        isCodeHome
+                          ? <UsageDashboard folders={<WorkspaceFolderList />} />
+                          : isResearchHome
+                            ? ({ applyDraft }) => (
+                              <ResearchHomeTemplates
+                                onSelectTemplate={(template) => {
+                                  applyDraft(localizeTemplate(template, isResearchZh).prompt);
+                                  experience.setResearchWebSearch(template.defaultWebSearch);
+                                }}
+                                onOpenLibrary={experience.openResearchLibrary}
+                              />
+                            )
+                            : undefined
+                      }
                       composerLeading={isCodeHome ? <WorkspaceProjectPicker /> : undefined}
+                      composerTopBar={
+                        isResearchMode
+                          ? ({ messages, isProcessing }) => (
+                            <ResearchComposerTopBar
+                              isHome={isResearchHome}
+                              projectPicker={<WorkspaceProjectPicker />}
+                              selectedProject={selectedProject}
+                              webSearchEnabled={experience.researchWebSearch}
+                              onToggleWebSearch={experience.setResearchWebSearch}
+                              messages={messages}
+                              isProcessing={isProcessing}
+                            />
+                          )
+                          : undefined
+                      }
                       hideComposer={splitOpen}
                       compactLayout={splitOpen}
                       emptyState={splitOpen ? sheetEmptyState : undefined}

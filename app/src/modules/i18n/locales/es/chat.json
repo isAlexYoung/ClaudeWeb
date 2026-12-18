@@ -575,7 +575,8 @@
       "initTaskMasterHint": "Configurar la gestión de tareas para este proyecto",
       "moreModels": "Más modelos",
       "acceptSuggestion": "Aceptar sugerencia",
-      "codePlaceholder": "Describe una tarea o haz una pregunta"
+      "codePlaceholder": "Describe una tarea o haz una pregunta",
+      "researchPlaceholder": "Describe tu tarea de investigación, / para comandos, @ para citar archivos"
     }
   },
   "toolGroup": {

@@ -164,5 +164,16 @@
     "archiveSessions_other": "Archivia {{count}} sessioni",
     "archiveSessionsNotice_one": "L'archiviazione rimuove la sessione dall'elenco attivo mantenendone la cronologia.",
     "archiveSessionsNotice_other": "L'archiviazione rimuove le sessioni dall'elenco attivo mantenendone la cronologia."
+  },
+  "workspace": {
+    "newResearch": "Nuova ricerca",
+    "researchLibrary": "Libreria",
+    "modeResearch": "Ricerca",
+    "sections": {
+      "recentResearch": "Ricerche recenti"
+    },
+    "searchDialog": {
+      "scopeResearch": "Ricerca"
+    }
   }
 }

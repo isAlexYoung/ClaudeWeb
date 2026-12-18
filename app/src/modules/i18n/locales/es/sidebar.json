@@ -229,7 +229,8 @@
       "pinned": "Fijados",
       "projects": "Proyectos",
       "chats": "Chats",
-      "recent": "Recientes"
+      "recent": "Recientes",
+      "recentResearch": "Investigación reciente"
     },
     "untitled": "Nueva conversación",
     "pinSession": "Fijar conversación",
@@ -291,7 +292,8 @@
       "searching": "Buscando…",
       "restoreProject": "Restaurar proyecto",
       "restoreSession": "Restaurar conversación",
-      "deleteSession": "Eliminar…"
+      "deleteSession": "Eliminar…",
+      "scopeResearch": "Investigación"
     },
     "renameProjectTitle": "Renombrar proyecto",
     "renameSessionTitle": "Renombrar conversación",
@@ -376,7 +378,10 @@
       "moveTo": "Mover a una sección",
       "removeFrom": "Quitar de la sección",
       "newWithConversation": "Nueva sección…"
-    }
+    },
+    "newResearch": "Nueva investigación",
+    "researchLibrary": "Biblioteca",
+    "modeResearch": "Investigación"
   },
   "scheduledTasks": {
     "title": "Tareas programadas",

@@ -2652,8 +2652,8 @@ export type SidebarProjectListProps = SessionRowActions & {
 export type ThemeMode = 'warm' | 'light' | 'dark' | 'system';
 
 //----------------- INTEGRATED WORKSPACE EXPERIENCE ------------
-/** Chat uses the user's home directory; project mode uses a chosen repository. */
-export type WorkspaceMode = 'chat' | 'project';
+/** Chat uses the user's home directory; project and research modes run in a chosen repository. */
+export type WorkspaceMode = 'chat' | 'project' | 'research';
 /** Defaults applied to an unsent conversation in one workspace mode. Unset fields inherit the last used choice. */
 export type NewConversationDefaults = {
   model?: string;
@@ -2661,7 +2661,11 @@ export type NewConversationDefaults = {
   permissionMode?: PermissionMode;
 };
 /** User-owned session classification and pins, persisted through the preferences API. */
-export type WorkspaceSessionPreferences = { chatSessionIds: string[]; pinnedSessionIds: string[] };
+export type WorkspaceSessionPreferences = {
+  chatSessionIds: string[];
+  researchSessionIds: string[];
+  pinnedSessionIds: string[];
+};
 /** Why the standalone chat workspace could not be prepared; the workspace shows the matching message. */
 export type WorkspaceHomeError = 'chatWorkspaceUnavailable';
 /** File formats a conversation can be downloaded as: a self-contained page, Markdown, or raw JSON. */
@@ -2683,9 +2687,15 @@ export type WorkspaceExperience = WorkspaceSessionPreferences & {
   /** The Scheduled tasks page fills the main area instead of a chat. */
   scheduledTasksOpen: boolean;
   openScheduledTasks: () => void;
+  /** The Research template library fills the main area instead of a conversation. */
+  researchLibraryOpen: boolean;
+  openResearchLibrary: () => void;
+  /** Opens a new Research landing page with `text` already typed in its composer. */
+  startResearchWithDraft: (text: string, options?: { webSearch?: boolean }) => void;
+  /** Whether built-in web search (WebSearch/WebFetch) is enabled in Research conversations. */
+  researchWebSearch: boolean;
+  setResearchWebSearch: (enabled: boolean) => void;
   /** The standalone plugin manager fills the main area without opening Settings. */
-  researchOpen: boolean;
-  openResearch: () => void;
   pluginsOpen: boolean;
   openPlugins: () => void;
   /** The Artefacts page (or one artefact's editor) fills the main area. */
@@ -2829,8 +2839,8 @@ export type ContextUsageDetails = {
 /** The ordering applied to the project list, either alphabetically by name or by most recent activity, persisted alongside the user's appearance settings. */
 export type ProjectSortOrder = 'name' | 'date';
 
-/** Which list the sidebar is currently showing: projects, conversation search results, running sessions or archived items. */
-export type SidebarSearchMode = 'projects' | 'conversations' | 'running' | 'archived';
+/** Which list the sidebar search is currently showing: projects, conversations, research, running sessions or archived items. */
+export type SidebarSearchMode = 'projects' | 'conversations' | 'research' | 'running' | 'archived';
 
 /** A Project narrowed to the archived state so archived entries can be listed and restored without being mistaken for active projects. */
 export type ArchivedProjectListItem = Project & { isArchived: true };

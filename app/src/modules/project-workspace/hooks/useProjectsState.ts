@@ -742,12 +742,12 @@ export function useProjectsState({
       navigate('/', { replace: true });
       if (isMobile) setSidebarOpen(false);
     }
-    if (experience.mode === 'project' && experience.homeProject) {
+    if ((experience.mode === 'project' || experience.mode === 'research') && experience.homeProject) {
       setSelectedProject((previous) => previous?.projectId === experience.homeProject?.projectId ? previous : experience.homeProject);
       return;
     }
     const request = experience.homeRequest;
-    const path = experience.mode === 'project' ? CODE_WORKSPACE_PATH : CHAT_WORKSPACE_PATH;
+    const path = experience.mode === 'chat' ? CHAT_WORKSPACE_PATH : CODE_WORKSPACE_PATH;
     const existing = projects.find((project) => (project.fullPath || project.path)?.replace(/\/+$/, '') === path);
     if (existing) {
       setSelectedProject((previous) => previous?.projectId === existing.projectId ? previous : existing);
@@ -755,7 +755,7 @@ export function useProjectsState({
     }
     let registration = homeRegistrations.current.get(path);
     if (!registration) {
-      registration = api.createProject({ path, customName: experience.mode === 'project' ? 'Code' : 'Chat' }).then(async (response) => {
+      registration = api.createProject({ path, customName: experience.mode === 'chat' ? 'Chat' : 'Code' }).then(async (response) => {
         if (response.status === 409) {
           const snapshot = await api.projects();
           if (snapshot.ok) {
@@ -1097,8 +1097,8 @@ export function useProjectsState({
     })();
   }, [navigate, sessionId, projects, selectedProject, selectedSession?.id, selectedSession?.__provider]);
 
-  // Restore the standalone-chat policy when following a direct URL or browser history.
-  const { enterSession, chatSessionIds } = experience;
+  // Restore the standalone-chat or research policy when following a direct URL or browser history.
+  const { enterSession, chatSessionIds = [], researchSessionIds = [] } = experience;
   const routeOwner = (selectedSession?.id === sessionId && selectedSession?.__projectId
     ? projects.find(project => project.projectId === selectedSession.__projectId) : null)
     ?? projects.find((project) => project.sessions?.some((session) => session.id === sessionId))
@@ -1106,7 +1106,8 @@ export function useProjectsState({
   // Once a URL is resolved, transcript/list refreshes must not change the user's navigation mode.
   const resolvedRouteRef = useRef<string | null>(null);
   // An unresolved older link must not overwrite Code's navigation memory with a provisional classification.
-  const routeMode = sessionId && routeOwner ? getWorkspaceSessionMode(sessionId, routeOwner, chatSessionIds)
+  const routeMode = sessionId && researchSessionIds.includes(sessionId) ? 'research'
+    : sessionId && routeOwner ? getWorkspaceSessionMode(sessionId, routeOwner, chatSessionIds, researchSessionIds)
     : sessionId && chatSessionIds.includes(sessionId) ? 'chat' : undefined;
   useEffect(() => {
     if (!sessionId) { resolvedRouteRef.current = null; return; }
@@ -1133,7 +1134,12 @@ export function useProjectsState({
     (session: ProjectSession) => {
       const owner = projects.find((project) => project.projectId === session.__projectId
         || project.sessions?.some((candidate) => candidate.id === session.id));
-      enterSession(session.id, owner ? getWorkspaceSessionMode(session.id, owner, chatSessionIds) : undefined);
+      enterSession(
+        session.id,
+        owner || researchSessionIds.includes(session.id)
+          ? getWorkspaceSessionMode(session.id, owner, chatSessionIds, researchSessionIds)
+          : undefined,
+      );
       clearSessionAttention(session.id);
       setSelectedSession(session);
 
@@ -1156,7 +1162,7 @@ export function useProjectsState({
 
       navigate(`/session/${session.id}`);
     },
-    [activeTab, clearSessionAttention, enterSession, chatSessionIds, projects, isMobile, navigate, selectedProject?.projectId],
+    [activeTab, clearSessionAttention, enterSession, chatSessionIds, researchSessionIds, projects, isMobile, navigate, selectedProject?.projectId],
   );
 
   const handleNewSession = useCallback(

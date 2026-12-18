@@ -168,3 +168,37 @@ test('a Chat conversation shows no project name', () => {
   assert.ok(view.getByRole('button', { name: 'Fix the build' }));
   assert.equal(view.queryByText('· Website'), null);
 });
+
+test('a Research home shows Research and an active Research conversation renames in place like Code', async () => {
+  function OpenResearchHome() {
+    const { openHome } = useWorkspaceExperience();
+    useEffect(() => { openHome('research'); }, [openHome]);
+    return null;
+  }
+
+  const homeView = render(
+    <WorkspaceExperienceProvider>
+      <OpenResearchHome />
+      <IntegratedWorkspaceHeader
+        project={PROJECT}
+        session={null}
+        mobile={false}
+        inspectorOpen={false}
+        onMenu={() => {}}
+        onInspectorToggle={() => {}}
+        onTool={() => {}}
+        onTasks={() => {}}
+      />
+    </WorkspaceExperienceProvider>,
+  );
+  assert.equal(homeView.container.querySelector('.workspace-header-title')?.textContent, 'Research');
+  homeView.unmount();
+
+  const { view, onRenameSession } = renderSession('research');
+  assert.ok(view.getByText('· Website'));
+  fireEvent.click(view.getByRole('button', { name: 'Fix the build' }));
+  const field = view.getByRole('textbox', { name: 'Conversation title' }) as HTMLInputElement;
+  fireEvent.change(field, { target: { value: 'Literature Review v2' } });
+  await act(async () => { fireEvent.keyDown(field, { key: 'Enter' }); });
+  assert.deepEqual(onRenameSession.mock.calls, [['Literature Review v2']]);
+});

@@ -189,7 +189,8 @@
       "pinned": "پین شوي",
       "projects": "پروژې",
       "chats": "چټونه",
-      "recent": "وروستي"
+      "recent": "وروستي",
+      "recentResearch": "وروستۍ څېړنې"
     },
     "untitled": "نوې خبرې اترې",
     "pinSession": "خبرې اترې پین کړئ",
@@ -250,7 +251,8 @@
       "searching": "لټون کېږي…",
       "restoreProject": "پروژه بېرته راوړئ",
       "restoreSession": "خبرې اترې بېرته راوړئ",
-      "deleteSession": "ړنګول…"
+      "deleteSession": "ړنګول…",
+      "scopeResearch": "څېړنه"
     },
     "renameProjectTitle": "د پروژې نوم بدل کړئ",
     "renameSessionTitle": "د خبرو اترو نوم بدل کړئ",
@@ -335,7 +337,10 @@
       "moveTo": "برخې ته یې یوسئ",
       "removeFrom": "له برخې لرې کړئ",
       "newWithConversation": "نوې برخه…"
-    }
+    },
+    "newResearch": "نوې څېړنه",
+    "researchLibrary": "کتابتون",
+    "modeResearch": "څېړنه"
   },
   "scheduledTasks": {
     "title": "مهالوېش شوي کارونه",

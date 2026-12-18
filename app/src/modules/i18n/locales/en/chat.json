@@ -556,7 +556,8 @@
       "initTaskMasterHint": "Set up task management for this project",
       "moreModels": "More models",
       "acceptSuggestion": "Accept suggestion",
-      "codePlaceholder": "Describe a task or ask a question"
+      "codePlaceholder": "Describe a task or ask a question",
+      "researchPlaceholder": "Describe your research task, / for commands, @ to reference files"
     }
   },
   "toolGroup": {

@@ -11,6 +11,7 @@ import {
   Files,
   Folder,
   FolderOpen,
+  LayoutGrid,
   ListFilter,
   MessageCircle,
   MessagesSquare,
@@ -54,7 +55,6 @@ import { useModeSwapMotion } from '@/modules/sidebar/hooks/useModeSwapMotion';
 import { api } from '@/shared/api';
 import { CHAT_WORKSPACE_PATH } from '@/shared/constants';
 import { getWorkspaceSessionMode } from '@/shared/utils';
-import { ResearchSidebar, useResearchLanguage } from '@/modules/research';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import { useHeightGlide } from '@/shared/hooks/useHeightGlide';
 import { useViewMotion } from '@/shared/hooks/useViewMotion';
@@ -121,11 +121,15 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
   const { list } = props;
   const { t } = useTranslation('sidebar');
   const experience = useWorkspaceExperience();
-  // Artefacts and Scheduled tasks are Chat features: Code mode does not list them.
-  const showChatPages = experience.mode === 'chat';
-  const researchTitle = useResearchLanguage()('研究', 'Research');
-  const openResearch = () => { experience.openResearch(); props.onNavigatePage?.(); };
+  // Artefacts and Scheduled tasks are Chat features: Code and Research modes do not list them.
+  const isChatMode = experience.mode === 'chat';
+  const isResearchMode = experience.mode === 'research';
+  const showChatPages = isChatMode;
+  const researchTitle = t('workspace.modeResearch', { defaultValue: 'Research' });
+  const openResearch = () => { experience.switchMode('research'); props.onNavigatePage?.(); };
   const modeSwapRef = useModeSwapMotion(experience.mode);
+  const researchSessionIds = experience.researchSessionIds ?? [];
+  const researchSessionSet = useMemo(() => new Set(researchSessionIds), [researchSessionIds]);
   // Search lives in one modal instead of the navigation tree; the backend query is unchanged.
   const [searchOpen, setSearchOpen] = useState(false);
   // A project has one contextual action menu open at a time.
@@ -145,7 +149,6 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
   const [conversationPrefs, updateConversationPrefs] = useSidebarConversationPrefs();
   const sessionViews = useSessionViews();
   const [sectionDialog, setSectionDialog] = useState<SectionDialogState | null>(null);
-  const isChatMode = experience.mode === 'chat';
   // Sections and conversation menu entries contributed by plugins.
   const pluginSessionActions = usePluginActions('sidebar.session.action');
   const pluginProjectId = list.selectedProject?.projectId ?? null;
@@ -168,9 +171,9 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
 
   const allSessions = list.projects.flatMap((project) => list.getProjectSessions(project)
     .map((session) => ({ session, projectId: project.projectId })));
-  // Pins and filed conversations can be older than anything loaded; they are looked up once by id.
+  // Pins, filed conversations, and research sessions can be older than anything loaded; they are looked up once by id.
   const sectionSessionIds = Object.keys(conversationPrefs.sessionSections);
-  const missingPins = [...new Set([...experience.pinnedSessionIds, ...sectionSessionIds])]
+  const missingPins = [...new Set([...experience.pinnedSessionIds, ...sectionSessionIds, ...researchSessionIds])]
     .filter((id) => !allSessions.some((row) => row.session.id === id)
       && !props.recent.some((row) => row.sessionId === id)
       && !(id in extraPins))
@@ -205,13 +208,13 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setSearchOpen(true);
-        onSearchMode('conversations');
+        onSearchMode(isResearchMode ? 'research' : 'conversations');
       }
       if (event.key === 'Escape') setMenuProjectId(null);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onSearchMode]);
+  }, [isResearchMode, onSearchMode]);
 
   useEffect(() => {
     if (!menuProjectId) return;
@@ -224,7 +227,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
 
   const openSearch = () => {
     setSearchOpen(true);
-    props.onSearchMode('conversations');
+    props.onSearchMode(isResearchMode ? 'research' : 'conversations');
   };
 
   const openSession = (session: ProjectSession, projectId: string, occurrence?: string) => {
@@ -232,7 +235,10 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
     setSearchOpen(false);
     props.onSearch('');
     const project = list.projects.find((candidate) => candidate.projectId === projectId);
-    experience.enterSession(session.id, getWorkspaceSessionMode(session.id, project, experience.chatSessionIds));
+    experience.enterSession(
+      session.id,
+      getWorkspaceSessionMode(session.id, project, experience.chatSessionIds, experience.researchSessionIds),
+    );
     list.onSessionSelect({ ...session, __provider: session.__provider || session.provider || 'claude' }, projectId);
   };
 
@@ -442,7 +448,9 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
 
   const renderProjectTree = (project: Project, pinned = false) => {
     const expanded = list.isProjectExpanded(project.projectId);
-    const sessions = list.getProjectSessions(project).filter((session) => getWorkspaceSessionMode(session.id, project, experience.chatSessionIds) === 'project');
+    const sessions = list.getProjectSessions(project).filter(
+      (session) => getWorkspaceSessionMode(session.id, project, experience.chatSessionIds, experience.researchSessionIds) === 'project',
+    );
     const name = project.displayName;
     return (
       <div className="workspace-project-tree" key={project.projectId}>
@@ -529,13 +537,17 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
 
   // The reserved Chat directory backs standalone conversations, including those created before mode preferences existed.
   const projects = list.projects.filter((project) => !isChatWorkspace(project));
-  // Chat and Code do not share conversations: Chat pins Chat conversations, Code pins projects and theirs.
-  const pinnedProjects = isChatMode ? [] : projects.filter((project) => list.isProjectStarred(project.projectId));
+  // Chat, Code and Research do not share conversations: Code pins projects and theirs, Chat/Research pin their own conversations.
+  const pinnedProjects = experience.mode === 'project' ? projects.filter((project) => list.isProjectStarred(project.projectId)) : [];
   const unpinnedProjects = projects.filter((project) => !list.isProjectStarred(project.projectId));
-  const modeOf = (sessionId: string, projectId: string) => getWorkspaceSessionMode(sessionId,
-    list.projects.find((project) => project.projectId === projectId), experience.chatSessionIds);
+  const modeOf = (sessionId: string, projectId: string) => getWorkspaceSessionMode(
+    sessionId,
+    list.projects.find((project) => project.projectId === projectId),
+    experience.chatSessionIds,
+    experience.researchSessionIds,
+  );
 
-  // Every conversation the sidebar can show by id (for pins and sections). Recents rows add their
+  // Every conversation the sidebar can show by id (for pins, sections and research). Recents rows add their
   // last activity (for unread) and archive state.
   type KnownRow = PinnedSessionRow & { item?: RecentConversationListItem };
   const knownRows = new Map<string, KnownRow>();
@@ -555,14 +567,41 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
     .map((id) => knownRows.get(id))
     .filter((row): row is KnownRow => Boolean(row) && modeOf(row!.session.id, row!.projectId) === experience.mode);
 
+  // Research sessions are shown in the Research sidebar and the Search dialog's Research tab.
+  const researchRecentById = new Map<string, RecentConversationListItem>();
+  for (const item of props.recent) {
+    if (researchSessionSet.has(item.sessionId)) researchRecentById.set(item.sessionId, item);
+  }
+  const researchRecentItems: RecentConversationListItem[] = [...researchRecentById.values()];
+  const projectNameFor = (projectId: string) =>
+    list.projects.find((candidate) => candidate.projectId === projectId)?.displayName || 'Research';
+  for (let index = researchSessionIds.length - 1; index >= 0; index -= 1) {
+    const id = researchSessionIds[index];
+    if (researchRecentById.has(id)) continue;
+    const row = knownRows.get(id);
+    if (!row) continue;
+    researchRecentItems.push({
+      sessionId: id,
+      sessionTitle: sessionTitle(row.session) || t('workspace.untitled'),
+      projectId: row.projectId || null,
+      provider: (row.session.__provider || row.session.provider || 'claude') as RecentConversationListItem['provider'],
+      projectDisplayName: projectNameFor(row.projectId),
+      lastActivity: row.session.lastActivity ?? null,
+    });
+  }
+
+  const nonResearchRecent = props.recent.filter((item) => !researchSessionSet.has(item.sessionId));
+
   // Sections hold Chat conversations; a filed conversation leaves Recents.
   const sectionRows = (sectionId: string) => Object.entries(conversationPrefs.sessionSections)
     .filter(([, id]) => id === sectionId)
     .map(([sessionId]) => knownRows.get(sessionId))
     .filter((row): row is KnownRow => Boolean(row));
-  const recentItems = isChatMode
-    ? props.recent.filter((item) => !conversationPrefs.sessionSections[item.sessionId])
-    : props.recent;
+  const recentItems = isResearchMode
+    ? researchRecentItems
+    : isChatMode
+      ? nonResearchRecent.filter((item) => !conversationPrefs.sessionSections[item.sessionId])
+      : nonResearchRecent;
   const recentGroups = isChatMode
     ? groupRecents(recentItems, {
       groupBy: conversationPrefs.chat.groupBy,
@@ -581,7 +620,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
     ...(experience.mode === 'project' ? projects : pinnedProjects)
       .filter((project) => list.isProjectExpanded(project.projectId))
       .flatMap((project) => list.getProjectSessions(project)
-        .filter((session) => getWorkspaceSessionMode(session.id, project, experience.chatSessionIds) === 'project')
+        .filter((session) => getWorkspaceSessionMode(session.id, project, experience.chatSessionIds, experience.researchSessionIds) === 'project')
         .map((session) => ({ session, key: `project:${project.projectId}:${session.id}` }))),
     ...(isChatMode ? conversationPrefs.sections : []).flatMap((section) => sectionRows(section.id)
       .map(({ session, projectId }) => ({ session, key: `section-${section.id}:${projectId}:${session.id}` }))),
@@ -599,12 +638,22 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
         <button className="workspace-icon-button" aria-label={t('workspace.expandSidebar')} onClick={props.onExpand}>
           <PanelLeftOpen size={19} />
         </button>
-        <button className="workspace-icon-button" aria-label={t('workspace.newChat')} onClick={() => experience.openHome(experience.mode)}>
+        <button className="workspace-icon-button" aria-label={isResearchMode ? t('workspace.newResearch', { defaultValue: 'New research' }) : t('workspace.newChat')} onClick={() => experience.openHome(experience.mode)}>
           <SquarePen size={19} />
         </button>
         <button className="workspace-icon-button" aria-label={t('workspace.search')} onClick={openSearch}>
           <Search size={19} />
         </button>
+        {isResearchMode && (
+          <button
+            className="workspace-icon-button"
+            aria-label={t('workspace.researchLibrary', { defaultValue: 'Library' })}
+            aria-pressed={experience.researchLibraryOpen}
+            onClick={() => { experience.openResearchLibrary(); props.onNavigatePage?.(); }}
+          >
+            <LayoutGrid size={19} />
+          </button>
+        )}
         {showChatPages && (
           <button
             className="workspace-icon-button"
@@ -625,17 +674,28 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
             <Clock size={19} />
           </button>
         )}
-        <button className="workspace-icon-button" title={researchTitle} aria-label={researchTitle} aria-pressed={experience.researchOpen} onClick={openResearch}>
+        <button className="workspace-icon-button" title={researchTitle} aria-label={researchTitle} aria-pressed={isResearchMode} onClick={openResearch}>
           <FlaskConical size={19} />
         </button>
-        <button className="workspace-icon-button" aria-label={t('settings:mainTabs.plugins')} aria-pressed={experience.pluginsOpen} onClick={() => { experience.openPlugins(); props.onNavigatePage?.(); }}>
-          <Plug size={19} />
-        </button>
+        {!isResearchMode && (
+          <button className="workspace-icon-button" aria-label={t('settings:mainTabs.plugins')} aria-pressed={experience.pluginsOpen} onClick={() => { experience.openPlugins(); props.onNavigatePage?.(); }}>
+            <Plug size={19} />
+          </button>
+        )}
         <button className="workspace-icon-button workspace-rail-settings relative" aria-label={t('workspace.settings')} onClick={() => props.onSettings()}>
           <SettingsIcon size={19} />
           <ClaudeWebUpdateDot className="absolute end-0.5 top-0.5" />
         </button>
-        <SidebarSearchDialog {...props} open={searchOpen} onOpenChange={setSearchOpen} projects={projects} onOpenSession={openSession} />
+        <SidebarSearchDialog
+          {...props}
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
+          projects={projects}
+          recentConversations={nonResearchRecent}
+          researchConversations={researchRecentItems}
+          researchSessionIds={researchSessionSet}
+          onOpenSession={openSession}
+        />
         <RenameDialogs list={list} />
         <ProjectFilesPage project={filesProject} onClose={() => setFilesProject(null)} />
       </aside>
@@ -654,28 +714,40 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
         <button className="workspace-icon-button" aria-label={t('workspace.refresh')} title={t('workspace.refresh')} aria-busy={props.isRefreshing} disabled={props.isRefreshing} onClick={props.onRefresh}>
           <RefreshCw size={18} className={props.isRefreshing ? 'animate-spin motion-reduce:animate-none' : undefined} />
         </button>
-        <div className="workspace-mode-tabs" role="tablist" aria-label={t('workspace.modeTabs')} data-mode={experience.researchOpen ? 'research' : experience.mode}>
-          <button role="tab" aria-label={t('workspace.modeChat')} aria-selected={!experience.researchOpen && experience.mode === 'chat'} onClick={() => experience.switchMode('chat')}>
+        <div className="workspace-mode-tabs" role="tablist" aria-label={t('workspace.modeTabs')} data-mode={experience.mode}>
+          <button role="tab" aria-label={t('workspace.modeChat')} aria-selected={experience.mode === 'chat'} onClick={() => experience.switchMode('chat')}>
             <MessagesSquare size={19} />
           </button>
-          <button role="tab" aria-label={t('workspace.modeProject')} aria-selected={!experience.researchOpen && experience.mode === 'project'} onClick={() => experience.switchMode('project')}>
+          <button role="tab" aria-label={t('workspace.modeProject')} aria-selected={experience.mode === 'project'} onClick={() => experience.switchMode('project')}>
             <Code2 size={19} />
           </button>
-          <button role="tab" title={researchTitle} aria-label={researchTitle} aria-selected={!!experience.researchOpen} onClick={openResearch}>
+          <button role="tab" title={researchTitle} aria-label={researchTitle} aria-selected={experience.mode === 'research'} onClick={openResearch}>
             <FlaskConical size={18} />
           </button>
         </div>
       </div>
-      {experience.researchOpen ? <ResearchSidebar onNavigate={props.onNavigatePage} /> :
       <div ref={modeSwapRef} className="workspace-sidebar-body">
-      <button className="workspace-new-chat" onClick={() => experience.openHome(experience.mode)}>
+      <button
+        className="workspace-new-chat"
+        onClick={() => { experience.openHome(experience.mode); props.onNavigatePage?.(); }}
+      >
         <SquarePen size={18} />
-        {t('workspace.newChat')}
+        {isResearchMode ? t('workspace.newResearch', { defaultValue: 'New research' }) : t('workspace.newChat')}
       </button>
       <button className="workspace-new-chat" onClick={openSearch}>
         <Search size={18} />
         {t('workspace.search')}
       </button>
+      {isResearchMode && (
+        <button
+          className={`workspace-new-chat workspace-scheduled-entry ${experience.researchLibraryOpen ? 'selected' : ''}`}
+          aria-pressed={experience.researchLibraryOpen}
+          onClick={() => { experience.openResearchLibrary(); props.onNavigatePage?.(); }}
+        >
+          <LayoutGrid size={18} />
+          {t('workspace.researchLibrary', { defaultValue: 'Library' })}
+        </button>
+      )}
       {showChatPages && (
         <button
           className={`workspace-new-chat workspace-scheduled-entry ${experience.artefactsOpen ? 'selected' : ''}`}
@@ -696,14 +768,16 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
           {t('scheduledTasks.title')}
         </button>
       )}
-      <button
-        className={`workspace-new-chat workspace-scheduled-entry ${experience.pluginsOpen ? 'selected' : ''}`}
-        aria-pressed={experience.pluginsOpen}
-        onClick={() => { experience.openPlugins(); props.onNavigatePage?.(); }}
-      >
-        <Plug size={18} />
-        {t('settings:mainTabs.plugins')}
-      </button>
+      {!isResearchMode && (
+        <button
+          className={`workspace-new-chat workspace-scheduled-entry ${experience.pluginsOpen ? 'selected' : ''}`}
+          aria-pressed={experience.pluginsOpen}
+          onClick={() => { experience.openPlugins(); props.onNavigatePage?.(); }}
+        >
+          <Plug size={18} />
+          {t('settings:mainTabs.plugins')}
+        </button>
+      )}
       <nav className="workspace-navigation">
         {error && <p role="alert">{error}</p>}
         {(pinnedProjects.length > 0 || pinnedRows.length > 0) && <section>
@@ -712,7 +786,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
           {pinnedRows.map(({ session, projectId, item }) => renderSessionRow(session, projectId, 'pinned', false,
             { archived: item?.isArchived, lastActivity: item?.lastActivity }))}
         </section>}
-        {!isChatMode && unpinnedProjects.length > 0 && <section>
+        {experience.mode === 'project' && unpinnedProjects.length > 0 && <section>
           <h2>{t('workspace.sections.projects')}</h2>
           {unpinnedProjects.map((project) => renderProjectTree(project))}
         </section>}
@@ -767,7 +841,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
             </section>
           );
         })}
-        <section className="workspace-recents" aria-label={t('workspace.sections.recent')}>
+        <section className="workspace-recents" aria-label={isResearchMode ? t('workspace.sections.recentResearch', { defaultValue: 'Recent research' }) : t('workspace.sections.recent')}>
           <div className="workspace-recents-head">
             <button
               className="workspace-recents-toggle"
@@ -778,7 +852,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
                 collapsed: { ...prefs.collapsed, [isChatMode ? 'chatRecent' : 'codeRecent']: !recentCollapsed },
               }))}
             >
-              <span>{t('workspace.sections.recent')}</span>
+              <span>{isResearchMode ? t('workspace.sections.recentResearch', { defaultValue: 'Recent research' }) : t('workspace.sections.recent')}</span>
               <ChevronDown size={13} />
             </button>
             {isChatMode ? (
@@ -787,9 +861,9 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
                 onChange={setChatFilter}
                 onNewSection={() => setSectionDialog({ mode: 'create', moveSessionId: null })}
               />
-            ) : (
+            ) : !isResearchMode ? (
               <CodeRecentsMenu filter={conversationPrefs.code} onChange={setCodeFilter} />
-            )}
+            ) : null}
           </div>
           <MotionSurface open={!recentCollapsed} kind="disclosure">
             <div className="workspace-recents-list">
@@ -805,7 +879,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
                   ))}
                 </div>
               ))}
-              {props.recentHasMore && (
+              {!isResearchMode && props.recentHasMore && (
                 <button className="workspace-empty-project" disabled={props.isLoadingMoreRecent} onClick={props.onLoadMoreRecent}>
                   {t('workspace.loadMoreRecent')}
                 </button>
@@ -813,9 +887,9 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
             </div>
           </MotionSurface>
         </section>
-        <PluginContributionSections slot="sidebar.section" props={pluginSectionProps} />
+        {!isResearchMode && <PluginContributionSections slot="sidebar.section" props={pluginSectionProps} />}
       </nav>
-      </div>}
+      </div>
       <WorkspaceAccount onSettings={props.onSettings} />
       <SectionDialog
         state={sectionDialog}
@@ -829,7 +903,16 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
           else updatePrefs((prefs) => addSection(prefs, { id: crypto.randomUUID(), name }, dialog.moveSessionId));
         }}
       />
-      <SidebarSearchDialog {...props} open={searchOpen} onOpenChange={setSearchOpen} projects={list.filteredProjects.filter(project => !isChatWorkspace(project))} onOpenSession={openSession} />
+      <SidebarSearchDialog
+        {...props}
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        projects={list.filteredProjects.filter(project => !isChatWorkspace(project))}
+        recentConversations={nonResearchRecent}
+        researchConversations={researchRecentItems}
+        researchSessionIds={researchSessionSet}
+        onOpenSession={openSession}
+      />
       <RenameDialogs list={list} />
       <ProjectFilesPage project={filesProject} onClose={() => setFilesProject(null)} />
     </aside>
@@ -840,21 +923,74 @@ type SidebarSearchDialogProps = IntegratedSidebarProps & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projects: Project[];
+  recentConversations: RecentConversationListItem[];
+  researchConversations: RecentConversationListItem[];
+  researchSessionIds: ReadonlySet<string>;
   onOpenSession: (session: ProjectSession, projectId: string) => void;
 };
 
-function SidebarSearchDialog({ open, onOpenChange, projects, onOpenSession, ...props }: SidebarSearchDialogProps) {
+function SidebarSearchDialog({
+  open,
+  onOpenChange,
+  projects,
+  recentConversations,
+  researchConversations,
+  researchSessionIds,
+  onOpenSession,
+  ...props
+}: SidebarSearchDialogProps) {
   const { t } = useTranslation('sidebar');
   const titleResults = props.searchResults?.titleResults || [];
+  const normalizedQuery = props.searchFilter.trim().toLowerCase();
+  const isSearchActive = normalizedQuery.length >= 2;
   const scopes = [
     ['projects', t('workspace.searchDialog.scopeProjects')],
     ['conversations', t('workspace.searchDialog.scopeChats')],
+    ['research', t('workspace.searchDialog.scopeResearch', { defaultValue: 'Research' })],
     // Archived sessions are not part of the sidebar: they live in Settings > Tasks and sessions.
   ] as const;
   // The dialog is centred, so a jump in its height moved both edges; it glides instead,
   // and the results fade in when the scope changes.
   const { outerRef: dialogOuterRef, innerRef: dialogInnerRef } = useHeightGlide<HTMLDivElement, HTMLDivElement>({ duration: 280 });
   const resultsRef = useViewMotion(props.searchMode);
+
+  const conversationTitleRows = isSearchActive
+    ? titleResults.filter((session) => !researchSessionIds.has(session.sessionId))
+    : recentConversations;
+  const matchedResearchTitles = isSearchActive
+    ? titleResults.filter((session) => researchSessionIds.has(session.sessionId))
+    : [];
+  const seenResearchTitles = new Set(matchedResearchTitles.map((item) => item.sessionId));
+  const researchTitleRows = isSearchActive
+    ? [
+        ...matchedResearchTitles,
+        ...researchConversations.filter((session) => (
+          !seenResearchTitles.has(session.sessionId)
+          && (session.sessionTitle.toLowerCase().includes(normalizedQuery)
+            || session.projectDisplayName.toLowerCase().includes(normalizedQuery))
+        )),
+      ]
+    : researchConversations;
+
+  const filterContentMatches = (includeResearch: boolean) => (
+    props.searchResults?.results.map((project) => project.sessions
+      .filter((session) => (includeResearch ? researchSessionIds.has(session.sessionId) : !researchSessionIds.has(session.sessionId)))
+      .flatMap((session) => session.matches.map((match, index) => (
+        <button
+          key={`content-${session.sessionId}-${index}`}
+          onClick={() => onOpenSession(
+            { id: session.sessionId, summary: session.sessionSummary, __provider: (session.provider || 'claude') as ProjectSession['__provider'],
+              __searchQuery: props.searchFilter, __searchTargetSnippet: match.snippet, __searchTargetTimestamp: match.timestamp,
+              __searchTargetMessageUuid: match.messageUuid, __searchTargetRole: match.role,
+              __searchTargetRequest: crypto.randomUUID() },
+            project.projectId || '',
+          )}
+        >
+          <Search size={17} />
+          <span>{session.sessionSummary}<small>{match.snippet}</small></span>
+        </button>
+      ))))
+  );
 
   return (
     <Dialog open={open} onOpenChange={(value) => { onOpenChange(value); if (!value) props.onSearch(''); }}>
@@ -886,7 +1022,7 @@ function SidebarSearchDialog({ open, onOpenChange, projects, onOpenSession, ...p
             {props.searchMode === 'conversations' && (
               <>
                 {props.isSearching && <p role="status">{t('workspace.searchDialog.searching')}</p>}
-                {(props.searchFilter.trim().length >= 2 ? titleResults : props.recent).map((session) => (
+                {conversationTitleRows.map((session) => (
                   <button
                     key={session.sessionId}
                     onClick={() => onOpenSession(
@@ -898,21 +1034,25 @@ function SidebarSearchDialog({ open, onOpenChange, projects, onOpenSession, ...p
                     <span>{session.sessionTitle}<small>{session.projectDisplayName}</small></span>
                   </button>
                 ))}
-                {props.searchResults?.results.map((project) => project.sessions.flatMap((session) => session.matches.map((match, index) => (
+                {filterContentMatches(false)}
+              </>
+            )}
+            {props.searchMode === 'research' && (
+              <>
+                {props.isSearching && <p role="status">{t('workspace.searchDialog.searching')}</p>}
+                {researchTitleRows.map((session) => (
                   <button
-                    key={`content-${session.sessionId}-${index}`}
+                    key={session.sessionId}
                     onClick={() => onOpenSession(
-                      { id: session.sessionId, summary: session.sessionSummary, __provider: (session.provider || 'claude') as ProjectSession['__provider'],
-                        __searchQuery: props.searchFilter, __searchTargetSnippet: match.snippet, __searchTargetTimestamp: match.timestamp,
-                        __searchTargetMessageUuid: match.messageUuid, __searchTargetRole: match.role,
-                        __searchTargetRequest: crypto.randomUUID() },
-                      project.projectId || '',
+                      { id: session.sessionId, summary: session.sessionTitle, __provider: session.provider as ProjectSession['__provider'] },
+                      session.projectId || '',
                     )}
                   >
-                    <Search size={17} />
-                    <span>{session.sessionSummary}<small>{match.snippet}</small></span>
+                    <FlaskConical size={17} />
+                    <span>{session.sessionTitle}<small>{session.projectDisplayName}</small></span>
                   </button>
-                ))))}
+                ))}
+                {filterContentMatches(true)}
               </>
             )}
           </div>

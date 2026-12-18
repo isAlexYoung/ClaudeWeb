@@ -2,9 +2,13 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 
+import type { WorkspaceMode } from '@/shared/types';
+
+const MODE_ORDER: Record<WorkspaceMode, number> = { chat: 0, project: 1, research: 2 };
+
 type ViewMotionOptions = {
-  /** Directional workspace mode ('chat' vs 'project'); mode switches play a slow-in/slow-out slide. */
-  mode?: 'chat' | 'project';
+  /** Directional workspace mode ('chat', 'project', 'research'); mode switches play a slow-in/slow-out slide. */
+  mode?: WorkspaceMode;
   /** Directional horizontal offset in px for panel transitions (skips initial mount; animates on identity change). */
   slide?: number;
   /** Skips WAAPI fade while a page-level CSS enter/return animation is active on the same element. */
@@ -42,14 +46,16 @@ export function useViewMotion(identity: string, options?: ViewMotionOptions) {
   useLayoutEffect(() => {
     const identityChanged = previousIdentityRef.current !== identity;
     previousIdentityRef.current = identity;
-    const modeChanged = mode !== undefined && previousModeRef.current !== mode;
+    const previousMode = previousModeRef.current;
+    const modeChanged = mode !== undefined && previousMode !== mode;
     previousModeRef.current = mode;
     const element = ref.current;
     if (!element?.animate || reducedMotion || disabled) return;
 
-    if (modeChanged) {
+    if (modeChanged && mode !== undefined) {
       modeAnimationRef.current?.cancel();
-      const offset = mode === 'project' ? 24 : -24;
+      const prevRank = previousMode ? MODE_ORDER[previousMode] : 0;
+      const offset = MODE_ORDER[mode] >= prevRank ? 24 : -24;
       const animation = element.animate([
         { opacity: 0, transform: `translate3d(${offset}px, 0, 0) scale(0.992)` },
         { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },

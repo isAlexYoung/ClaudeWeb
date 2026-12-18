@@ -468,7 +468,8 @@
       "initTaskMasterHint": "为当前项目启用任务管理",
       "moreModels": "其他模型",
       "acceptSuggestion": "接受建议",
-      "codePlaceholder": "描述一个任务或提出问题"
+      "codePlaceholder": "描述一个任务或提出问题",
+      "researchPlaceholder": "描述你的研究任务，/ 触发指令或技能，@ 引用文件"
     }
   },
   "interactive": {

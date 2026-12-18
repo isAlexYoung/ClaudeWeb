@@ -21,7 +21,8 @@ async function json<T>(res: Response): Promise<T> {
 
 /** Used by the project workspace to keep sidebar and main view on the same revision. */
 export function ResearchProvider({ children }: { children: ReactNode }) {
-  const { researchOpen } = useWorkspaceExperience();
+  const { mode } = useWorkspaceExperience();
+  const researchActive = mode === 'research';
   // View and selected template survive switches back to Chat.
   const [screen,setScreen] = useState<Screen>('home');
   // Preselect the template clicked on the home page.
@@ -56,7 +57,7 @@ export function ResearchProvider({ children }: { children: ReactNode }) {
     } catch { if (ticket === generation.current) warn('missing'); }
   }
   useEffect(() => {
-    if (!researchOpen || busy) return;
+    if (!researchActive || busy) return;
     let disposed = false;
     let timer: number;
     async function refresh() {
@@ -76,7 +77,7 @@ export function ResearchProvider({ children }: { children: ReactNode }) {
     }
     void refresh();
     return () => { disposed = true; clearTimeout(timer); };
-  },[researchOpen,busy,active,project]);
+  },[researchActive,busy,active,project]);
 
   async function save(body: unknown, target?: 'create' | 'import') {
     if (busy) return false;

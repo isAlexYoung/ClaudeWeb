@@ -120,6 +120,9 @@ export function recentsQuery(mode: WorkspaceMode, prefs: SidebarConversationPref
       sort: prefs.chat.sort,
     };
   }
+  if (mode === 'research') {
+    return { sort: prefs.code.sort, order: prefs.code.order };
+  }
   return { scope: 'project', chatPath: CHAT_WORKSPACE_PATH, sort: prefs.code.sort, order: prefs.code.order };
 }
 
