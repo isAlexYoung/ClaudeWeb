@@ -97,10 +97,14 @@ type ChatInterfaceProps = {
   compactLayout?: boolean;
   /** Custom empty-state shown inside the transcript pane when there are no messages yet. */
   emptyState?: ReactNode;
-  /** Exposes the live composer submission function to a paired split-pane editor. */
+  /** Exposes the live composer submission function to a paired split-pane editor or research workbench. */
   onRegisterSubmit?: (submit: ((text: string) => Promise<boolean>) | null) => void;
-  /** Mirrors the live session processing state to a paired split-pane editor. */
+  /** Exposes the live abort handler so the research workbench can stop a running step cleanly. */
+  onRegisterAbort?: (abort: (() => void) | null) => void;
+  /** Mirrors the live session processing state to a paired split-pane editor or research workbench. */
   onProcessingChange?: (processing: boolean) => void;
+  /** Mirrors live transcript messages to the research workbench for step & deliverable tracking. */
+  onMessagesChange?: (messages: readonly ChatMessage[]) => void;
   /** Reports transcript vertical scrollTop so the workspace header can animate scroll-linked items. */
   onTranscriptScrollTop?: (scrollTop: number) => void;
 };
@@ -137,7 +141,9 @@ function ChatInterface({
   compactLayout = false,
   emptyState,
   onRegisterSubmit,
+  onRegisterAbort,
   onProcessingChange,
+  onMessagesChange,
   onTranscriptScrollTop,
 }: ChatInterfaceProps) {
   const experience = useWorkspaceExperience();
@@ -438,7 +444,7 @@ function ChatInterface({
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
 
-  // Expose live prompt submission and processing state to a paired split-view editor.
+  // Expose live prompt submission, abort and processing state to a paired split-view editor or research workbench.
   useEffect(() => {
     if (!onRegisterSubmit) return undefined;
     onRegisterSubmit(isConnected ? submitPromptText : null);
@@ -446,8 +452,18 @@ function ChatInterface({
   }, [isConnected, onRegisterSubmit, submitPromptText]);
 
   useEffect(() => {
+    if (!onRegisterAbort) return undefined;
+    onRegisterAbort(handleAbortSession);
+    return () => onRegisterAbort(null);
+  }, [handleAbortSession, onRegisterAbort]);
+
+  useEffect(() => {
     onProcessingChange?.(isProcessing);
   }, [isProcessing, onProcessingChange]);
+
+  useEffect(() => {
+    onMessagesChange?.(chatMessages);
+  }, [chatMessages, onMessagesChange]);
 
   // Lets the workspace inspector ask this session to cancel a job it
   // scheduled for itself, which only the conversation can do.

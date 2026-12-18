@@ -9,7 +9,7 @@ import { GitPanel } from '@/modules/git-panel';
 import { PluginsPage, PluginTabContent, useOptionalPlugins } from '@/modules/plugins';
 import { usePaletteOps, usePaletteOpsRegister } from '@/modules/command-palette';
 import { TaskMasterPanel, useTaskMasterProjectSync, useTasksSettings } from '@/modules/task-master';
-import type { AppTab, DirectoryRevealRequest, Project, ProjectSession, SessionEstablishedContext, SessionNavigationOptions, SettingsMainTab, TurnChanges } from '@/shared/types';
+import type { AppTab, ChatMessage, DirectoryRevealRequest, Project, ProjectSession, SessionEstablishedContext, SessionNavigationOptions, SettingsMainTab, TurnChanges } from '@/shared/types';
 import { useUiPreferences } from '@/shared/context/UiPreferencesContext';
 import { useViewMotion } from '@/shared/hooks/useViewMotion';
 import { isGeneratedFilePath } from '@/shared/utils';
@@ -28,7 +28,10 @@ import {
   ResearchComposerTopBar,
   ResearchHomeTemplates,
   ResearchLibraryPage,
+  ResearchWorkbenchInspector,
+  type ResearchWorkbenchTab,
   useResearchLanguage,
+  useResearchPlan,
 } from '@/modules/research';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import WorkspaceStateView from '@/modules/project-workspace/WorkspaceStateView';
@@ -293,8 +296,11 @@ function WorkspaceMain({
   const [sheetLockWidth, setSheetLockWidth] = useState<number | null>(null);
   const activeArtefactSessionRef = useRef<string | null>(null);
   const chatSubmitRef = useRef<((text: string) => Promise<boolean>) | null>(null);
+  const chatAbortRef = useRef<(() => void) | null>(null);
   const fillSheetComposerRef = useRef<((prompt: string) => void) | null>(null);
   const [chatProcessing, setChatProcessing] = useState(false);
+  const [researchMessages, setResearchMessages] = useState<readonly ChatMessage[]>([]);
+  const [researchWorkbenchTab, setResearchWorkbenchTab] = useState<ResearchWorkbenchTab>('steps');
   const [cardScrollState, setCardScrollState] = useState<{ sessionId: string | null; progress: number }>({
     sessionId: null,
     progress: 0,
@@ -459,6 +465,67 @@ function WorkspaceMain({
 
   const registerChatSubmit = useCallback((submit: ((text: string) => Promise<boolean>) | null) => {
     chatSubmitRef.current = submit;
+  }, []);
+
+  const registerChatAbort = useCallback((abort: (() => void) | null) => {
+    chatAbortRef.current = abort;
+  }, []);
+
+  const submitForResearch = useCallback(async (text: string): Promise<boolean> => {
+    const submit = chatSubmitRef.current;
+    return submit ? submit(text) : false;
+  }, []);
+
+  const abortForResearch = useCallback(() => {
+    chatAbortRef.current?.();
+  }, []);
+
+  const researchPlan = useResearchPlan({
+    enabled: isResearchMode && !isResearchHome,
+    sessionId: isResearchMode && !isResearchHome ? (selectedSession?.id ?? null) : null,
+    selectedProject,
+    messages: researchMessages,
+    isProcessing: chatProcessing,
+    isZh: isResearchZh,
+    submitPrompt: submitForResearch,
+    abortSession: abortForResearch,
+  });
+
+  const applyResearchTemplate = researchPlan.applyTemplate;
+  const handleWorkspaceSessionEstablished = useCallback((sessionId: string, context: SessionEstablishedContext) => {
+    onSessionEstablished(sessionId, context);
+    if (isResearchMode) {
+      const pendingTemplateId = experience.consumePendingResearchTemplateId();
+      if (pendingTemplateId) {
+        void applyResearchTemplate(pendingTemplateId, {
+          startFirstStepRunning: true,
+          sessionIdOverride: sessionId,
+        });
+      }
+      if (!isMobile && matchMedia('(min-width: 1100px)').matches) {
+        setInspectorView('context');
+        setResearchWorkbenchTab('steps');
+        setInspectorOpen(true);
+      }
+    }
+  }, [applyResearchTemplate, experience, isMobile, isResearchMode, onSessionEstablished]);
+
+  // Auto-open the right-side Research workbench on desktop when entering a Research session.
+  const activeResearchSessionId = isResearchMode && !isResearchHome ? (selectedSession?.id ?? null) : null;
+  const [prevResearchSessionId, setPrevResearchSessionId] = useState<string | null>(activeResearchSessionId);
+  if (prevResearchSessionId !== activeResearchSessionId) {
+    setPrevResearchSessionId(activeResearchSessionId);
+    if (activeResearchSessionId && !isMobile && matchMedia('(min-width: 1100px)').matches) {
+      setInspectorView('context');
+      setResearchWorkbenchTab('steps');
+      setInspectorOpen(true);
+    }
+  }
+
+  const openResearchStepsDock = useCallback(() => {
+    setInspectorView('context');
+    setResearchWorkbenchTab('steps');
+    setInspectorOpen(true);
   }, []);
 
   const registerFillSheetComposer = useCallback((fill: ((prompt: string) => void) | null) => {
@@ -676,6 +743,7 @@ function WorkspaceMain({
                               <ResearchHomeTemplates
                                 onSelectTemplate={(template) => {
                                   applyDraft(localizeTemplate(template, isResearchZh).prompt);
+                                  experience.setPendingResearchTemplateId(template.id);
                                   experience.setResearchWebSearch(template.defaultWebSearch);
                                 }}
                                 onOpenLibrary={experience.openResearchLibrary}
@@ -695,6 +763,8 @@ function WorkspaceMain({
                               onToggleWebSearch={experience.setResearchWebSearch}
                               messages={messages}
                               isProcessing={isProcessing}
+                              unifiedSteps={isResearchHome ? undefined : researchPlan.unifiedSteps}
+                              onOpenStepsPanel={isResearchHome ? undefined : openResearchStepsDock}
                             />
                           )
                           : undefined
@@ -702,8 +772,10 @@ function WorkspaceMain({
                       hideComposer={splitOpen}
                       compactLayout={splitOpen}
                       emptyState={splitOpen ? sheetEmptyState : undefined}
-                      onRegisterSubmit={isSheetSplit ? registerChatSubmit : undefined}
-                      onProcessingChange={isSheetSplit ? setChatProcessing : undefined}
+                      onRegisterSubmit={isSheetSplit || isResearchMode ? registerChatSubmit : undefined}
+                      onRegisterAbort={isResearchMode ? registerChatAbort : undefined}
+                      onProcessingChange={isSheetSplit || isResearchMode ? setChatProcessing : undefined}
+                      onMessagesChange={isResearchMode ? setResearchMessages : undefined}
                       onTranscriptScrollTop={sessionArtefact && !splitOpen ? handleTranscriptScrollTop : undefined}
                       transcriptHeader={sessionArtefact && !splitOpen ? (
                         <ArtefactSessionCard
@@ -722,7 +794,7 @@ function WorkspaceMain({
                       sendMessage={sendMessage}
                       onFileOpen={handleFileOpen}
                       onNavigateToSession={onNavigateToSession}
-                      onSessionEstablished={onSessionEstablished}
+                      onSessionEstablished={handleWorkspaceSessionEstablished}
                       onShowSettings={onShowSettings}
                       showRawParameters={showRawParameters}
                       showThinking={showThinking}
@@ -819,10 +891,34 @@ function WorkspaceMain({
                 wide={inspectorView === 'browser' || inspectorView === 'changes'}
                 compact={!isMobile && Boolean(editingFile) && inspectorView === 'files'}
               >
-                <WorkspaceContextInspector view={inspectorView} project={selectedProject} session={selectedSession}
-                  onBack={() => setInspectorView('context')} onFileOpen={handleFileOpen}
-                  activeFilePath={editingFile?.path ?? null}
-                  changes={openedChanges} onSelectChange={(path) => setOpenedChanges((current) => current && { ...current, path })} />
+                {isResearchMode && !isResearchHome && inspectorView === 'context' ? (
+                  <ResearchWorkbenchInspector
+                    project={selectedProject}
+                    activeTab={researchWorkbenchTab}
+                    onSelectTab={setResearchWorkbenchTab}
+                    controller={researchPlan}
+                    webSearchEnabled={experience.researchWebSearch}
+                    onToggleWebSearch={experience.setResearchWebSearch}
+                    isProcessing={chatProcessing}
+                    onFileOpen={handleFileOpen}
+                    filesSlot={
+                      selectedProject ? (
+                        <FileTree
+                          selectedProject={selectedProject}
+                          onFileOpen={handleFileOpen}
+                          activeFilePath={editingFile?.path ?? null}
+                        />
+                      ) : (
+                        <p className="workspace-inspector-note">{t('workspace.inspector.chooseProject')}</p>
+                      )
+                    }
+                  />
+                ) : (
+                  <WorkspaceContextInspector view={inspectorView} project={selectedProject} session={selectedSession}
+                    onBack={() => setInspectorView('context')} onFileOpen={handleFileOpen}
+                    activeFilePath={editingFile?.path ?? null}
+                    changes={openedChanges} onSelectChange={(path) => setOpenedChanges((current) => current && { ...current, path })} />
+                )}
               </WorkspaceInspectorDock>
             </div>
           </div>

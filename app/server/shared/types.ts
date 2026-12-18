@@ -1923,4 +1923,17 @@ export type BuiltinBrowser = 'firefox' | 'chromium';
 
 // ----------------- RESEARCH -----------------
 /** Versioned research workspace contracts. */
-export type { ResearchProject, ResearchRevision, ResearchSource, ResearchSummary } from '../../shared/research.js';
+export type {
+  ResearchPlan,
+  ResearchPlanHistoryAction,
+  ResearchPlanHistoryEntry,
+  ResearchPlanOutputFormat,
+  ResearchPlanRunMode,
+  ResearchPlanSettings,
+  ResearchPlanStep,
+  ResearchPlanStepStatus,
+  ResearchProject,
+  ResearchRevision,
+  ResearchSource,
+  ResearchSummary,
+} from '../../shared/research.js';

@@ -2691,7 +2691,11 @@ export type WorkspaceExperience = WorkspaceSessionPreferences & {
   researchLibraryOpen: boolean;
   openResearchLibrary: () => void;
   /** Opens a new Research landing page with `text` already typed in its composer. */
-  startResearchWithDraft: (text: string, options?: { webSearch?: boolean }) => void;
+  startResearchWithDraft: (text: string, options?: { webSearch?: boolean; templateId?: string | null }) => void;
+  /** Template selected on New Research or Library; materialized into a persisted step plan once the session is created. */
+  pendingResearchTemplateId: string | null;
+  setPendingResearchTemplateId: (templateId: string | null) => void;
+  consumePendingResearchTemplateId: () => string | null;
   /** Whether built-in web search (WebSearch/WebFetch) is enabled in Research conversations. */
   researchWebSearch: boolean;
   setResearchWebSearch: (enabled: boolean) => void;
@@ -3372,4 +3376,17 @@ export type BuiltinBrowserSettings = { selected: BuiltinBrowser; installed: Reco
 
 // ----------------- RESEARCH -----------------
 /** Versioned research workspace contracts. */
-export type { ResearchProject, ResearchRevision, ResearchSource, ResearchSummary } from 'shared/research.js';
+export type {
+  ResearchPlan,
+  ResearchPlanHistoryAction,
+  ResearchPlanHistoryEntry,
+  ResearchPlanOutputFormat,
+  ResearchPlanRunMode,
+  ResearchPlanSettings,
+  ResearchPlanStep,
+  ResearchPlanStepStatus,
+  ResearchProject,
+  ResearchRevision,
+  ResearchSource,
+  ResearchSummary,
+} from 'shared/research.js';

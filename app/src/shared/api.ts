@@ -240,6 +240,24 @@ export const api = {
     }),
     download: (id: string, version: number, format: 'md' | 'docx') =>
       authenticatedFetch(`/api/research/${encodeURIComponent(id)}/${version}/${format}`),
+    plans: {
+      read: (sessionId: string) => get(`/api/research/plans/${encodeURIComponent(sessionId)}`),
+      upsert: (sessionId: string, body: unknown) =>
+        put(`/api/research/plans/${encodeURIComponent(sessionId)}`, body),
+      updateStep: (sessionId: string, stepId: string, body: unknown) =>
+        patch(`/api/research/plans/${encodeURIComponent(sessionId)}/steps/${encodeURIComponent(stepId)}`, body),
+      addStep: (sessionId: string, body: unknown) =>
+        post(`/api/research/plans/${encodeURIComponent(sessionId)}/steps`, body),
+      deleteStep: (sessionId: string, stepId: string) =>
+        del(`/api/research/plans/${encodeURIComponent(sessionId)}/steps/${encodeURIComponent(stepId)}`),
+      skipStep: (sessionId: string, stepId: string) =>
+        post(`/api/research/plans/${encodeURIComponent(sessionId)}/steps/${encodeURIComponent(stepId)}/skip`, {}),
+      rerunStep: (sessionId: string, stepId: string, body?: { markDownstreamStale?: boolean; note?: string }) =>
+        post(`/api/research/plans/${encodeURIComponent(sessionId)}/steps/${encodeURIComponent(stepId)}/rerun`, body ?? {}),
+      updateSettings: (sessionId: string, body: unknown) =>
+        patch(`/api/research/plans/${encodeURIComponent(sessionId)}/settings`, body),
+      remove: (sessionId: string) => del(`/api/research/plans/${encodeURIComponent(sessionId)}`),
+    },
   },
   projectMemory: {
     list: (projectId: string) => authenticatedFetch(`/api/project-memory/${encodeURIComponent(projectId)}`),

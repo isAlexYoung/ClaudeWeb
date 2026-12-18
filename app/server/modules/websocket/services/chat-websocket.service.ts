@@ -32,11 +32,57 @@ export type SessionTurnHookResult = {
 
 export type SessionTurnHook = (sessionId: string) => SessionTurnHookResult | null;
 
-let sessionTurnHook: SessionTurnHook | null = null;
+const sessionTurnHooks = new Map<string, SessionTurnHook>();
 
-/** Registers a server-side hook that can enrich turns for linked sessions (e.g. artefacts). */
+/** Registers a named server-side hook that can enrich turns for linked sessions (e.g. artefacts, research plans). */
+export function registerSessionTurnHook(key: string, hook: SessionTurnHook | null): void {
+  if (!hook) {
+    sessionTurnHooks.delete(key);
+  } else {
+    sessionTurnHooks.set(key, hook);
+  }
+}
+
+/** Registers the default server-side hook that can enrich turns for linked sessions (e.g. artefacts). */
 export function setSessionTurnHook(hook: SessionTurnHook | null): void {
-  sessionTurnHook = hook;
+  registerSessionTurnHook('default', hook);
+}
+
+function runSessionTurnHooks(sessionId: string): SessionTurnHookResult | null {
+  if (sessionTurnHooks.size === 0) return null;
+  const appends: string[] = [];
+  const finishCallbacks: Array<() => void> = [];
+  for (const hook of sessionTurnHooks.values()) {
+    try {
+      const result = hook(sessionId);
+      if (!result) continue;
+      if (result.systemPromptAppend && result.systemPromptAppend.trim()) {
+        appends.push(result.systemPromptAppend.trim());
+      }
+      if (result.onFinished) {
+        finishCallbacks.push(result.onFinished);
+      }
+    } catch {
+      // A failing turn hook must never break unrelated chat sessions.
+    }
+  }
+  if (appends.length === 0 && finishCallbacks.length === 0) return null;
+  return {
+    ...(appends.length > 0 ? { systemPromptAppend: appends.join('\n\n') } : {}),
+    ...(finishCallbacks.length > 0
+      ? {
+          onFinished: () => {
+            for (const finish of finishCallbacks) {
+              try {
+                finish();
+              } catch {
+                // Turn post-processing must never prevent run cleanup.
+              }
+            }
+          },
+        }
+      : {}),
+  };
 }
 
 /**
@@ -453,7 +499,7 @@ async function dispatchRun(
   // and announces one, which the gateway writer captures and maps back to the
   // app session id.
   const hookResult = !extraRuntimeOptions.systemPromptAppend
-    ? sessionTurnHook?.(sessionId) ?? null
+    ? runSessionTurnHooks(sessionId)
     : null;
 
   const runtimeOptions: AnyRecord = {

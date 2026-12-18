@@ -47,7 +47,10 @@ export function ResearchLibraryPage({ menuButton }: { menuButton: ReactNode }) {
 
   const handleUseTemplate = (template: ResearchTemplate) => {
     const copy = localizeTemplate(template, isZh);
-    experience.startResearchWithDraft(copy.prompt, { webSearch: template.defaultWebSearch });
+    experience.startResearchWithDraft(copy.prompt, {
+      webSearch: template.defaultWebSearch,
+      templateId: template.id,
+    });
   };
 
   return (
@@ -134,16 +137,21 @@ export function ResearchLibraryPage({ menuButton }: { menuButton: ReactNode }) {
                     <strong className="rs-library-card-title">{copy.title}</strong>
                     <p className="rs-library-card-desc">{copy.desc}</p>
                     <div className="rs-library-card-meta">
-                      {template.defaultWebSearch ? (
-                        <span className="rs-library-tag rs-library-tag-web">
-                          <Globe size={12} aria-hidden="true" />
-                          {t('默认联网', 'Web search on')}
-                        </span>
-                      ) : (
+                      <div className="rs-library-tags">
+                        {template.defaultWebSearch ? (
+                          <span className="rs-library-tag rs-library-tag-web">
+                            <Globe size={12} aria-hidden="true" />
+                            {t('默认联网', 'Web search on')}
+                          </span>
+                        ) : (
+                          <span className="rs-library-tag">
+                            {t('聚焦本地资料', 'Local sources')}
+                          </span>
+                        )}
                         <span className="rs-library-tag">
-                          {t('聚焦本地资料', 'Local sources')}
+                          {t(`${template.steps.length} 个步骤`, `${template.steps.length} steps`)}
                         </span>
-                      )}
+                      </div>
                       <span className="rs-library-use">{t('使用模版', 'Use template')}</span>
                     </div>
                   </button>

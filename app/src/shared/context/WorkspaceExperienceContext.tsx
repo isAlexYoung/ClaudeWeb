@@ -63,6 +63,19 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
   const [sessions, setSessions] = useState(readSessions);
   // Research web search toggle, synced across devices via user preferences.
   const [researchWebSearch, setResearchWebSearchState] = useState(readResearchWebSearch);
+  // Template selected on New Research or Library; converted into a structured step plan once the new session is created.
+  const [pendingResearchTemplateId, setPendingResearchTemplateIdState] = useState<string | null>(null);
+  const pendingResearchTemplateRef = useRef<string | null>(null);
+  const setPendingResearchTemplateId = useCallback((templateId: string | null) => {
+    pendingResearchTemplateRef.current = templateId;
+    setPendingResearchTemplateIdState(templateId);
+  }, []);
+  const consumePendingResearchTemplateId = useCallback(() => {
+    const current = pendingResearchTemplateRef.current;
+    pendingResearchTemplateRef.current = null;
+    setPendingResearchTemplateIdState(null);
+    return current;
+  }, []);
   // Published by the active chat, then read by the right-hand Context inspector.
   const [contextUsage, setContextUsage] = useState<Record<string, unknown> | null>(null);
   // SDK category snapshots are independent of input/output billing counters.
@@ -90,6 +103,8 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     setHomeError(null);
     // A plain New Chat never inherits a prompt that was meant for an earlier one.
     setHomeDraft(null);
+    pendingResearchTemplateRef.current = null;
+    setPendingResearchTemplateIdState(null);
   }, []);
 
   const startChatWithDraft = useCallback((text: string) => {
@@ -103,13 +118,16 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     writeUserPreference('researchWebSearch', enabled);
   }, []);
 
-  const startResearchWithDraft = useCallback((text: string, options?: { webSearch?: boolean }) => {
+  const startResearchWithDraft = useCallback((text: string, options?: { webSearch?: boolean; templateId?: string | null }) => {
     openHome('research');
     setHomeDraft(text);
+    if (options?.templateId !== undefined) {
+      setPendingResearchTemplateId(options.templateId);
+    }
     if (typeof options?.webSearch === 'boolean') {
       setResearchWebSearch(options.webSearch);
     }
-  }, [openHome, setResearchWebSearch]);
+  }, [openHome, setPendingResearchTemplateId, setResearchWebSearch]);
 
   const consumeHomeDraft = useCallback(() => setHomeDraft(null), []);
 
@@ -254,6 +272,9 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     researchLibraryOpen,
     openResearchLibrary,
     startResearchWithDraft,
+    pendingResearchTemplateId,
+    setPendingResearchTemplateId,
+    consumePendingResearchTemplateId,
     researchWebSearch,
     setResearchWebSearch,
     pluginsOpen,
@@ -286,7 +307,8 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     setHomeError,
     setTranscriptActions,
   }), [
-    mode, home, scheduledTasksOpen, researchLibraryOpen, openResearchLibrary, startResearchWithDraft, researchWebSearch, setResearchWebSearch,
+    mode, home, scheduledTasksOpen, researchLibraryOpen, openResearchLibrary, startResearchWithDraft,
+    pendingResearchTemplateId, setPendingResearchTemplateId, consumePendingResearchTemplateId, researchWebSearch, setResearchWebSearch,
     pluginsOpen, artefactsOpen, openArtefactId, homeRequest, homeError, contextUsage, contextDetails, transcriptActions, sessions,
     openHome, homeDraft, startChatWithDraft, consumeHomeDraft, switchMode, resumeSessionId, homeProject, openScheduledTasks, openPlugins,
     openArtefacts, openArtefact, closeArtefact, enterProject, enterSession, rememberSession, toggleSessionPin,

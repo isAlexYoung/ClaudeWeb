@@ -5,6 +5,12 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.5.0-preview.3 - 2026-12-18
+
+- Add a hybrid Research step-progress architecture combining live conversational step tracking (`TodoWrite` / `TaskCreate` / `TaskUpdate`, including subagent activity and per-step timing) with persisted per-session step plans (`research_plans` SQLite storage, REST API, and composable server-side turn prompt hooks).
+- Upgrade all 6 Research templates with structured bilingual step blueprints and expected deliverables; starting from a template automatically seeds a controllable step plan, while open-ended Research conversations can pin live model steps into a controllable plan or add custom steps at any time.
+- Add a five-tab right-side Research workbench (`Preview` / `Steps` / `Files` / `History` / `Settings`) with plain-language "Why it paused" callout cards, "Run from `<step>` to end" continuous progression, single-step run/rerun (with downstream stale tracking) and skip controls, inline deliverable preview, execution history timeline, and session-scoped research preferences synced with the two-layer composer's Steps popover.
+
 ## 2.5.0-preview.2 - 2026-12-18
 
 - Redesign Research as a first-class conversational workspace mode alongside Chat and Code: sidebar navigation now uses New research, unified Search (adding a Research scope tab alongside Projects and Conversations), Library (template catalog), and Recent research.

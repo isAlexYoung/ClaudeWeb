@@ -1,11 +1,25 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CheckCircle2, Circle, Folder, Globe, ListChecks, LoaderCircle } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  Circle,
+  Folder,
+  Globe,
+  ListChecks,
+  LoaderCircle,
+  SkipForward,
+} from 'lucide-react';
 
 import { CODE_WORKSPACE_PATH } from '@/shared/constants';
 import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
 import type { ChatMessage, Project } from '@/shared/types';
 import { useResearchLanguage } from '@/modules/research/hooks/useResearchLanguage';
-import { extractSessionSteps } from '@/modules/research/utils/sessionSteps';
+import {
+  extractSessionSteps,
+  mergePlanAndLiveSteps,
+  type UnifiedResearchStep,
+} from '@/modules/research/utils/sessionSteps';
 import '@/modules/research/research.css';
 
 type ResearchComposerTopBarProps = {
@@ -17,13 +31,17 @@ type ResearchComposerTopBarProps = {
   onToggleWebSearch: (enabled: boolean) => void;
   messages: readonly ChatMessage[];
   isProcessing: boolean;
+  /** Unified step list from the persisted plan + live conversation progress. */
+  unifiedSteps?: readonly UnifiedResearchStep[];
+  /** Opens the right-side Research Workbench directly to the Steps tab. */
+  onOpenStepsPanel?: () => void;
 };
 
 /**
  * Top strip of the two-layer Research composer:
  * - Project selector (Code's WorkspaceProjectPicker on New research, bound folder label in active sessions)
  * - Web search toggle (wired to WebSearch / WebFetch disallowedTools)
- * - Live model steps pill + upward popover (hidden on New research, shown during conversations)
+ * - Unified steps pill + upward popover (hidden on New research, shown during conversations)
  */
 export function ResearchComposerTopBar({
   isHome,
@@ -33,6 +51,8 @@ export function ResearchComposerTopBar({
   onToggleWebSearch,
   messages,
   isProcessing,
+  unifiedSteps,
+  onOpenStepsPanel,
 }: ResearchComposerTopBarProps) {
   const t = useResearchLanguage();
   const [stepsOpen, setStepsOpen] = useState(false);
@@ -41,10 +61,16 @@ export function ResearchComposerTopBar({
   const stepsRootRef = useRef<HTMLDivElement>(null);
   const stepsTriggerRef = useRef<HTMLButtonElement>(null);
 
-  const steps = useMemo(() => (isHome ? [] : extractSessionSteps(messages)), [isHome, messages]);
+  const steps = useMemo<readonly UnifiedResearchStep[]>(() => {
+    if (isHome) return [];
+    if (unifiedSteps) return unifiedSteps;
+    return mergePlanAndLiveSteps(null, extractSessionSteps(messages));
+  }, [isHome, messages, unifiedSteps]);
+
   const total = steps.length;
-  const completed = steps.filter((step) => step.status === 'completed').length;
-  const activeStep = steps.find((step) => step.status === 'in_progress');
+  const completed = steps.filter((step) => step.status === 'completed' || step.status === 'skipped').length;
+  const activeStep = steps.find((step) => step.status === 'running');
+  const blockedStep = steps.find((step) => step.status === 'failed' || step.status === 'paused');
   const allCompleted = total > 0 && completed === total;
 
   useEffect(() => {
@@ -80,8 +106,10 @@ export function ResearchComposerTopBar({
     : allCompleted
       ? t('全部步骤已完成', 'All steps completed')
       : activeStep
-        ? activeStep.activeForm || activeStep.content
-        : t('步骤', 'Steps');
+        ? activeStep.activeForm || activeStep.title
+        : blockedStep
+          ? t(`停在「${blockedStep.title}」`, `Paused at "${blockedStep.title}"`)
+          : t('步骤', 'Steps');
 
   return (
     <div className="rs-composer-topbar" data-testid="research-composer-topbar">
@@ -123,12 +151,15 @@ export function ResearchComposerTopBar({
             className="rs-composer-pill rs-steps-trigger"
             data-has-steps={total > 0 ? 'true' : 'false'}
             data-completed={allCompleted ? 'true' : 'false'}
+            data-blocked={blockedStep && !activeStep ? 'true' : 'false'}
             aria-haspopup="dialog"
             aria-expanded={popoverOpen}
             onClick={() => setStepsOpen((open) => !open)}
           >
             {activeStep && isProcessing ? (
               <LoaderCircle size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            ) : blockedStep && !activeStep ? (
+              <AlertCircle size={15} className="rs-step-icon-warn" aria-hidden="true" />
             ) : (
               <ListChecks size={15} aria-hidden="true" />
             )}
@@ -149,35 +180,58 @@ export function ResearchComposerTopBar({
             >
               <div className="rs-steps-popover-head">
                 <span>{t('步骤', 'Steps')}</span>
-                {total > 0 && (
-                  <small>
-                    {completed}/{total}
-                  </small>
-                )}
+                <div className="rs-steps-popover-head-right">
+                  {total > 0 && (
+                    <small>
+                      {completed}/{total}
+                    </small>
+                  )}
+                  {onOpenStepsPanel && (
+                    <button
+                      type="button"
+                      className="rs-steps-open-dock"
+                      onClick={() => {
+                        setStepsOpen(false);
+                        onOpenStepsPanel();
+                      }}
+                    >
+                      {t('右侧面板', 'Workbench')}
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </div>
               {total === 0 ? (
                 <p className="rs-steps-empty">
                   {t(
-                    '对话过程中模型输出的执行步骤将在此实时展示。',
-                    'Execution steps emitted by the model during this conversation will appear here.',
+                    '对话过程中模型输出的执行步骤将在此实时展示，也可以在右侧面板套用研究模版或创建步骤计划。',
+                    'Execution steps emitted by the model will appear here, or open the right workbench to apply a template plan.',
                   )}
                 </p>
               ) : (
                 <ul className="rs-steps-list">
                   {steps.map((step) => (
-                    <li key={step.id} className="rs-steps-item" data-status={step.status}>
+                    <li
+                      key={step.id}
+                      className="rs-steps-item"
+                      data-status={step.status === 'running' ? 'in_progress' : step.status}
+                    >
                       {step.status === 'completed' ? (
                         <CheckCircle2 size={16} className="rs-step-icon-done" aria-hidden="true" />
-                      ) : step.status === 'in_progress' ? (
+                      ) : step.status === 'running' ? (
                         <LoaderCircle
                           size={16}
                           className="rs-step-icon-active animate-spin motion-reduce:animate-none"
                           aria-hidden="true"
                         />
+                      ) : step.status === 'skipped' ? (
+                        <SkipForward size={15} className="rs-step-icon-pending" aria-hidden="true" />
+                      ) : step.status === 'failed' || step.status === 'paused' ? (
+                        <AlertCircle size={16} className="rs-step-icon-warn" aria-hidden="true" />
                       ) : (
                         <Circle size={16} className="rs-step-icon-pending" aria-hidden="true" />
                       )}
-                      <span>{step.content}</span>
+                      <span>{step.title}</span>
                     </li>
                   ))}
                 </ul>

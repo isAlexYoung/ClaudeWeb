@@ -50,3 +50,4 @@ export type {
 
 export { sideChatsDb } from './repositories/side-chats.db.js';
 export { researchDb } from './repositories/research.db.js';
+export { researchPlansDb } from './repositories/research-plans.db.js';
