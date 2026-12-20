@@ -26,7 +26,7 @@ export default function ChatAttachmentDropOverlay({ getRootProps, onEarlyDrop }:
     };
     const enter = (event: DragEvent) => {
       // Modal upload controls keep ownership of their own drops.
-      if (!isFileDrag(event) || document.querySelector('[aria-modal="true"]')) return;
+      if (!isFileDrag(event) || document.querySelector('[aria-modal="true"], [data-own-file-drop="true"]')) return;
       window.cancelAnimationFrame(leaveFrame);
       event.preventDefault();
       if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';

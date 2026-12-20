@@ -2,6 +2,8 @@
 export type ResearchSource = {
   id: string; name: string; sha: string; bytes: number; version: number;
   passages: { at: string; text: string }[];
+  /** User decisions keyed by passage ordinal. A material replacement resets these. */
+  screening?: { passage: number; decision: 'include' | 'exclude' | 'pending'; note: string }[];
   series: { label: string; unit: string; values: (number | null)[] }[];
 };
 
@@ -17,7 +19,13 @@ export type ResearchProject = {
   revision: number; updated: number; sources: ResearchSource[]; outline: string;
   phase: 'units' | 'queued' | 'running' | 'approval' | 'complete' | 'paused' | 'failed';
   step: 'outline' | 'report'; color: string; instruction: string;
+  /** Unpublished model output awaiting correction of a reproducible numeric discrepancy. */
+  pendingReport?: string;
+  /** Imported outlines require a new local decision even after other metadata changes. */
+  reviewOnResume?: boolean;
   events: { at: number; reason: string }[]; versions: ResearchRevision[];
+  /** Available original material hashes. Content is served separately after ownership checks. */
+  originals?: { name: string; sha: string; bytes: number; version: number; id: string }[];
 };
 
 /** Compact project list entry for sidebar navigation. */
@@ -40,6 +48,15 @@ export type ResearchPlanStep = {
   prompt: string;
   status: ResearchPlanStepStatus;
   expectedOutputs: string[];
+  /** Only earlier steps may be prerequisites. Omitted on legacy sequential plans. */
+  dependsOn?: string[];
+  /** Explicit project-relative inputs, supplemented by observed reads. */
+  inputs?: string[];
+  /** Server-only provenance of the accepted result, never populated from an uploaded plan. */
+  tracked?: { inputs: Record<string, string>; outputs: Record<string, string> };
+  staleReason?: string;
+  /** A reverted working-tree change can clear this flag, but never an explicit step edit. */
+  staleFromScan?: boolean;
   outputs: string[];
   summary: string;
   blockedReason: string | null;
@@ -51,6 +68,8 @@ export type ResearchPlanStep = {
 
 /** Per-session execution settings shown in the Research workbench Settings tab. */
 export type ResearchPlanSettings = {
+  /** Opt in per plan to continuing a multi-step run without its initiating browser. */
+  background?: boolean;
   pauseAfterEachStep: boolean;
   strictCitations: boolean;
   outputFormat: ResearchPlanOutputFormat;
@@ -79,6 +98,13 @@ export type ResearchPlanHistoryEntry = {
 
 /** Persisted structured step plan bound to a live Research conversation session. */
 export type ResearchPlan = {
+  /** Server-issued attempt, distinct from a plan step which can be retried. */
+  execution?: {
+    id: string; phase: 'queued' | 'running'; zh: boolean; initial?: boolean;
+    scope?: string[];
+    baseline?: { inputs: Record<string,string>; outputs: Record<string,string> };
+    editorConflict?: string;
+  };
   sessionId: string;
   templateId: string | null;
   title: string;
@@ -90,4 +116,10 @@ export type ResearchPlan = {
   history: ResearchPlanHistoryEntry[];
   createdAt: number;
   updatedAt: number;
+};
+
+/** Immutable session artifact metadata. File content is fetched separately. */
+export type ResearchArtifact = {
+  id: number; path: string; sha: string; size: number; at: number; stepId: string;
+  source: 'step' | 'manual' | 'restore'; inputs: Record<string,string>;
 };

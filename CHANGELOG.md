@@ -5,6 +5,24 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.5.0-preview.7 - 2026-12-20
+
+- Research flags contradictory statistics in clearly labelled column summaries and Markdown tables. Incorrect drafts stay editable with both values displayed. Correcting them manually does not use another model request.
+- Research steps pause on missing or unchanged expected files and on the return of a previous output after its inputs changed. Report imports retain their review requirement after metadata edits. Storage failures are distinguished from model errors.
+- The Office reader rejects unsafe archive paths, symbolic links and VBA projects in both DOCX and XLSX.
+
+- Research source reports now accept DOCX and RIS, index individual BibTeX and RIS records and offer optional Crossref metadata searches. Filter and screen records, review possible duplicates and check citation locations and DOI mismatches against the selected report version.
+- Numeric reports include median, sample standard deviation and outlier candidates. Download a Python replay kit to check the data and reproduce all charts for a material without sending another model request.
+- Research stores uploaded originals with their revisions. Export a portable project backup from the linked report or a plan backup from History. Restore into a new conversation with automatic execution disabled. Legacy JSON snapshots remain supported and missing originals can be attached by checksum.
+
+- Research plans now track file inputs, outputs and dependent steps. Review changed files and run only affected steps on demand. History lets you compare, download and restore project files after backing up the working copy. Concurrent edits from the ClaudeWeb editor are saved for review and pause continuation. Clearing the plan also clears its versions and now requires confirmation.
+
+- Add an opt-in **Run in background** switch beside Web search in Research. The VPS schedules plan steps, records progress and restores queued background steps after restart. Another signed-in device can review, stop or resume the same plan. Stale requests cannot repeat a claimed step. Interrupted work with an unknown result waits for review.
+
+- Link an existing, imported or new source-backed report to a Research conversation. The five workbench tabs now also support source uploads, unit and outline review, citation lookup, revision comparison and restore, and Markdown and Word downloads. Insert selected evidence or drafts into the chat composer without sending them automatically. Links persist per account and session on the server.
+
+- Keep the New Research composer at the bottom and its project menu above the page content. Replace the scrolling template layout with three equal shortcuts that compact and then hide as space runs out. All templates remain available in Library.
+
 ## 2.5.0-preview.3 - 2026-12-18
 
 - Add a hybrid Research step-progress architecture combining live conversational step tracking (`TodoWrite` / `TaskCreate` / `TaskUpdate`, including subagent activity and per-step timing) with persisted per-session step plans (`research_plans` SQLite storage, REST API, and composable server-side turn prompt hooks).

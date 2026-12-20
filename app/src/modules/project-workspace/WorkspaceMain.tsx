@@ -9,7 +9,7 @@ import { GitPanel } from '@/modules/git-panel';
 import { PluginsPage, PluginTabContent, useOptionalPlugins } from '@/modules/plugins';
 import { usePaletteOps, usePaletteOpsRegister } from '@/modules/command-palette';
 import { TaskMasterPanel, useTaskMasterProjectSync, useTasksSettings } from '@/modules/task-master';
-import type { AppTab, ChatMessage, DirectoryRevealRequest, Project, ProjectSession, SessionEstablishedContext, SessionNavigationOptions, SettingsMainTab, TurnChanges } from '@/shared/types';
+import type { AppTab, ChatMessage, DirectoryRevealRequest, Project, ProjectSession, ResearchStepRequest, SessionEstablishedContext, SessionNavigationOptions, SettingsMainTab, TurnChanges } from '@/shared/types';
 import { useUiPreferences } from '@/shared/context/UiPreferencesContext';
 import { useViewMotion } from '@/shared/hooks/useViewMotion';
 import { isGeneratedFilePath } from '@/shared/utils';
@@ -24,6 +24,8 @@ import WorkspaceProjectPicker from '@/modules/project-workspace/WorkspaceProject
 import WorkspaceFolderList from '@/modules/project-workspace/WorkspaceFolderList';
 import { UsageDashboard } from '@/modules/usage-dashboard';
 import {
+  buildPlanStepsFromTemplate,
+  getResearchTemplateById,
   localizeTemplate,
   ResearchComposerTopBar,
   ResearchHomeTemplates,
@@ -295,7 +297,7 @@ function WorkspaceMain({
   const [chatToggling, setChatToggling] = useState<boolean>(false);
   const [sheetLockWidth, setSheetLockWidth] = useState<number | null>(null);
   const activeArtefactSessionRef = useRef<string | null>(null);
-  const chatSubmitRef = useRef<((text: string) => Promise<boolean>) | null>(null);
+  const chatSubmitRef = useRef<((text: string, step?: ResearchStepRequest) => Promise<boolean>) | null>(null);
   const chatAbortRef = useRef<(() => void) | null>(null);
   const fillSheetComposerRef = useRef<((prompt: string) => void) | null>(null);
   const [chatProcessing, setChatProcessing] = useState(false);
@@ -463,7 +465,7 @@ function WorkspaceMain({
     }, SPLIT_TRANSITION_MS + 40);
   }, [clearSplitTimers, splitChatOpen]);
 
-  const registerChatSubmit = useCallback((submit: ((text: string) => Promise<boolean>) | null) => {
+  const registerChatSubmit = useCallback((submit: ((text: string, step?: ResearchStepRequest) => Promise<boolean>) | null) => {
     chatSubmitRef.current = submit;
   }, []);
 
@@ -471,16 +473,21 @@ function WorkspaceMain({
     chatAbortRef.current = abort;
   }, []);
 
-  const submitForResearch = useCallback(async (text: string): Promise<boolean> => {
+  const submitForResearch = useCallback(async (text: string, step?: ResearchStepRequest): Promise<boolean> => {
     const submit = chatSubmitRef.current;
-    return submit ? submit(text) : false;
+    return submit ? submit(text, step) : false;
   }, []);
 
   const abortForResearch = useCallback(() => {
     chatAbortRef.current?.();
   }, []);
 
+  // A new conversation has no durable settings until its first plan is created.
+  const [researchDraft, setResearchDraft] = useState<{ id: string | null; background: boolean }>({ id: null, background: false });
+  const draftId = isResearchHome ? null : selectedSession?.id ?? null;
+  const draftBackground = researchDraft.id === draftId && researchDraft.background;
   const researchPlan = useResearchPlan({
+    draftBackground,
     enabled: isResearchMode && !isResearchHome,
     sessionId: isResearchMode && !isResearchHome ? (selectedSession?.id ?? null) : null,
     selectedProject,
@@ -491,24 +498,27 @@ function WorkspaceMain({
     abortSession: abortForResearch,
   });
 
-  const applyResearchTemplate = researchPlan.applyTemplate;
-  const handleWorkspaceSessionEstablished = useCallback((sessionId: string, context: SessionEstablishedContext) => {
+  const handleWorkspaceSessionEstablished = useCallback((sessionId: string, context: SessionEstablishedContext): ResearchStepRequest | void => {
     onSessionEstablished(sessionId, context);
     if (isResearchMode) {
-      const pendingTemplateId = experience.consumePendingResearchTemplateId();
-      if (pendingTemplateId) {
-        void applyResearchTemplate(pendingTemplateId, {
-          startFirstStepRunning: true,
-          sessionIdOverride: sessionId,
-        });
-      }
+      const template = getResearchTemplateById(experience.consumePendingResearchTemplateId());
+      setResearchDraft({ id: sessionId, background: draftBackground });
       if (!isMobile && matchMedia('(min-width: 1100px)').matches) {
         setInspectorView('context');
         setResearchWorkbenchTab('steps');
         setInspectorOpen(true);
       }
+      if (template) {
+        const steps = buildPlanStepsFromTemplate(template, isResearchZh);
+        if (steps.length) return {
+          stepId: steps[0].id, revision: 0, zh: isResearchZh,
+          mode: draftBackground ? 'continuous' : 'single',
+          seed: { templateId: template.id, title: localizeTemplate(template, isResearchZh).title,
+            steps, settings: { background: draftBackground } },
+        };
+      }
     }
-  }, [applyResearchTemplate, experience, isMobile, isResearchMode, onSessionEstablished]);
+  }, [draftBackground, experience, isMobile, isResearchMode, isResearchZh, onSessionEstablished]);
 
   // Auto-open the right-side Research workbench on desktop when entering a Research session.
   const activeResearchSessionId = isResearchMode && !isResearchHome ? (selectedSession?.id ?? null) : null;
@@ -761,6 +771,12 @@ function WorkspaceMain({
                               selectedProject={selectedProject}
                               webSearchEnabled={experience.researchWebSearch}
                               onToggleWebSearch={experience.setResearchWebSearch}
+                              backgroundEnabled={researchPlan.plan?.settings.background ?? (researchPlan.plan ? false : draftBackground)}
+                              backgroundLoading={researchPlan.loading}
+                              onToggleBackground={background => {
+                                if (researchPlan.plan) void researchPlan.updateSettings({ background });
+                                else setResearchDraft({ id: draftId, background });
+                              }}
                               messages={messages}
                               isProcessing={isProcessing}
                               unifiedSteps={isResearchHome ? undefined : researchPlan.unifiedSteps}
@@ -893,6 +909,8 @@ function WorkspaceMain({
               >
                 {isResearchMode && !isResearchHome && inspectorView === 'context' ? (
                   <ResearchWorkbenchInspector
+                    key={activeResearchSessionId}
+                    sessionId={activeResearchSessionId}
                     project={selectedProject}
                     activeTab={researchWorkbenchTab}
                     onSelectTab={setResearchWorkbenchTab}

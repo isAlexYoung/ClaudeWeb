@@ -13,7 +13,7 @@ import { useDropzone } from 'react-dropzone';
 import { useTranslation } from 'react-i18next';
 
 import { formatQuotedQuestion, parseQuotedQuestion } from '@/shared/utils';
-import type { TextQuote } from '@/shared/types';
+import type { ResearchStepRequest, TextQuote } from '@/shared/types';
 import { api, ApiRequestError } from '@/shared/api';
 import { PROVIDER_PERMISSION_PREFERENCE_KEYS } from '@/shared/constants';
 import { readUserPreference } from '@/shared/userSettings';
@@ -81,7 +81,7 @@ type UseChatComposerStateArgs = {
    * stable for the conversation's whole lifetime — the consumer navigates to
    * /session/:id and records it as the current session.
    */
-  onSessionEstablished?: (sessionId: string, context: SessionEstablishedContext) => void;
+  onSessionEstablished?: (sessionId: string, context: SessionEstablishedContext) => void | ResearchStepRequest;
   onFileOpen?: (filePath: string, diffInfo?: unknown) => void;
   onShowSettings?: () => void;
   scrollToBottom: () => void;
@@ -1062,6 +1062,7 @@ export function useChatComposerState({
       // BEFORE the first websocket send: brand-new chats allocate one here
       // via the session gateway. There is no client-visible session-id
       // handoff later — this id stays valid for the conversation's lifetime.
+      let initialStep: ResearchStepRequest | void = undefined;
       let targetSessionId = selectedSession?.id || currentSessionId || null;
       if (!targetSessionId) {
         let createdSessionName = sessionSummary;
@@ -1104,7 +1105,7 @@ export function useChatComposerState({
           return;
         }
 
-        onSessionEstablished?.(targetSessionId, {
+        initialStep = onSessionEstablished?.(targetSessionId, {
           provider,
           project: selectedProject,
           summary: createdSessionName,
@@ -1172,6 +1173,7 @@ export function useChatComposerState({
         content: messageContent,
         options: {
           ...(queuedSubmission?.options ?? buildSendOptions(messageContent)),
+          ...(initialStep ? { researchStep: initialStep } : {}),
           attachments: uploadedAttachments,
         },
       });
@@ -1266,7 +1268,7 @@ export function useChatComposerState({
   // the spreadsheet split-view composer so turns stream directly in the paired
   // ChatInterface without duplicating a second chat client).
   const submitPromptText = useCallback(
-    async (text: string): Promise<boolean> => {
+    async (text: string, step?: ResearchStepRequest): Promise<boolean> => {
       const trimmed = text.trim();
       const scope = draftScopeRef.current ?? '';
       if (
@@ -1284,7 +1286,7 @@ export function useChatComposerState({
         content: trimmed,
         attachments: [],
         uploadedAttachments: [],
-        options: buildSendOptions(trimmed),
+        options: { ...buildSendOptions(trimmed), ...(step ? { researchStep: step } : {}) },
       });
       return true;
     },

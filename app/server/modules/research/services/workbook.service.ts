@@ -12,7 +12,9 @@ def require(ok):
 z = zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
 names = z.namelist()
 require(len(names) < 512 and len(set(names)) == len(names))
-require([n for n in names if re.fullmatch(r'xl/worksheets/sheet\d+\.xml', n)] == ['xl/worksheets/sheet1.xml'])
+require(all(not n.startswith('/') and '\\' not in n and ':' not in n and '..' not in n.split('/') for n in names))
+require(all((i.external_attr >> 16) & 0o170000 != 0o120000 for i in z.infolist()))
+require(not any(n.lower().endswith('vbaproject.bin') for n in names))
 def xml(name):
     with z.open(name) as f:
         raw = f.read(4000001)
@@ -20,6 +22,12 @@ def xml(name):
     return ET.fromstring(raw)
 def label(node):
     return ''.join(t.text or '' for t in node.iter('{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t')).strip()
+if sys.argv[1] == 'docx':
+    root = xml('word/document.xml')
+    paragraphs = [''.join(t.text or '' for t in p.findall('.//{*}t')).strip() for p in root.findall('.//{*}p')]
+    print(json.dumps([[p] for p in paragraphs if p]))
+    sys.exit()
+require([n for n in names if re.fullmatch(r'xl/worksheets/sheet\d+\.xml', n)] == ['xl/worksheets/sheet1.xml'])
 strings = [label(item) for item in xml('xl/sharedStrings.xml')] if 'xl/sharedStrings.xml' in names else []
 rows = []
 size = 0
@@ -51,14 +59,14 @@ print(json.dumps(rows))
 `;
 
 /** Parse one tab of literal data in a bounded subprocess. */
-export function workbookRows(bytes: Buffer): Promise<string[][]> {
+export function workbookRows(bytes: Buffer, kind: 'xlsx'|'docx' = 'xlsx'): Promise<string[][]> {
   return new Promise((resolve,reject) => {
-    const child = execFile(process.platform === 'win32' ? 'python' : 'python3', ['-I','-c',reader],
+    const child = execFile(process.platform === 'win32' ? 'python' : 'python3', ['-I','-c',reader,kind],
       { timeout:10000, maxBuffer:1048576, windowsHide:true }, (error,text) => {
         try {
           if (error) throw error;
           resolve(JSON.parse(text));
-        } catch { reject(new Error('invalid_xlsx')); }
+        } catch { reject(new Error('invalid_'+kind)); }
       });
     child.stdin?.on('error', () => { /* The process result reports the failure. */ });
     child.stdin?.end(bytes);

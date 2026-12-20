@@ -5,6 +5,7 @@ import { useResearch } from '@/modules/research/context/ResearchContext';
 import { useResearchLanguage, useResearchMessage } from '@/modules/research/hooks/useResearchLanguage';
 import { encodeMaterial } from '@/modules/research/materialFiles';
 import { ProjectDesk } from '@/modules/research/components/ProjectDesk';
+import { LiteratureSearch } from '@/modules/research/components/ResearchEvidence';
 import type { ResearchProject } from '@/shared/types';
 import '@/modules/research/research.css';
 
@@ -60,7 +61,7 @@ export function ResearchSidebar({ onNavigate }: { onNavigate?: () => void }) {
 function Home() {
   const t = useResearchLanguage();
   const msg = useResearchMessage();
-  const { list, open, create, save, warn } = useResearch();
+  const { list, open, create, importFile, warn } = useResearch();
   const templates = useTemplates();
   const picker = useRef<HTMLInputElement>(null);
   return <div className="rs-inner">
@@ -70,13 +71,12 @@ function Home() {
       <div className="rs-row">
         <button className="rs-btn primary" onClick={() => create()}><Plus size={17}/>{t('新建研究','New research')}</button>
         <button className="rs-btn" onClick={() => picker.current?.click()}><FolderInput size={17}/>{t('导入已有项目','Import project')}</button>
-        <input hidden type="file" accept=".json" ref={picker} onChange={async e => {
+        <input hidden type="file" accept=".json,.cwresearch" ref={picker} onChange={async e => {
           const file = e.target.files?.[0];
           e.target.value = '';
           if (!file) return;
           try {
-            if (file.size > 8388608) throw new Error();
-            await save(JSON.parse(await file.text()),'import');
+            await importFile(file);
           } catch { warn('invalid'); }
         }}/>
       </div>
@@ -94,7 +94,8 @@ function Home() {
   </div>;
 }
 
-function NewProject() {
+/** Shared report setup for the session inspector and the original project page. */
+export function NewProject({ onCreated }: { onCreated?: () => void }) {
   const t = useResearchLanguage();
   const templates = useTemplates();
   const { template, save, busy, warn } = useResearch();
@@ -105,7 +106,7 @@ function NewProject() {
   // Reading files may take time before the API request starts.
   const [reading,setReading] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
-  function add(items: FileList | null) {
+  function add(items: FileList | File[] | null) {
     if (!items || files.length + items.length > 8) return warn('invalid');
     if (Array.from(items).some(f => !f.size || f.size > 6291456)) return warn('file_size');
     const next = [...files,...Array.from(items)];
@@ -118,7 +119,7 @@ function NewProject() {
     setReading(true);
     try {
       const inputs = await Promise.all(files.map(encodeMaterial));
-      await save({ ...fields, template: kind, files: inputs },'create');
+      if (await save({ ...fields, template: kind, files: inputs },'create')) onCreated?.();
     } catch { warn('invalid'); }
     finally { setReading(false); }
   }}>
@@ -127,11 +128,12 @@ function NewProject() {
     <h2>{t('模板','Template')}</h2>
     <div className="rs-grid">{templates.map(v => <button type="button" key={v.id} className="rs-box" aria-pressed={kind === v.id} onClick={() => setKind(v.id)}><b>{v.name}</b><small>{v.desc}</small></button>)}</div>
     <h2>{t('原始材料','Materials')} · {files.length}/8</h2>
-    <button type="button" className="rs-drop" onClick={() => picker.current?.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); add(e.dataTransfer.files); }}>
+    {kind==='review' && <LiteratureSearch add={file=>add([file])}/>}
+    <button type="button" className="rs-drop" onClick={() => picker.current?.click()} onDragOver={e => { e.preventDefault(); e.stopPropagation(); }} onDrop={e => { e.preventDefault(); e.stopPropagation(); add(e.dataTransfer.files); }}>
       <Upload size={21}/>{t('拖入或选择文件','Drop or select files')}
-      <small>PDF · TXT · MD · BIB · CSV · XLSX / {t('每份 6 MB，合计 32 MB、8 万字符','6 MB each, 32 MB and 80k characters total')}</small>
+      <small>PDF · DOCX · TXT · MD · BIB · RIS · CSV · XLSX / {t('每份 6 MB，合计 32 MB、8 万字符','6 MB each, 32 MB and 80k characters total')}</small>
     </button>
-    <input hidden multiple type="file" ref={picker} accept=".pdf,.txt,.md,.bib,.csv,.xlsx" onChange={e => { add(e.target.files); e.target.value = ''; }}/>
+    <input hidden multiple type="file" ref={picker} accept=".pdf,.txt,.md,.bib,.ris,.docx,.csv,.xlsx" onChange={e => { add(e.target.files); e.target.value = ''; }}/>
     {files.map((f,i) => <button type="button" key={i} className="rs-row rs-file" onClick={() => setFiles(files.filter((_,j) => i !== j))}>{f.name} · {Math.ceil(f.size/1024)} KB <X size={14}/></button>)}
     <div className="rs-row">
       <select name="language" aria-label={t('报告语言','Report language')} defaultValue={t('zh','en')}><option value="zh">中文</option><option value="en">English</option></select>

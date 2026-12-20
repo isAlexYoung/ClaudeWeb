@@ -32,6 +32,22 @@ export type SessionTurnHookResult = {
 
 export type SessionTurnHook = (sessionId: string) => SessionTurnHookResult | null;
 
+type ResearchAdmission = (input: {
+  owner: number;
+  sessionId: string;
+  request: unknown;
+  options: Record<string, unknown>;
+  connected: () => boolean;
+  run: NonNullable<ReturnType<typeof chatRunRegistry.getRun>>;
+}) => (failure: string | null) => void;
+
+let admitResearch: ResearchAdmission | undefined;
+
+/** Research registers a synchronous, fail-closed admission gate for tagged interactive turns. */
+export function registerResearchAdmission(admit: ResearchAdmission) {
+  admitResearch = admit;
+}
+
 const sessionTurnHooks = new Map<string, SessionTurnHook>();
 
 /** Registers a named server-side hook that can enrich turns for linked sessions (e.g. artefacts, research plans). */
@@ -458,12 +474,27 @@ async function dispatchRun(
     return { started: false, error: 'A run is already in progress for this session.' };
   }
 
+  let settle: ReturnType<ResearchAdmission> | undefined;
+  if (data.options?.researchStep !== undefined) {
+    try {
+      const owner = Number(userId);
+      if (!ws || !admitResearch || !Number.isSafeInteger(owner) || owner <= 0 || beforeRun) throw new Error('invalid');
+      settle = admitResearch({
+        owner, sessionId, request: data.options.researchStep, options: data.options,
+        connected: () => ws.readyState === WS_OPEN_STATE, run,
+      });
+    } catch {
+      if (ws) sendProtocolError(ws, 'RESEARCH_CONFLICT', 'Research plan changed or is busy. Refresh before retrying.', sessionId);
+      chatRunRegistry.completeRunIfCurrent(run, { exitCode: 1 });
+      return { started: false, error: 'Research plan conflict' };
+    }
+  }
   attachSessionWatchers(sessionId, provider, ws);
   void broadcastSessionUpserted(sessionId, { isProcessing: true }).catch(() => {});
 
   // Text appended to the system prompt is set only by the server's own runs
   // (extraRuntimeOptions); a client cannot pass it in with its options.
-  const { systemPromptAppend: _clientSystemPromptAppend, ...clientOptions } = (data.options ?? {}) as AnyRecord;
+  const { systemPromptAppend: _clientSystemPromptAppend, researchStep: _researchStep, ...clientOptions } = (data.options ?? {}) as AnyRecord;
   const command = typeof data.content === 'string' ? data.content : '';
 
   // Record what this turn runs with so reopening the session later restores the
@@ -581,6 +612,7 @@ async function dispatchRun(
     // a queued message can start the session's next run before this promise
     // settles, and the session-keyed completeRun would kill that new run.
     chatRunRegistry.completeRunIfCurrent(run, { exitCode: 1 });
+    settle?.(failure);
     if (!chatRunRegistry.isProcessing(sessionId) && !dependencies.runtime.hasBackgroundWork?.(sessionId)) {
       void broadcastSessionUpserted(sessionId, { isProcessing: false }).catch(() => {});
     }
@@ -724,6 +756,7 @@ async function handleChatAbort(
     return;
   }
 
+  run.abortRequested = true;
   const success = await dependencies.runtime.abort(run.provider, sessionId);
 
   // Scoped to the run that was stopped: a stop can take a round trip, and a
@@ -958,6 +991,7 @@ export async function runDetachedChatTurn(
     // stopped, starting this turn anyway would put two processes on the one
     // session, each working on its own and both writing its transcript; the
     // reply in progress is left to finish instead.
+    activeRun.abortRequested = true;
     const aborted = await dependencies.runtime.abort(activeRun.provider, input.sessionId);
     if (!aborted) {
       return { started: false, error: RUN_NOT_STOPPED_ERROR };

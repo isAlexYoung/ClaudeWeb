@@ -24,6 +24,7 @@ import type {
   TextQuote,
   Project,
   ProjectSession,
+  ResearchStepRequest,
   SessionEstablishedContext,
   SessionNavigationOptions,
   SettingsMainTab,
@@ -69,7 +70,7 @@ type ChatInterfaceProps = {
   sendMessage: (message: unknown) => void;
   onFileOpen?: (filePath: string, diffInfo?: any) => void;
   onNavigateToSession?: (targetSessionId: string, options?: SessionNavigationOptions) => void;
-  onSessionEstablished?: (sessionId: string, context: SessionEstablishedContext) => void;
+  onSessionEstablished?: (sessionId: string, context: SessionEstablishedContext) => void | ResearchStepRequest;
   onShowSettings?: (tab?: SettingsMainTab) => void;
   showRawParameters?: boolean;
   showThinking?: boolean;
@@ -98,7 +99,7 @@ type ChatInterfaceProps = {
   /** Custom empty-state shown inside the transcript pane when there are no messages yet. */
   emptyState?: ReactNode;
   /** Exposes the live composer submission function to a paired split-pane editor or research workbench. */
-  onRegisterSubmit?: (submit: ((text: string) => Promise<boolean>) | null) => void;
+  onRegisterSubmit?: (submit: ((text: string, step?: ResearchStepRequest) => Promise<boolean>) | null) => void;
   /** Exposes the live abort handler so the research workbench can stop a running step cleanly. */
   onRegisterAbort?: (abort: (() => void) | null) => void;
   /** Mirrors the live session processing state to a paired split-pane editor or research workbench. */
@@ -280,8 +281,9 @@ function ChatInterface({
   const handleSessionEstablished = useCallback<NonNullable<ChatInterfaceProps['onSessionEstablished']>>((sessionId, context) => {
     rememberNewSessionSelection?.(sessionId);
     setCurrentSessionId(sessionId);
-    onSessionEstablished?.(sessionId, context);
+    const step = onSessionEstablished?.(sessionId, context);
     onNavigateToSession?.(sessionId);
+    return step;
   }, [rememberNewSessionSelection, setCurrentSessionId, onSessionEstablished, onNavigateToSession]);
 
   const quoteDraft = useTextQuotes(selectedSession?.id || currentSessionId || `project:${selectedProject?.projectId || 'new'}`);

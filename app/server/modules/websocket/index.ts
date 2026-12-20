@@ -10,6 +10,7 @@ export { broadcastSessionUpserted, broadcastSessionUpsertedBatch } from './servi
 // RUN_NOT_STOPPED_ERROR says the run it had to interrupt could not be stopped.
 export {
   registerSessionTurnHook,
+  registerResearchAdmission,
   runDetachedChatTurn,
   RUN_NOT_STOPPED_ERROR,
   setSessionTurnHook,

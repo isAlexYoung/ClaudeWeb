@@ -157,6 +157,7 @@ export const useCodeEditorDocument = ({ file, projectPath }: UseCodeEditorDocume
       }
 
       await response.json();
+      window.dispatchEvent(new Event('claudeweb:project-file-saved'));
 
       // Another file loaded while this write was in flight: it owns the buffer,
       // the baseline and the save state now.

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
 import { researchPlansDb } from '@/modules/database/index.js';
+import { invalidate, validateGraph } from '@/modules/research/services/dependencies.service.js';
 import type { SessionTurnHookResult } from '@/modules/websocket/index.js';
 import type {
   ResearchPlan,
@@ -37,8 +38,10 @@ const stepInputSchema = z.object({
   description: z.string().trim().max(1000).optional(),
   prompt: z.string().trim().max(4000).optional(),
   status: stepStatusSchema.optional(),
+  dependsOn: z.array(z.string().min(1).max(80)).max(MAX_STEPS).optional(),
+  inputs: z.array(z.string().trim().min(1).max(260)).max(20).optional(),
   expectedOutputs: z.array(z.string().trim().min(1).max(260)).max(12).optional(),
-  outputs: z.array(z.string().trim().min(1).max(260)).max(20).optional(),
+  outputs: z.array(z.string().trim().min(1).max(260)).max(40).optional(),
   summary: z.string().trim().max(1200).optional(),
   blockedReason: z.string().trim().max(800).nullable().optional(),
   startedAt: z.number().finite().nullable().optional(),
@@ -48,6 +51,7 @@ const stepInputSchema = z.object({
 });
 
 const settingsSchema = z.object({
+  background: z.boolean().optional(),
   pauseAfterEachStep: z.boolean().optional(),
   strictCitations: z.boolean().optional(),
   outputFormat: outputFormatSchema.optional(),
@@ -59,7 +63,7 @@ const historyEntrySchema = z.object({
   stepTitle: z.string().max(200),
   action: historyActionSchema,
   note: z.string().max(800),
-  outputs: z.array(z.string().max(260)).max(20).optional(),
+  outputs: z.array(z.string().max(260)).max(40).optional(),
 });
 
 const upsertPlanSchema = z.object({
@@ -78,6 +82,8 @@ const updateStepSchema = z.object({
   description: z.string().trim().max(1000).optional(),
   prompt: z.string().trim().max(4000).optional(),
   status: stepStatusSchema.optional(),
+  dependsOn: z.array(z.string().min(1).max(80)).max(MAX_STEPS).optional(),
+  inputs: z.array(z.string().trim().min(1).max(260)).max(20).optional(),
   expectedOutputs: z.array(z.string().trim().min(1).max(260)).max(12).optional(),
   outputs: z.array(z.string().trim().min(1).max(260)).max(20).optional(),
   summary: z.string().trim().max(1200).optional(),
@@ -102,6 +108,8 @@ const addStepSchema = z.object({
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().max(1000).optional(),
   prompt: z.string().trim().max(4000).optional(),
+  dependsOn: z.array(z.string().min(1).max(80)).max(MAX_STEPS).optional(),
+  inputs: z.array(z.string().trim().min(1).max(260)).max(20).optional(),
   expectedOutputs: z.array(z.string().trim().min(1).max(260)).max(12).optional(),
   insertAfterStepId: z.string().trim().max(80).optional(),
 });
@@ -112,7 +120,8 @@ const DEFAULT_SETTINGS: ResearchPlanSettings = {
   outputFormat: 'markdown',
 };
 
-function sanitizeSessionId(raw: string): string {
+/** Shared by the plan service and report bindings so both address the same conversation. */
+export function sanitizeSessionId(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 160 || /[\\/\0]/.test(trimmed)) {
     throw new Error('invalid');
@@ -139,6 +148,8 @@ function normalizeStep(input: z.infer<typeof stepInputSchema>, index: number): R
     description: input.description ?? '',
     prompt: input.prompt ?? '',
     status: input.status ?? 'pending',
+    dependsOn: input.dependsOn,
+    inputs: input.inputs,
     expectedOutputs: dedupeStrings(input.expectedOutputs ?? []),
     outputs: dedupeStrings(input.outputs ?? []),
     summary: input.summary ?? '',
@@ -206,11 +217,14 @@ export function buildResearchPlanTurnPrompt(plan: ResearchPlan): string {
     lines.push(
       '',
       `Focus on step "${activeStep.title}" in this turn.`,
+      activeStep.inputs?.length ? 'Required input files: ' + activeStep.inputs.join(', ') : '',
+      'Use the existing inputs. Only work on the current step. Preserve unrelated files and manual edits. Produce the named outputs at the exact relative paths.',
       activeStep.description ? `Step scope: ${activeStep.description}` : '',
       activeStep.expectedOutputs.length > 0
         ? `Expected deliverables: ${activeStep.expectedOutputs.join(', ')}.`
         : '',
       'Use TodoWrite or TaskCreate/TaskUpdate to report live sub-step progress while executing.',
+      ...(plan.execution ? ['Only perform the current step. The server schedules the next step. If a decision or input is needed, start your final reply with [NEEDS_INPUT] and wait.'] : []),
       'Write generated deliverables cleanly inside the current project workspace and mention their relative file paths in your response.',
       'If blocked by missing input files, ambiguity, or external access errors, stop cleanly and explain in plain language what the user needs to provide before continuing.',
     );
@@ -253,6 +267,16 @@ export function resolveResearchPlanTurnContext(sessionId: string): SessionTurnHo
 }
 
 export const researchPlansService = {
+  /** Check the revision and perform a synchronous REST edit under the same lock as the step runner. */
+  edit<T>(owner: number, rawSessionId: string, revision: unknown, settingsOnly: boolean, change: () => T): T {
+    return researchPlansDb.atomic(() => {
+      const plan = researchPlansDb.read(owner, sanitizeSessionId(rawSessionId));
+      if (plan?.execution && !settingsOnly) throw new Error('conflict');
+      if (revision !== undefined && String(revision) !== String(plan?.updatedAt ?? 0)) throw new Error('conflict');
+      return change();
+    });
+  },
+
   read(owner: number, rawSessionId: string): ResearchPlan | null {
     const sessionId = sanitizeSessionId(rawSessionId);
     return researchPlansDb.read(owner, sessionId);
@@ -265,6 +289,8 @@ export const researchPlansService = {
     const now = Date.now();
 
     const steps = input.steps.map(normalizeStep);
+    if (new Set(steps.map(step => step.id)).size !== steps.length) throw new Error('invalid');
+    validateGraph(steps);
     const settings: ResearchPlanSettings = {
       ...DEFAULT_SETTINGS,
       ...(existing?.settings ?? {}),
@@ -321,6 +347,8 @@ export const researchPlansService = {
     const nextStatus = patch.status ?? current.status;
     const updatedStep: ResearchPlanStep = {
       ...current,
+      ...(patch.dependsOn !== undefined ? {dependsOn: patch.dependsOn} : {}),
+      ...(patch.inputs !== undefined ? {inputs: patch.inputs} : {}),
       ...(patch.title !== undefined ? { title: patch.title } : {}),
       ...(patch.description !== undefined ? { description: patch.description } : {}),
       ...(patch.prompt !== undefined ? { prompt: patch.prompt } : {}),
@@ -335,7 +363,14 @@ export const researchPlansService = {
       ...(patch.stale !== undefined ? { stale: patch.stale } : {}),
     };
 
+    if (current.tracked && (patch.dependsOn || patch.inputs)) {
+      updatedStep.tracked = { inputs: {}, outputs: current.tracked.outputs };
+    }
     const nextSteps = plan.steps.map((step, i) => (i === index ? updatedStep : step));
+    validateGraph(nextSteps);
+    if (patch.dependsOn || patch.inputs || patch.expectedOutputs || patch.prompt !== undefined || patch.description !== undefined) {
+      invalidate(nextSteps, stepId, updatedStep.title);
+    }
     let history = plan.history;
     if (patch.historyAction || patch.historyNote || nextStatus !== current.status) {
       const action: ResearchPlanHistoryAction = patch.historyAction ?? (
@@ -429,12 +464,11 @@ export const researchPlansService = {
           completedAt: null,
         };
       }
-      if (markDownstream && index > targetIndex && step.status === 'completed') {
-        return { ...step, stale: true };
-      }
+
       return step;
     });
 
+    if (markDownstream) invalidate(steps, stepId);
     const nextPlan: ResearchPlan = {
       ...plan,
       steps,
@@ -464,6 +498,7 @@ export const researchPlansService = {
         title: input.title,
         description: input.description,
         prompt: input.prompt,
+        dependsOn: input.dependsOn, inputs: input.inputs,
         expectedOutputs: input.expectedOutputs,
       },
       plan.steps.length,
@@ -478,6 +513,7 @@ export const researchPlansService = {
     } else {
       steps.push(nextStep);
     }
+    validateGraph(steps);
 
     const nextPlan: ResearchPlan = {
       ...plan,
@@ -502,10 +538,13 @@ export const researchPlansService = {
     const target = plan.steps.find((step) => step.id === stepId);
     if (!target) throw new Error('missing');
 
+    invalidate(plan.steps, stepId);
     const now = Date.now();
     const nextPlan: ResearchPlan = {
       ...plan,
-      steps: plan.steps.filter((step) => step.id !== stepId),
+      steps: plan.steps.filter((step) => step.id !== stepId).map(step => ({
+        ...step, dependsOn: step.dependsOn?.filter(id => id !== stepId),
+      })),
       activeStepId: plan.activeStepId === stepId ? null : plan.activeStepId,
       history: appendHistory(plan.history, {
         at: now,
@@ -529,12 +568,15 @@ export const researchPlansService = {
     const nextPlan: ResearchPlan = {
       ...plan,
       settings,
+      // An initial template turn may opt in while running. Explicit single steps always stay single.
+      ...(plan.execution?.initial && patch.background !== undefined
+        ? { runMode: patch.background ? 'continuous' as const : 'single' as const } : {}),
       history: appendHistory(plan.history, {
         at: now,
         stepId: null,
         stepTitle: plan.title,
         action: 'settings',
-        note: `Updated settings (format=${settings.outputFormat}, pause=${settings.pauseAfterEachStep ? 'on' : 'off'}, citations=${settings.strictCitations ? 'strict' : 'standard'})`,
+        note: `Updated settings (background=${settings.background ? 'on' : 'off'}, format=${settings.outputFormat}, pause=${settings.pauseAfterEachStep ? 'on' : 'off'}, citations=${settings.strictCitations ? 'strict' : 'standard'})`,
       }),
       updatedAt: now,
     };

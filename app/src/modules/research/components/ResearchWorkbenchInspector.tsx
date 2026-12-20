@@ -30,6 +30,9 @@ import type {
   ResearchPlanStepStatus,
 } from '@/shared/types';
 import { useResearchLanguage } from '@/modules/research/hooks/useResearchLanguage';
+import { ArtifactHistory, FileDependencies, ImpactPreview } from '@/modules/research/components/ResearchArtifacts';
+import { BackupExport } from '@/modules/research/components/ResearchBackup';
+import { ResearchReportBridge } from '@/modules/research/components/ResearchReportBridge';
 import type { ResearchPlanController } from '@/modules/research/hooks/useResearchPlan';
 import { localizeTemplate, RESEARCH_TEMPLATES } from '@/modules/research/templates';
 import { formatStepDuration } from '@/modules/research/utils/sessionSteps';
@@ -38,6 +41,7 @@ import '@/modules/research/research.css';
 export type ResearchWorkbenchTab = 'preview' | 'steps' | 'files' | 'history' | 'settings';
 
 type ResearchWorkbenchInspectorProps = {
+  sessionId?: string | null;
   project: Project | null;
   activeTab: ResearchWorkbenchTab;
   onSelectTab: (tab: ResearchWorkbenchTab) => void;
@@ -51,7 +55,7 @@ type ResearchWorkbenchInspectorProps = {
 };
 
 function statusLabel(status: ResearchPlanStepStatus, stale: boolean | undefined, isZh: boolean): string {
-  if (stale && status === 'completed') return isZh ? '上游已改 · 建议重跑' : 'Stale · rerun';
+  if (stale && status === 'completed') return isZh ? '需更新' : 'Stale · rerun';
   switch (status) {
     case 'running':
       return isZh ? '执行中' : 'Running';
@@ -131,13 +135,14 @@ function StepStatusIcon({ status, stale }: { status: ResearchPlanStepStatus; sta
  * - Settings (项目设置): Session-scoped execution cadence, citations, web search & deliverable format
  */
 export function ResearchWorkbenchInspector({
+  sessionId,
   project,
   activeTab,
   onSelectTab,
   controller,
   webSearchEnabled,
   onToggleWebSearch,
-  isProcessing,
+  isProcessing: chatBusy,
   onFileOpen,
   filesSlot,
 }: ResearchWorkbenchInspectorProps) {
@@ -152,6 +157,7 @@ export function ResearchWorkbenchInspector({
     runningStep,
     isRunningPlan,
   } = controller;
+  const isProcessing = chatBusy || isRunningPlan;
 
   const [expandedStepId, setExpandedStepId] = useState<string | null>(null);
   const [addingStep, setAddingStep] = useState(false);
@@ -306,6 +312,7 @@ export function ResearchWorkbenchInspector({
         {isExpanded && (
           <div className="rs-wb-step-detail">
             {step.description && <p className="rs-wb-step-desc">{step.description}</p>}
+            <FileDependencies key={JSON.stringify([step.id, step.dependsOn, step.inputs, step.expectedOutputs])} controller={controller} step={step} />
 
             {step.summary && (
               <div className="rs-wb-step-summary">
@@ -433,8 +440,7 @@ export function ResearchWorkbenchInspector({
     );
   };
 
-  return (
-    <aside className="workspace-inspector rs-wb" data-testid="research-workbench-inspector">
+  const navigation = (
       <nav className="rs-wb-tabs" role="tablist" aria-label={t('研究工作台标签', 'Research workbench tabs')}>
         {tabs.map((tab) => (
           <button
@@ -449,7 +455,10 @@ export function ResearchWorkbenchInspector({
           </button>
         ))}
       </nav>
-
+  );
+  return (
+    <aside className="workspace-inspector rs-wb" data-testid="research-workbench-inspector">
+      <ResearchReportBridge navigation={navigation} sessionId={sessionId} tab={activeTab} selectTab={onSelectTab} templateId={plan?.templateId}>
       {activeTab === 'steps' && (
         <div className="rs-wb-body" role="tabpanel" aria-label={t('步骤', 'Steps')}>
           <div className="rs-wb-section-head">
@@ -464,6 +473,7 @@ export function ResearchWorkbenchInspector({
             <button
               type="button"
               className="rs-wb-icon-btn"
+              disabled={isRunningPlan}
               title={t('添加自定义步骤', 'Add step')}
               aria-label={t('添加自定义步骤', 'Add step')}
               onClick={() => setAddingStep((open) => !open)}
@@ -472,6 +482,11 @@ export function ResearchWorkbenchInspector({
             </button>
           </div>
 
+          {controller.error && <p role="alert" className="rs-warning">{controller.error}</p>}
+          {plan && <ImpactPreview key={plan.sessionId} controller={controller} />}
+          {plan?.execution && plan.settings.background && plan.runMode === 'continuous' && (
+            <small>{t('后台续跑已开启，关闭页面后仍会继续。', 'Running on the server. You can close this page.')}</small>
+          )}
           {pauseCallout && (
             <div className="rs-wb-pause-card" role="status" data-testid="research-pause-callout">
               <div className="rs-wb-pause-head">
@@ -744,6 +759,10 @@ export function ResearchWorkbenchInspector({
 
       {activeTab === 'history' && (
         <div className="rs-wb-body" role="tabpanel" aria-label={t('历史', 'History')}>
+          {plan && sessionId && <>
+            <BackupExport session={plan.sessionId} disabled={isRunningPlan}/>
+            <ArtifactHistory key={plan.sessionId} controller={controller} />
+          </>}
           <div className="rs-wb-section-head">
             <h3>{t('步骤执行记录', 'Execution history')}</h3>
           </div>
@@ -880,8 +899,12 @@ export function ResearchWorkbenchInspector({
                 <button
                   type="button"
                   className="rs-wb-action-btn rs-wb-action-danger"
-                  disabled={isProcessing}
-                  onClick={() => void controller.deletePlan()}
+                  disabled={isProcessing || isRunningPlan}
+                  onClick={() => {
+                    if (window.confirm(t('恢复自由模式会清除步骤计划和成果版本，项目文件会保留。继续吗？', 'Clear this plan and its version history? Project files will be kept.'))) {
+                      void controller.deletePlan();
+                    }
+                  }}
                 >
                   <Trash2 size={13} aria-hidden="true" />
                   <span>{t('恢复自由模式', 'Clear plan')}</span>
@@ -891,6 +914,7 @@ export function ResearchWorkbenchInspector({
           </div>
         </div>
       )}
+      </ResearchReportBridge>
     </aside>
   );
 }

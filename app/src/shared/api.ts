@@ -233,6 +233,19 @@ const pluginStoragePath = (pluginName: string, key: string) =>
 
 export const api = {
   research: {
+    search: (query:string) => post('/api/research/literature/search',{query}),
+    original: (id:string,sha:string) => get('/api/research/'+encodeURIComponent(id)+'/original/'+encodeURIComponent(sha)),
+    replay: (id:string,version:number,source:string,revision:number) =>
+      get('/api/research/'+encodeURIComponent(id)+'/replay/'+version+'/'+encodeURIComponent(source)+'?revision='+revision),
+    backup: (id?:string,session?:string) => post('/api/research/backup/export',{id,session}),
+    restoreBackup: (body:Blob,session?:string) => authenticatedFetch('/api/research/backup/import'+(session?'?session='+encodeURIComponent(session):''),{
+      method:'POST',body,headers:{'Content-Type':'application/octet-stream'},
+    }),
+    linked: (sessionId: string) => get(`/api/research/sessions/${encodeURIComponent(sessionId)}/project`),
+    link: (sessionId: string, id: string, detach: boolean) =>
+      put(`/api/research/sessions/${encodeURIComponent(sessionId)}/project`, { id, detach }),
+    startReport: (sessionId: string, kind: 'create' | 'import', body: unknown) =>
+      post(`/api/research/sessions/${encodeURIComponent(sessionId)}/${kind === 'create' ? 'project' : 'import'}`, body),
     list: () => authenticatedFetch('/api/research'),
     read: (id: string) => authenticatedFetch('/api/research/' + encodeURIComponent(id)),
     save: (id: string, data: unknown) => authenticatedFetch('/api/research/' + encodeURIComponent(id), {
@@ -241,22 +254,29 @@ export const api = {
     download: (id: string, version: number, format: 'md' | 'docx') =>
       authenticatedFetch(`/api/research/${encodeURIComponent(id)}/${version}/${format}`),
     plans: {
-      read: (sessionId: string) => get(`/api/research/plans/${encodeURIComponent(sessionId)}`),
-      upsert: (sessionId: string, body: unknown) =>
-        put(`/api/research/plans/${encodeURIComponent(sessionId)}`, body),
-      updateStep: (sessionId: string, stepId: string, body: unknown) =>
-        patch(`/api/research/plans/${encodeURIComponent(sessionId)}/steps/${encodeURIComponent(stepId)}`, body),
-      addStep: (sessionId: string, body: unknown) =>
-        post(`/api/research/plans/${encodeURIComponent(sessionId)}/steps`, body),
-      deleteStep: (sessionId: string, stepId: string) =>
-        del(`/api/research/plans/${encodeURIComponent(sessionId)}/steps/${encodeURIComponent(stepId)}`),
-      skipStep: (sessionId: string, stepId: string) =>
-        post(`/api/research/plans/${encodeURIComponent(sessionId)}/steps/${encodeURIComponent(stepId)}/skip`, {}),
-      rerunStep: (sessionId: string, stepId: string, body?: { markDownstreamStale?: boolean; note?: string }) =>
-        post(`/api/research/plans/${encodeURIComponent(sessionId)}/steps/${encodeURIComponent(stepId)}/rerun`, body ?? {}),
-      updateSettings: (sessionId: string, body: unknown) =>
-        patch(`/api/research/plans/${encodeURIComponent(sessionId)}/settings`, body),
-      remove: (sessionId: string) => del(`/api/research/plans/${encodeURIComponent(sessionId)}`),
+      read: (sessionId: string, after?: number) =>
+        get(`/api/research/plans/${encodeURIComponent(sessionId)}${after === undefined ? '' : '?after=' + after}`),
+      versions: (id: string) => get(`/api/research/plans/${encodeURIComponent(id)}/versions`),
+      version: (id: string, version: number, current = false) =>
+        get(`/api/research/plans/${encodeURIComponent(id)}/versions/${version}${current ? '/current' : ''}`),
+      stop: (sessionId: string, attempt: string) =>
+        post(`/api/research/plans/${encodeURIComponent(sessionId)}/stop-run`, { attempt }),
+      edit: (sessionId: string, revision: number) => {
+        const url = (suffix = '') => `/api/research/plans/${encodeURIComponent(sessionId)}${suffix}?revision=${revision}`;
+        const step = (id: string) => '/steps/' + encodeURIComponent(id);
+        return {
+          scan: () => post(url('/scan'), {}),
+          restore: (version: number, expected: string | null) => post(url('/versions/' + version + '/restore'), { expected }),
+          upsert: (body: unknown) => put(url(), body),
+          updateStep: (id: string, body: unknown) => patch(url(step(id)), body),
+          addStep: (body: unknown) => post(url('/steps'), body),
+          deleteStep: (id: string) => del(url(step(id))),
+          skipStep: (id: string) => post(url(step(id) + '/skip'), {}),
+          rerunStep: (id: string, body: unknown) => post(url(step(id) + '/rerun'), body),
+          updateSettings: (body: unknown) => patch(url('/settings'), body),
+          remove: () => del(url()),
+        };
+      },
     },
   },
   projectMemory: {

@@ -6,6 +6,7 @@ import {
   Circle,
   Folder,
   Globe,
+  Repeat2,
   ListChecks,
   LoaderCircle,
   SkipForward,
@@ -28,6 +29,9 @@ type ResearchComposerTopBarProps = {
   projectPicker: ReactNode;
   selectedProject: Project | null;
   webSearchEnabled: boolean;
+  backgroundEnabled?: boolean;
+  backgroundLoading?: boolean;
+  onToggleBackground?: (enabled: boolean) => void;
   onToggleWebSearch: (enabled: boolean) => void;
   messages: readonly ChatMessage[];
   isProcessing: boolean;
@@ -49,6 +53,9 @@ export function ResearchComposerTopBar({
   selectedProject,
   webSearchEnabled,
   onToggleWebSearch,
+  backgroundEnabled = false,
+  backgroundLoading,
+  onToggleBackground,
   messages,
   isProcessing,
   unifiedSteps,
@@ -140,6 +147,24 @@ export function ResearchComposerTopBar({
       >
         <Globe size={15} aria-hidden="true" />
         <span>{t('联网搜索', 'Web search')}</span>
+        <span className="rs-composer-web-dot" aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={backgroundEnabled}
+        disabled={backgroundLoading}
+        className="rs-composer-pill rs-composer-web-toggle"
+        data-active={backgroundEnabled ? 'true' : 'false'}
+        title={t(
+          '开启后，从模板开始或选择「跑到最后」，关闭页面后 VPS 仍会执行后续步骤。需要确认时暂停。单步执行不受影响。',
+          'Continue template runs and Run to end on the server after closing this page. Stops for review. Single steps stay single.',
+        )}
+        onClick={() => onToggleBackground?.(!backgroundEnabled)}
+      >
+        <Repeat2 size={15} aria-hidden="true" />
+        <span>{t('后台续跑', 'Run in background')}</span>
         <span className="rs-composer-web-dot" aria-hidden="true" />
       </button>
 

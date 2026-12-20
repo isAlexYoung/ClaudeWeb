@@ -34,6 +34,8 @@ type ChatRun = {
    * onto that session and transcript (see `recordProviderSessionId`).
    */
   startsNewProviderSession?: boolean;
+  /** A manual stop can arrive before the provider emits a successful terminal event. */
+  abortRequested?: boolean;
   status: ChatRunStatus;
   lastSeq: number;
   events: NormalizedMessage[];

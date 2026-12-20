@@ -2,6 +2,8 @@ import type { TFunction } from 'i18next';
 import type { CSSProperties } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 
+import type { ResearchPlanStep } from 'shared/research.js';
+
 //----------------- LLM PROVIDER MODEL CATALOG ------------
 
 /** Identifies which coding-agent CLI backs a session, project selection or model list. ClaudeWeb is Claude-only. */
@@ -3375,9 +3377,25 @@ export type BuiltinBrowserSettings = { selected: BuiltinBrowser; installed: Reco
 // ---------------------------
 
 // ----------------- RESEARCH -----------------
+/** Admission metadata carried by one chat send. Only the first template turn can seed a plan. */
+export type ResearchStepRequest = {
+  scope?: string[];
+  revision: number;
+  stepId: string;
+  mode: 'continuous' | 'single';
+  zh: boolean;
+  seed?: {
+    templateId: string;
+    title: string;
+    steps: ResearchPlanStep[];
+    settings: { background: boolean };
+  };
+};
+
 /** Versioned research workspace contracts. */
 export type {
   ResearchPlan,
+  ResearchArtifact,
   ResearchPlanHistoryAction,
   ResearchPlanHistoryEntry,
   ResearchPlanOutputFormat,

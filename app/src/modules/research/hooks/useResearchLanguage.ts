@@ -8,6 +8,12 @@ export function useResearchLanguage() {
 }
 
 const messages: Record<string, [string,string]> = {
+  screened:['筛选已保存，请手动重新拟定大纲','Screening saved. Rebuild the outline when ready.'],
+  attached:['已补回原件','Original attached'],mismatch:['文件摘要或备份校验不匹配','File digest or backup checksum mismatch'],
+  need_session:['请在未绑定报告且没有步骤计划的新研究对话里导入','Import in a new research conversation without a plan or report'],
+  invalid_docx:['无法读取 DOCX，请检查文件格式或另存为文本','Invalid DOCX. Check the file or save as text.'],
+  search_limit:['检索过于频繁，请稍后再试','Search rate limited. Try again later.'],
+  search_offline:['Crossref 暂不可用，可继续使用本地文献','Crossref is unavailable. Local sources still work.'],
   units: ['待补充单位','Units needed'], queued: ['排队中','Queued'], running: ['执行中','Running'],
   approval: ['待确认大纲','Review outline'], paused: ['已暂停','Paused'], failed: ['需要处理','Action required'],
   complete: ['已完成','Complete'], indexed: ['已建立材料索引','Materials indexed'], units_saved: ['已记录单位','Units recorded'],
@@ -33,6 +39,7 @@ const messages: Record<string, [string,string]> = {
   missing: ['项目或版本不存在','Project or revision not found'], storage: ['存储失败，请检查服务器空间','Storage failed. Check server space.'],
   capacity: ['项目、版本或存储空间已达上限，请导出归档','Project, version or storage limit reached. Export an archive.'],
   citations: ['引用校验未通过。每份材料需至少一个有效标记，如 [S1.1]。','Use at least one valid marker per source, e.g. [S1.1].'],
+  numbers: ['统计值与数据不符，请核对后再保存','Check conflicting statistics before saving'],
   quota: ['模型额度不足或请求受限','Model quota or rate limit reached'], login: ['请检查 Claude 登录授权','Check Claude sign-in'],
   model_error: ['模型调用失败，请检查账号、模型和网络','Check model, account and connectivity.'],
   timeout: ['调用超时','Call timed out'], output_limit: ['输出过长，请缩小范围','Output too long. Narrow the scope.'],

@@ -5,6 +5,7 @@ import type {
   ChatMessage,
   Project,
   ResearchPlan,
+  ResearchStepRequest,
   ResearchPlanSettings,
   ResearchPlanStep,
 } from '@/shared/types';
@@ -15,7 +16,6 @@ import {
 } from '@/modules/research/templates';
 import {
   buildStepExecutionPrompt,
-  classifyTurnOutcome,
   extractDeliverableFiles,
   extractSessionSteps,
   mergePlanAndLiveSteps,
@@ -25,12 +25,13 @@ import {
 
 type UseResearchPlanArgs = {
   enabled: boolean;
+  draftBackground?: boolean;
   sessionId: string | null;
   selectedProject: Project | null;
   messages: readonly ChatMessage[];
   isProcessing: boolean;
   isZh: boolean;
-  submitPrompt: ((text: string) => Promise<boolean>) | null;
+  submitPrompt: ((text: string, step?: ResearchStepRequest) => Promise<boolean>) | null;
   abortSession: (() => void) | null;
 };
 
@@ -44,12 +45,16 @@ export type ResearchPlanController = {
   nextRunnableStep: ResearchPlanStep | null;
   runningStep: ResearchPlanStep | null;
   isRunningPlan: boolean;
-  /** Seeds a new persisted plan from a template id (used on session establishment or manually). */
-  applyTemplate: (templateId: string, options?: { startFirstStepRunning?: boolean; sessionIdOverride?: string }) => Promise<ResearchPlan | null>;
+  /** Apply a template to an existing conversation without starting a turn. */
+  applyTemplate: (templateId: string) => Promise<ResearchPlan | null>;
   /** Promotes live conversation TodoWrite/TaskUpdate steps into a persisted controllable plan. */
   pinLiveStepsAsPlan: () => Promise<ResearchPlan | null>;
   runSingleStep: (stepId: string) => Promise<void>;
   runFromStepToEnd: (stepId?: string) => Promise<void>;
+  scanFiles: () => Promise<ResearchPlan | null>;
+  configure: (id: string, dependsOn: string[], inputs: string[], expectedOutputs: string[]) => Promise<boolean>;
+  restoreVersion: (version: number, expected: string | null) => Promise<boolean>;
+  runAffected: () => Promise<void>;
   stopRun: () => Promise<void>;
   skipStep: (stepId: string) => Promise<void>;
   rerunStep: (stepId: string, options?: { markDownstreamStale?: boolean; runImmediately?: boolean }) => Promise<void>;
@@ -71,6 +76,7 @@ async function readJson<T>(response: Response): Promise<T | null> {
 
 export function useResearchPlan({
   enabled,
+  draftBackground = false,
   sessionId,
   selectedProject,
   messages,
@@ -79,160 +85,103 @@ export function useResearchPlan({
   submitPrompt,
   abortSession,
 }: UseResearchPlanArgs): ResearchPlanController {
+  // Keep the persisted plan scoped to its session during navigation and reconnect.
   const [planState, setPlanState] = useState<{
     sessionId: string | null;
     plan: ResearchPlan | null;
     loaded: boolean;
   }>({ sessionId: null, plan: null, loaded: false });
+  // Surface rejected actions without losing the last server snapshot.
   const [error, setError] = useState<string | null>(null);
 
   const plan = enabled && sessionId && planState.sessionId === sessionId ? planState.plan : null;
   const loading = Boolean(enabled && sessionId && (planState.sessionId !== sessionId || !planState.loaded));
 
-  const setSessionPlan = useCallback((targetSessionId: string, nextPlan: ResearchPlan | null) => {
-    setPlanState({ sessionId: targetSessionId, plan: nextPlan, loaded: true });
-  }, []);
-
   const planRef = useRef<ResearchPlan | null>(plan);
-  const messagesRef = useRef<readonly ChatMessage[]>(messages);
   const submitPromptRef = useRef(submitPrompt);
   const abortSessionRef = useRef(abortSession);
+  const currentId = useRef(sessionId);
+  const generation = useRef(0);
 
   useEffect(() => {
+    currentId.current = sessionId;
     planRef.current = plan;
-    messagesRef.current = messages;
     submitPromptRef.current = submitPrompt;
     abortSessionRef.current = abortSession;
-  }, [abortSession, messages, plan, submitPrompt]);
+  }, [abortSession, plan, sessionId, submitPrompt]);
 
   const projectRoot = selectedProject?.fullPath || selectedProject?.path || null;
+  const setSessionPlan = useCallback((id: string, value: ResearchPlan | null) => {
+    if (id !== currentId.current) return;
+    generation.current++;
+    setPlanState(old => {
+      if (old.sessionId === id && old.plan && value && old.plan.updatedAt > value.updatedAt) return old;
+      if (old.sessionId === id && old.loaded && old.plan?.updatedAt === value?.updatedAt) return old;
+      return { sessionId: id, plan: value, loaded: true };
+    });
+  }, []);
 
-  // Tracks an in-flight step execution initiated by this controller (or auto-seeded on turn 1).
-  const activeRunRef = useRef<{
-    sessionId: string;
-    stepId: string;
-    runMode: 'single' | 'continuous';
-    turnStartIndex: number;
-    abortedByUser: boolean;
-    sawProcessing: boolean;
-  } | null>(null);
-
-  const prevProcessingRef = useRef(isProcessing);
-
-  // Load persisted plan when entering a Research session.
+  // Poll only the current plan. A reconnect can observe progress but must never submit a turn.
   useEffect(() => {
-    if (!enabled || !sessionId) {
-      activeRunRef.current = null;
-      return undefined;
-    }
-
-    let cancelled = false;
-    void api.research.plans
-      .read(sessionId)
-      .then((res) => readJson<{ plan: ResearchPlan | null }>(res))
-      .then((data) => {
-        if (cancelled) return;
-        const loaded = data?.plan ?? null;
-        // Preserve a plan that was just created locally for this exact session while the read was in flight.
-        setPlanState((current) => {
-          if (current.sessionId === sessionId && current.plan && !loaded) {
-            return { ...current, loaded: true };
-          }
-          return { sessionId, plan: loaded, loaded: true };
-        });
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setPlanState((current) => (
-          current.sessionId === sessionId
-            ? { ...current, loaded: true }
-            : { sessionId, plan: null, loaded: true }
-        ));
-      });
-
-    return () => {
-      cancelled = true;
+    if (!enabled || !sessionId) return;
+    let disposed = false;
+    let timer: number;
+    let serial = 0;
+    const refresh = async () => {
+      const request = ++serial;
+      const ticket = generation.current;
+      window.clearTimeout(timer);
+      try {
+        const response = await api.research.plans.read(sessionId, planRef.current?.updatedAt);
+        if (response.status === 204) return;
+        const data = await readJson<{ plan: ResearchPlan | null }>(response);
+        if (data && !disposed && request === serial && ticket === generation.current) setSessionPlan(sessionId, data.plan);
+      } catch { /* A missed poll retries without resubmitting a step. */ }
+      finally {
+        if (!disposed && request === serial) {
+          timer = window.setTimeout(refresh, isProcessing || planRef.current?.execution ? 1800 : 7000);
+        }
+      }
     };
-  }, [enabled, sessionId]);
+    void refresh();
+    window.addEventListener('online', refresh);
+    window.addEventListener('claudeweb:research-restored',refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      disposed = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('claudeweb:research-restored',refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [enabled, sessionId, isProcessing, setSessionPlan]);
 
-  const applyTemplate = useCallback(
-    async (
-      templateId: string,
-      options?: { startFirstStepRunning?: boolean; sessionIdOverride?: string },
-    ): Promise<ResearchPlan | null> => {
-      const targetSessionId = options?.sessionIdOverride ?? sessionId;
-      const template = getResearchTemplateById(templateId);
-      if (!targetSessionId || !template) return null;
-
-      const copy = localizeTemplate(template, isZh);
-      const steps = buildPlanStepsFromTemplate(template, isZh);
-      const now = Date.now();
-      const startFirst = Boolean(options?.startFirstStepRunning) && steps.length > 0;
-      if (startFirst) {
-        steps[0] = {
-          ...steps[0],
-          status: 'running',
-          startedAt: now,
-          runCount: 1,
-        };
+  const edit = useCallback(() => api.research.plans.edit(sessionId!, planRef.current?.updatedAt ?? 0), [sessionId]);
+  const accept = useCallback(async (response: Promise<Response>) => {
+    if (!sessionId) return null;
+    try {
+      const result = await readJson<{ plan: ResearchPlan; stopped?: boolean }>(await response);
+      if (currentId.current !== sessionId) return null;
+      if (result?.plan) {
+        setSessionPlan(sessionId, result.plan);
+        setError(result.stopped === false ? (isZh ? '后续步骤已取消，当前任务未确认停止。' : 'Continuation cancelled. Current stop unconfirmed.') : null);
+        return result.plan;
       }
+    } catch { /* Do not replay a failed mutation. */ }
+    if (currentId.current === sessionId) setError(isZh ? '操作未确认，请检查最新步骤后再试。' : 'Action unconfirmed. Review the latest steps before retrying.');
+    return null;
+  }, [sessionId, setSessionPlan, isZh]);
 
-      const payload = {
-        templateId: template.id,
-        title: copy.title,
-        steps,
-        activeStepId: startFirst ? steps[0].id : null,
-        runMode: startFirst ? ('single' as const) : ('idle' as const),
-        pausedReason: null,
-        history: [
-          {
-            at: now,
-            stepId: null,
-            stepTitle: copy.title,
-            action: 'created' as const,
-            note: isZh
-              ? `已按「${copy.title}」套用 ${steps.length} 步研究计划`
-              : `Initialized ${steps.length}-step "${copy.title}" plan`,
-          },
-          ...(startFirst
-            ? [
-                {
-                  at: now,
-                  stepId: steps[0].id,
-                  stepTitle: steps[0].title,
-                  action: 'started' as const,
-                  note: isZh ? `开始执行「${steps[0].title}」` : `Started "${steps[0].title}"`,
-                },
-              ]
-            : []),
-        ],
-      };
-
-      const res = await api.research.plans.upsert(targetSessionId, payload);
-      const data = await readJson<{ plan: ResearchPlan }>(res);
-      if (!data?.plan) {
-        setError(isZh ? '保存研究步骤计划失败' : 'Could not save research plan');
-        return null;
-      }
-
-      setSessionPlan(targetSessionId, data.plan);
-      setError(null);
-
-      if (startFirst) {
-        activeRunRef.current = {
-          sessionId: targetSessionId,
-          stepId: steps[0].id,
-          runMode: 'single',
-          turnStartIndex: 0,
-          abortedByUser: false,
-          sawProcessing: true,
-        };
-      }
-
-      return data.plan;
-    },
-    [isZh, sessionId, setSessionPlan],
-  );
+  const applyTemplate = useCallback(async (templateId: string) => {
+    const template = getResearchTemplateById(templateId);
+    if (!sessionId || !template) return null;
+    const steps = buildPlanStepsFromTemplate(template, isZh);
+    return accept(edit().upsert({
+      templateId, title: localizeTemplate(template, isZh).title, steps,
+      settings: { background: planRef.current?.settings.background ?? draftBackground },
+      activeStepId: null, runMode: 'idle', pausedReason: null,
+    }));
+  }, [accept, draftBackground, edit, isZh, sessionId]);
 
   const liveSteps = useMemo(
     () => (enabled ? extractSessionSteps(messages) : []),
@@ -259,7 +208,8 @@ export function useResearchPlan({
     }));
 
     const title = isZh ? '当前研究步骤计划' : 'Research step plan';
-    const res = await api.research.plans.upsert(sessionId, {
+    return accept(edit().upsert({
+      settings: { background: draftBackground },
       templateId: null,
       title,
       steps,
@@ -277,170 +227,26 @@ export function useResearchPlan({
             : `Pinned ${steps.length} conversation steps as a controllable plan`,
         },
       ],
-    });
-    const data = await readJson<{ plan: ResearchPlan }>(res);
-    if (data?.plan) {
-      setSessionPlan(sessionId, data.plan);
-      setError(null);
-      return data.plan;
-    }
-    return null;
-  }, [isZh, liveSteps, sessionId, setSessionPlan]);
+    }));
+  }, [accept, draftBackground, edit, isZh, liveSteps, sessionId]);
 
   const dispatchStep = useCallback(
-    async (stepId: string, runMode: 'single' | 'continuous', basePlan?: ResearchPlan) => {
-      const currentPlan = basePlan ?? planRef.current;
-      const submit = submitPromptRef.current;
-      if (!sessionId || !currentPlan || !submit) return;
-
-      const stepIndex = currentPlan.steps.findIndex((step) => step.id === stepId);
-      if (stepIndex === -1) return;
-      const step = currentPlan.steps[stepIndex];
-      const now = Date.now();
-
-      const updateRes = await api.research.plans.updateStep(sessionId, step.id, {
-        status: 'running',
-        blockedReason: null,
-        stale: false,
-        startedAt: now,
-        completedAt: null,
-        runCount: step.runCount + 1,
-        activeStepId: step.id,
-        runMode,
-        pausedReason: null,
-        historyAction: 'started',
-        historyNote: isZh
-          ? runMode === 'continuous'
-            ? `从「${step.title}」起连续执行`
-            : `开始执行「${step.title}」`
-          : runMode === 'continuous'
-            ? `Started continuous run from "${step.title}"`
-            : `Started "${step.title}"`,
-      });
-      const updated = await readJson<{ plan: ResearchPlan }>(updateRes);
-      if (updated?.plan) {
-        setSessionPlan(sessionId, updated.plan);
-      }
-
-      activeRunRef.current = {
-        sessionId,
-        stepId: step.id,
-        runMode,
-        turnStartIndex: messagesRef.current.length,
-        abortedByUser: false,
-        sawProcessing: false,
-      };
-
-      const prompt = buildStepExecutionPrompt(step, stepIndex, currentPlan.steps.length, isZh);
-      const sent = await submit(prompt);
-      if (!sent) {
-        activeRunRef.current = null;
-        const pauseText = isZh
-          ? `停在「${step.title}」：连接尚未就绪，消息未能发出。请稍后点击重试。`
-          : `Stopped at "${step.title}": connection is not ready to send. Please retry.`;
-        const fallbackRes = await api.research.plans.updateStep(sessionId, step.id, {
-          status: 'paused',
-          blockedReason: pauseText,
-          activeStepId: null,
-          runMode: 'idle',
-          pausedReason: pauseText,
-          historyAction: 'paused',
-          historyNote: pauseText,
-        });
-        const fallbackData = await readJson<{ plan: ResearchPlan }>(fallbackRes);
-        if (fallbackData?.plan) setSessionPlan(sessionId, fallbackData.plan);
-      }
-    },
-    [isZh, sessionId, setSessionPlan],
-  );
-
-  // Observe turn completion (`isProcessing`: true -> false) to mark step completion and advance continuous runs.
-  useEffect(() => {
-    const prevProcessing = prevProcessingRef.current;
-    prevProcessingRef.current = isProcessing;
-
-    const run = activeRunRef.current;
-    if (!run || !sessionId || run.sessionId !== sessionId) return;
-
-    if (isProcessing) {
-      run.sawProcessing = true;
-      return;
-    }
-
-    if (!prevProcessing || !run.sawProcessing) return;
-
-    activeRunRef.current = null;
-    const currentPlan = planRef.current;
-    if (!currentPlan || currentPlan.sessionId !== sessionId) return;
-
-    const stepIndex = currentPlan.steps.findIndex((item) => item.id === run.stepId);
-    if (stepIndex === -1) return;
-    const step = currentPlan.steps[stepIndex];
-    const turnMessages = messagesRef.current.slice(run.turnStartIndex);
-    const outcome = classifyTurnOutcome(turnMessages, {
-      stepTitle: step.title,
-      wasAbortedByUser: run.abortedByUser,
-      isZh,
-      projectRoot,
-    });
-
-    const finalize = async () => {
-      if (outcome.kind === 'paused' || outcome.kind === 'failed') {
-        const res = await api.research.plans.updateStep(sessionId, step.id, {
-          status: outcome.kind,
-          blockedReason: outcome.reason,
-          activeStepId: null,
-          runMode: 'idle',
-          pausedReason: outcome.reason,
-          historyAction: outcome.kind,
-          historyNote: outcome.reason,
-        });
-        const data = await readJson<{ plan: ResearchPlan }>(res);
-        if (data?.plan) setSessionPlan(sessionId, data.plan);
+    async (stepId: string, mode: 'single' | 'continuous', basePlan?: ResearchPlan, scope?: string[]) => {
+      const current = basePlan ?? planRef.current;
+      if (!current || current.sessionId !== sessionId || current.execution) return;
+      const index = current.steps.findIndex(item => item.id === stepId);
+      if (index < 0) return;
+      const prereqs = current.steps[index].dependsOn ?? (index ? [current.steps[index - 1].id] : []);
+      if (current.steps.some(s => prereqs.includes(s.id) && (s.stale || !['completed','skipped'].includes(s.status)))) {
+        setError(isZh ? '请先完成上游步骤，或调整文件依赖。' : 'Complete prerequisites or adjust dependencies first.');
         return;
       }
-
-      const mergedOutputs = [...new Set([...step.outputs, ...outcome.outputs])];
-      const nextStep = run.runMode === 'continuous'
-        ? currentPlan.steps.slice(stepIndex + 1).find((item) => item.status === 'pending' || item.stale)
-        : undefined;
-
-      const shouldCheckpointPause = Boolean(
-        run.runMode === 'continuous'
-        && nextStep
-        && currentPlan.settings.pauseAfterEachStep,
-      );
-
-      const checkpointReason = shouldCheckpointPause && nextStep
-        ? (isZh
-            ? `已完成「${step.title}」。当前开启了“每步完成后暂停确认”，检查无误后点击下方按钮继续执行「${nextStep.title}」。`
-            : `Completed "${step.title}". "Pause after each step" is enabled — review results and click below to continue with "${nextStep.title}".`)
-        : null;
-
-      const res = await api.research.plans.updateStep(sessionId, step.id, {
-        status: 'completed',
-        completedAt: Date.now(),
-        outputs: mergedOutputs,
-        summary: outcome.summary || step.summary,
-        blockedReason: null,
-        stale: false,
-        activeStepId: nextStep && !shouldCheckpointPause ? nextStep.id : null,
-        runMode: nextStep && !shouldCheckpointPause ? 'continuous' : 'idle',
-        pausedReason: checkpointReason,
-        historyAction: 'completed',
-        historyNote: outcome.summary || (isZh ? `已完成「${step.title}」` : `Completed "${step.title}"`),
-      });
-      const data = await readJson<{ plan: ResearchPlan }>(res);
-      const updatedPlan = data?.plan ?? null;
-      if (updatedPlan) setSessionPlan(sessionId, updatedPlan);
-
-      if (updatedPlan && nextStep && !shouldCheckpointPause) {
-        await dispatchStep(nextStep.id, 'continuous', updatedPlan);
-      }
-    };
-
-    void finalize();
-  }, [dispatchStep, isProcessing, isZh, projectRoot, sessionId, setSessionPlan]);
+      const prompt = buildStepExecutionPrompt(current.steps[index], index, current.steps.length, isZh);
+      // The gateway claims this revision before the model can start, including on rapid double clicks.
+      const sent = await submitPromptRef.current?.(prompt, { stepId, mode, revision: current.updatedAt, zh: isZh, ...(scope ? {scope} : {}) });
+      setError(sent ? null : isZh ? '连接未就绪，请稍后重试。' : 'Connection unavailable. Retry later.');
+    }, [sessionId, isZh],
+  );
 
   const nextRunnableStep = useMemo(() => {
     if (!plan) return null;
@@ -475,135 +281,69 @@ export function useResearchPlan({
     [dispatchStep, isProcessing, nextRunnableStep?.id],
   );
 
-  const stopRun = useCallback(async () => {
-    if (activeRunRef.current) {
-      activeRunRef.current.abortedByUser = true;
-    }
-    abortSessionRef.current?.();
-    if (!sessionId || !planRef.current) return;
-    const active = planRef.current.steps.find((step) => step.status === 'running');
-    if (!active) return;
-    if (!isProcessing) {
-      activeRunRef.current = null;
-      const reason = isZh
-        ? `停在「${active.title}」：已手动停止执行。可随时继续或重跑这一步。`
-        : `Stopped at "${active.title}": manually stopped. Resume or rerun anytime.`;
-      const res = await api.research.plans.updateStep(sessionId, active.id, {
-        status: 'paused',
-        blockedReason: reason,
-        activeStepId: null,
-        runMode: 'idle',
-        pausedReason: reason,
-        historyAction: 'paused',
-        historyNote: reason,
-      });
-      const data = await readJson<{ plan: ResearchPlan }>(res);
-      if (data?.plan) setSessionPlan(sessionId, data.plan);
-    }
-  }, [isProcessing, isZh, sessionId, setSessionPlan]);
+  const scanFiles = useCallback(async () => {
+    if (!sessionId || !planRef.current || planRef.current.execution) return null;
+    return accept(edit().scan());
+  }, [accept, edit, sessionId]);
 
-  const skipStep = useCallback(
-    async (stepId: string) => {
-      if (!sessionId) return;
-      const res = await api.research.plans.skipStep(sessionId, stepId);
-      const data = await readJson<{ plan: ResearchPlan }>(res);
-      if (data?.plan) setSessionPlan(sessionId, data.plan);
-    },
-    [sessionId, setSessionPlan],
-  );
+  const runAffected = useCallback(async () => {
+    const current = planRef.current;
+    if (isProcessing || !current || current.execution) return;
+    const checked = await scanFiles();
+    if (!checked || checked.updatedAt !== current.updatedAt) {
+      setError(isZh ? '文件状态有变化，请重新核对范围。' : 'Files changed. Review the scope again.');
+      return;
+    }
+    const scope = checked.steps.filter(s => s.stale && s.status !== 'skipped').map(s => s.id);
+    if (scope.length) await dispatchStep(scope[0], 'continuous', checked, scope);
+  }, [dispatchStep, isProcessing, isZh, scanFiles]);
+
+  const stopRun = useCallback(async () => {
+    const active = planRef.current?.execution;
+    if (active && sessionId) await accept(api.research.plans.stop(sessionId, active.id));
+    else abortSessionRef.current?.();
+  }, [accept, sessionId]);
+
+  const skipStep = useCallback(async (stepId: string) => {
+    if (sessionId) await accept(edit().skipStep(stepId));
+  }, [accept, edit, sessionId]);
 
   const rerunStep = useCallback(
     async (stepId: string, options?: { markDownstreamStale?: boolean; runImmediately?: boolean }) => {
       if (!sessionId) return;
-      const res = await api.research.plans.rerunStep(sessionId, stepId, {
-        markDownstreamStale: options?.markDownstreamStale ?? true,
-      });
-      const data = await readJson<{ plan: ResearchPlan }>(res);
-      if (!data?.plan) return;
-      setSessionPlan(sessionId, data.plan);
-      if (options?.runImmediately && !isProcessing) {
-        await dispatchStep(stepId, 'single', data.plan);
-      }
-    },
-    [dispatchStep, isProcessing, sessionId, setSessionPlan],
+      const next = await accept(edit().rerunStep(stepId, { markDownstreamStale: options?.markDownstreamStale ?? true }));
+      if (next && options?.runImmediately && !isProcessing) await dispatchStep(stepId, 'single', next);
+    }, [accept, dispatchStep, edit, isProcessing, sessionId],
   );
 
-  const addStep = useCallback(
-    async (title: string, description?: string) => {
-      const cleanTitle = title.trim();
-      if (!sessionId || !cleanTitle) return;
-      if (!planRef.current) {
-        const now = Date.now();
-        const planTitle = isZh ? '自定义研究步骤' : 'Custom research plan';
-        const res = await api.research.plans.upsert(sessionId, {
-          templateId: null,
-          title: planTitle,
-          steps: [{ title: cleanTitle, description: description?.trim() ?? '' }],
-          activeStepId: null,
-          runMode: 'idle',
-          pausedReason: null,
-          history: [
-            {
-              at: now,
-              stepId: null,
-              stepTitle: cleanTitle,
-              action: 'created',
-              note: isZh ? `已添加步骤「${cleanTitle}」` : `Added step "${cleanTitle}"`,
-            },
-          ],
-        });
-        const data = await readJson<{ plan: ResearchPlan }>(res);
-        if (data?.plan) setSessionPlan(sessionId, data.plan);
-        return;
-      }
+  const addStep = useCallback(async (title: string, description?: string) => {
+    if (!sessionId || !title.trim()) return;
+    const step = { title: title.trim(), description: description?.trim() || undefined };
+    await accept(planRef.current ? edit().addStep(step) : edit().upsert({
+      title: isZh ? '自定义研究步骤' : 'Custom research plan',
+      steps: [step], settings: { background: draftBackground },
+    }));
+  }, [accept, draftBackground, edit, isZh, sessionId]);
 
-      const res = await api.research.plans.addStep(sessionId, {
-        title: cleanTitle,
-        description: description?.trim() || undefined,
-      });
-      const data = await readJson<{ plan: ResearchPlan }>(res);
-      if (data?.plan) setSessionPlan(sessionId, data.plan);
-    },
-    [isZh, sessionId, setSessionPlan],
-  );
+  const deleteStep = useCallback(async (stepId: string) => {
+    if (sessionId) await accept(edit().deleteStep(stepId));
+  }, [accept, edit, sessionId]);
 
-  const deleteStep = useCallback(
-    async (stepId: string) => {
-      if (!sessionId) return;
-      const res = await api.research.plans.deleteStep(sessionId, stepId);
-      const data = await readJson<{ plan: ResearchPlan }>(res);
-      if (data?.plan) setSessionPlan(sessionId, data.plan);
-    },
-    [sessionId, setSessionPlan],
-  );
-
-  const updateSettings = useCallback(
-    async (patch: Partial<ResearchPlanSettings>) => {
-      if (!sessionId || !planRef.current) return;
-      const res = await api.research.plans.updateSettings(sessionId, patch);
-      const data = await readJson<{ plan: ResearchPlan }>(res);
-      if (data?.plan) setSessionPlan(sessionId, data.plan);
-    },
-    [sessionId, setSessionPlan],
-  );
+  const updateSettings = useCallback(async (patch: Partial<ResearchPlanSettings>) => {
+    if (sessionId && planRef.current) await accept(edit().updateSettings(patch));
+  }, [accept, edit, sessionId]);
 
   const clearPauseReason = useCallback(async () => {
-    if (!sessionId || !planRef.current) return;
-    const firstStep = planRef.current.steps[0];
-    if (!firstStep) return;
-    const res = await api.research.plans.updateStep(sessionId, firstStep.id, {
-      pausedReason: null,
-    });
-    const data = await readJson<{ plan: ResearchPlan }>(res);
-    if (data?.plan) setSessionPlan(sessionId, data.plan);
-  }, [sessionId, setSessionPlan]);
+    const first = planRef.current?.steps[0];
+    if (sessionId && first) await accept(edit().updateStep(first.id, { pausedReason: null }));
+  }, [accept, edit, sessionId]);
 
   const deletePlan = useCallback(async () => {
     if (!sessionId) return;
-    await api.research.plans.remove(sessionId);
-    activeRunRef.current = null;
-    setSessionPlan(sessionId, null);
-  }, [sessionId, setSessionPlan]);
+    const res = await edit().remove().catch(() => null);
+    if (res?.ok) setSessionPlan(sessionId, null);
+    else setError(isZh ? '删除失败，请检查最新进度。' : 'Could not delete. Check current progress.');
+  }, [edit, sessionId, setSessionPlan, isZh]);
 
   const unifiedSteps = useMemo(
     () => mergePlanAndLiveSteps(plan, liveSteps),
@@ -625,9 +365,15 @@ export function useResearchPlan({
     deliverables,
     nextRunnableStep,
     runningStep,
-    isRunningPlan: isProcessing && Boolean(runningStep),
+    isRunningPlan: Boolean(plan?.execution) || (isProcessing && Boolean(runningStep)),
     applyTemplate,
     pinLiveStepsAsPlan,
+    scanFiles,
+    configure: async (id, dependsOn, inputs, expectedOutputs) => Boolean(await accept(edit().updateStep(id, {
+      dependsOn, inputs, expectedOutputs, historyAction: 'edited', historyNote: isZh ? '已调整文件依赖' : 'Updated file dependencies',
+    }))),
+    restoreVersion: async (version, expected) => Boolean(await accept(edit().restore(version,expected))),
+    runAffected,
     runSingleStep,
     runFromStepToEnd,
     stopRun,

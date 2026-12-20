@@ -1925,6 +1925,7 @@ export type BuiltinBrowser = 'firefox' | 'chromium';
 /** Versioned research workspace contracts. */
 export type {
   ResearchPlan,
+  ResearchArtifact,
   ResearchPlanHistoryAction,
   ResearchPlanHistoryEntry,
   ResearchPlanOutputFormat,

@@ -26,7 +26,7 @@ export type ResearchTemplateStep = {
 export type ResearchTemplate = {
   id: string;
   category: ResearchTemplateCategory;
-  featuredSlot?: 'primary' | 'secondary-top' | 'secondary-bottom';
+  homeSummary?: { zh: string; en: string };
   kicker: string;
   titleZh: string;
   titleEn: string;
@@ -43,7 +43,7 @@ export const RESEARCH_TEMPLATES: readonly ResearchTemplate[] = [
   {
     id: 'literature-review',
     category: 'literature',
-    featuredSlot: 'primary',
+    homeSummary: { zh: '对比文献中的方法与结论，找出研究空白。', en: 'Compare findings across papers and identify research gaps.' },
     kicker: 'RESEARCH',
     titleZh: '文献综述',
     titleEn: 'Literature review',
@@ -111,7 +111,7 @@ export const RESEARCH_TEMPLATES: readonly ResearchTemplate[] = [
   {
     id: 'data-analysis',
     category: 'data',
-    featuredSlot: 'secondary-top',
+    homeSummary: { zh: '检查数据质量，检验假设并绘制图表。', en: 'Check data quality, test hypotheses and plot the results.' },
     kicker: 'ANALYSIS',
     titleZh: '数据分析与可视化',
     titleEn: 'Data analysis',
@@ -179,7 +179,7 @@ export const RESEARCH_TEMPLATES: readonly ResearchTemplate[] = [
   {
     id: 'source-report',
     category: 'writing',
-    featuredSlot: 'secondary-bottom',
+    homeSummary: { zh: '整理项目文档与笔记，生成附有出处的报告。', en: 'Turn project files and notes into a report with citations.' },
     kicker: 'HANDOFF',
     titleZh: '已有资料生成报告',
     titleEn: 'Report from sources',
@@ -444,7 +444,8 @@ export function buildPlanStepsFromTemplate(
   template: ResearchTemplate,
   isZh: boolean,
 ): ResearchPlanStep[] {
-  return template.steps.map((step) => ({
+  return template.steps.map((step, index) => ({
+    dependsOn: index ? [template.steps[index - 1].id] : [],
     id: step.id,
     title: isZh ? step.titleZh : step.titleEn,
     description: isZh ? step.descZh : step.descEn,

@@ -21,7 +21,27 @@ vi.mock('@/modules/project-creation-wizard', () => ({ ProjectCreationWizard: ({ 
 
 beforeEach(async () => { resetUserPreferences(); fixture.refresh.mockClear(); await i18n.changeLanguage('en'); });
 
-describe('Code landing folder menu', () => {
+describe('Workspace landing folder menu', () => {
+  it('fits the Research folder menu below a tall draft toolbar and above a low one', () => {
+    const view = render(
+      <div className="workspace-research-home"><WorkspaceProjectPicker /></div>,
+      { wrapper: WorkspaceExperienceProvider },
+    );
+    const home = view.container.firstElementChild!;
+    const trigger = screen.getByRole('button', { name: 'Choose folder' });
+    vi.spyOn(home, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 60, 500, 500));
+    const position = vi.spyOn(trigger.parentElement!, 'getBoundingClientRect');
+    position.mockReturnValue(new DOMRect(20, 130, 100, 30));
+    fireEvent.click(trigger);
+    expect(screen.getByRole('menu').dataset.side).toBe('bottom');
+    expect(screen.getByRole('menu').style.maxHeight).toBe('360px');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    position.mockReturnValue(new DOMRect(20, 355, 100, 30));
+    fireEvent.click(trigger);
+    expect(screen.getByRole('menu').dataset.side).toBe('top');
+    expect(screen.getByRole('menu').style.maxHeight).toBe('279px');
+  });
+
   it('offers the default folder, existing projects and create, with no duplicated reserved directories', () => {
     render(<WorkspaceProjectPicker />, { wrapper: WorkspaceExperienceProvider });
     fireEvent.click(screen.getByRole('button', { name: 'Choose folder' }));

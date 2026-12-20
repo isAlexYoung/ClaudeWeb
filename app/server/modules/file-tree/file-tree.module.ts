@@ -32,6 +32,13 @@ function readFileSystemConcurrency(): number {
  * Application services receive this complete capability explicitly and never
  * import Node's mutable filesystem APIs themselves.
  */
+let beforeSave: ((path: string, text: string) => void) | undefined;
+
+/** Allow the active research runner to retain a concurrent editor draft before writing it. */
+export function registerEditorCheckpoint(checkpoint: (path: string, text: string) => void) {
+  beforeSave = checkpoint;
+}
+
 const fileTreeFileSystem: FileTreeFileSystem = {
   access: (candidatePath) => fsPromises.access(candidatePath),
   stat: (candidatePath) => fsPromises.stat(candidatePath),
@@ -43,7 +50,10 @@ const fileTreeFileSystem: FileTreeFileSystem = {
   },
   realpath: (candidatePath) => fsPromises.realpath(candidatePath),
   readTextFile: (filePath) => fsPromises.readFile(filePath, 'utf8'),
-  writeTextFile: (filePath, content, options) => fsPromises.writeFile(filePath, content, { encoding: 'utf8', flag: options?.exclusive ? 'wx' : 'w' }),
+  writeTextFile: async (filePath, content, options) => {
+    if (!options?.exclusive) beforeSave?.(filePath, content);
+    await fsPromises.writeFile(filePath, content, { encoding: 'utf8', flag: options?.exclusive ? 'wx' : 'w' });
+  },
   async makeDirectory(directoryPath, recursive) {
     await fsPromises.mkdir(directoryPath, { recursive });
   },

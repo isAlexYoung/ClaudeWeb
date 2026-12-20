@@ -15,6 +15,21 @@ function DropWorkspace({ attach }: { attach: (files: File[]) => void }) {
   );
 }
 
+test('an open report form can receive materials without the chat overlay stealing the drop', async () => {
+  await i18n.changeLanguage('en');
+  const attach = vi.fn();
+  const receive = vi.fn();
+  render(<><DropWorkspace attach={attach} />
+    <div data-own-file-drop="true" onDrop={event => { event.preventDefault(); receive(); }}>Report</div>
+  </>);
+  const dataTransfer = { types: ['Files'], files: [new File(['paper'], 'source.md')] };
+  fireEvent.dragEnter(screen.getByText('Sidebar'), { dataTransfer });
+  expect(screen.queryByText('Drop files to attach')).toBeNull();
+  fireEvent.drop(screen.getByText('Report'), { dataTransfer });
+  expect(receive).toHaveBeenCalledOnce();
+  expect(attach).not.toHaveBeenCalled();
+});
+
 test('a file drag from outside the composer shows a viewport-wide drop target and attaches once', async () => {
   await i18n.changeLanguage('en');
   const attach = vi.fn();

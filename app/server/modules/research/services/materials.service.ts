@@ -59,7 +59,14 @@ export async function indexMaterial(file: { name: string; data: string }, n: num
     id: `S${n}`, name: file.name, bytes: bytes.length, version,
     sha: createHash('sha256').update(bytes).digest('hex'), series: [], passages: [],
   };
-  if (!/\.(pdf|txt|md|bib|csv|xlsx)$/i.test(file.name)) throw new Error('format');
+  if (!/\.(pdf|txt|md|bib|ris|docx|csv|xlsx)$/i.test(file.name)) throw new Error('format');
+  if (/\.docx$/i.test(file.name)) {
+    const rows = await workbookRows(bytes,'docx');
+    if (!rows.length) throw new Error('empty');
+    if (rows.length > 250) throw new Error('too_long');
+    source.passages = rows.map(([text],i) => ({at:'DOCX ¶'+(i+1),text}));
+    return source;
+  }
   if (/\.xlsx$/i.test(file.name)) {
     analyze(source, await workbookRows(bytes));
     return source;
@@ -74,7 +81,14 @@ export async function indexMaterial(file: { name: string; data: string }, n: num
   }
   if (!text.trim() || text.includes('\0')) throw new Error('empty');
   if (text.length > 80000) throw new Error('too_long');
-  if (/\.csv$/i.test(file.name)) analyze(source, await csvTable(text));
+  if (/\.(bib|ris)$/i.test(file.name)) {
+    const ris = /\.ris$/i.test(file.name);
+    const entries = text.replace(/\r/g,'').split(ris ? /(?=^TY\s*-)/m : /(?=^@\w+\s*[{(])/m)
+      .map(row=>row.trim()).filter(row=>ris ? /^TY\s*-/.test(row) : /^@(?!comment|string|preamble)\w+\s*[{(]/i.test(row));
+    source.passages = entries.map((text,i)=>({at:(ris?'RIS':'BibTeX')+' #'+(i+1),text}));
+    if (!entries.length) throw new Error('format');
+  }
+  else if (/\.csv$/i.test(file.name)) analyze(source, await csvTable(text));
   else {
     text.split('\f').forEach((page, pageIndex) => {
       for (let offset = 0; offset < page.length; offset += 1800) {

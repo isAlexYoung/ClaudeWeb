@@ -228,6 +228,7 @@ describe('ResearchComposerTopBar', () => {
 
   test('hides Steps on New research home and shows project picker + web search toggle', () => {
     const onToggleWebSearch = vi.fn();
+    const onToggleBackground = vi.fn();
     const view = render(
       <ResearchComposerTopBar
         isHome
@@ -235,6 +236,7 @@ describe('ResearchComposerTopBar', () => {
         selectedProject={project}
         webSearchEnabled
         onToggleWebSearch={onToggleWebSearch}
+        onToggleBackground={onToggleBackground}
         messages={[]}
         isProcessing={false}
       />,
@@ -245,6 +247,11 @@ describe('ResearchComposerTopBar', () => {
     assert.equal(webToggle.getAttribute('aria-checked'), 'true');
     assert.equal(view.queryByRole('button', { name: /步骤/ }), null);
 
+    const background = view.getByRole('switch', { name: '后台续跑' });
+    assert.equal(webToggle.nextElementSibling, background);
+    assert.equal(background.getAttribute('aria-checked'), 'false');
+    fireEvent.click(background);
+    assert.deepEqual(onToggleBackground.mock.calls, [[true]]);
     fireEvent.click(webToggle);
     assert.deepEqual(onToggleWebSearch.mock.calls, [[false]]);
   });
@@ -295,7 +302,7 @@ describe('ResearchComposerTopBar', () => {
 });
 
 describe('ResearchHomeTemplates and ResearchLibraryPage', () => {
-  test('home bento cards trigger template selection and library navigation', () => {
+  test('all three home shortcuts start their own template and keep library navigation available', () => {
     const onSelectTemplate = vi.fn();
     const onOpenLibrary = vi.fn();
     const view = render(
@@ -303,8 +310,11 @@ describe('ResearchHomeTemplates and ResearchLibraryPage', () => {
     );
 
     fireEvent.click(view.getByRole('button', { name: /文献综述/ }));
-    expect(onSelectTemplate).toHaveBeenCalledTimes(1);
-    expect(onSelectTemplate.mock.calls[0][0].id).toBe('literature-review');
+    fireEvent.click(view.getByRole('button', { name: /数据分析与可视化/ }));
+    fireEvent.click(view.getByRole('button', { name: /已有资料生成报告/ }));
+    expect(onSelectTemplate.mock.calls.map(([template]) => template.id)).toEqual([
+      'literature-review', 'data-analysis', 'source-report',
+    ]);
 
     fireEvent.click(view.getByRole('button', { name: /在库中查看全部模版/ }));
     expect(onOpenLibrary).toHaveBeenCalledTimes(1);
@@ -426,6 +436,10 @@ describe('ResearchWorkbenchInspector', () => {
       nextRunnableStep: plan.steps[1],
       runningStep: null,
       isRunningPlan: false,
+      scanFiles: vi.fn(async () => null),
+      configure: vi.fn(async () => true),
+      restoreVersion: vi.fn(async () => true),
+      runAffected: vi.fn(async () => {}),
       applyTemplate: vi.fn(async () => null),
       pinLiveStepsAsPlan: vi.fn(async () => null),
       runSingleStep: vi.fn(async () => {}),

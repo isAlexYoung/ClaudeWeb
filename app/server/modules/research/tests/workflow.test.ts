@@ -103,6 +103,44 @@ test('approval fence, restart, scoped persistence, selective replacement, rollba
   }
 });
 
+test('session report links survive restart, fence duplicate creation and never transfer with an archive', async () => {
+  const dir = await mkdtemp(join(tmpdir(),'cw-linked-'));
+  const previous = process.env.DATABASE_PATH;
+  process.env.DATABASE_PATH = join(dir,'test.db');
+  try {
+    await writeFile(process.env.DATABASE_PATH, '');
+    getConnection().exec('CREATE TABLE users(id INTEGER PRIMARY KEY); INSERT INTO users VALUES (1),(2)');
+    researchDb.initialize();
+    const service = createProjects(createWorkflow(() => { throw new Error('unexpected run'); }));
+    const session = 'research-session';
+    const p = await service.create(1, options, session);
+    await assert.rejects(service.create(1, options, session), /conflict/);
+    assert.equal(service.list(1).length, 1);
+    closeConnection();
+    researchDb.initialize();
+    assert.equal(service.linked(1, session).id, p.id);
+    assert.equal(service.linked(2, session).id, null);
+    assert.equal(service.linked(1, 'other').id, null);
+    assert.throws(() => service.link(2, session, {id:p.id,detach:false}), /missing/);
+    assert.throws(() => service.linked(1, '../').id, /invalid/);
+    const imported = service.import(1, p, 'other');
+    assert.notEqual(imported.id, p.id);
+    assert.equal(service.linked(1, 'other').id, imported.id);
+    assert.throws(() => service.link(1, session, {id:imported.id,detach:true}), /conflict/);
+    service.link(1, session, {id:p.id,detach:true});
+    await assert.rejects(service.change(1,p.id,{revision:1,action:'delete',sessionId:session}),/conflict/);
+    assert.equal(service.link(1,session,{id:p.id,detach:false})?.id,p.id);
+    await service.change(1,p.id,{revision:1,action:'delete',sessionId:session});
+    assert.equal(service.linked(1,session).id,null);
+    assert.equal(service.linked(1,'other').id, imported.id);
+  } finally {
+    closeConnection();
+    if (previous === undefined) delete process.env.DATABASE_PATH;
+    else process.env.DATABASE_PATH = previous;
+    await rm(dir,{recursive:true,force:true});
+  }
+});
+
 test('review gates, cancellation and failures do not generate a draft or retry automatically', async () => {
   const dir = await mkdtemp(join(tmpdir(),'cw-review-'));
   const previous = process.env.DATABASE_PATH;
