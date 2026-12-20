@@ -614,7 +614,7 @@
    }
   }
  ],
- "generated_at": "2026-12-18T11:55:14Z",
+ "generated_at": "2026-12-20T14:44:28Z",
  "previews": [
   {
    "version": "2.5.0-preview.1",
@@ -655,6 +655,20 @@
     "bytes": 115054512,
     "sha256": "0e5f97e5d50c9dd1c5868932e6cc06fe7ab9bc9af95256097bd24770a32cdd7a",
     "plain_sha256": "e52391e9eb17fd2f4cac000b7bf99f3c09c1f07c897e6f2a305f677809b2af15",
+    "key_id": "5b77d179a246323bda198844663a60908bf541d4c9fd1626a5c258a04e387eae"
+   }
+  },
+  {
+   "version": "2.5.0-preview.7",
+   "channel": "preview",
+   "published_at": "2026-12-20T14:44:26Z",
+   "notes": "\u7814\u7a76\u6a21\u5f0f\u6574\u5408\u6750\u6599\u3001\u8bc1\u636e\u4e0e\u62a5\u544a\uff0c\u652f\u6301\u540e\u53f0\u63a8\u8fdb\u3001\u8de8\u8bbe\u5907\u63a5\u7eed\u3001\u5c40\u90e8\u91cd\u7b97\u548c\u7248\u672c\u6062\u590d\u3002\u65b0\u589e\u6587\u732e\u7b5b\u9009\u3001\u7edf\u8ba1\u6838\u9a8c\u3001\u56fe\u8868\u590d\u73b0\u548c\u9879\u76ee\u5907\u4efd\u3002\u9700\u8981\u9884\u89c8\u5bc6\u94a5\uff0c\u5347\u7ea7\u524d\u8bf7\u5148\u5907\u4efd\u3002",
+   "package": {
+    "name": "claudeweb-2.5.0-preview.7-linux-x64.tar.xz.enc",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.5.0-preview.7/claudeweb-2.5.0-preview.7-linux-x64.tar.xz.enc",
+    "bytes": 115234912,
+    "sha256": "1b10bb2573745af1dc27f851d078a644edad3b6547cc1e8bdb8de774ec0de89f",
+    "plain_sha256": "c8a0ffd77e3a7075a28568769b2e32790061804918e49d3e5873c43a8ebee3aa",
     "key_id": "5b77d179a246323bda198844663a60908bf541d4c9fd1626a5c258a04e387eae"
    }
   }
