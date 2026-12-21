@@ -7,7 +7,8 @@ import { searchLiterature } from '@/modules/research/services/literature.service
 import { replayPackage } from '@/modules/research/services/replay.service.js';
 import { streamClaudeSideQuestion } from '@/modules/providers/index.js';
 import { registerEditorCheckpoint } from '@/modules/file-tree/index.js';
-import { artifacts, checkpointEditor } from '@/modules/research/services/artifacts.service.js';
+import { artifacts, availableOutputs, checkpointEditor } from '@/modules/research/services/artifacts.service.js';
+import { observeResearchConversation, recoverConversations } from '@/modules/research/services/conversation.service.js';
 import { planDispatcher } from '@/modules/research/services/plan-dispatch.service.js';
 import { registerResearchAdmission, registerSessionTurnHook } from '@/modules/websocket/index.js';
 import { createWorkflow } from '@/modules/research/services/workflow.service.js';
@@ -27,7 +28,8 @@ export const initializeResearch = () => {
   researchPlansDb.initialize();
   registerEditorCheckpoint(checkpointEditor);
   registerSessionTurnHook('research-plan', resolveResearchPlanTurnContext);
-  registerResearchAdmission(planDispatcher.admit);
+  registerResearchAdmission(planDispatcher.admit, observeResearchConversation);
+  recoverConversations();
   planDispatcher.recover();
   workflow.start();
 };
@@ -78,8 +80,10 @@ researchRoutes.post('/plans/:sessionId/stop-run', handle((user, req) => {
 }));
 researchRoutes.get('/plans/:sessionId', handle((user, req, res) => {
   const plan = researchPlansService.read(user, String(req.params.sessionId));
-  if (req.query.after === String(plan?.updatedAt ?? 0)) return res.status(204).end();
-  return { plan };
+  const report = researchDb.linkedProgress(user,String(req.params.sessionId)) ?? null;
+  if (req.query.after === String(plan?.updatedAt ?? 0) && (req.query.report ?? '') ===
+    (report ? report.id + ':' + report.revision : '')) return res.status(204).end();
+  return { plan, report };
 }));
 researchRoutes.put('/plans/:sessionId', handle((user, req) => ({
   plan: researchPlansService.upsert(user, String(req.params.sessionId), req.body),
@@ -106,6 +110,10 @@ researchRoutes.delete('/plans/:sessionId', handle((user, req) =>
   researchPlansService.remove(user, String(req.params.sessionId)),
 ));
 
+researchRoutes.post('/sessions/:sessionId/outputs', handle((_user, req) => {
+  const paths = z.array(z.string().min(1).max(260)).max(100).parse(req.body?.paths);
+  return { paths: availableOutputs(sanitizeSessionId(String(req.params.sessionId)), paths) };
+}));
 researchRoutes.get('/sessions/:sessionId/project', handle((user, req) =>
   projects.linked(user, String(req.params.sessionId))));
 researchRoutes.put('/sessions/:sessionId/project', handle((user, req) =>

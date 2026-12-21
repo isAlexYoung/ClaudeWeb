@@ -11,13 +11,31 @@ type ReportProps = {
   tab: ResearchWorkbenchTab;
   selectTab: (tab: ResearchWorkbenchTab) => void;
   templateId?: string | null;
+  sharedSteps?: boolean;
   navigation?: ReactNode;
   children: ReactNode;
 };
 
-/** Used by the Research workbench only after the conversation has a durable id. */
+/** The Research workbench binds reports only after the conversation has a durable id. */
 export function ResearchReportBridge({ sessionId, ...props }: ReportProps & { sessionId?: string | null }) {
-  return sessionId ? <SessionReports key={sessionId} sessionId={sessionId} {...props} /> : <>{props.navigation}{props.children}</>;
+  const t = useResearchLanguage();
+  // In a new conversation the report switch explains when linking becomes available.
+  const [showHint, setShowHint] = useState(false);
+  if (sessionId) return <SessionReports key={sessionId} sessionId={sessionId} {...props} />;
+  return <>
+    <div className="rs-report-switch">
+      <button type="button" aria-pressed={!showHint} onClick={() => setShowHint(false)}>
+        <ListChecks size={15} />{t('对话任务', 'Conversation')}
+      </button>
+      <button type="button" aria-pressed={showHint} onClick={() => setShowHint(true)}>
+        <FileText size={15} />{t('材料报告', 'Source report')}
+      </button>
+    </div>
+    {showHint ? <p className="rs-wb-empty" role="status">{t(
+      '先发送第一条研究消息，再到这里新建、关联或导入材料报告。',
+      'Send your first research message to create, link or import a source report here.',
+    )}</p> : <>{props.navigation}{props.children}</>}
+  </>;
 }
 
 function SessionReports({ sessionId, ...props }: ReportProps & { sessionId: string }) {
@@ -30,7 +48,7 @@ function SessionReports({ sessionId, ...props }: ReportProps & { sessionId: stri
   );
 }
 
-function ReportPanel({ tab, selectTab, templateId, children, navigation, visible, setVisible }: ReportProps & {
+function ReportPanel({ sharedSteps, tab, selectTab, templateId, children, navigation, visible, setVisible }: ReportProps & {
   visible: boolean;
   setVisible: (value: boolean) => void;
 }) {
@@ -39,6 +57,7 @@ function ReportPanel({ tab, selectTab, templateId, children, navigation, visible
   const { list, project, screen, busy, restoring, error, stale, link, reload, create, home, importFile, warn } = useResearch();
   const picker = useRef<HTMLInputElement>(null);
   const kind = templateId === 'literature-review' ? 'review' : templateId === 'data-analysis' ? 'analysis' : 'report';
+  const unified = sharedSteps && tab === 'steps' && !!project;
   const status = project ? msg(project.phase === 'running' ? project.step : project.phase) : '';
   const showProject = () => selectTab('preview');
   return (
@@ -55,8 +74,11 @@ function ReportPanel({ tab, selectTab, templateId, children, navigation, visible
         </button>
       </div>
       {(!visible || project) && navigation}
-      {!visible && children}
-      <section className="rs rs-report-panel" hidden={!visible} role="tabpanel" aria-label={t('材料报告', 'Source report')}
+      {unified && <button className="rs-wb-action-btn rs-review-link" onClick={()=>{setVisible(true);showProject();}}>
+        <FileText size={14}/>{status} · {t('查看与处理材料报告','Review source report')}
+      </button>}
+      {(!visible || unified) && children}
+      <section className="rs rs-report-panel" hidden={!visible || unified} role="tabpanel" aria-label={t('材料报告', 'Source report')}
         data-own-file-drop={visible && screen === 'new' && !project}>
         {error && <button className="rs-warning" role="alert" onClick={() => warn('')}>{msg(error)} ×</button>}
         {(stale || (restoring && error)) && (

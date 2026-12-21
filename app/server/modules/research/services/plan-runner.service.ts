@@ -1,10 +1,11 @@
+import { isAbsolute, relative, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 import { z } from 'zod';
 
 import { researchPlansDb as db } from '@/modules/database/index.js';
 import { acceptOutputs, freezeInputs, scanPlan } from '@/modules/research/services/artifacts.service.js';
-import { dependencies, invalidate } from '@/modules/research/services/dependencies.service.js';
+import { dependencies } from '@/modules/research/services/dependencies.service.js';
 import { researchPlansService, sanitizeSessionId } from '@/modules/research/services/plans.service.js';
 import type { NormalizedMessage, ResearchPlan, ResearchPlanStep } from '@/shared/types.js';
 
@@ -48,6 +49,7 @@ function record(plan: ResearchPlan, step: ResearchPlanStep, action: 'started' | 
 function reserve(plan: ResearchPlan, step: ResearchPlanStep, zh: boolean, phase: 'queued' | 'running', initial = false) {
   const id = randomUUID();
   plan.execution = { id, phase, zh, initial, scope: plan.execution?.scope };
+  step.credit = undefined;
   step.staleReason = undefined;
   step.staleFromScan = undefined;
   plan.activeStepId = step.id;
@@ -76,7 +78,7 @@ function summarize(events: NormalizedMessage[], root: string | null) {
     if (!input || typeof input !== 'object') continue;
     const obj = input as Record<string, unknown>;
     const path = obj.file_path ?? obj.path ?? obj.notebook_path ?? obj.target_file;
-    if (typeof path === 'string' && path.length <= 512) paths.add(root && path.startsWith(root + '/') ? path.slice(root.length + 1) : path);
+    if (typeof path === 'string' && path.length <= 512) paths.add((root && isAbsolute(path) ? relative(root,path) : path).split(sep).join('/').replace(/^\.\//,''));
   }
   const summary = [...events].reverse().find(e => e.kind === 'text' && e.role === 'assistant' && e.content?.trim())?.content?.trim() ?? '';
   return { summary, paths };
@@ -231,7 +233,7 @@ export function createPlanRunner(runtime: Runner) {
           if (req.mode !== 'continuous' || affected[0] !== step.id || JSON.stringify(req.scope) !== JSON.stringify(affected)) throw new Error('conflict');
         }
         if (!ready(plan,step)) throw new Error('conflict');
-        if (step.status === 'completed') invalidate(plan.steps,step.id);
+        if (step.status === 'completed' && !step.stale) throw new Error('conflict');
         plan.runMode = req.mode;
         const attempt = reserve(plan, step, req.zh, 'running', Boolean(req.seed));
         if (req.scope) plan.execution!.scope = req.scope;

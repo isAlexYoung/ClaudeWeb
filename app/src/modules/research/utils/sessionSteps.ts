@@ -43,7 +43,7 @@ export type UnifiedResearchStep = {
   activeForm?: string;
   status: ResearchPlanStepStatus;
   stale?: boolean;
-  source: 'plan' | 'live';
+  source: 'plan' | 'live' | 'report';
 };
 
 function normalizeStatus(value: unknown): ResearchStepStatus {
@@ -290,7 +290,7 @@ function normalizeWorkspacePath(rawPath: string, projectRoot?: string | null): s
 
 /**
  * Extracts workspace files written or edited during a slice of messages so
- * step deliverables and the Research Preview tab stay updated automatically.
+ * step deliverables and the Research Outputs tab stay updated automatically.
  */
 export function extractDeliverableFiles(
   messages: readonly ChatMessage[],
@@ -302,7 +302,8 @@ export function extractDeliverableFiles(
   const pushPath = (raw: unknown) => {
     if (typeof raw !== 'string') return;
     const normalized = normalizeWorkspacePath(raw, projectRoot);
-    if (!normalized || seen.has(normalized)) return;
+    if (!normalized || normalized.length > 260 || seen.has(normalized) || /[\\:\x00-\x1f]/.test(normalized)
+        || normalized.split('/').some(part => !part || part.startsWith('.') || part === 'node_modules')) return;
     seen.add(normalized);
     found.push(normalized);
   };
@@ -319,18 +320,46 @@ export function extractDeliverableFiles(
   };
 
   for (const message of messages) {
-    if (message.isToolUse) {
+    if (message.isToolUse && !message.toolResult?.isError) {
       inspectTool(message.toolName, message.toolInput);
     }
     if (Array.isArray(message.subagentActivity)) {
       for (const entry of message.subagentActivity) {
-        if (entry.kind === 'tool') {
+        if (entry.kind === 'tool' && !entry.toolResult?.isError) {
           inspectTool(entry.toolName, entry.toolInput);
         }
       }
     }
   }
 
+  // Script-generated files can appear only in the final answer. Check them on the server before showing a card.
+  let directory = '';
+  for (const message of messages) {
+    if (message.type === 'user') directory = '';
+    if (message.type !== 'assistant' || message.isToolUse || message.isThinking) continue;
+    const text = (message.content || message.displayText || '').replace(/```[\s\S]*?```/g, '');
+    for (const match of text.matchAll(/^\[OUTPUT\][ \t]+([^\r\n]+)|\]\(<?([^<>\n)]+)>?\)|`([^`\n]+)`/gm)) {
+      let path = (match[1] || match[2] || match[3] || '').trim().replace(/^\.\//,'');
+      if (match[2]) {
+        try { path = decodeURIComponent(path); } catch { continue; }
+      }
+      if (!path || /^(?:https?:|data:|file:|#)/i.test(path)) continue;
+      // Input references in the answer are not deliverables. Explicit writes and [OUTPUT] still win.
+      const before = text.slice(Math.max(0, match.index - 120), match.index).split('\n').pop() ?? '';
+      if (!match[1] && /(?:输入(?:文件|数据)?|原始(?:文件|数据|材料)?|读取|source|input|read)\s*[:：]?\s*(?:\[[^\]]*)?$/i.test(before)) continue;
+      if (match[3] && path.endsWith('/')) {
+        directory = normalizeWorkspacePath(path,projectRoot);
+        if (directory.startsWith('/') || directory.includes('..')) directory = '';
+        continue;
+      }
+      if (!/\.[a-z0-9]{1,12}$/i.test(path)) continue;
+      if (match[3] && directory && !path.startsWith('/') && !path.startsWith(directory)) {
+        pushPath(directory + path);
+      } else {
+        pushPath(path);
+      }
+    }
+  }
   return found;
 }
 

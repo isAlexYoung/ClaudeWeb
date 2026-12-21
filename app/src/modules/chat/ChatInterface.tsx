@@ -70,11 +70,13 @@ type ChatInterfaceProps = {
   sendMessage: (message: unknown) => void;
   onFileOpen?: (filePath: string, diffInfo?: any) => void;
   onNavigateToSession?: (targetSessionId: string, options?: SessionNavigationOptions) => void;
+  researchAuto?: { zh: boolean; background: boolean };
   onSessionEstablished?: (sessionId: string, context: SessionEstablishedContext) => void | ResearchStepRequest;
   onShowSettings?: (tab?: SettingsMainTab) => void;
   showRawParameters?: boolean;
   showThinking?: boolean;
   /** Settings > Tasks and sessions: the card listing what a turn changed. */
+  researchFiles?: string[];
   showChangeSummary?: boolean;
   /** Opens the right panel's Changes view on a file from a change summary card. */
   onOpenChanges?: (changes: TurnChanges, path: string) => void;
@@ -123,10 +125,12 @@ function ChatInterface({
   sendMessage,
   onFileOpen,
   onNavigateToSession,
+  researchAuto,
   onSessionEstablished,
   onShowSettings,
   showRawParameters,
   showThinking,
+  researchFiles,
   showChangeSummary = true,
   onOpenChanges,
   sendByCtrlEnter,
@@ -399,6 +403,7 @@ function ChatInterface({
     onQuotesSent: quoteDraft.removeQuotes,
     onQuotesRestored: quoteDraft.replaceQuotes,
     draftScopeOverride: homeDraftScope,
+    researchAuto,
     extraDisallowedTools: researchDisallowedTools,
     // Standalone chats follow the chat-mode MCP setting; project and research sessions keep their own configuration.
     mcpEnabled: experience.mode !== 'chat' || chatMcpEnabled,
@@ -725,11 +730,13 @@ function ChatInterface({
     return edit ? String(edit.id || edit.toolId || edit.timestamp || '') : '';
   }, [chatMessages]);
   // Lets markdown images and interactive files resolve against this project and stop in hidden tabs.
+  const researchTranscript = researchFiles !== undefined;
   const markdownWorkspaceValue = useMemo(() => ({
     projectId: selectedProject?.projectId ?? null,
+    research: researchTranscript,
     fileRevision: visualFileRevision,
     active: isActive,
-  }), [selectedProject?.projectId, visualFileRevision, isActive]);
+  }), [selectedProject?.projectId, visualFileRevision, isActive, researchTranscript]);
 
   // Lets a workflow card fetch its agents' timelines for this session.
   const transcriptSessionValue = useMemo(() => ({ sessionId: currentSessionId }), [currentSessionId]);
@@ -897,6 +904,7 @@ function ChatInterface({
               onGrantToolPermission={handleGrantToolPermission}
               showRawParameters={showRawParameters}
               showThinking={showThinking}
+              researchFiles={researchFiles}
               showChangeSummary={showChangeSummary}
               onOpenChanges={onOpenChanges}
               selectedProject={selectedProject}

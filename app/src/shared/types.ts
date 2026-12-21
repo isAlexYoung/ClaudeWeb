@@ -2666,6 +2666,7 @@ export type NewConversationDefaults = {
 export type WorkspaceSessionPreferences = {
   chatSessionIds: string[];
   researchSessionIds: string[];
+  researchProjectIds?: string[];
   pinnedSessionIds: string[];
 };
 /** Why the standalone chat workspace could not be prepared; the workspace shows the matching message. */

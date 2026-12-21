@@ -244,6 +244,19 @@ export function ProjectDesk({project:p, workbench}: {
     <b>{t('执行记录','Activity')}</b>
     {p.events.slice().reverse().map((event,i) => <div key={i}>{msg(event.reason)}<small>{new Date(event.at).toLocaleString()}</small></div>)}
   </>;
+  const progress = (
+      <ol className="rs-report-progress">
+        {[
+          t('整理材料','Index sources'),t('拟定大纲','Prepare outline'),
+          t('审核大纲','Review outline'),t('撰写并核对引用','Write and check citations'),
+        ].map((label,i) => {
+          const current = p.phase === 'units' ? 0 : p.phase === 'approval' ? 2 : p.phase === 'complete' ? 4 : p.step === 'report' ? 3 : 1;
+          return <li key={label} aria-current={i === current ? 'step' : undefined}>
+            {i < current ? <Check size={15}/> : <span>{i+1}</span>}{label}
+          </li>;
+        })}
+      </ol>
+  );
   const section = workbench?.tab;
   const currentText = historical?.report ?? (p.phase === 'complete' ? latest?.report : p.outline);
   return <div className="rs-desk" data-panel={panel}>
@@ -270,22 +283,16 @@ export function ProjectDesk({project:p, workbench}: {
     </div>}
     {section === 'steps' && <div className="rs-scroll rs-report-list">
       <b>{p.goal}</b>
-      <ol className="rs-report-progress">
-        {[
-          t('整理材料','Index sources'),t('拟定大纲','Prepare outline'),
-          t('审核大纲','Review outline'),t('撰写并核对引用','Write and check citations'),
-        ].map((label,i) => {
-          const current = p.phase === 'units' ? 0 : p.phase === 'approval' ? 2 : p.phase === 'complete' ? 4 : p.step === 'report' ? 3 : 1;
-          return <li key={label} aria-current={i === current ? 'step' : undefined}>
-            {i < current ? <Check size={15}/> : <span>{i+1}</span>}{label}
-          </li>;
-        })}
-      </ol>
+      {progress}
       <button className="rs-btn primary" onClick={() => show(null)}>{msg(p.phase)} · {t('查看与处理','View and review')}</button>
       {running && <button className="rs-btn" disabled={busy} onClick={() => void save({action:'pause'})}>{t('停止','Stop')}</button>}
     </div>}
     <section className="rs-scroll" hidden={!!section && section !== 'preview'}>
       <div className="rs-paper">
+        {workbench && <details className="rs-report-stages">
+          <summary>{t('报告进度','Report progress')} · {msg(p.phase)}</summary>
+          {progress}
+        </details>}
         <div className="rs-row rs-meta">VPS · Claude {p.model} · {p.language.toUpperCase()}
           {workbench ? <button className="rs-link" onClick={() => { setTab('files'); workbench.selectTab('files'); }}>
             {t('材料','Sources')} · {sources.length}

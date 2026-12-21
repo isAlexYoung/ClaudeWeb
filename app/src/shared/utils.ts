@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
 import { readUserPreference, writeUserPreference } from '@/shared/userSettings';
-import { CHAT_WORKSPACE_PATH, DEFAULT_EFFORT_VALUE } from '@/shared/constants';
+import { CHAT_WORKSPACE_PATH, CODE_WORKSPACE_PATH, DEFAULT_EFFORT_VALUE, RESEARCH_WORKSPACE_PATH } from '@/shared/constants';
 import type { TextQuote, TranscriptAppearance, Project, ProjectSession, QuickSettingsTab, SlashCommand, WorkspaceMode, ProviderModelOption } from '@/shared/types';
 
 //----------------- MODEL REASONING SELECTION ------------
@@ -23,6 +23,17 @@ export function resolveModelEffort(option: ProviderModelOption | null | undefine
 
 //----------------- WORKSPACE SESSION CLASSIFICATION ------------
 
+// Old mixed folders stay in Code. Never reclassify one from an incomplete page of sessions.
+export function projectWorkspaceMode(project: Project, researchIds: readonly string[] = [], sessionIds: readonly string[] = []): WorkspaceMode {
+  const path = (project.fullPath || project.path || '').replace(/\/+$/, '');
+  if (path === CHAT_WORKSPACE_PATH) return 'chat';
+  if (path === CODE_WORKSPACE_PATH) return 'project';
+  if (path === RESEARCH_WORKSPACE_PATH || researchIds.includes(project.projectId)) return 'research';
+  const sessions = project.sessions ?? [];
+  const complete = !project.sessionMeta?.hasMore && (project.sessionMeta?.total ?? 0) <= sessions.length;
+  return complete && sessions.length && sessions.every(s => sessionIds.includes(s.id)) ? 'research' : 'project';
+}
+
 /** Used by navigation and the sidebar; research ids take priority over directory-based Chat/Code inference. */
 export function getWorkspaceSessionMode(
   sessionId: string,
@@ -33,6 +44,7 @@ export function getWorkspaceSessionMode(
   if (researchSessionIds.includes(sessionId)) return 'research';
   const path = (project?.fullPath || project?.path || '').replace(/\/+$/, '');
   // The server-resolved directory outranks a delayed or legacy preference classification.
+  if (path === RESEARCH_WORKSPACE_PATH) return 'research';
   if (path) return path === CHAT_WORKSPACE_PATH ? 'chat' : 'project';
   return chatSessionIds.includes(sessionId) ? 'chat' : 'project';
 }

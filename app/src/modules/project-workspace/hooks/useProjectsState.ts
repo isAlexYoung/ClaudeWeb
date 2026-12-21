@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 
 import { api } from '@/shared/api';
-import { CHAT_WORKSPACE_PATH, CODE_WORKSPACE_PATH } from '@/shared/constants';
+import { CHAT_WORKSPACE_PATH, CODE_WORKSPACE_PATH, RESEARCH_WORKSPACE_PATH } from '@/shared/constants';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import type { ServerEvent,
   AppTab,
@@ -729,8 +729,8 @@ export function useProjectsState({
     void hydrateProjectTaskMaster(selectedProject.projectId);
   }, [hydrateProjectTaskMaster, selectedProject?.projectId]);
 
-  // Both landing pages have a real composer. Code defaults to its own folder,
-  // while changing the landing folder keeps the same draft and New Chat intent.
+  // Each mode has its own working folder. A new project can be selected
+  // without losing the draft or the current mode.
   useEffect(() => {
     if (!experience.home || isLoadingProjects) return;
     if (handledHomeRequest.current !== experience.homeRequest) {
@@ -747,7 +747,8 @@ export function useProjectsState({
       return;
     }
     const request = experience.homeRequest;
-    const path = experience.mode === 'chat' ? CHAT_WORKSPACE_PATH : CODE_WORKSPACE_PATH;
+    const path = experience.mode === 'chat' ? CHAT_WORKSPACE_PATH
+      : experience.mode === 'research' ? RESEARCH_WORKSPACE_PATH : CODE_WORKSPACE_PATH;
     const existing = projects.find((project) => (project.fullPath || project.path)?.replace(/\/+$/, '') === path);
     if (existing) {
       setSelectedProject((previous) => previous?.projectId === existing.projectId ? previous : existing);
@@ -755,7 +756,7 @@ export function useProjectsState({
     }
     let registration = homeRegistrations.current.get(path);
     if (!registration) {
-      registration = api.createProject({ path, customName: experience.mode === 'chat' ? 'Chat' : 'Code' }).then(async (response) => {
+      registration = api.createProject({ path, customName: path.split('/').pop() }).then(async (response) => {
         if (response.status === 409) {
           const snapshot = await api.projects();
           if (snapshot.ok) {
@@ -1167,6 +1168,11 @@ export function useProjectsState({
 
   const handleNewSession = useCallback(
     (project: Project) => {
+      if (experience.mode === 'research') {
+        experience.openHome('research');
+        experience.selectHomeProject(project);
+        return;
+      }
       experience.enterProject();
       setSelectedProject(project);
       setSelectedSession(null);
@@ -1178,7 +1184,7 @@ export function useProjectsState({
         setSidebarOpen(false);
       }
     },
-    [experience.enterProject, isMobile, navigate],
+    [experience.mode, experience.openHome, experience.selectHomeProject, experience.enterProject, isMobile, navigate],
   );
 
   const handleSessionDelete = useCallback(

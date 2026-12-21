@@ -195,7 +195,7 @@ test('a Research home shows Research and an active Research conversation renames
   homeView.unmount();
 
   const { view, onRenameSession } = renderSession('research');
-  assert.ok(view.getByText('· Website'));
+  assert.ok(view.getByText('· Research'));
   fireEvent.click(view.getByRole('button', { name: 'Fix the build' }));
   const field = view.getByRole('textbox', { name: 'Conversation title' }) as HTMLInputElement;
   fireEvent.change(field, { target: { value: 'Literature Review v2' } });

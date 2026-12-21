@@ -22,12 +22,20 @@ function readSessions(): WorkspaceSessionPreferences {
   return {
     chatSessionIds: readStringList(saved.chatSessionIds),
     researchSessionIds: readStringList(saved.researchSessionIds),
+    researchProjectIds: readStringList(saved.researchProjectIds),
     pinnedSessionIds: readStringList(saved.pinnedSessionIds),
   };
 }
 
 function readResearchWebSearch(): boolean {
   return readUserPreference<boolean>('researchWebSearch', true) !== false;
+}
+
+// Record ownership immediately, including empty folders without a first conversation.
+function rememberResearchProject(projectId: string) {
+  const saved = readSessions();
+  const ids = saved.researchProjectIds ?? [];
+  if (!ids.includes(projectId)) writeUserPreference('workspaceSessions', { ...saved, researchProjectIds: [...ids, projectId] });
 }
 
 /** Mounted by ProjectWorkspaceRoute; shares the approved navigation flow, inspector data and transcript actions. */
@@ -58,7 +66,11 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
   // Routing remains owned by project-workspace; the shared context only issues this navigation intent.
   const [resumeSessionId, setResumeSessionId] = useState<string | null>(null);
   // A Code or Research landing folder can change without throwing away its unsent composer draft.
-  const [homeProject, selectHomeProject] = useState<Project | null>(null);
+  const [homeProject, setHomeProject] = useState<Project | null>(null);
+  const selectHomeProject = useCallback((project: Project | null) => {
+    if (mode === 'research' && project) rememberResearchProject(project.projectId);
+    setHomeProject(project);
+  }, [mode]);
   // Classifications and pins follow the account across reloads/devices via user preferences.
   const [sessions, setSessions] = useState(readSessions);
   // Research web search toggle, synced across devices via user preferences.
@@ -91,7 +103,7 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
   const openHome = useCallback((nextMode: WorkspaceMode = 'chat') => {
     lastSessions.current[nextMode] = null;
     setResumeSessionId(null);
-    selectHomeProject(null);
+    setHomeProject(null);
     setMode(nextMode);
     setHome(true);
     setMainPage('workspace');
@@ -310,7 +322,7 @@ export function WorkspaceExperienceProvider({ children }: { children: ReactNode 
     mode, home, scheduledTasksOpen, researchLibraryOpen, openResearchLibrary, startResearchWithDraft,
     pendingResearchTemplateId, setPendingResearchTemplateId, consumePendingResearchTemplateId, researchWebSearch, setResearchWebSearch,
     pluginsOpen, artefactsOpen, openArtefactId, homeRequest, homeError, contextUsage, contextDetails, transcriptActions, sessions,
-    openHome, homeDraft, startChatWithDraft, consumeHomeDraft, switchMode, resumeSessionId, homeProject, openScheduledTasks, openPlugins,
+    openHome, homeDraft, startChatWithDraft, consumeHomeDraft, switchMode, resumeSessionId, homeProject, selectHomeProject, openScheduledTasks, openPlugins,
     openArtefacts, openArtefact, closeArtefact, enterProject, enterSession, rememberSession, toggleSessionPin,
   ]);
 

@@ -223,6 +223,7 @@ export const PROVIDER_PERMISSION_PREFERENCE_KEYS: Record<LLMProvider, UserPrefer
 export const CHAT_WORKSPACE_PATH = '/home/claudeweb';
 /** Default Code working directory when the user starts without choosing a project folder. */
 export const CODE_WORKSPACE_PATH = '/home/claudeweb/Code';
+export const RESEARCH_WORKSPACE_PATH = '/home/claudeweb/Research';
 
 /** Default display label for the account button, home greeting and profile editor; independent of the server login name. */
 export const DEFAULT_WORKSPACE_DISPLAY_NAME = 'User';

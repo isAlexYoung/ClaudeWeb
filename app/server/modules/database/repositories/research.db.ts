@@ -42,6 +42,12 @@ export const researchDb = {
     if (!row) throw new Error('missing');
     return row.data;
   },
+  // Avoid decoding full manuscripts on every progress poll.
+  linkedProgress(owner:number, sessionId:string) {
+    return getConnection().prepare(`SELECT p.id,p.revision,p.phase FROM research_session_projects s
+      JOIN research_projects p ON p.id=s.project_id AND p.owner=s.owner
+      WHERE s.owner=? AND s.session_id=?`).get(owner,sessionId) as Pick<ResearchSummary,'id'|'revision'|'phase'> | undefined;
+  },
   linked(owner: number, sessionId: string) {
     return getConnection().prepare(`SELECT p.id,p.revision FROM research_session_projects s
       JOIN research_projects p ON p.id=s.project_id AND p.owner=s.owner

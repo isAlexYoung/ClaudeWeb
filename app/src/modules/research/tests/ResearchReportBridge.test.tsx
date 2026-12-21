@@ -20,13 +20,14 @@ const item = {
     passages: [{ at: 'p. 3', text: '原始记录' }] }], versions: [], events: [],
 };
 
-function Fixture({ id }: { id: string }) {
+function Fixture({ id, sharedSteps }: { id: string; sharedSteps?: boolean }) {
   // Model tab selection owned by WorkspaceMain.
   const [tab, setTab] = useState<ResearchWorkbenchTab>('steps');
   return <>
     <button onClick={() => setTab('preview')}>预览</button>
     <button onClick={() => setTab('settings')}>设置</button>
-    <ResearchReportBridge sessionId={id} tab={tab} selectTab={setTab} templateId="literature-review">
+    <button onClick={() => setTab('steps')}>统一步骤</button>
+    <ResearchReportBridge sharedSteps={sharedSteps} sessionId={id} tab={tab} selectTab={setTab} templateId="literature-review">
       <div>原对话</div>
     </ResearchReportBridge>
   </>;
@@ -111,5 +112,19 @@ test('an existing project is explicitly linked, and detaching does not delete it
   await view.findByText('新建报告');
   confirm.mockRestore();
   expect(api.research.link).toHaveBeenLastCalledWith('s3', 'one', true);
+  expect(api.research.save).not.toHaveBeenCalled();
+});
+
+test('linked report and conversation share the step panel without auto-approving a draft', async () => {
+  const view = render(<Fixture id="s1" sharedSteps />);
+  const review = await view.findByRole('button',{name:/查看与处理材料报告/});
+  fireEvent.click(review);
+  expect(view.getByText('确认并撰写')).toBeTruthy();
+  fireEvent.click(view.getByText(/报告进度/));
+  expect(view.getByText('审核大纲').getAttribute('aria-current')).toBe('step');
+  fireEvent.click(view.getByText('统一步骤'));
+  expect(view.getByText('原对话')).toBeTruthy();
+  fireEvent.click(view.getByText('对话任务'));
+  expect(view.getByText('原对话')).toBeTruthy();
   expect(api.research.save).not.toHaveBeenCalled();
 });

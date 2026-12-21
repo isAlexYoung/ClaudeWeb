@@ -5,7 +5,7 @@ import { useResearchPlan } from '@/modules/research';
 import { api } from '@/shared/api';
 import type { ResearchPlan } from '@/shared/types';
 
-vi.mock('@/shared/api', () => ({ api: { research: { plans: { read: vi.fn(), stop: vi.fn(), edit: vi.fn() } } } }));
+vi.mock('@/shared/api', () => ({ api: { research: { outputs: vi.fn(), plans: { read: vi.fn(), stop: vi.fn(), edit: vi.fn() } } } }));
 
 test('tagged step starts once, reconnect reads the server attempt and stop targets only that attempt', async () => {
   const step: ResearchPlan['steps'][number] = {
@@ -72,5 +72,52 @@ test('a changed impact preview requires another click and sends only the accepte
   expect(submitPrompt).toHaveBeenCalledWith(expect.any(String), {
     stepId:'a',revision:11,mode:'continuous',scope:['a','c'],zh:true,
   });
+  unmount();
+});
+
+test('applying a template credits only successful exact tasks and syncs linked report changes without a model turn', async () => {
+  const tasks = ['数据盘点与质量审计', '数据清洗与特征整理'];
+  const messages = tasks.map((content,index) => ({
+    type:'assistant' as const, content:'', isToolUse:true, toolName:'TodoWrite', timestamp:new Date(),
+    toolInput:{todos:[{content,status:'completed'}]}, toolResult:{content:'result',isError:index === 1},
+  }));
+  const report = { id:'r1', phase:'running', revision:3 };
+  const read = vi.mocked(api.research.plans.read).mockImplementation(async()=>Response.json({plan:null,report}));
+  const upsert = vi.fn(async()=>Response.json({plan:null}));
+  vi.mocked(api.research.plans.edit).mockReturnValue({
+    scan:vi.fn(), restore:vi.fn(), upsert, updateStep:vi.fn(), addStep:vi.fn(), deleteStep:vi.fn(),
+    skipStep:vi.fn(), rerunStep:vi.fn(), updateSettings:vi.fn(), remove:vi.fn(),
+  });
+  const submitPrompt = vi.fn(async()=>true);
+  const {result,unmount} = renderHook(()=>useResearchPlan({
+    enabled:true,sessionId:'s',selectedProject:null,messages,isProcessing:true,isZh:true,submitPrompt,abortSession:vi.fn(),
+  }));
+  await waitFor(()=>expect(result.current.unifiedSteps.at(-1)).toMatchObject({source:'report',status:'running'}));
+  await act(()=>result.current.applyTemplate('data-analysis'));
+  expect(upsert).toHaveBeenCalledWith(expect.objectContaining({completedTasks:[tasks[0]]}));
+  report.phase='complete';
+  report.revision++;
+  act(()=>{ window.dispatchEvent(new Event('online')); });
+  await waitFor(()=>expect(result.current.unifiedSteps.at(-1)).toMatchObject({source:'report',status:'completed'}));
+  expect(read).toHaveBeenCalledWith('s',undefined,'r1:3');
+  expect(submitPrompt).not.toHaveBeenCalled();
+  unmount();
+});
+
+test('outputs are verified after streaming and never reused in a different session', async () => {
+  vi.mocked(api.research.plans.read).mockImplementation(async () => Response.json({ plan: null }));
+  const outputs = vi.mocked(api.research.outputs).mockImplementation(async id =>
+    Response.json({ paths: id === 'first' ? ['report.pdf'] : [] }));
+  const messages = [{ type: 'assistant' as const, timestamp: 1, content: '[PDF](report.pdf) [Excel](missing.xlsx)' }];
+  const { result, rerender, unmount } = renderHook(({ sessionId, isProcessing }) => useResearchPlan({
+    enabled: true, sessionId, selectedProject: null, messages, isProcessing, isZh: true,
+    submitPrompt: vi.fn(), abortSession: vi.fn(),
+  }), { initialProps: { sessionId: 'first', isProcessing: true } });
+  expect(outputs).not.toHaveBeenCalled();
+  rerender({ sessionId: 'first', isProcessing: false });
+  await waitFor(() => expect(result.current.deliverables).toEqual(['report.pdf']));
+  expect(outputs).toHaveBeenCalledWith('first', ['report.pdf', 'missing.xlsx'], expect.anything());
+  rerender({ sessionId: 'second', isProcessing: false });
+  expect(result.current.deliverables).toEqual([]);
   unmount();
 });

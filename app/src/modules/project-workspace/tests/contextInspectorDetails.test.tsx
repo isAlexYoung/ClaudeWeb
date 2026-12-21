@@ -7,12 +7,27 @@ import WorkspaceContextInspector from '@/modules/project-workspace/WorkspaceCont
 import { WorkspaceToolsProvider } from '@/modules/project-workspace/context/WorkspaceToolsContext';
 import '@/modules/i18n';
 
-const harness = vi.hoisted(() => ({ details: null as ContextUsageDetails | null, usage: { used: 100, total: 1000 }, servers: [] as McpConnectionStatus[], refresh: vi.fn() }));
+const harness = vi.hoisted(() => ({ mode: 'project', details: null as ContextUsageDetails | null, usage: { used: 100, total: 1000 }, servers: [] as McpConnectionStatus[], refresh: vi.fn() }));
 vi.mock('@/modules/project-workspace/hooks/useConnectorStatus', () => ({ useConnectorStatus: () => ({ servers: harness.servers, error: false, refresh: harness.refresh }) }));
-vi.mock('@/shared/context/WorkspaceExperienceContext', () => ({ useWorkspaceExperience: () => ({ contextDetails: harness.details, contextUsage: harness.usage, mode: 'project' }) }));
+vi.mock('@/shared/context/WorkspaceExperienceContext', () => ({ useWorkspaceExperience: () => ({ contextDetails: harness.details, contextUsage: harness.usage, mode: harness.mode }) }));
 vi.mock('@/shared/context/UiPreferencesContext', () => ({ useUiPreferences: () => ({ chatMcpEnabled: false }) }));
 vi.mock('@/modules/file-tree', () => ({ FileTree: () => null }));
 vi.mock('@/modules/standalone-shell', () => ({ StandaloneShell: () => null }));
+
+test('Chat omits the memory section and switching back to Code restores it', () => {
+  const panel = () => <WorkspaceContextInspector view="context" project={null} session={null} onBack={vi.fn()} onFileOpen={vi.fn()} />;
+  harness.mode = 'chat';
+  try {
+    const view = render(panel(), { wrapper: WorkspaceToolsProvider });
+    assert.equal(view.queryByRole('button', { name: /Memory/ }), null);
+    assert.ok(view.getByRole('button', { name: /Context/ }));
+    harness.mode = 'project';
+    view.rerender(panel());
+    assert.ok(view.getByRole('button', { name: /Memory/ }));
+  } finally {
+    harness.mode = 'project';
+  }
+});
 
 test('collapsed Context shows a capsule and expanded Context uses SDK categories, not billing estimates', () => {
   harness.details = { totalTokens: 320000, maxTokens: 1000000, percentage: 32,

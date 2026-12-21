@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { TFunction } from 'i18next';
 
 import { api } from '@/shared/api';
-import { CHAT_WORKSPACE_PATH, CODE_WORKSPACE_PATH } from '@/shared/constants';
+import { CHAT_WORKSPACE_PATH, CODE_WORKSPACE_PATH, RESEARCH_WORKSPACE_PATH } from '@/shared/constants';
 import { subscribeToUserPreferences } from '@/shared/userSettings';
 import { usePaletteOps } from '@/modules/command-palette';
 import type { ArchivedProjectListItem, ArchivedSessionListItem, ConversationProjectResult, ConversationSearchResults, LLMProvider, Project, ProjectSession, ProjectSortOrder, RecentConversationListItem, RecentConversationsQuery, SearchProgress, ActiveSidebarRename, PendingSidebarDeletion, SessionTitleSearchResult, SessionWithProvider, SidebarSearchMode, SidebarSessionSelection } from '@/shared/types';
@@ -189,7 +189,7 @@ export function useSidebarController({
   }, [projects]);
 
   const selectedPath = (selectedProject?.fullPath || selectedProject?.path || '').replace(/\/+$/, '');
-  const selectedIsWorkspaceHome = selectedPath === CHAT_WORKSPACE_PATH || selectedPath === CODE_WORKSPACE_PATH;
+  const selectedIsWorkspaceHome = selectedPath === CHAT_WORKSPACE_PATH || selectedPath === CODE_WORKSPACE_PATH || selectedPath === RESEARCH_WORKSPACE_PATH;
 
   useEffect(() => {
     // Auto-expand only when the selected project identity changes.

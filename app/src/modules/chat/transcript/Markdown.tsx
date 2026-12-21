@@ -357,6 +357,7 @@ function MarkdownBodyRenderer({ children, breaks = false }: Omit<MarkdownProps, 
     [breaks, hasMath],
   );
   const rehypePlugins = useMemo(() => (hasMath ? [rehypeKatex] : EMPTY_PLUGINS), [hasMath]);
+  const { research } = useMarkdownWorkspace();
   const { openFileInEditor, openDirectory } = usePaletteOps();
 
   const components = useMemo(
@@ -375,7 +376,7 @@ function MarkdownBodyRenderer({ children, breaks = false }: Omit<MarkdownProps, 
           const reference = fileRef.trim();
           const path = stripLineSuffix(reference);
           const filePath = href === fileRef ? decodeFileHref(path) : path;
-          if (!lineFromRef(reference) && isGeneratedFilePath(filePath)) {
+          if (!research && !lineFromRef(reference) && isGeneratedFilePath(filePath)) {
             return <GeneratedFileCard path={filePath} label={linkText || undefined} />;
           }
           return (
@@ -418,7 +419,7 @@ function MarkdownBodyRenderer({ children, breaks = false }: Omit<MarkdownProps, 
         );
       },
     }),
-    [openFileInEditor, openDirectory],
+    [openFileInEditor, openDirectory, research],
   );
 
   return (

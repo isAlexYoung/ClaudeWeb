@@ -51,6 +51,7 @@ type UseChatComposerStateArgs = {
   /** A Code-home draft keeps its text when only its chosen working directory changes. */
   draftScopeOverride?: string;
   /** Additional built-in tools to block for this turn (e.g. WebSearch/WebFetch when web search is toggled off). */
+  researchAuto?: { zh: boolean; background: boolean };
   extraDisallowedTools?: readonly string[];
   mcpEnabled?: boolean;
   fastMode?: boolean;
@@ -234,6 +235,7 @@ export function useChatComposerState({
   addMessage,
   setIsUserScrolledUp,
   setPendingPermissionRequests,
+  researchAuto,
   extraDisallowedTools,
   mcpEnabled,
   fastMode,
@@ -752,6 +754,7 @@ export function useChatComposerState({
       : baseToolsSettings;
 
     return {
+      ...(researchAuto ? { researchAuto } : {}),
       model: currentProviderModel,
       effort: currentProviderEffort,
       permissionMode: resolvePermissionModeForProvider(provider, permissionMode),
@@ -766,6 +769,7 @@ export function useChatComposerState({
     currentProviderEffort,
     currentProviderModel,
     extraDisallowedTools,
+    researchAuto,
     permissionMode,
     provider,
     resolvePermissionModeForProvider,

@@ -37,7 +37,7 @@ export function FileDependencies({controller, step}: { controller: ResearchPlanC
         {earlier.map(s => <label key={s.id}><input type="checkbox" name="dep" value={s.id} defaultChecked={deps.includes(s.id)}/>{s.title}</label>)}
         <label>{t('输入文件','Input files')}<textarea name="inputs" rows={2} placeholder="data/raw.csv" defaultValue={step.inputs?.join('\n')}/></label>
         <label>{t('预期成果','Expected outputs')}<textarea name="outputs" rows={2} placeholder="report.md" defaultValue={step.expectedOutputs.join('\n')}/></label>
-        <small>{t('每行一个项目相对路径。已记录的文件读取也会参与依赖判断。','One project-relative path per line. Recorded file reads also count.')}</small>
+        <small>{t('每行一个项目相对路径。保存后严格检查指定的成果路径。','One project-relative path per line. Saved outputs require exact paths.')}</small>
         <button className="rs-wb-action-btn">{t('保存依赖','Save dependencies')}</button>
         {failed && <small role="alert">{t('请检查路径、重复产物或计划版本。','Check paths, duplicate outputs or plan revision.')}</small>}
       </fieldset>

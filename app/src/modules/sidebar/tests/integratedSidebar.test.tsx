@@ -616,3 +616,24 @@ test('Research mode shows New research, Search, Library, Recent research, and th
   assert.ok(within(dialog).getByRole('button', { name: /Battery thermal analysis/ }));
   assert.equal(within(dialog).queryByRole('button', { name: /Hello/ }), null);
 });
+
+test('Code and Research show separate project trees, keeping mixed old projects in Code',()=>{
+  const projects = [
+    PROJECT,
+    {...PROJECT,projectId:'home',fullPath:'/home/claudeweb/Research',displayName:'Research root',sessions:[]},
+    {...PROJECT,projectId:'notes',displayName:'Research notes',sessions:[]},
+    {...PROJECT,projectId:'legacy',displayName:'Old research',sessions:[{id:'r1'}]},
+    {...PROJECT,projectId:'mixed',displayName:'Both modes',sessions:[{id:'r2'},SESSION]},
+  ];
+  writeUserPreference('workspaceSessions',{researchProjectIds:['notes'],researchSessionIds:['r1','r2']});
+  const view=renderSidebar(createList({projects,filteredProjects:projects}), {
+    recent: [recentRow('fresh', 'New research result', { projectId: 'home' })],
+  });
+  fireEvent.click(view.getByRole('tab',{name:'Research'}));
+  assert.ok(within(view.getByRole('region', { name: 'Recent research' })).getByText('New research result'));
+  for (const label of ['Research root','Research notes','Old research']) assert.ok(view.getByText(label));
+  for (const label of ['Website','Both modes']) assert.equal(view.queryByText(label),null);
+  fireEvent.click(view.getByRole('tab',{name:'Project'}));
+  for (const label of ['Research root','Research notes','Old research']) assert.equal(view.queryByText(label),null);
+  for (const label of ['Website','Both modes']) assert.ok(view.getByText(label));
+});

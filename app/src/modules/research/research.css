@@ -673,8 +673,30 @@
 .rs-report-progress svg { color: var(--rs-green); }
 .rs-report-progress span { text-align: center; width: 15px; }
 .rs-report-progress [aria-current] { color: var(--rs-accent); font-weight: 600; }
+.rs-draft-template {
+  display: grid;
+  gap: 7px;
+  margin-block: 14px;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+.rs-draft-template select {
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card));
+  border: 1px solid var(--workspace-line);
+  border-radius: 9px;
+  font-size: 13px;
+}
+.rs-draft-steps { padding: 0; margin: 12px 0; }
+.rs-draft-steps li { display: flex; align-items: center; gap: 9px; padding: 9px 2px; font-size: 13px; }
+.rs-draft-steps svg { flex-shrink: 0; color: hsl(var(--muted-foreground)); }
 .rs-wb-tabs {
+  container-type: inline-size;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   padding: 8px 10px;
@@ -686,7 +708,7 @@
 }
 .rs-wb-tabs::-webkit-scrollbar { display: none; }
 .rs-wb-tab {
-  padding: 5px 10px;
+  padding: 5px 7px;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
@@ -695,6 +717,9 @@
   font-weight: 500;
   white-space: nowrap;
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+@container (max-width: 265px) {
+  .rs-wb-tab { padding-inline: 4px; font-size: 12px; }
 }
 .rs-wb-tab:hover {
   color: hsl(var(--foreground));
@@ -1448,3 +1473,56 @@ div.rs-artifacts {
 .rs-evidence :is(input,textarea,select) { display: block; min-width: 0; max-width: 100%; width: 100%; }
 .rs-evidence .rs-link { display: block; overflow-wrap: anywhere; max-width: 100%; }
 .rs-evidence > details { max-height: 220px; overflow: auto; }
+
+.rs-progress-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--rs-wb-muted, inherit);
+}
+.rs-progress-note span { flex: 1; overflow-wrap: anywhere; }
+.rs-report-stages { font-size: 13px; margin-block-end: 12px; }
+.rs-report-stages summary { cursor: pointer; color: var(--rs-muted); }
+.rs-review-link { align-self: flex-start; margin: 8px 14px 0; }
+.rs-credit { color: var(--rs-wb-accent); overflow-wrap: anywhere; }
+.rs-credit form { display: grid; gap: 8px; grid-template-columns: minmax(0,1fr); }
+.rs-credit select, .rs-credit input {
+  width: 100%;
+  background: hsl(var(--background));
+  color: inherit;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.rs-output-actions, .rs-turn-outputs, .rs-turn-outputs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rs-turn-outputs {
+  max-width: 440px;
+  flex-wrap: wrap;
+  line-height: 1.35;
+}
+.rs-turn-outputs button {
+  border-radius: 16px;
+  border: 1px solid var(--workspace-line, hsl(var(--border)));
+  color: hsl(var(--foreground));
+  text-align: start;
+  min-width: 0;
+  overflow: hidden;
+  transition: background-color 140ms ease;
+}
+.rs-turn-outputs button:hover { background: hsl(var(--muted) / .6); }
+.rs-turn-outputs .rs-output-main { width: 100%; padding: 15px 17px; gap: 14px; }
+.rs-output-main svg { transform: rotate(-9deg); }
+.rs-output-extra { max-width: 100%; flex: 0 1 210px; padding: 9px 11px; font-size: 13px; }
+.rs-output-info { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.rs-output-info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-output-info small { color: hsl(var(--muted-foreground)); }
+.rs-output-open { font-size: 13px; border-radius: 99px; border: 1px solid var(--workspace-line, hsl(var(--border))); padding: 6px 16px; }
+.rs-wb-file-chip svg { flex-shrink: 0; }

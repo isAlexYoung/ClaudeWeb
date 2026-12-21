@@ -31,6 +31,7 @@ test('research chat admission, browser disconnect, detached turn, stale edit and
     getConnection().prepare("INSERT OR IGNORE INTO users (id, username, password_hash) VALUES (1, 'test', 'x')").run();
     const sessionId = 'web-research';
     sessionsDb.createAppSession(sessionId, 'claude', dir);
+    const writers: ProviderRuntimeWriter[] = [];
     const finish: (() => void)[] = [];
     const calls: Record<string, unknown>[] = [];
     t.mock.method(runtime, 'hasRuntime', () => true);
@@ -38,6 +39,7 @@ test('research chat admission, browser disconnect, detached turn, stale edit and
     t.mock.method(runtime, 'abort', async () => true);
     t.mock.method(runtime, 'run', async (_provider: string, _command: string, options: Record<string, unknown>, writer: ProviderRuntimeWriter) => {
       calls.push(options);
+      writers.push(writer);
       await new Promise<void>(resolve => finish.push(resolve));
       writer.send({ provider: 'claude', sessionId, kind: 'text', role: 'assistant', content: 'Finished' });
       writer.send({ provider: 'claude', sessionId, kind: 'complete', exitCode: 0 });
@@ -75,6 +77,12 @@ test('research chat admission, browser disconnect, detached turn, stale edit and
     const addr = server.address();
     assert.ok(addr && typeof addr !== 'string');
     const url = 'http://127.0.0.1:' + addr.port + '/plans-test/plans/' + sessionId;
+    const outputs = await fetch(url.replace('/plans/', '/sessions/') + '/outputs', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paths: ['notes.md', '../outside', 'missing.pdf'] }),
+    });
+    assert.equal(outputs.status, 200);
+    assert.deepEqual(await outputs.json(), { paths: ['notes.md'] });
     const read = async () => (await (await fetch(url)).json() as { plan: ResearchPlan }).plan;
     const second = await read();
     assert.equal((await fetch(url + '?after=' + second.updatedAt)).status, 204);
@@ -109,7 +117,37 @@ test('research chat admission, browser disconnect, detached turn, stale edit and
     assert.equal((await restore(current.sha)).status,200);
     assert.equal((await fetch(url + '/scan?revision=' + revision, {method:'POST'})).status,409);
     assert.equal((await fetch(url + '/scan?revision=' + (await read()).updatedAt, {method:'POST'})).status,200);
+    // A plain composer turn must persist task events before completion, even after disconnect.
+    const free = 'ordinary-research';
+    sessionsDb.createAppSession(free,'claude',dir);
+    b.emit('message',JSON.stringify({type:'chat.send',sessionId:free,content:'Analyze this dataset',
+      options:{researchAuto:{zh:true,background:true}}}));
+    await waitFor(3);
+    assert.equal(calls[2].researchAuto,undefined);
+    assert.match(String(calls[2].systemPromptAppend),/数据盘点与质量审计/);
+    const view = async () => (await (await fetch(url.replace(sessionId,free))).json() as {plan:ResearchPlan}).plan;
+    const send = (toolId:string,status:string,failed=false) => {
+      const todos = [{content:'数据盘点与质量审计',status},{content:'数据清洗与特征整理',status:'pending'}];
+      writers[2].send({kind:'tool_use',toolName:'TodoWrite',toolInput:{todos},toolId});
+      writers[2].send({kind:'tool_result',toolId,isError:failed});
+    };
+    send('a','completed',true);
+    assert.equal(await view(),null);
+    send('b','in_progress');
+    assert.equal((await view()).steps[0].status,'running');
     b.emit('close');
+    send('c','completed');
+    finish[2]();
+    await delay(30);
+    const seen = await view();
+    assert.equal(seen.templateId,'data-analysis');
+    assert.equal(seen.steps.length,5);
+    assert.deepEqual(seen.steps.map(s=>s.status),['completed','pending','pending','pending','pending']);
+    assert.equal(seen.steps[0].credit?.kind,'task');
+    assert.equal(seen.execution,undefined);
+    assert.equal(calls.length,3);
+    assert.equal(researchPlansDb.pending().length,0);
+    assert.equal(researchPlansDb.read(2,free),null);
   } finally {
     server.close();
     connectedClients.clear();

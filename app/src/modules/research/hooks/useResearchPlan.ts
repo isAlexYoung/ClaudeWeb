@@ -6,6 +6,7 @@ import type {
   Project,
   ResearchPlan,
   ResearchStepRequest,
+  ResearchSummary,
   ResearchPlanSettings,
   ResearchPlanStep,
 } from '@/shared/types';
@@ -18,6 +19,7 @@ import {
   buildStepExecutionPrompt,
   extractDeliverableFiles,
   extractSessionSteps,
+  extractTurnSummary,
   mergePlanAndLiveSteps,
   type ResearchStepItem,
   type UnifiedResearchStep,
@@ -39,6 +41,9 @@ export type ResearchPlanController = {
   plan: ResearchPlan | null;
   loading: boolean;
   error: string | null;
+  report?: Pick<ResearchSummary,'id'|'phase'|'revision'> | null;
+  answer?: string;
+  acceptResult?: (id:string, evidence:{kind:'file'|'answer';label:string}|{kind:'report';reportId:string;revision:number}) => Promise<boolean>;
   liveSteps: ResearchStepItem[];
   unifiedSteps: UnifiedResearchStep[];
   deliverables: string[];
@@ -91,6 +96,10 @@ export function useResearchPlan({
     plan: ResearchPlan | null;
     loaded: boolean;
   }>({ sessionId: null, plan: null, loaded: false });
+  // A report may advance independently while the inspector is closed.
+  const [linked,setLinked] = useState<{id:string; report:ResearchPlanController['report']} | null>(null);
+  const report = enabled && sessionId && linked?.id === sessionId ? linked.report : null;
+  const reportKey = report ? report.id + ':' + report.revision : '';
   // Surface rejected actions without losing the last server snapshot.
   const [error, setError] = useState<string | null>(null);
 
@@ -132,14 +141,19 @@ export function useResearchPlan({
       const ticket = generation.current;
       window.clearTimeout(timer);
       try {
-        const response = await api.research.plans.read(sessionId, planRef.current?.updatedAt);
+        const after = planRef.current?.updatedAt;
+        const response = await (reportKey ? api.research.plans.read(sessionId,after,reportKey) : api.research.plans.read(sessionId,after));
         if (response.status === 204) return;
-        const data = await readJson<{ plan: ResearchPlan | null }>(response);
-        if (data && !disposed && request === serial && ticket === generation.current) setSessionPlan(sessionId, data.plan);
+        const data = await readJson<{ plan: ResearchPlan | null; report?:ResearchPlanController['report'] }>(response);
+        if (data && !disposed && request === serial && ticket === generation.current) {
+          setSessionPlan(sessionId, data.plan);
+          setLinked(old => old?.id === sessionId && old.report?.id === data.report?.id &&
+            old.report?.revision === data.report?.revision ? old : {id:sessionId,report:data.report});
+        }
       } catch { /* A missed poll retries without resubmitting a step. */ }
       finally {
         if (!disposed && request === serial) {
-          timer = window.setTimeout(refresh, isProcessing || planRef.current?.execution ? 1800 : 7000);
+          timer = window.setTimeout(refresh, isProcessing || planRef.current?.execution || report?.phase === 'running' || report?.phase === 'queued' ? 1200 : 7000);
         }
       }
     };
@@ -154,7 +168,7 @@ export function useResearchPlan({
       window.removeEventListener('claudeweb:research-restored',refresh);
       window.removeEventListener('focus', refresh);
     };
-  }, [enabled, sessionId, isProcessing, setSessionPlan]);
+  }, [enabled, sessionId, isProcessing, setSessionPlan,reportKey,report?.phase]);
 
   const edit = useCallback(() => api.research.plans.edit(sessionId!, planRef.current?.updatedAt ?? 0), [sessionId]);
   const accept = useCallback(async (response: Promise<Response>) => {
@@ -176,12 +190,19 @@ export function useResearchPlan({
     const template = getResearchTemplateById(templateId);
     if (!sessionId || !template) return null;
     const steps = buildPlanStepsFromTemplate(template, isZh);
+    // Never turn failed calls, subagent task ids or prose into automatic completion.
+    const history = messages.filter(m=>m.isToolUse && m.toolResult && !m.toolResult.isError)
+      .map(m=>({...m,subagentActivity:undefined}));
+    const completedTasks = extractSessionSteps(history)
+      .filter(t=>t.status==='completed' && t.content.length<=200)
+      .map(t=>template.steps.find(s=>s.titleZh===t.content || s.titleEn===t.content))
+      .flatMap(s=>s ? [isZh ? s.titleZh : s.titleEn] : []).slice(-24);
     return accept(edit().upsert({
-      templateId, title: localizeTemplate(template, isZh).title, steps,
+      templateId, title: localizeTemplate(template, isZh).title, steps, completedTasks,
       settings: { background: planRef.current?.settings.background ?? draftBackground },
       activeStepId: null, runMode: 'idle', pausedReason: null,
     }));
-  }, [accept, draftBackground, edit, isZh, sessionId]);
+  }, [accept, draftBackground, edit, isZh, sessionId, messages]);
 
   const liveSteps = useMemo(
     () => (enabled ? extractSessionSteps(messages) : []),
@@ -235,7 +256,7 @@ export function useResearchPlan({
       const current = basePlan ?? planRef.current;
       if (!current || current.sessionId !== sessionId || current.execution) return;
       const index = current.steps.findIndex(item => item.id === stepId);
-      if (index < 0) return;
+      if (index < 0 || (current.steps[index].status === 'completed' && !current.steps[index].stale)) return;
       const prereqs = current.steps[index].dependsOn ?? (index ? [current.steps[index - 1].id] : []);
       if (current.steps.some(s => prereqs.includes(s.id) && (s.stale || !['completed','skipped'].includes(s.status)))) {
         setError(isZh ? '请先完成上游步骤，或调整文件依赖。' : 'Complete prerequisites or adjust dependencies first.');
@@ -251,9 +272,8 @@ export function useResearchPlan({
   const nextRunnableStep = useMemo(() => {
     if (!plan) return null;
     return (
-      plan.steps.find((step) => step.status === 'failed' || step.status === 'paused')
-      ?? (!isProcessing ? plan.steps.find((step) => step.status === 'running') : undefined)
-      ?? plan.steps.find((step) => step.status === 'pending' || step.stale)
+      plan.steps.find(step => step.status !== 'skipped' && (step.stale ||
+        (step.status !== 'completed' && (step.status !== 'running' || !isProcessing))))
       ?? null
     );
   }, [isProcessing, plan]);
@@ -345,21 +365,58 @@ export function useResearchPlan({
     else setError(isZh ? '删除失败，请检查最新进度。' : 'Could not delete. Check current progress.');
   }, [edit, sessionId, setSessionPlan, isZh]);
 
-  const unifiedSteps = useMemo(
-    () => mergePlanAndLiveSteps(plan, liveSteps),
-    [liveSteps, plan],
-  );
+  const unifiedSteps = useMemo(() => {
+    const rows = mergePlanAndLiveSteps(plan,liveSteps);
+    if (report && !plan?.steps.some(s=>s.credit?.reportId === report.id && s.credit.revision === report.revision)) {
+      const status = report.phase === 'complete' ? 'completed' : ['queued','running'].includes(report.phase) ? 'running'
+        : report.phase === 'failed' ? 'failed' : 'paused';
+      rows.push({id:'linked-report:'+report.id,title:isZh?'材料报告':'Source report',source:'report',status});
+    }
+    return rows;
+  },[liveSteps,plan,report,isZh]);
+
+  const [verified, setVerified] = useState<{ sessionId:string; paths:string[] } | null>(null);
+  // Verify in batches after the turn settles, never once per streamed token or file.
+  const candidates = useMemo(() => {
+    if (isProcessing || !enabled || !sessionId) return '';
+    const paths = extractDeliverableFiles(messages,projectRoot);
+    return JSON.stringify([...new Set([...paths, ...plan?.steps.flatMap(s=>s.outputs) ?? []])]);
+  }, [isProcessing, enabled, sessionId, messages, projectRoot, plan]);
+  useEffect(() => {
+    if (!sessionId || !candidates) return;
+    const paths: string[] = JSON.parse(candidates);
+    const abort = new AbortController();
+    const check = async () => {
+      const found: string[] = [];
+      for (let i = 0; i < paths.length; i += 100) {
+        const response = await api.research.outputs(sessionId, paths.slice(i,i+100),abort.signal);
+        if (!response.ok) return;
+        const batch = await response.json() as {paths:string[]};
+        found.push(...batch.paths);
+      }
+      if (!abort.signal.aborted) setVerified({sessionId,paths:found});
+    };
+    const refresh = () => { void check().catch(() => { /* Keep visible results until reconnect. */ }); };
+    refresh();
+    window.addEventListener('online', refresh);
+    return () => {
+      abort.abort();
+      window.removeEventListener('online', refresh);
+    };
+  }, [candidates,sessionId]);
 
   const deliverables = useMemo(() => {
-    const fromPlan = plan ? plan.steps.flatMap((step) => step.outputs) : [];
-    const fromMessages = enabled ? extractDeliverableFiles(messages, projectRoot) : [];
-    return [...new Set([...fromPlan, ...fromMessages])];
-  }, [enabled, messages, plan, projectRoot]);
+    return enabled && verified?.sessionId === sessionId ? verified.paths : [];
+  }, [enabled, sessionId, verified]);
 
   return {
     plan,
     loading,
     error,
+    report,
+    answer: !isProcessing && enabled ? extractTurnSummary(messages) : '',
+    acceptResult: async (id,acceptResult) => Boolean(!isProcessing && sessionId &&
+      await accept(edit().updateStep(id,{acceptResult}))),
     liveSteps,
     unifiedSteps,
     deliverables,

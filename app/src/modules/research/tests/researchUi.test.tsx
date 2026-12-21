@@ -15,6 +15,7 @@ import {
   ResearchWorkbenchInspector,
   type ResearchPlanController,
 } from '@/modules/research';
+import { api } from '@/shared/api';
 import { WorkspaceExperienceProvider, useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import { resetUserPreferences } from '@/shared/userSettings';
 import type { ChatMessage, Project, ResearchPlan } from '@/shared/types';
@@ -456,6 +457,63 @@ describe('ResearchWorkbenchInspector', () => {
     };
   }
 
+  test('new research shows the five tabs, previews a draft plan and gates reports until first send', () => {
+    const controller = createMockController({ plan: null });
+    const selectTemplate = vi.fn();
+    const panel = (templateId: string | null) => <ResearchWorkbenchInspector
+      project={project} sessionId={null} draft={{ templateId, selectTemplate }} activeTab="steps"
+      onSelectTab={vi.fn()} controller={controller} webSearchEnabled onToggleWebSearch={vi.fn()}
+      isProcessing={false} onFileOpen={vi.fn()} filesSlot={null} />;
+    const view = render(panel(null));
+    expect(view.getAllByRole('tab')).toHaveLength(5);
+    expect(view.queryByRole('button', { name: '添加自定义步骤' })).toBeNull();
+    fireEvent.change(view.getByRole('combobox'), { target: { value: 'data-analysis' } });
+    expect(selectTemplate).toHaveBeenCalledWith('data-analysis');
+    view.rerender(panel('data-analysis'));
+    expect(view.getAllByRole('listitem')).toHaveLength(5);
+    fireEvent.click(view.getByRole('button', { name: '材料报告' }));
+    expect(view.getByRole('status').textContent).toContain('先发送第一条研究消息');
+    fireEvent.click(view.getByRole('button', { name: '对话任务' }));
+    fireEvent.change(view.getByRole('combobox'), { target: { value: '' } });
+    expect(selectTemplate).toHaveBeenLastCalledWith(null);
+    expect(controller.applyTemplate).not.toHaveBeenCalled();
+  });
+
+  test('closing an inline file keeps the output list available without reopening the last file', async () => {
+    const read = vi.spyOn(api,'readFile').mockImplementation(async ()=>Response.json({content:'print(42)'}));
+    try {
+      const controller = createMockController({deliverables:['clean.py','report.pdf']});
+      const open = vi.fn();
+      const view = render(<ResearchWorkbenchInspector project={project} activeTab="preview" filesSlot={null} controller={controller}
+        onSelectTab={vi.fn()} webSearchEnabled onToggleWebSearch={vi.fn()} isProcessing={false} onFileOpen={open} />);
+      const python = view.getByRole('button',{name:'clean.py'});
+      expect(read).not.toHaveBeenCalled();
+      fireEvent.click(python);
+      await view.findByText('print(42)');
+      fireEvent.click(view.getByRole('button',{name:'关闭预览'}));
+      expect(view.queryByText('print(42)')).toBeNull();
+      expect(python.getAttribute('aria-pressed')).toBe('false');
+      fireEvent.click(view.getByRole('button',{name:'report.pdf'}));
+      fireEvent.click(view.getByRole('button',{name:'打开'}));
+      expect(open).toHaveBeenCalledWith('report.pdf');
+      expect(read).toHaveBeenCalledTimes(1);
+    } finally {read.mockRestore();}
+  });
+
+  test('credits an existing answer from Steps without sending a new turn', () => {
+    const acceptResult = vi.fn(async()=>true);
+    const controller = createMockController({answer:'报告已写完',acceptResult});
+    const view = render(<ResearchWorkbenchInspector project={project} activeTab="steps" filesSlot={null} controller={controller}
+      onSelectTab={vi.fn()} webSearchEnabled onToggleWebSearch={vi.fn()} isProcessing={false} onFileOpen={vi.fn()} />);
+    fireEvent.click(view.getByRole('button',{name:/撰写综述报告/}));
+    fireEvent.click(view.getByText('关联已有成果'));
+    fireEvent.change(view.getByLabelText('成果来源'),{target:{value:'answer'}});
+    fireEvent.click(view.getByText('确认此步已完成'));
+    expect(acceptResult).toHaveBeenCalledWith('step-3',{kind:'answer',label:'报告已写完'});
+    expect(controller.runSingleStep).not.toHaveBeenCalled();
+    expect(controller.runFromStepToEnd).not.toHaveBeenCalled();
+  });
+
   test('renders pause callout, run-to-end CTA, expandable step actions, history and settings tabs', () => {
     const controller = createMockController();
     const onSelectTab = vi.fn();
@@ -477,7 +535,7 @@ describe('ResearchWorkbenchInspector', () => {
     );
 
     // 5 top tabs
-    assert.ok(view.getByRole('tab', { name: '预览' }));
+    assert.ok(view.getByRole('tab', { name: '产出' }));
     assert.ok(view.getByRole('tab', { name: '步骤' }));
     assert.ok(view.getByRole('tab', { name: '文件' }));
     assert.ok(view.getByRole('tab', { name: '历史' }));

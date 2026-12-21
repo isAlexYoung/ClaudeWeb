@@ -233,6 +233,8 @@ const pluginStoragePath = (pluginName: string, key: string) =>
 
 export const api = {
   research: {
+    outputs: (sessionId:string, paths:string[], signal:AbortSignal) =>
+      post('/api/research/sessions/'+encodeURIComponent(sessionId)+'/outputs',{paths},{signal}),
     search: (query:string) => post('/api/research/literature/search',{query}),
     original: (id:string,sha:string) => get('/api/research/'+encodeURIComponent(id)+'/original/'+encodeURIComponent(sha)),
     replay: (id:string,version:number,source:string,revision:number) =>
@@ -254,8 +256,8 @@ export const api = {
     download: (id: string, version: number, format: 'md' | 'docx') =>
       authenticatedFetch(`/api/research/${encodeURIComponent(id)}/${version}/${format}`),
     plans: {
-      read: (sessionId: string, after?: number) =>
-        get(`/api/research/plans/${encodeURIComponent(sessionId)}${after === undefined ? '' : '?after=' + after}`),
+      read: (sessionId: string, after?: number, report?: string) =>
+        get(`/api/research/plans/${encodeURIComponent(sessionId)}${after === undefined ? '' : '?after=' + after}${report && after !== undefined ? '&report=' + encodeURIComponent(report) : ''}`),
       versions: (id: string) => get(`/api/research/plans/${encodeURIComponent(id)}/versions`),
       version: (id: string, version: number, current = false) =>
         get(`/api/research/plans/${encodeURIComponent(id)}/versions/${version}${current ? '/current' : ''}`),

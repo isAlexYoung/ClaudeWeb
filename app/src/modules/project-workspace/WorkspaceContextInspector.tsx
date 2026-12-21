@@ -247,7 +247,7 @@ export default function WorkspaceContextInspector({ view, project, session, onBa
           onClose={() => setRenamingConnector(null)} onSaved={refresh} />
       )}
       <SideChatInspector sessionId={session?.id || null} />
-      <ProjectMemoryInspector projectId={mode !== 'chat' ? project?.projectId || null : null} projectName={project?.displayName || ''} sessionId={session?.id || null} onFileOpen={onFileOpen} />
+      {mode === 'project' && <ProjectMemoryInspector projectId={project?.projectId || null} projectName={project?.displayName || ''} sessionId={session?.id || null} onFileOpen={onFileOpen} />}
       <WorkspaceTaskList sessionId={session?.id || null} />
       <WorkspaceCronList sessionId={session?.id || null} />
       <PluginContributionSections slot="inspector.section" props={pluginSectionProps} />

@@ -39,6 +39,8 @@ type ChatRun = {
   status: ChatRunStatus;
   lastSeq: number;
   events: NormalizedMessage[];
+  /** Only installed for an ordinary Research turn, independent of socket lifetime. */
+  observeResearch?: (event: NormalizedMessage) => void;
   writer: ChatSessionWriter;
   startedAt: number;
   completedAt: number | null;
@@ -160,6 +162,10 @@ function decorateAndRecordEvent(run: ChatRun, message: NormalizedMessage): Norma
   }
 
   run.events.push(outbound);
+  if (run.observeResearch && runs.get(run.appSessionId) === run) {
+    try { run.observeResearch(outbound); } catch { console.error('Unable to record Research progress'); }
+    if (message.kind === 'complete') delete run.observeResearch;
+  }
   if (run.events.length > MAX_BUFFERED_EVENTS_PER_RUN) {
     run.events.splice(0, run.events.length - MAX_BUFFERED_EVENTS_PER_RUN);
   }

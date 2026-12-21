@@ -3,14 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { i18n } from '@/modules/i18n';
 import WorkspaceProjectPicker from '@/modules/project-workspace/WorkspaceProjectPicker';
-import { WorkspaceExperienceProvider } from '@/shared/context/WorkspaceExperienceContext';
-import { resetUserPreferences } from '@/shared/userSettings';
+import { WorkspaceExperienceProvider, useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
+import { readUserPreference, resetUserPreferences, writeUserPreference } from '@/shared/userSettings';
 
 const fixture = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('@/modules/project-workspace/context/ProjectsStateContext', () => ({ useProjectSidebarState: () => ({ sidebarSharedProps: {
   onRefresh: fixture.refresh,
   projects: [
     { projectId: 'chat', fullPath: '/home/claudeweb', displayName: 'Chat' },
+    { projectId: 'r', fullPath: '/home/claudeweb/Research', displayName: 'Research' },
     { projectId: 'code', fullPath: '/home/claudeweb/Code', displayName: 'Code' },
     { projectId: 'api', fullPath: '/home/claudeweb/projects/api', displayName: 'API' },
   ],
@@ -21,7 +22,29 @@ vi.mock('@/modules/project-creation-wizard', () => ({ ProjectCreationWizard: ({ 
 
 beforeEach(async () => { resetUserPreferences(); fixture.refresh.mockClear(); await i18n.changeLanguage('en'); });
 
+function ResearchPicker() {
+  const {openHome} = useWorkspaceExperience();
+  return <><button onClick={()=>openHome('research')}>Research mode</button><WorkspaceProjectPicker /></>;
+}
+
 describe('Workspace landing folder menu', () => {
+  it('isolates folders across modes and records new research folders before their first session', () => {
+    writeUserPreference('workspaceSessions',{researchProjectIds:['api']});
+    render(<ResearchPicker />, {wrapper:WorkspaceExperienceProvider});
+    fireEvent.click(screen.getByRole('button',{name:'Choose folder'}));
+    expect(screen.queryByRole('menuitemradio',{name:/API/})).toBeNull();
+    fireEvent.keyDown(window,{key:'Escape'});
+    fireEvent.click(screen.getByText('Research mode'));
+    const trigger = screen.getByRole('button',{name:'Choose folder'});
+    expect(trigger.title).toBe('/home/claudeweb/Research');
+    fireEvent.click(trigger);
+    expect(screen.getByRole('menuitemradio',{name:/API/})).toBeTruthy();
+    expect(screen.queryByRole('menuitemradio',{name:/Code/})).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem',{name:'Create project'}));
+    fireEvent.click(screen.getByRole('button',{name:'Finish creation'}));
+    expect(readUserPreference('workspaceSessions',{})).toMatchObject({researchProjectIds:['api','new']});
+  });
+
   it('fits the Research folder menu below a tall draft toolbar and above a low one', () => {
     const view = render(
       <div className="workspace-research-home"><WorkspaceProjectPicker /></div>,

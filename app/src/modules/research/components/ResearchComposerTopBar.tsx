@@ -12,7 +12,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 
-import { CODE_WORKSPACE_PATH } from '@/shared/constants';
+import { CODE_WORKSPACE_PATH, RESEARCH_WORKSPACE_PATH } from '@/shared/constants';
 import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
 import type { ChatMessage, Project } from '@/shared/types';
 import { useResearchLanguage } from '@/modules/research/hooks/useResearchLanguage';
@@ -75,10 +75,11 @@ export function ResearchComposerTopBar({
   }, [isHome, messages, unifiedSteps]);
 
   const total = steps.length;
-  const completed = steps.filter((step) => step.status === 'completed' || step.status === 'skipped').length;
+  const completed = steps.filter(step => !step.stale && step.status === 'completed').length;
+  const skipped = steps.filter(step => step.status === 'skipped').length;
   const activeStep = steps.find((step) => step.status === 'running');
   const blockedStep = steps.find((step) => step.status === 'failed' || step.status === 'paused');
-  const allCompleted = total > 0 && completed === total;
+  const allCompleted = total > 0 && completed + skipped === total;
 
   useEffect(() => {
     if (!popoverOpen) return undefined;
@@ -104,14 +105,14 @@ export function ResearchComposerTopBar({
   }, [popoverOpen]);
 
   const projectPath = (selectedProject?.fullPath || selectedProject?.path || '').replace(/\/+$/, '');
-  const boundProjectLabel = !selectedProject || projectPath === CODE_WORKSPACE_PATH
+  const boundProjectLabel = !selectedProject || projectPath === CODE_WORKSPACE_PATH || projectPath === RESEARCH_WORKSPACE_PATH
     ? t('默认文件夹', 'Default folder')
     : selectedProject.displayName;
 
   const stepsLabel = total === 0
     ? t('步骤', 'Steps')
     : allCompleted
-      ? t('全部步骤已完成', 'All steps completed')
+      ? skipped ? t(`已结束，跳过 ${skipped} 步`, `Finished, ${skipped} skipped`) : t('全部步骤已完成', 'All steps completed')
       : activeStep
         ? activeStep.activeForm || activeStep.title
         : blockedStep
@@ -125,7 +126,7 @@ export function ResearchComposerTopBar({
       ) : (
         <span
           className="rs-composer-pill rs-composer-project-static"
-          title={selectedProject?.fullPath || selectedProject?.path || CODE_WORKSPACE_PATH}
+          title={selectedProject?.fullPath || selectedProject?.path || RESEARCH_WORKSPACE_PATH}
         >
           <Folder size={15} aria-hidden="true" />
           <span className="truncate">{boundProjectLabel}</span>
@@ -229,8 +230,8 @@ export function ResearchComposerTopBar({
               {total === 0 ? (
                 <p className="rs-steps-empty">
                   {t(
-                    '对话过程中模型输出的执行步骤将在此实时展示，也可以在右侧面板套用研究模版或创建步骤计划。',
-                    'Execution steps emitted by the model will appear here, or open the right workbench to apply a template plan.',
+                    '直接发送研究任务，Claude 会在本轮规划并同步步骤。也可以在右侧面板套用模板或确认已有成果。',
+                    'Send a research request to plan and track steps in this turn. Apply a template or review existing work in the workbench.',
                   )}
                 </p>
               ) : (

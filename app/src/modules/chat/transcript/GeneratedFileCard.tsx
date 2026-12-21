@@ -12,6 +12,7 @@ export default function GeneratedFileCard({ path, label }: { path: string; label
   const { openFileInEditor, insertComposerText } = usePaletteOps();
   const workspace = useMarkdownWorkspace();
   const exporting = useIsExportingTranscript();
+  if (workspace.research) return null;
   const name = path.split(/[\\/]/).pop() || path;
   const extension = name.split('.').pop()?.toUpperCase();
   const Icon = /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(path) ? Image : /\.zip$/i.test(path) ? FileArchive : FileText;

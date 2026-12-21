@@ -16,6 +16,7 @@ import { getIntrinsicMessageKey } from '@/modules/chat/utils/messageKeys';
 import { groupConsecutiveTools, isToolGroupItem } from '@/modules/chat/utils/toolGrouping';
 import { findRegenerateTarget } from '@/modules/chat/utils/regenerateTarget';
 import { collectTurnChanges } from '@/modules/chat/utils/turnChanges';
+import { ResearchOutputs } from '@/modules/research';
 import ChangeSummaryCard from '@/modules/chat/transcript/ChangeSummaryCard';
 import { useLazyRowObserver } from '@/modules/chat/hooks/useLazyRowObserver';
 import LazyMessageRow from '@/modules/chat/transcript/LazyMessageRow';
@@ -107,6 +108,7 @@ type ChatMessagesPaneProps = {
   /** Runs a user message again as it was sent; offered under the reply that ends the conversation. */
   onRegenerateMessage?: (message: ChatMessage) => void;
   /** Draws the change summary card after each turn that edited files. */
+  researchFiles?: string[];
   showChangeSummary?: boolean;
   /** Opens the right panel's Changes view from a card's file row. */
   onOpenChanges?: (changes: TurnChanges, path: string) => void;
@@ -173,6 +175,7 @@ function ChatMessagesPane({
   onEditMessage,
   onForkFromMessage,
   onRegenerateMessage,
+  researchFiles,
   showChangeSummary = false,
   onOpenChanges,
   transcriptHeader,
@@ -465,7 +468,8 @@ function ChatMessagesPane({
               {renderMessages(turn.answer, turn.process[turn.process.length - 1] || turn.user || null)}
               {!running && last && <AssistantReplyActions message={last} content={turn.copyContent} model={turn.model}
                 regenerateFrom={regenerateTarget && turn.messages.includes(regenerateTarget.reply) ? regenerateTarget.from : undefined} onRegenerateMessage={onRegenerateMessage} />}
-              {renderChangeCard(last)}
+              {researchFiles ? !running && last && <ResearchOutputs messages={turn.messages}
+                request={turn.user?.content} files={researchFiles} root={projectRoot} /> : renderChangeCard(last)}
             </section>;
           })}
 

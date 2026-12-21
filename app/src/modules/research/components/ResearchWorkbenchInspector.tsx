@@ -32,9 +32,10 @@ import type {
 import { useResearchLanguage } from '@/modules/research/hooks/useResearchLanguage';
 import { ArtifactHistory, FileDependencies, ImpactPreview } from '@/modules/research/components/ResearchArtifacts';
 import { BackupExport } from '@/modules/research/components/ResearchBackup';
+import { OutputIcon } from '@/modules/research/components/ResearchOutputs';
 import { ResearchReportBridge } from '@/modules/research/components/ResearchReportBridge';
 import type { ResearchPlanController } from '@/modules/research/hooks/useResearchPlan';
-import { localizeTemplate, RESEARCH_TEMPLATES } from '@/modules/research/templates';
+import { getResearchTemplateById, localizeTemplate, RESEARCH_TEMPLATES } from '@/modules/research/templates';
 import { formatStepDuration } from '@/modules/research/utils/sessionSteps';
 import '@/modules/research/research.css';
 
@@ -42,6 +43,7 @@ export type ResearchWorkbenchTab = 'preview' | 'steps' | 'files' | 'history' | '
 
 type ResearchWorkbenchInspectorProps = {
   sessionId?: string | null;
+  draft?: { templateId: string | null; selectTemplate: (id: string | null) => void };
   project: Project | null;
   activeTab: ResearchWorkbenchTab;
   onSelectTab: (tab: ResearchWorkbenchTab) => void;
@@ -53,6 +55,44 @@ type ResearchWorkbenchInspectorProps = {
   /** Existing FileTree component provided by WorkspaceMain to keep module boundaries clean. */
   filesSlot: ReactNode;
 };
+
+// The first message consumes the shared template choice. No session or plan is created here.
+function DraftSteps({ templateId, selectTemplate }: NonNullable<ResearchWorkbenchInspectorProps['draft']>) {
+  const t = useResearchLanguage();
+  const isZh = t('zh', 'en') === 'zh';
+  const template = getResearchTemplateById(templateId);
+  return (
+    <div className="rs-wb-body" role="tabpanel" aria-label={t('步骤', 'Steps')}>
+      <div className="rs-wb-section-head">
+        <h3>{t('步骤', 'Steps')}</h3>
+        <span>{t('待发送', 'Draft')}</span>
+      </div>
+      <label className="rs-draft-template">
+        {t('研究模板', 'Research template')}
+        <select value={template?.id ?? ''} onChange={event => selectTemplate(event.target.value || null)}>
+          <option value="">{t('自动规划', 'Automatic planning')}</option>
+          {RESEARCH_TEMPLATES.map(item => (
+            <option key={item.id} value={item.id}>{localizeTemplate(item, isZh).title}</option>
+          ))}
+        </select>
+      </label>
+      {template ? (
+        <>
+          <ol className="rs-draft-steps">
+            {template.steps.map(step => (
+              <li key={step.id}><Circle size={14} aria-hidden />{isZh ? step.titleZh : step.titleEn}</li>
+            ))}
+          </ol>
+          <p className="rs-wb-empty">{t('发送研究任务后开始执行。开启「后台续跑」可自动推进后续步骤。',
+            'Send your task to start. Enable background runs to continue through the steps.')}</p>
+        </>
+      ) : (
+        <p className="rs-wb-empty">{t('直接发送研究任务，Claude 会在这里同步步骤。也可以先选模板查看计划。',
+          'Send a research task to see live steps here, or choose a template to preview the plan.')}</p>
+      )}
+    </div>
+  );
+}
 
 function statusLabel(status: ResearchPlanStepStatus, stale: boolean | undefined, isZh: boolean): string {
   if (stale && status === 'completed') return isZh ? '需更新' : 'Stale · rerun';
@@ -128,7 +168,7 @@ function StepStatusIcon({ status, stale }: { status: ResearchPlanStepStatus; sta
 
 /**
  * Right-side 5-tab Research Workbench docked beside the Research conversation:
- * - Preview (预览): Inspect generated deliverables inline or open in full Editor/Preview
+ * - Outputs (产出): Inspect generated deliverables inline or open in full Editor/Preview
  * - Steps (步骤): Hybrid step progress ("为什么停" callout, "从「某步」跑到最后", per-step controls & live sub-steps)
  * - Files (文件): Reuses the workspace FileTree
  * - History (历史): Chronological step execution & change timeline
@@ -136,6 +176,7 @@ function StepStatusIcon({ status, stale }: { status: ResearchPlanStepStatus; sta
  */
 export function ResearchWorkbenchInspector({
   sessionId,
+  draft,
   project,
   activeTab,
   onSelectTab,
@@ -178,7 +219,7 @@ export function ResearchWorkbenchInspector({
     if (selectedPreviewPath && deliverables.includes(selectedPreviewPath)) {
       return selectedPreviewPath;
     }
-    return deliverables[deliverables.length - 1] ?? null;
+    return null;
   }, [deliverables, selectedPreviewPath]);
 
   const previewKey = activeTab === 'preview' && effectivePreviewPath && project?.projectId
@@ -252,18 +293,20 @@ export function ResearchWorkbenchInspector({
   }, [canInlinePreview, effectivePreviewPath, isZh, previewKey, project?.projectId]);
 
   const tabs: Array<{ id: ResearchWorkbenchTab; label: string }> = [
-    { id: 'preview', label: t('预览', 'Preview') },
+    { id: 'preview', label: t('产出', 'Outputs') },
     { id: 'steps', label: t('步骤', 'Steps') },
     { id: 'files', label: t('文件', 'Files') },
     { id: 'history', label: t('历史', 'History') },
     { id: 'settings', label: t('项目设置', 'Settings') },
   ];
 
-  const completedCount = plan
-    ? plan.steps.filter((step) => step.status === 'completed' || step.status === 'skipped').length
+  const linkedRow = controller.unifiedSteps.find(s => s.source === 'report');
+  const skipped = plan?.steps.filter(s => s.status === 'skipped').length ?? 0;
+  const completedCount = linkedRow ? controller.unifiedSteps.filter(s => !s.stale && s.status === 'completed').length : plan
+    ? plan.steps.filter(step => !step.stale && step.status === 'completed').length
     : liveSteps.filter((step) => step.status === 'completed').length;
-  const totalCount = plan ? plan.steps.length : liveSteps.length;
-  const allDone = Boolean(plan && totalCount > 0 && completedCount === totalCount && !plan.steps.some((s) => s.stale));
+  const totalCount = linkedRow ? controller.unifiedSteps.length : plan ? plan.steps.length : liveSteps.length;
+  const allDone = Boolean(plan && totalCount > 0 && completedCount + skipped === totalCount && !plan.steps.some((s) => s.stale));
 
   const pauseCallout = plan?.pausedReason
     || plan?.steps.find((step) => (step.status === 'paused' || step.status === 'failed') && step.blockedReason)?.blockedReason
@@ -311,6 +354,9 @@ export function ResearchWorkbenchInspector({
 
         {isExpanded && (
           <div className="rs-wb-step-detail">
+            {step.credit && <small className="rs-credit">{step.credit.kind === 'task'
+              ? t('已同步对话任务','Synced from chat')
+              : t('已确认已有成果','Existing work accepted')}</small>}
             {step.description && <p className="rs-wb-step-desc">{step.description}</p>}
             <FileDependencies key={JSON.stringify([step.id, step.dependsOn, step.inputs, step.expectedOutputs])} controller={controller} step={step} />
 
@@ -362,7 +408,7 @@ export function ResearchWorkbenchInspector({
                       disabled={step.outputs.length === 0}
                       onClick={() => onFileOpen(filePath)}
                     >
-                      <FileText size={12} aria-hidden="true" />
+                      <OutputIcon path={filePath} />
                       <span>{filePath}</span>
                     </button>
                   ))}
@@ -377,6 +423,8 @@ export function ResearchWorkbenchInspector({
               </div>
             )}
 
+            {!isProcessing && !step.stale && !step.tracked && !['completed','skipped'].includes(step.status) && controller.acceptResult &&
+              <AcceptWork controller={controller} step={step} />}
             <div className="rs-wb-step-actions">
               {step.status === 'completed' || step.status === 'skipped' ? (
                 <button
@@ -403,7 +451,7 @@ export function ResearchWorkbenchInspector({
               <button
                 type="button"
                 className="rs-wb-action-btn"
-                disabled={isProcessing}
+                disabled={isProcessing || step.status === 'completed' || step.status === 'skipped'}
                 onClick={() => void controller.runFromStepToEnd(step.id)}
               >
                 <span>{t('从此步跑到最后', 'Run to end')}</span>
@@ -458,8 +506,10 @@ export function ResearchWorkbenchInspector({
   );
   return (
     <aside className="workspace-inspector rs-wb" data-testid="research-workbench-inspector">
-      <ResearchReportBridge navigation={navigation} sessionId={sessionId} tab={activeTab} selectTab={onSelectTab} templateId={plan?.templateId}>
-      {activeTab === 'steps' && (
+      <ResearchReportBridge sharedSteps={!!controller.report} navigation={navigation} sessionId={sessionId} tab={activeTab} selectTab={onSelectTab} templateId={plan?.templateId}>
+      {activeTab === 'steps' && (draft ? (
+        <DraftSteps {...draft} />
+      ) : (
         <div className="rs-wb-body" role="tabpanel" aria-label={t('步骤', 'Steps')}>
           <div className="rs-wb-section-head">
             <div className="rs-wb-progress-title">
@@ -468,6 +518,7 @@ export function ResearchWorkbenchInspector({
                 {totalCount > 0
                   ? t(`${completedCount}/${totalCount} 完成`, `${completedCount}/${totalCount} done`)
                   : t('等待规划', 'Open mode')}
+                {skipped > 0 && t(` · 跳过 ${skipped} 步`, ` · ${skipped} skipped`)}
               </span>
             </div>
             <button
@@ -482,6 +533,17 @@ export function ResearchWorkbenchInspector({
             </button>
           </div>
 
+          {linkedRow && <div className="rs-progress-note"><FileText size={15}/><span>
+            {t('材料报告','Source report')} · {controller.report?.phase === 'approval' ? t('等待审核大纲','Review outline')
+              : controller.report?.phase === 'units' ? t('等待确认单位','Confirm units') : statusLabel(linkedRow.status,false,isZh)}
+            </span></div>}
+          {plan && !plan.execution && <div className="rs-progress-note">
+            <span>{plan.title} · {isProcessing ? t('同步本轮进度','Syncing this turn') : t('已有成果可展开步骤确认，无需重跑。','Expand a step to accept existing work without running it again.')}</span>
+            {plan.conversational && !plan.steps.some(s=>s.tracked || s.runCount || s.stale) &&
+              <button type="button" className="rs-wb-action-btn" onClick={()=>setTemplatePickerOpen(!templatePickerOpen)}>
+                <Layers size={13}/>{t('套用模板','Apply template')}
+              </button>}
+          </div>}
           {controller.error && <p role="alert" className="rs-warning">{controller.error}</p>}
           {plan && <ImpactPreview key={plan.sessionId} controller={controller} />}
           {plan?.execution && plan.settings.background && plan.runMode === 'continuous' && (
@@ -509,7 +571,7 @@ export function ResearchWorkbenchInspector({
                     onClick={() => void controller.runSingleStep(nextRunnableStep.id)}
                   >
                     <RotateCcw size={13} aria-hidden="true" />
-                    <span>{t(`继续「${nextRunnableStep.title}」`, `Resume "${nextRunnableStep.title}"`)}</span>
+                    <span>{t(`只继续「${nextRunnableStep.title}」这一步`, `Resume "${nextRunnableStep.title}"`)}</span>
                   </button>
                 </div>
               )}
@@ -545,7 +607,7 @@ export function ResearchWorkbenchInspector({
               ) : allDone ? (
                 <div className="rs-wb-all-done">
                   <CheckCircle2 size={15} className="rs-wb-icon-done" aria-hidden="true" />
-                  <span>{t(`全部 ${totalCount} 步已完成`, `All ${totalCount} steps completed`)}</span>
+                  <span>{skipped ? t(`已结束，跳过 ${skipped} 步`, `Finished, ${skipped} skipped`) : t(`全部 ${totalCount} 步已完成`, `All ${totalCount} steps completed`)}</span>
                 </div>
               ) : null}
             </div>
@@ -586,7 +648,7 @@ export function ResearchWorkbenchInspector({
           {templatePickerOpen && (
             <div className="rs-wb-template-picker">
               <div className="rs-wb-template-picker-head">
-                <span>{t('选择研究模版（将替换当前步骤列表）', 'Choose a template (replaces current steps)')}</span>
+                <span>{t('替换步骤列表，保留同名任务进度。不会启动新一轮。', 'Replace steps, keeping exact matches. No new request.')}</span>
                 <button
                   type="button"
                   className="rs-wb-pause-dismiss"
@@ -652,7 +714,7 @@ export function ResearchWorkbenchInspector({
               ) : (
                 <p className="rs-wb-empty">
                   {t(
-                    '当前为自由对话模式：模型输出 Todo/Task 步骤后会在此实时同步；也可以直接套用研究模版，开启分步重跑与「跑到最后」控制。',
+                    '发送研究任务后，Claude 会优先选择模板并在本轮同步步骤。没有分步记录时，可套用模板并确认已有成果。',
                     'Open research mode: steps emitted by the model sync here live, or apply a structured template for rerun and run-to-end controls.',
                   )}
                 </p>
@@ -679,13 +741,13 @@ export function ResearchWorkbenchInspector({
             </div>
           )}
         </div>
-      )}
+      ))}
 
       {activeTab === 'preview' && (
-        <div className="rs-wb-body" role="tabpanel" aria-label={t('预览', 'Preview')}>
+        <div className="rs-wb-body" role="tabpanel" aria-label={t('产出', 'Outputs')}>
           <div className="rs-wb-section-head">
-            <h3>{t('研究产物预览', 'Deliverable preview')}</h3>
-            {effectivePreviewPath && (
+            <h3>{t('研究产出', 'Research outputs')}</h3>
+            {effectivePreviewPath && <div className="rs-output-actions">
               <button
                 type="button"
                 className="rs-wb-action-btn"
@@ -694,7 +756,11 @@ export function ResearchWorkbenchInspector({
                 <ExternalLink size={12} aria-hidden="true" />
                 <span>{t('打开', 'Open')}</span>
               </button>
-            )}
+              <button type="button" className="rs-wb-icon-btn" onClick={()=>setSelectedPreviewPath(null)}
+                aria-label={t('关闭预览','Close preview')} title={t('关闭预览','Close preview')}>
+                <X size={16} aria-hidden />
+              </button>
+            </div>}
           </div>
 
           {deliverables.length === 0 ? (
@@ -713,9 +779,11 @@ export function ResearchWorkbenchInspector({
                     type="button"
                     className="rs-wb-file-chip"
                     data-active={filePath === effectivePreviewPath ? 'true' : 'false'}
-                    onClick={() => setSelectedPreviewPath(filePath)}
+                    aria-pressed={filePath === effectivePreviewPath}
+                    title={filePath}
+                    onClick={() => setSelectedPreviewPath(filePath === effectivePreviewPath ? null : filePath)}
                   >
-                    <FileText size={12} aria-hidden="true" />
+                    <OutputIcon path={filePath} />
                     <span>{filePath}</span>
                   </button>
                 ))}
@@ -792,7 +860,7 @@ export function ResearchWorkbenchInspector({
                           className="rs-wb-file-chip"
                           onClick={() => onFileOpen(filePath)}
                         >
-                          <FileText size={11} aria-hidden="true" />
+                          <OutputIcon path={filePath} />
                           <span>{filePath}</span>
                         </button>
                       ))}
@@ -917,4 +985,39 @@ export function ResearchWorkbenchInspector({
       </ResearchReportBridge>
     </aside>
   );
+}
+
+function AcceptWork({controller,step}:{controller:ResearchPlanController;step:ResearchPlanStep}) {
+  const t = useResearchLanguage();
+  const {report,answer,deliverables} = controller;
+  // Keep a manually entered path until the user confirms the association.
+  const [choice,setChoice] = useState('');
+  const [path,setPath] = useState('');
+  const selected = choice === 'file' ? path.trim() : choice;
+  return <details className="rs-artifacts rs-credit">
+    <summary><CheckCircle2 size={14}/>{t('关联已有成果','Use existing work')}</summary>
+    <form onSubmit={e=>{
+      e.preventDefault();
+      if (!selected) return;
+      if (choice === 'answer' && answer) void controller.acceptResult?.(step.id,{kind:'answer',label:answer});
+      else if (choice === 'report' && report?.phase === 'complete') {
+        void controller.acceptResult?.(step.id,{kind:'report',reportId:report.id,revision:report.revision});
+      } else if (choice === 'file') void controller.acceptResult?.(step.id,{kind:'file',label:selected});
+    }}>
+      <select required aria-label={t('成果来源','Result source')} value={choice} onChange={e=>setChoice(e.target.value)}>
+        <option value="">{t('选择已核对的成果','Select reviewed work')}</option>
+        {answer && <option value="answer">{t('本次对话回复','Chat response')}</option>}
+        {report?.phase === 'complete' && <option value="report">{t('已定稿的材料报告','Completed source report')}</option>}
+        <option value="file">{t('项目文件','Project file')}</option>
+      </select>
+      {choice==='answer' && <small>{answer}</small>}
+      {choice==='file' && <>
+        <input required maxLength={260} aria-label={t('项目相对路径','Project-relative path')} placeholder="output/report.md"
+          list={'rs-output-'+step.id} value={path} onChange={e=>setPath(e.target.value)}/>
+        <datalist id={'rs-output-'+step.id}>{deliverables.map(file=><option key={file} value={file}/>)}</datalist>
+      </>}
+      <small>{t('确认后计入进度，不调用模型。关联文件会保存当前版本。','Counts as done without a model call. Files are saved as a version.')}</small>
+      <button type="submit" className="rs-wb-action-btn" disabled={!selected}>{t('确认此步已完成','Confirm step complete')}</button>
+    </form>
+  </details>;
 }

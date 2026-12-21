@@ -53,8 +53,8 @@ import {
 import type { ChatRecentsFilter, CodeRecentsFilter, SidebarConversationPrefs } from '@/modules/sidebar/conversationView';
 import { useModeSwapMotion } from '@/modules/sidebar/hooks/useModeSwapMotion';
 import { api } from '@/shared/api';
-import { CHAT_WORKSPACE_PATH } from '@/shared/constants';
-import { getWorkspaceSessionMode } from '@/shared/utils';
+import { CHAT_WORKSPACE_PATH, RESEARCH_WORKSPACE_PATH } from '@/shared/constants';
+import { getWorkspaceSessionMode, projectWorkspaceMode } from '@/shared/utils';
 import { useWorkspaceExperience } from '@/shared/context/WorkspaceExperienceContext';
 import { useHeightGlide } from '@/shared/hooks/useHeightGlide';
 import { useViewMotion } from '@/shared/hooks/useViewMotion';
@@ -128,8 +128,17 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
   const researchTitle = t('workspace.modeResearch', { defaultValue: 'Research' });
   const openResearch = () => { experience.switchMode('research'); props.onNavigatePage?.(); };
   const modeSwapRef = useModeSwapMotion(experience.mode);
-  const researchSessionIds = experience.researchSessionIds ?? [];
-  const researchSessionSet = useMemo(() => new Set(researchSessionIds), [researchSessionIds]);
+  const researchSessionIds = useMemo(() => experience.researchSessionIds ?? [], [experience.researchSessionIds]);
+  const researchSessionSet = useMemo(() => {
+    // Sessions in the dedicated folder can arrive before synced preferences.
+    const ids = new Set(researchSessionIds);
+    for (const project of list.projects) {
+      if ((project.fullPath || project.path || '').replace(/\/+$/, '') !== RESEARCH_WORKSPACE_PATH) continue;
+      for (const session of project.sessions ?? []) ids.add(session.id);
+      for (const item of props.recent) if (item.projectId === project.projectId) ids.add(item.sessionId);
+    }
+    return ids;
+  }, [researchSessionIds, list.projects, props.recent]);
   // Search lives in one modal instead of the navigation tree; the backend query is unchanged.
   const [searchOpen, setSearchOpen] = useState(false);
   // A project has one contextual action menu open at a time.
@@ -449,7 +458,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
   const renderProjectTree = (project: Project, pinned = false) => {
     const expanded = list.isProjectExpanded(project.projectId);
     const sessions = list.getProjectSessions(project).filter(
-      (session) => getWorkspaceSessionMode(session.id, project, experience.chatSessionIds, experience.researchSessionIds) === 'project',
+      (session) => getWorkspaceSessionMode(session.id, project, experience.chatSessionIds, experience.researchSessionIds) === experience.mode,
     );
     const name = project.displayName;
     return (
@@ -460,7 +469,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
             if (!pinned) { list.onToggleProject(project.projectId); return; }
             // Shared project pins open their latest conversation; the separate chevron still expands the tree.
             if (sessions[0]) openSession(sessions[0], project.projectId);
-            else { experience.enterProject(); list.onNewSession(project); }
+            else list.onNewSession(project);
           }}>
             {expanded ? <FolderOpen size={18} /> : <Folder size={18} />}
             <span>{name}</span>
@@ -536,9 +545,11 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
   };
 
   // The reserved Chat directory backs standalone conversations, including those created before mode preferences existed.
-  const projects = list.projects.filter((project) => !isChatWorkspace(project));
+  const matchesMode = (project: Project) => projectWorkspaceMode(project, experience.researchProjectIds, researchSessionIds)
+    === (isResearchMode ? 'research' : 'project');
+  const projects = list.projects.filter(matchesMode);
   // Chat, Code and Research do not share conversations: Code pins projects and theirs, Chat/Research pin their own conversations.
-  const pinnedProjects = experience.mode === 'project' ? projects.filter((project) => list.isProjectStarred(project.projectId)) : [];
+  const pinnedProjects = !isChatMode ? projects.filter((project) => list.isProjectStarred(project.projectId)) : [];
   const unpinnedProjects = projects.filter((project) => !list.isProjectStarred(project.projectId));
   const modeOf = (sessionId: string, projectId: string) => getWorkspaceSessionMode(
     sessionId,
@@ -617,10 +628,10 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
   const selectedId = list.selectedSession?.id;
   const occurrences = [
     ...pinnedRows.map(({ session, projectId }) => ({ session, key: `pinned:${projectId}:${session.id}` })),
-    ...(experience.mode === 'project' ? projects : pinnedProjects)
+    ...(!isChatMode ? projects : pinnedProjects)
       .filter((project) => list.isProjectExpanded(project.projectId))
       .flatMap((project) => list.getProjectSessions(project)
-        .filter((session) => getWorkspaceSessionMode(session.id, project, experience.chatSessionIds, experience.researchSessionIds) === 'project')
+        .filter((session) => getWorkspaceSessionMode(session.id, project, experience.chatSessionIds, experience.researchSessionIds) === experience.mode)
         .map((session) => ({ session, key: `project:${project.projectId}:${session.id}` }))),
     ...(isChatMode ? conversationPrefs.sections : []).flatMap((section) => sectionRows(section.id)
       .map(({ session, projectId }) => ({ session, key: `section-${section.id}:${projectId}:${session.id}` }))),
@@ -786,7 +797,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
           {pinnedRows.map(({ session, projectId, item }) => renderSessionRow(session, projectId, 'pinned', false,
             { archived: item?.isArchived, lastActivity: item?.lastActivity }))}
         </section>}
-        {experience.mode === 'project' && unpinnedProjects.length > 0 && <section>
+        {!isChatMode && unpinnedProjects.length > 0 && <section>
           <h2>{t('workspace.sections.projects')}</h2>
           {unpinnedProjects.map((project) => renderProjectTree(project))}
         </section>}
@@ -907,7 +918,7 @@ export default function IntegratedSidebar(props: IntegratedSidebarProps) {
         {...props}
         open={searchOpen}
         onOpenChange={setSearchOpen}
-        projects={list.filteredProjects.filter(project => !isChatWorkspace(project))}
+        projects={list.filteredProjects.filter(matchesMode)}
         recentConversations={nonResearchRecent}
         researchConversations={researchRecentItems}
         researchSessionIds={researchSessionSet}

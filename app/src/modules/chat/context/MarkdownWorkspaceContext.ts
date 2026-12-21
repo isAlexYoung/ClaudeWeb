@@ -10,7 +10,7 @@ import { createContext, useContext } from 'react';
  * through the authenticated project files route instead of failing as a bare
  * `<img src>` against the web origin.
  */
-export const MarkdownWorkspaceContext = createContext<{ projectId: string | null; fileRevision?: string; active?: boolean }>({ projectId: null });
+export const MarkdownWorkspaceContext = createContext<{ projectId: string | null; fileRevision?: string; research?: boolean; active?: boolean }>({ projectId: null });
 
 /** Chat's file previews use the transcript revision to re-read completed agent edits. */
 export function useMarkdownWorkspace() {

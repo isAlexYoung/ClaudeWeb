@@ -172,6 +172,8 @@ function WorkspaceMain({
   const [inspectorOpen, setInspectorOpen] = useState(() => !experience.home && matchMedia('(min-width: 1100px)').matches);
   // Shell and files return to the same live Context/Connectors view.
   const [inspectorView, setInspectorView] = useState<'context' | 'shell' | 'files' | 'browser' | 'changes'>('context');
+  // New research opens on Steps even if the previous session was showing another tab.
+  const [researchWorkbenchTab, setResearchWorkbenchTab] = useState<ResearchWorkbenchTab>('steps');
   // A change summary card opens its turn's diff in the right panel, on the file clicked.
   const [openedChanges, setOpenedChanges] = useState<{ changes: TurnChanges; path: string } | null>(null);
   const openChanges = useCallback((changes: TurnChanges, path: string) => {
@@ -188,7 +190,11 @@ function WorkspaceMain({
     // A fresh New Chat request closes the dock even when already on the landing page.
     // Manual toggles remain available until the next home request or mobile transition.
     if (isMobile || experience.home) setInspectorOpen(false);
-  }, [isMobile, experience.home, experience.homeRequest]);
+    if (isResearchHome) {
+      setInspectorView('context');
+      setResearchWorkbenchTab('steps');
+    }
+  }, [isMobile, experience.home, experience.homeRequest, isResearchHome]);
   const activeMainPage = experience.researchLibraryOpen ? 'research-library' : experience.pluginsOpen
     ? 'plugins'
     : experience.artefactsOpen
@@ -302,7 +308,6 @@ function WorkspaceMain({
   const fillSheetComposerRef = useRef<((prompt: string) => void) | null>(null);
   const [chatProcessing, setChatProcessing] = useState(false);
   const [researchMessages, setResearchMessages] = useState<readonly ChatMessage[]>([]);
-  const [researchWorkbenchTab, setResearchWorkbenchTab] = useState<ResearchWorkbenchTab>('steps');
   const [cardScrollState, setCardScrollState] = useState<{ sessionId: string | null; progress: number }>({
     sessionId: null,
     progress: 0,
@@ -745,6 +750,7 @@ function WorkspaceMain({
                 <div className={`h-full ${activeTab === 'chat' ? 'block' : 'hidden'}`}>
                   <WorkspaceErrorBoundary showDetails>
                     <ChatInterface
+                      researchAuto={isResearchMode ? { zh: isResearchZh, background: draftBackground } : undefined}
                       homeContent={
                         isCodeHome
                           ? <UsageDashboard folders={<WorkspaceFolderList />} />
@@ -814,7 +820,8 @@ function WorkspaceMain({
                       onShowSettings={onShowSettings}
                       showRawParameters={showRawParameters}
                       showThinking={showThinking}
-                      showChangeSummary={changeSummaryEnabled}
+                      showChangeSummary={!isResearchMode && changeSummaryEnabled}
+                      researchFiles={isResearchMode ? researchPlan.deliverables : undefined}
                       onOpenChanges={openChanges}
                       sendByCtrlEnter={sendByCtrlEnter}
                       externalMessageUpdate={externalMessageUpdate}
@@ -907,10 +914,14 @@ function WorkspaceMain({
                 wide={inspectorView === 'browser' || inspectorView === 'changes'}
                 compact={!isMobile && Boolean(editingFile) && inspectorView === 'files'}
               >
-                {isResearchMode && !isResearchHome && inspectorView === 'context' ? (
+                {isResearchMode && inspectorView === 'context' ? (
                   <ResearchWorkbenchInspector
-                    key={activeResearchSessionId}
+                    key={activeResearchSessionId ?? `draft-${experience.homeRequest}`}
                     sessionId={activeResearchSessionId}
+                    draft={activeResearchSessionId ? undefined : {
+                      templateId: experience.pendingResearchTemplateId,
+                      selectTemplate: experience.setPendingResearchTemplateId,
+                    }}
                     project={selectedProject}
                     activeTab={researchWorkbenchTab}
                     onSelectTab={setResearchWorkbenchTab}
@@ -918,7 +929,7 @@ function WorkspaceMain({
                     webSearchEnabled={experience.researchWebSearch}
                     onToggleWebSearch={experience.setResearchWebSearch}
                     isProcessing={chatProcessing}
-                    onFileOpen={handleFileOpen}
+                    onFileOpen={openChatReference}
                     filesSlot={
                       selectedProject ? (
                         <FileTree

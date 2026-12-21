@@ -20,6 +20,7 @@ import type {
   AnyRecord,
   AuthenticatedWebSocketRequest,
   LLMProvider,
+  NormalizedMessage,
   ProviderPermissionDecision,
   ProviderRuntimeWriter,
 } from '@/shared/types.js';
@@ -42,9 +43,15 @@ type ResearchAdmission = (input: {
 }) => (failure: string | null) => void;
 
 let admitResearch: ResearchAdmission | undefined;
+type ConversationObserver = (owner: number, id: string, zh: boolean, background: boolean) => {
+  prompt: string;
+  observe: (event: NormalizedMessage) => void;
+};
+let observeConversation: ConversationObserver | undefined;
 
 /** Research registers a synchronous, fail-closed admission gate for tagged interactive turns. */
-export function registerResearchAdmission(admit: ResearchAdmission) {
+export function registerResearchAdmission(admit: ResearchAdmission, observer?: ConversationObserver) {
+  observeConversation = observer;
   admitResearch = admit;
 }
 
@@ -494,7 +501,7 @@ async function dispatchRun(
 
   // Text appended to the system prompt is set only by the server's own runs
   // (extraRuntimeOptions); a client cannot pass it in with its options.
-  const { systemPromptAppend: _clientSystemPromptAppend, researchStep: _researchStep, ...clientOptions } = (data.options ?? {}) as AnyRecord;
+  const { systemPromptAppend: _clientSystemPromptAppend, researchStep: _researchStep, researchAuto, ...clientOptions } = (data.options ?? {}) as AnyRecord;
   const command = typeof data.content === 'string' ? data.content : '';
 
   // Record what this turn runs with so reopening the session later restores the
@@ -533,9 +540,24 @@ async function dispatchRun(
     ? runSessionTurnHooks(sessionId)
     : null;
 
+  // The client can opt into planning, but only server-owned text enters the system prompt.
+  const owner = Number(userId);
+  let guidance: string | undefined;
+  if (ws && !settle && !beforeRun && typeof researchAuto?.zh === 'boolean'
+      && Number.isSafeInteger(owner) && owner > 0 && observeConversation) {
+    try {
+      const auto = observeConversation(owner, sessionId, researchAuto.zh, researchAuto.background === true);
+      run.observeResearch = auto.observe;
+      guidance = auto.prompt;
+    } catch {
+      // Keep the admitted chat usable even if the plan store is temporarily unavailable.
+      console.error('Unable to load Research progress');
+    }
+  }
+  const append = [hookResult?.systemPromptAppend, guidance].filter(Boolean).join('\n\n');
   const runtimeOptions: AnyRecord = {
     ...clientOptions,
-    ...(hookResult?.systemPromptAppend ? { systemPromptAppend: hookResult.systemPromptAppend } : {}),
+    ...(append ? { systemPromptAppend: append } : {}),
     ...extraRuntimeOptions,
     // Attachments are re-validated server-side: only direct children of the
     // global upload store may reach provider runtimes or their file tools.

@@ -48,12 +48,20 @@ export type ResearchPlanStep = {
   prompt: string;
   status: ResearchPlanStepStatus;
   expectedOutputs: string[];
+  /** A user-saved output contract takes priority over template suggestions. */
+  strictOutputs?: boolean;
   /** Only earlier steps may be prerequisites. Omitted on legacy sequential plans. */
   dependsOn?: string[];
   /** Explicit project-relative inputs, supplemented by observed reads. */
   inputs?: string[];
   /** Server-only provenance of the accepted result, never populated from an uploaded plan. */
   tracked?: { inputs: Record<string, string>; outputs: Record<string, string> };
+  /** The model stopped before confirming this task. A later matching task may finish it. */
+  awaitingTask?: boolean;
+  /** Provider task ID used by a later TaskUpdate in this conversation. */
+  conversationTaskId?: string;
+  /** Evidence for a step credited without launching a plan run. */
+  credit?: { kind: 'task' | 'answer' | 'report' | 'file'; label: string; reportId?: string; revision?: number };
   staleReason?: string;
   /** A reverted working-tree change can clear this flag, but never an explicit step edit. */
   staleFromScan?: boolean;
@@ -98,6 +106,8 @@ export type ResearchPlanHistoryEntry = {
 
 /** Persisted structured step plan bound to a live Research conversation session. */
 export type ResearchPlan = {
+  /** Created by ordinary Research chat. No queued model request is implied. */
+  conversational?: boolean;
   /** Server-issued attempt, distinct from a plan step which can be retried. */
   execution?: {
     id: string; phase: 'queued' | 'running'; zh: boolean; initial?: boolean;

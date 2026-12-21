@@ -5,6 +5,16 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.5.0-preview.9 - 2026-12-21
+
+- Chat hides the Memory section of the right sidebar. Code keeps its existing tools. New research opens the five-tab workbench before the first message, with a template selector and step preview. Source reports become available when the conversation starts.
+
+- Research replies now show verified output files in place of the code change summary. The Outputs tab uses file-type icons and lets you close a preview without removing the file.
+- Research has its own project list, default Research folder and session header. Existing files stay in place, including research conversations in shared Code projects.
+- Research guides Claude to choose a template or make a checklist in the original turn. Successful task updates persist across reconnects without a second planning request.
+- Apply a template during a conversation, carry over unambiguous completed tasks and confirm an existing answer, project file or finalized source report without rerunning it. Both workbench tabs and the composer show shared progress. Skipped steps are counted separately.
+- Continuous runs now recognize fresh, compatible deliverables in project subfolders even when their names differ from template suggestions. Explicit output paths, changed inputs, missing results and approval gates still require verification.
+
 ## 2.5.0-preview.7 - 2026-12-20
 
 - Research flags contradictory statistics in clearly labelled column summaries and Markdown tables. Incorrect drafts stay editable with both values displayed. Correcting them manually does not use another model request.

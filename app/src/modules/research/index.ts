@@ -35,3 +35,5 @@ export type {
   TurnOutcome,
   UnifiedResearchStep,
 } from '@/modules/research/utils/sessionSteps';
+
+export { ResearchOutputs } from '@/modules/research/components/ResearchOutputs';

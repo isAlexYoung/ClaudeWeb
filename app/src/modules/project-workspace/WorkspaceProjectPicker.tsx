@@ -6,13 +6,12 @@ import { Check, ChevronUp, Folder, Plus } from 'lucide-react';
 import { ProjectCreationWizard } from '@/modules/project-creation-wizard';
 import { useHomeFolders } from '@/modules/project-workspace/hooks/useHomeFolders';
 import { useSurfacePresence } from '@/shared/hooks/useSurfacePresence';
-import { CODE_WORKSPACE_PATH } from '@/shared/constants';
 import type { Project } from '@/shared/types';
 
 /** Used by WorkspaceMain on Code and Research landing pages to choose or create a working folder. */
 export default function WorkspaceProjectPicker() {
   const { t } = useTranslation('common');
-  const { sidebar, projects, homeProject, selectHomeProject } = useHomeFolders();
+  const { sidebar, projects, homeProject, selectHomeProject, defaultPath } = useHomeFolders();
   // Choosing a folder keeps the unsent task in place.
   const [open, setOpen] = useState(false);
   // Folder creation reuses the existing directory/clone wizard and returns to this draft.
@@ -67,7 +66,7 @@ export default function WorkspaceProjectPicker() {
   const choose = (project: Project | null) => { selectHomeProject(project); close(); };
   return <div className="workspace-folder-picker" ref={root}>
     <button type="button" ref={trigger} className="workspace-folder-trigger" aria-haspopup="menu" aria-expanded={open}
-      title={homeProject?.fullPath || CODE_WORKSPACE_PATH} onClick={() => setOpen((value) => !value)}>
+      title={homeProject?.fullPath || defaultPath} onClick={() => setOpen((value) => !value)}>
       <Folder size={16} /><span>{homeProject?.displayName || t('workspace.codeHome.chooseFolder')}</span><ChevronUp size={13} className={open ? '' : 'rotate-180'} />
     </button>
     {isPresent && <div {...presenceProps} className="workspace-folder-menu motion-surface" role="menu" aria-label={t('workspace.codeHome.chooseFolder')} ref={menu}
@@ -79,7 +78,7 @@ export default function WorkspaceProjectPicker() {
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
         items[next]?.focus();
       }}>
-      <button type="button" role="menuitemradio" aria-checked={!homeProject} onClick={() => choose(null)}><Folder size={16} /><span>{t('workspace.codeHome.defaultFolder')}<small>{CODE_WORKSPACE_PATH}</small></span>{!homeProject && <Check size={14} />}</button>
+      <button type="button" role="menuitemradio" aria-checked={!homeProject} onClick={() => choose(null)}><Folder size={16} /><span>{t('workspace.codeHome.defaultFolder')}<small>{defaultPath}</small></span>{!homeProject && <Check size={14} />}</button>
       <div className="workspace-folder-projects">{projects.map((project) => <button key={project.projectId} type="button" role="menuitemradio" aria-checked={homeProject?.projectId === project.projectId} onClick={() => choose(project)}>
         <Folder size={16} /><span>{project.displayName}<small>{project.fullPath || project.path}</small></span>{homeProject?.projectId === project.projectId && <Check size={14} />}
       </button>)}</div>
@@ -87,7 +86,9 @@ export default function WorkspaceProjectPicker() {
     </div>}
     {creating && createPortal(<ProjectCreationWizard onClose={() => { setCreating(false); trigger.current?.focus(); }} onProjectCreated={(project) => {
       void sidebar.onRefresh();
-      if (project && typeof project.projectId === 'string') selectHomeProject(project as Project);
+      if (project && typeof project.projectId === 'string') {
+        selectHomeProject(project as Project);
+      }
       setCreating(false);
       trigger.current?.focus();
     }} />, document.body)}

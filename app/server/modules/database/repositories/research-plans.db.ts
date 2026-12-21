@@ -80,6 +80,13 @@ export const researchPlansDb = {
     return JSON.parse(row.options);
   },
 
+  // Observers have no launch options and must never be re-enqueued on restart.
+  interruptedConversations() {
+    return getConnection().prepare(`SELECT owner,session_id AS sessionId FROM research_plans
+      WHERE json_extract(body,'$.activeStepId') IS NOT NULL AND json_extract(body,'$.execution') IS NULL`)
+      .all() as {owner: number; sessionId: string}[];
+  },
+
   pending() {
     return getConnection().prepare('SELECT owner, session_id AS sessionId FROM research_plan_runs JOIN research_plans USING(session_id)')
       .all() as { owner: number; sessionId: string }[];

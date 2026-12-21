@@ -7,6 +7,8 @@ import { dependencies, invalidate, validResearchPath } from '@/modules/research/
 import type { NormalizedMessage, ResearchPlan, ResearchPlanStep } from '@/shared/types.js';
 import { WORKSPACES_ROOT } from '@/shared/utils.js';
 
+import { RESEARCH_BLUEPRINTS } from '../../../../shared/research-templates.js';
+
 const limit = 8 * 1024 * 1024;
 const hash = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 
@@ -30,6 +32,18 @@ function locate(root: string, path: string) {
   return file;
 }
 
+// Verify only paths mentioned in the conversation. Never crawl a workspace or load binary report contents.
+export function availableOutputs(sessionId: string, candidates: string[]) {
+  const root = rootFor(sessionId);
+  return [...new Set(candidates)].filter(path => {
+    try {
+      const file = locate(root, path);
+      const stat = lstatSync(file, {throwIfNoEntry:false});
+      return stat?.isFile() && stat.nlink === 1 && stat.size > 0 && realpathSync(file) === file;
+    } catch { return false; }
+  });
+}
+
 function read(root: string, path: string) {
   const file = locate(root, path);
   const stat = lstatSync(file, { throwIfNoEntry: false });
@@ -41,7 +55,7 @@ function read(root: string, path: string) {
     const actual = fstatSync(fd);
     if (actual.ino !== stat.ino || actual.dev !== stat.dev || actual.size > limit) throw new Error('conflict');
     const data = readFileSync(fd);
-    return { sha: hash(data), data, mode: actual.mode & 0o777 };
+    return { sha: hash(data), data, modified:actual.mtimeMs, mode: actual.mode & 0o777 };
   } finally { closeSync(fd); }
 }
 
@@ -74,6 +88,22 @@ function knownInputs(plan: ResearchPlan, step: ResearchPlanStep) {
   return inputs;
 }
 
+/** Record only the user-selected project file, using the same path and version limits as a run. */
+export function linkExistingFile(plan: ResearchPlan, step: ResearchPlanStep, path: string) {
+  const root = rootFor(plan.sessionId);
+  const file = read(root,path);
+  if (!file?.data.length) throw new Error('missing');
+  const inputs: Record<string,string> = {};
+  for (const name of knownInputs(plan,step)) {
+    const input = read(root,name);
+    if (!input) throw new Error('missing');
+    inputs[name] = input.sha;
+  }
+  step.tracked = { inputs,outputs:{[path]:file.sha} };
+  step.outputs = [path];
+  save(plan,step,path,file,'step');
+}
+
 /** Called inside the runner's claim transaction. Freeze the input identities and retain pre-existing drafts. */
 export function freezeInputs(plan: ResearchPlan, step: ResearchPlanStep, root: string | null) {
   const inputs: Record<string,string> = {};
@@ -93,6 +123,21 @@ export function freezeInputs(plan: ResearchPlan, step: ResearchPlanStep, root: s
   plan.execution!.baseline = {inputs,outputs};
 }
 
+// Legacy templates also stored example filenames as required outputs. Only relax
+// untouched built-in defaults, and require fresh evidence for each deliverable.
+function suggestedOutputs(plan: ResearchPlan, step: ResearchPlanStep) {
+  const spec = RESEARCH_BLUEPRINTS.find(t => t.id === plan.templateId)?.steps.find(s => s.id === step.id);
+  return !step.strictOutputs && !!spec && JSON.stringify(spec.expectedOutputs) === JSON.stringify(step.expectedOutputs);
+}
+
+function compatible(expected: string, actual: string) {
+  if (expected === 'figures/') return /\.(svg|png|pdf|jpe?g|webp)$/i.test(actual);
+  if (expected === 'src/') return /\.(py|r|jl|m|ts|js|cpp|ipynb)$/i.test(actual);
+  if (expected.endsWith('.md')) return /\.(md|docx|pdf|html|tex)$/i.test(actual);
+  if (expected.endsWith('.py')) return /\.(py|r|jl|m|ipynb)$/i.test(actual);
+  return actual.endsWith(expected.slice(expected.lastIndexOf('.')));
+}
+
 /** Capture only ordinary project files. A missing or untouched old deliverable cannot satisfy this run. */
 export function acceptOutputs(plan: ResearchPlan, step: ResearchPlanStep, root: string | null,
   events: NormalizedMessage[], writes: Set<string>) {
@@ -101,11 +146,22 @@ export function acceptOutputs(plan: ResearchPlan, step: ResearchPlanStep, root: 
   const inputs = { ...before.inputs };
   const outputs: Record<string,string> = {};
   const expected = expand(root,step);
+  const flexible = suggestedOutputs(plan,step);
+  const declared = new Set<string>();
+  if (flexible) {
+    const answer = [...events].reverse().find(e => e.kind === 'text' && e.role === 'assistant')?.content ?? '';
+    for (const match of answer.matchAll(/^\[OUTPUT\][ \t]+([^\r\n]{1,260})$/gm)) {
+      const path = match[1].trim().replace(/^\.\//,'');
+      if (validResearchPath(path) && step.expectedOutputs.some(name=>compatible(name,path))) declared.add(path);
+      if (declared.size >= 40) break;
+    }
+  }
   const files = new Map<string,NonNullable<ReturnType<typeof read>>>();
-  for (const path of new Set([...expected,...writes])) {
+  for (const path of new Set([...expected,...writes,...declared])) {
     if (!validResearchPath(path) && !expected.has(path)) continue;
     const file = read(root,path);
     if (!file || !file.data.length) continue;
+    if (flexible && !expected.has(path) && (!step.startedAt || file.modified < step.startedAt - 1 || Object.hasOwn(inputs,path))) continue;
     // A tool call is only an intent. Never accept a pre-existing, unchanged deliverable.
     if (file.sha === before.outputs[path]) continue;
     // Reintroducing a deleted deliverable must not reuse the result of a different input set.
@@ -115,10 +171,12 @@ export function acceptOutputs(plan: ResearchPlan, step: ResearchPlanStep, root: 
     files.set(path,file);
     if (files.size > 40) throw new Error('capacity');
   }
+  const available = new Set(files.keys());
   for (const path of step.expectedOutputs) {
-    if (path.endsWith('/') ? ![...files.keys()].some(p => p.startsWith(path)) : !files.has(path)) {
-      return path;
-    }
+    const exact = path.endsWith('/') ? [...available].find(p => p.startsWith(path)) : available.has(path) && path;
+    const actual = exact || (flexible && [...available].find(p => compatible(path,p)));
+    if (!actual) return path;
+    available.delete(actual);
   }
   for (const [path,sha] of Object.entries(inputs)) {
     if (!files.has(path) && read(root,path)?.sha !== sha) return path;
