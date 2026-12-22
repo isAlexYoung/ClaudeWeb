@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.15",
+   "channel": "stable",
+   "published_at": "2026-12-22T03:15:22Z",
+   "notes": "\u652f\u6301 Opus 5.6 \u548c Sonnet 5.6\uff0c\u4fee\u590d\u6807\u51c6\u5b89\u88c5\u73af\u5883\u56e0 Claude Code \u7248\u672c\u8fc7\u65e7\u800c\u770b\u4e0d\u5230\u65b0\u6a21\u578b\u7684\u95ee\u9898\u3002\u6b63\u5f0f\u7248\u65e0\u9700\u5bc6\u94a5\uff0c\u6a21\u578b\u53ef\u7528\u6027\u4ee5\u8d26\u53f7\u548c\u7ec4\u7ec7\u6388\u6743\u4e3a\u51c6\u3002",
+   "package": {
+    "name": "claudeweb-2.4.15-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.15/claudeweb-2.4.15-linux-x64.tar.xz",
+    "bytes": 258322448,
+    "sha256": "53d743f5492831998f8401db3058439e3d6207590587df11cda2497ee36a9b84"
+   }
+  },
+  {
    "version": "2.4.14",
    "channel": "stable",
    "published_at": "2026-12-17T16:22:38Z",
@@ -614,7 +626,7 @@
    }
   }
  ],
- "generated_at": "2026-12-21T03:53:21Z",
+ "generated_at": "2026-12-22T03:15:23Z",
  "previews": [
   {
    "version": "2.5.0-preview.1",
