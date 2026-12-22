@@ -77,15 +77,19 @@ npm ci --prefix bundled-plugins/claude-usage --include=dev --no-audit --no-fund 
 node bundled-plugins/claude-usage/node_modules/typescript/bin/tsc -p bundled-plugins/claude-usage/tsconfig.json
 npm prune --prefix bundled-plugins/claude-usage --omit=dev --no-audit --no-fund --loglevel=error
 # Files the service never reads: other platforms' binaries, native-module
-# sources only needed to compile, unused figlet fonts, the SDK's own Claude
-# binaries (ClaudeWeb runs the installed Claude CLI), development sources.
+# sources only needed to compile, unused figlet fonts and development sources.
 rm -rf node_modules/node-pty/prebuilds/darwin-* node_modules/node-pty/prebuilds/win32-*
 rm -rf node_modules/better-sqlite3/deps node_modules/better-sqlite3/src
 rm -rf tools/taskmaster/node_modules/@anthropic-ai/claude-agent-sdk/vendor/ripgrep/*-darwin
 rm -rf tools/taskmaster/node_modules/@anthropic-ai/claude-agent-sdk/vendor/ripgrep/*-win32
 rm -rf tools/taskmaster/node_modules/figlet/importable-fonts
 find tools/taskmaster/node_modules/figlet/fonts -type f ! -name Standard.flf -delete
-rm -rf node_modules/@anthropic-ai/claude-agent-sdk-linux-x64 node_modules/@anthropic-ai/claude-agent-sdk-linux-x64-musl
+# Keep the glibc SDK runtime for upgrades from older managed Claude Code versions.
+rm -rf node_modules/@anthropic-ai/claude-agent-sdk-linux-x64-musl
+sdk_cli="$(node -p "require.resolve('@anthropic-ai/claude-agent-sdk-linux-x64/claude')")"
+sdk_version="$("$sdk_cli" --version)"
+echo "SDK runtime: $sdk_version"
+[[ "$(printf '%s\n' 2.1.354 "${sdk_version%% *}" | sort -V | head -n1)" == 2.1.354 ]]
 rm -rf src tests coverage .agents
 test -f dist/index.html
 test -f dist-server/server/index.js

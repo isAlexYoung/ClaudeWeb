@@ -5,12 +5,27 @@ import os from 'node:os';
 import path from 'node:path';
 import type { query } from '@anthropic-ai/claude-agent-sdk';
 
+import { resolveClaudeSdkExecutable } from '../list/claude/claude-sdk-executable.js';
 import { createClaudeModelCatalogReader } from '../list/claude/claude-model-catalog.service.js';
 import { readClaudeContextSnapshot } from '../list/claude/claude-context-snapshot.service.js';
 import { queryClaudeSDK } from '../list/claude/claude-runtime.provider.js';
 import { ClaudeSessionsProvider } from '../list/claude/claude-sessions.provider.js';
 import { CLAUDE_PREDEFINED_MODELS } from '../list/claude/claude-models.provider.js';
 import type { NormalizedMessage, ProviderRuntimeContext } from '@/shared/types.js';
+
+test('managed CLI upgrades use 5.6-capable aliases without overriding custom or newer installations', () => {
+  const cli = '/home/claudeweb/.local/bin/claude';
+  const target = (version: string) => () => '/home/claudeweb/.local/share/claude/versions/' + version;
+  const sdk = () => '/app/sdk/claude';
+  assert.equal(resolveClaudeSdkExecutable(cli, 'linux', target('2.1.353'), sdk), sdk());
+  for (const version of ['2.1.354', '2.1.355', '2.2.0', '3.0.0']) {
+    assert.equal(resolveClaudeSdkExecutable(cli, 'linux', target(version), sdk), cli);
+  }
+  assert.equal(resolveClaudeSdkExecutable('/custom', 'linux', target('2.1.165'), sdk), '/custom');
+  assert.equal(resolveClaudeSdkExecutable(cli, 'linux', () => '/custom', sdk), cli);
+  assert.equal(resolveClaudeSdkExecutable(cli, 'darwin', target('2.1.165'), sdk), cli);
+  assert.equal(resolveClaudeSdkExecutable(cli, 'linux', target('2.1.165'), () => { throw Error(); }), cli);
+});
 
 test('model discovery never sends a paid prompt or saves a session, and concurrent readers share its result', async () => {
   let started = 0; let closed = 0; let supplied: Record<string, unknown> | undefined;

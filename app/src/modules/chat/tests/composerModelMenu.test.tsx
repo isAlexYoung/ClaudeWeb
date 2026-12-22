@@ -180,3 +180,20 @@ test('a standard seat names the seat as the reason', () => {
   fireEvent.click(view.getByRole('button'));
   assert.match(view.getByRole('menuitemradio', { name: /Fable/ }).textContent || '', /Not available on a standard seat/);
 });
+
+test('the Claude Code 2.1.354 catalog offers both 5.6 models and sends the selected alias', () => {
+  const models = [
+    { value: 'default', label: 'Default (recommended)', description: 'Use the default model (currently Opus 5.6) · Pricing' },
+    { value: 'opus', label: 'Opus', description: 'Opus 5.6 · For complex work and everyday tasks' },
+    { value: 'sonnet', label: 'Sonnet', description: 'Sonnet 5.6 · Most efficient for simpler tasks' },
+  ];
+  let chosen = '';
+  const view = render(<ComposerModelMenu effort="default" effortOptions={[]} onSelectEffort={() => {}}
+    model="default" modelOptions={models} onSelectModel={value => { chosen = value; }} modelsLoading={false} />);
+  const trigger = view.getByRole('button');
+  assert.match(trigger.textContent || '', /Opus 5\.6/);
+  fireEvent.click(trigger);
+  assert.equal(view.getAllByRole('menuitemradio', { name: /Opus 5\.6/ }).length, 1);
+  fireEvent.click(view.getByRole('menuitemradio', { name: /Sonnet 5\.6/ }));
+  assert.equal(chosen, 'sonnet');
+});

@@ -5,6 +5,11 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.15 - 2026-12-22 (stable)
+
+- Update the Claude Agent SDK to support Opus 5.6 and Sonnet 5.6 in the account model picker and conversations.
+- Use the bundled SDK runtime for model discovery and execution when a managed Claude Code installation predates 2.1.354. Keep newer installations, custom paths and account restrictions intact.
+
 ## 2.4.14 - 2026-12-18 (stable)
 
 - Add an opt-in preview picker and masked key entry in Settings → About. Stable updates stay public and a matching or newer stable version can replace a preview without a key.

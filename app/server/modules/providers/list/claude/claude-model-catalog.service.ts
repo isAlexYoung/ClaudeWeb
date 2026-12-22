@@ -2,7 +2,7 @@ import os from 'node:os';
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import type { ModelInfo, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 
-import { resolveClaudeCodeExecutablePath } from '@/shared/claude-cli-path.js';
+import { resolveClaudeSdkExecutable } from './claude-sdk-executable.js';
 
 /** Used by the Claude models adapter; asks the CLI for its account-aware catalog without sending a model prompt. */
 export function createClaudeModelCatalogReader(createQuery = query) {
@@ -18,7 +18,7 @@ export function createClaudeModelCatalogReader(createQuery = query) {
       const prompt: AsyncIterable<SDKUserMessage> = { [Symbol.asyncIterator]: () => ({
         next: async () => { await done; return { done: true as const, value: undefined }; },
       }) };
-      const executable = resolveClaudeCodeExecutablePath();
+      const executable = resolveClaudeSdkExecutable();
       const client = createQuery({ prompt, options: {
         cwd: os.tmpdir(), persistSession: false, settingSources: ['user'], strictMcpConfig: true, mcpServers: {}, tools: [],
         ...(executable ? { pathToClaudeCodeExecutable: executable } : {}),

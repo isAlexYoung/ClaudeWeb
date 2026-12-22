@@ -38,7 +38,7 @@ import {
   CLAUDE_PREDEFINED_MODELS,
   CLAUDE_ULTRACODE_EFFORT
 } from '@/modules/providers/list/claude/claude-models.provider.js';
-import { resolveClaudeCodeExecutablePath } from '@/shared/claude-cli-path.js';
+import { resolveClaudeSdkExecutable } from './claude-sdk-executable.js';
 import { applyAgentExtensions, collectAgentExtensions } from '@/shared/agent-extensions.js';
 import { listCmcpConnectors } from '@/modules/auth/index.js';
 import { sudoShimEnvironment } from '@/modules/sudo/index.js';
@@ -457,7 +457,7 @@ function mapCliOptionsToSDK(options: AnyRecord = {}) {
   // which does not reliably follow npm's shell wrappers like cross-spawn does.
   // When nothing resolves the option stays unset on purpose: the SDK then falls back to the
   // binary it ships, which beats handing it a bare `claude` that raw spawn can never launch.
-  const claudeExecutablePath = resolveClaudeCodeExecutablePath(process.env.CLAUDE_CLI_PATH);
+  const claudeExecutablePath = resolveClaudeSdkExecutable();
   if (claudeExecutablePath) {
     sdkOptions.pathToClaudeCodeExecutable = claudeExecutablePath;
   }

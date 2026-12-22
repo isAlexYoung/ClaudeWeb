@@ -18,7 +18,8 @@ its own license.
 ClaudeWeb works with the official
 [Claude Code CLI](https://docs.claude.com/en/docs/claude-code/overview), which
 the installer will download from Anthropic, and installs the Claude Agent SDK
-(`@anthropic-ai/claude-agent-sdk`) from npm as a dependency. Neither is part
+(`@anthropic-ai/claude-agent-sdk`) and its Linux x64 runtime from npm as dependencies.
+Neither is part
 of ClaudeWeb; both are covered by Anthropic's own terms, not by ClaudeWeb's
 license.
 
