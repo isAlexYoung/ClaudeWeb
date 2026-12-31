@@ -1014,6 +1014,8 @@ export type CodeEditorDiffInfo = {
 
 /** A file handed to the code editor for viewing or editing, carrying its display name, workspace-relative path, owning DB projectId for read/save requests and any diff to highlight. */
 export type CodeEditorFile = {
+  /** Image bytes already fetched for a transcript thumbnail, scoped to this open file. */
+  imageSnapshot?: Blob;
   /** Deliverable cards prefer a read-only preview; file-tree entries keep the editor. */
   view?: 'preview' | 'editor';
   name: string;

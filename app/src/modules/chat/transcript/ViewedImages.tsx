@@ -1,59 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
-import { Images, ImageOff } from 'lucide-react';
+import { ChevronRight, Images, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { useMarkdownImageSrc } from '@/modules/chat/hooks/useMarkdownImageSrc';
-import { parseToolPayload } from '@/modules/chat/utils/messageTransforms';
-import type { ChatMessage } from '@/shared/types';
+import { useViewedImage } from '@/modules/chat/hooks/useViewedImage';
 
 type Props = {
   projectId: string;
-  messages: readonly ChatMessage[];
-  onOpen?: (path: string) => void;
+  readKey: string;
+  paths: string[];
+  onOpen?: (path: string, diff?: null, line?: null, view?: 'editor', snapshot?: Blob) => void;
 };
 
-function Thumbnail({ projectId, path, onOpen }: Omit<Props, 'messages'> & { path: string }) {
+function Thumbnail({ projectId, readKey, path, onOpen }: Omit<Props, 'paths'> & { path: string }) {
   const button = useRef<HTMLButtonElement>(null);
-  // Fetch only the thumbnails near the viewport, including on long replays.
-  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
-  const [invalid, setInvalid] = useState(false);
+  // Observe only until first visibility. Scrolling horizontally must not discard a loaded image.
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
   useEffect(() => {
-    if (!button.current || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(entries => setNear(entries.some(entry => entry.isIntersecting)),
-      { rootMargin: '400px' });
+    if (!button.current || visible) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) setVisible(true);
+    }, { rootMargin: '400px' });
     observer.observe(button.current);
     return () => observer.disconnect();
-  }, []);
-  const { src, failed } = useMarkdownImageSrc(path, near ? projectId : null, true);
+  }, [visible]);
+
+  const { image, failed, retry, decodeFailed } = useViewedImage(projectId, readKey, path, visible);
   const name = path.split(/[\\/]/).pop() || path;
   return <button ref={button} type="button" title={path} aria-label={name}
     className="flex h-24 min-w-20 max-w-48 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/30 hover:border-primary"
-    onClick={() => onOpen?.(path)}>
-    {failed || invalid ? <span className="flex items-center gap-1 truncate px-2"><ImageOff size={15} />{name}</span>
-      : src && <img src={src} alt="" decoding="async" onError={() => setInvalid(true)} className="h-full w-auto object-contain" />}
+    onClick={() => {
+      if (failed) retry();
+      if (image) onOpen?.(path, null, null, 'editor', image.blob);
+      else onOpen?.(path);
+    }}>
+    {failed ? <span className="flex items-center gap-1 truncate px-2"><ImageOff size={15} />{name}</span>
+      : image ? <img src={image.url} alt="" decoding="async" onError={decodeFailed} className="h-full w-auto object-contain" />
+        : <span className="h-full w-28 animate-pulse bg-muted" />}
   </button>;
 }
 
-/** A compact strip outside the collapsed process, without opening other tool details. */
-export default function ViewedImages({ messages, projectId, onOpen }: Props) {
+/** Chat renders each consecutive run of viewed images alongside the other process rows. */
+export default function ViewedImages({ paths, projectId, readKey, onOpen }: Props) {
   const { t } = useTranslation('chat');
-  const paths = new Set<string>();
-  function add(entry: Pick<ChatMessage, 'toolName' | 'toolInput' | 'toolResult'>) {
-    if (entry.toolName !== 'Read' || !entry.toolResult || entry.toolResult.isError) return;
-    const input = parseToolPayload(entry.toolInput) as { file_path?: unknown } | null;
-    const path = input?.file_path;
-    if (typeof path === 'string' && /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i.test(path)
-      && !/^(?:[a-z]+:|[\\/]{2})/i.test(path)) paths.add(path);
-  }
-  for (const message of messages) {
-    if (message.isToolUse) add(message);
-    for (const entry of message.subagentActivity ?? []) if (entry.kind === 'tool') add(entry);
-  }
-  if (!paths.size) return null;
-  return <div className="min-w-0 px-3 text-xs text-muted-foreground sm:px-0">
-    <div className="mb-2 flex items-center gap-2"><Images size={15} />{t('responseProcess.images', { count: paths.size })}</div>
-    <div className="flex gap-2 overflow-x-auto pb-1">
-      {[...paths].map(path => <Thumbnail key={projectId + ':' + path} projectId={projectId} path={path} onOpen={onOpen} />)}
-    </div>
+  // Images start visible; folding them does not affect adjacent tool details.
+  const [expanded, setExpanded] = useState(true);
+  return <div className="chat-message tool min-w-0 px-3 sm:px-0">
+    <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}
+      className="workspace-tool-toggle flex items-center gap-2 rounded-md py-0.5 text-[13px] font-normal transition-colors">
+      <ChevronRight size={14} aria-hidden className={expanded ? 'rotate-90' : ''} />
+      <Images size={15} aria-hidden />{t('responseProcess.images', { count: paths.length })}
+    </button>
+    {expanded && <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+      {paths.map(path => <Thumbnail key={JSON.stringify([projectId, readKey, path])}
+        projectId={projectId} readKey={readKey} path={path} onOpen={onOpen} />)}
+    </div>}
   </div>;
 }

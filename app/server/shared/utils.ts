@@ -4,6 +4,7 @@ import {
   access,
   lstat,
   mkdir,
+  open,
   readFile,
   readdir,
   readlink,
@@ -1245,6 +1246,46 @@ export async function extractFirstValidJsonlData<T>(
  */
 export function isClaudeNonTurnMessageRow(row: AnyRecord): boolean {
   return row.message != null && row.type !== 'user' && row.type !== 'assistant';
+}
+
+// ---------------------------
+//----------------- TRANSCRIPT METADATA ------------
+
+/**
+ * Iterate a JSONL snapshot newest first so metadata lookups can stop early.
+ * Join bytes before decoding, including UTF-8 characters split across blocks.
+ * A final line without a newline is yielded too. The caller decides whether
+ * it is a complete record. Returning early always releases the file handle.
+ */
+export async function* reverseJsonlLines(filePath: string): AsyncGenerator<string> {
+  const file = await open(filePath, 'r');
+  try {
+    let end = (await file.stat()).size;
+    let suffix: Buffer[] = [];
+    while (end > 0) {
+      const length = Math.min(end, 128 * 1024);
+      end -= length;
+      const chunk = Buffer.allocUnsafe(length);
+      const { bytesRead } = await file.read(chunk, 0, length, end);
+      if (bytesRead !== length) throw new Error('Transcript changed while reading');
+      let right = length;
+      while (right > 0) {
+        const split = chunk.lastIndexOf(10, right - 1);
+        const bytes = chunk.subarray(split + 1, right);
+        if (split < 0) {
+          suffix.push(bytes);
+          break;
+        }
+        const line = suffix.length ? Buffer.concat([bytes, ...suffix.reverse()]) : bytes;
+        suffix = [];
+        if (line.length) yield line.toString('utf8');
+        right = split;
+      }
+    }
+    if (suffix.length) yield Buffer.concat(suffix.reverse()).toString('utf8');
+  } finally {
+    await file.close();
+  }
 }
 
 // ---------------------------

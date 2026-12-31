@@ -1,6 +1,7 @@
 import os from 'node:os';
 import path from 'node:path';
-import { readFile } from 'node:fs/promises';
+import fs from 'node:fs';
+import readline from 'node:readline';
 
 import { sessionsDb } from '@/modules/database/index.js';
 import {
@@ -186,16 +187,14 @@ export class ClaudeSessionSynchronizer implements IProviderSessionSynchronizer {
     sessionId: string
   ): Promise<string | undefined> {
     try {
-      const content = await readFile(filePath, 'utf8');
-      const lines = content.split(/\r?\n/);
+      const lines = readline.createInterface({ input: fs.createReadStream(filePath), crlfDelay: Infinity });
 
       let foundCustomTitle: string | undefined;
       let foundAiTitle: string | undefined;
       let foundLastPrompt: string | undefined;
 
-      for (let index = 0; index < lines.length; index += 1) {
-        const line = lines[index]?.trim();
-        if (!line) {
+      for await (const line of lines) {
+        if (!line.includes('custom-title') && !line.includes('ai-title') && !line.includes('last-prompt')) {
           continue;
         }
 

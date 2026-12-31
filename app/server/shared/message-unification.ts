@@ -311,7 +311,10 @@ function truncateOutput(value: string): string {
   }
 
   const omitted = value.length - MAX_TOOL_RESULT_CONTENT;
-  return `${value.slice(0, MAX_TOOL_RESULT_CONTENT)}\n… ${omitted} more characters`;
+  // A V8 substring can retain the entire multi-megabyte source. Copy the
+  // bounded prefix so the original tool payload is collectible immediately.
+  const prefix = Buffer.from(value.slice(0, MAX_TOOL_RESULT_CONTENT), 'utf16le').toString('utf16le');
+  return `${prefix}\n… ${omitted} more characters`;
 }
 
 /**

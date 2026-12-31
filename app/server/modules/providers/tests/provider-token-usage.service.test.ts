@@ -180,7 +180,7 @@ test('Claude token usage reads only the tail of a large transcript', async () =>
       getSessionById: () => createSessionRow({ jsonl_path: sessionFilePath }),
       getClaudeContextWindow: () => '180000',
       // Reading the whole file here would defeat the tail read; fail loudly.
-      readTextFile: () => { throw new Error('full read must not happen when the tail has usage'); },
+      readOlderUsage: () => { throw new Error('fallback must not happen when the tail has usage'); },
     });
 
     const usage = await service.getSessionTokenUsage('app-session');
@@ -191,7 +191,7 @@ test('Claude token usage reads only the tail of a large transcript', async () =>
   }
 });
 
-test('Claude token usage falls back to the whole file when the tail has no usage row', async () => {
+test('Claude token usage scans backward when the tail has no usage row', async () => {
   const tempDirectory = await mkdtemp(path.join(tmpdir(), 'provider-token-usage-claude-fallback-'));
   const sessionFilePath = path.join(tempDirectory, 'provider-session.jsonl');
 

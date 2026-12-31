@@ -5,6 +5,12 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.17 - 2027-01-01 (stable)
+
+- Reduce memory spikes in long Claude conversations by removing duplicate tool image data before preparing history and live updates. Reuse a bounded, compact prefix on append and stream transcript metadata lookups. Original transcripts and user attachments stay intact.
+- Show consecutive image reads inline as expandable thumbnail rows, separately from tool counts. Keep image-bearing processes visible by default and use quieter labels for reasoning, tools and viewed images.
+- Reuse viewed image snapshots when scrolling back or opening the sidebar. Limit parallel downloads, retry transient failures and clear the bounded in-memory cache at sign-out.
+
 ## 2.4.16 - 2026-12-31 (stable)
 
 - Configure output files and change summaries separately for Chat and Code in Tasks & sessions. Both cards default to visible in both modes. Existing Code change summary preferences are preserved. Verified files open from the end of the reply with format-specific icons.

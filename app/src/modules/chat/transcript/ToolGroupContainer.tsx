@@ -86,7 +86,7 @@ function ToolCallRow({ message, preview, createDiff, children }: ToolCallRowProp
           aria-hidden
         />
         <span className="flex-shrink-0">{label}</span>
-        {preview && <span className="min-w-0 truncate font-mono text-xs text-muted-foreground/80 dark:text-muted-foreground">{preview}</span>}
+        {preview && <span className="min-w-0 truncate font-mono text-xs text-inherit">{preview}</span>}
         {failed && <span className="flex-shrink-0 text-xs text-destructive">{t('toolGroup.callFailed')}</span>}
         {diffStats && <DiffStatsBadge stats={diffStats} className="ms-auto ps-2" />}
       </button>

@@ -121,6 +121,27 @@ test('one completed turn can show both cards, either one alone, or neither', () 
   }
 });
 
+test('viewed images stay in the process between tool rows in live and completed responses', () => {
+  const read = (i: number): ChatMessage => ({ ...tool(i), toolName: 'Read',
+    toolInput: { file_path: '/tmp/' + i + '.png' }, toolResult: { isError: false } });
+  const messages = [user(1, 'inspect'), tool(2), tool(3), read(4), read(5), answer(6, 'progress'), tool(7), read(8)];
+  const view = render(pane(messages, false, { isProcessing: true }));
+  const verify = () => {
+    const process = view.container.querySelector<HTMLDetailsElement>('details.workspace-response-process');
+    assert.ok(process?.open);
+    const buttons = [...process.querySelectorAll('.workspace-tool-toggle')];
+    assert.equal(buttons.length, 4);
+    assert.deepEqual(buttons.map(button => button.getAttribute('aria-expanded')), ['false', 'true', 'false', 'true']);
+    assert.equal(process.querySelectorAll('button[title^="/tmp/"]').length, 3);
+    assert.equal(view.container.querySelectorAll('button[title^="/tmp/"]').length, 3);
+    assert.ok(buttons[1].compareDocumentPosition(view.getByText('progress')) & Node.DOCUMENT_POSITION_FOLLOWING);
+  };
+  verify();
+  view.rerender(pane([...messages, answer(9, 'final')], false));
+  verify();
+  assert.equal(view.getByText('final').closest('details'), null);
+});
+
 test('the live timer stays with the process when the assistant starts its final reply', () => {
   const options = { isProcessing: true, activity: { startedAt: Date.now() - 65_000, canInterrupt: true } };
   const messages = [user(1, 'please run'), tool(2)];

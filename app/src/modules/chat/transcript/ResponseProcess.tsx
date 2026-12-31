@@ -7,20 +7,20 @@ import ActivityIndicator from '@/modules/chat/transcript/ActivityIndicator';
 import type { SessionActivity } from '@/shared/types';
 
 /** Used by ChatMessagesPane for a whole response's reasoning, progress prose and tool groups. */
-export function ResponseProcess({ running, children, activity }: {
+export function ResponseProcess({ running, children, activity, hasImages = false }: {
+  hasImages?: boolean;
   running: boolean;
   children: ReactNode;
   activity?: SessionActivity | null;
 }) {
   const { t } = useTranslation('chat');
-  // A live process starts expanded and the user's collapse choice survives every
-  // streaming update. When the response finishes the process folds away, and a
-  // new live turn starting in the same slot opens fresh.
-  const [open, setOpen] = useState(running);
+  // Keep inline image rows visible after completion unless the reader collapsed them.
+  const [open, setOpen] = useState(running || hasImages);
+  // Only reset the reader's choice at a turn boundary, never on a stream tick.
   const [wasRunning, setWasRunning] = useState(running);
   if (wasRunning !== running) {
     setWasRunning(running);
-    setOpen(running);
+    setOpen(running || (hasImages && open));
   }
   const heading = <>
     <span>{t(running ? 'responseProcess.running' : 'responseProcess.label')}</span>

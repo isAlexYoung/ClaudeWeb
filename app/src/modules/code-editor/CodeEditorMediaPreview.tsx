@@ -76,20 +76,21 @@ export default function CodeEditorMediaPreview({
         // The content endpoint requires the auth header, so we fetch the bytes
         // ourselves and hand the media element a blob URL instead of a bare src.
         // Fetching a blob (rather than streaming) also lets <video>/<audio> seek.
-        const response = await api.readFileBlob(projectId, file.path, { signal: controller.signal });
-
-        if (!response.ok) {
-          throw new Error(`Request failed with status ${response.status}`);
+        let blob = kind === 'image' ? file.imageSnapshot : undefined;
+        if (!blob) {
+          const response = await api.readFileBlob(projectId, file.path, { signal: controller.signal });
+          if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+          blob = await response.blob();
         }
-
-        const blob = await response.blob();
 
         // Pick the MIME type to expose to the browser. Preserve a valid
         // Content-Type from the server, but supply an extension-specific
         // default when it is missing or generic (application/octet-stream),
         // otherwise formats like webm/ogg/flac/svg won't render.
         const fallbackMime = getPreviewMimeType(file.name);
-        const isGenericType = !blob.type || blob.type === 'application/octet-stream';
+        // A snapshot is downloaded as bytes. Force the extension's image type before
+        // exposing an object URL, even when the server sent a document MIME.
+        const isGenericType = (kind === 'image' && Boolean(file.imageSnapshot)) || !blob.type || blob.type === 'application/octet-stream';
         const isMislabeledVideo = kind === 'video' && Boolean(fallbackMime) && !blob.type.startsWith('video/');
         let outType = isGenericType || isMislabeledVideo ? (fallbackMime ?? blob.type) : blob.type;
 
@@ -137,7 +138,7 @@ export default function CodeEditorMediaPreview({
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [file.path, file.name, projectId, kind, sourceKey, labels.error]);
+  }, [file.path, file.name, file.imageSnapshot, projectId, kind, sourceKey, labels.error]);
 
   // Only expose the blob once it matches the file currently being shown, so a
   // stale URL from the previous file is never rendered during a switch.

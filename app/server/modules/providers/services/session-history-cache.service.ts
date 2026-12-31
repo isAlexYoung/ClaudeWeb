@@ -113,6 +113,10 @@ export function createSessionHistoryCache(
         return cached.full;
       }
 
+      // Release stale history before constructing its replacement. For an
+      // active long session both generations can otherwise coexist in memory.
+      entries.delete(sessionId);
+
       // Concurrent requests for the same session share one parse. The file may
       // gain rows while the load runs; the pre-load stat is what the entry is
       // keyed by, so the next request would see a changed stat and re-read.

@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { sessionsDb } from '@/modules/database/index.js';
 import type { AnyRecord } from '@/shared/types.js';
-import { AppError } from '@/shared/utils.js';
+import { AppError, reverseJsonlLines } from '@/shared/utils.js';
 
 type SessionRow = NonNullable<ReturnType<typeof sessionsDb.getSessionById>>;
 
@@ -19,7 +19,7 @@ type ProviderTokenUsageServiceDependencies = {
   getSessionById: (sessionId: string) => SessionRow | null | undefined;
   getHomeDirectory: () => string;
   fileExists: (filePath: string) => boolean;
-  readTextFile: (filePath: string) => Promise<string>;
+  readOlderUsage: (filePath: string) => Promise<AnyRecord[]>;
   readTextFileTail: (filePath: string, maxBytes: number) => Promise<FileTail>;
   getClaudeContextWindow: () => string | undefined;
   getReportedClaudeContextWindow: (providerSessionId: string) => number | undefined;
@@ -46,7 +46,7 @@ type TokenUsageResult = {
  * Both JSONL usage readers below only need the newest usage row, which sits at
  * or near the end of the transcript. Reading just this much of the tail keeps
  * a session-open usage lookup O(1) in the transcript's size; the rare tail
- * with no usage row at all falls back to the full read.
+ * with no usage row at all uses a bounded backward scan.
  */
 const TOKEN_USAGE_TAIL_BYTES = 4 * 1024 * 1024;
 
@@ -54,7 +54,7 @@ const defaultDependencies: ProviderTokenUsageServiceDependencies = {
   getSessionById: (sessionId) => sessionsDb.getSessionById(sessionId),
   getHomeDirectory: () => os.homedir(),
   fileExists: (filePath) => fsSync.existsSync(filePath),
-  readTextFile: (filePath) => fsp.readFile(filePath, 'utf8'),
+  readOlderUsage,
   readTextFileTail: async (filePath, maxBytes) => {
     const handle = await fsp.open(filePath, 'r');
     try {
@@ -350,8 +350,31 @@ function parseClaudeUsageEntries(fileContent: string): AnyRecord[] {
   return entries;
 }
 
+// Large screenshots can occupy the entire tail. Walk backward only to the
+// newest usable main-thread row and keep no file payloads in the result.
+async function readOlderUsage(filePath: string): Promise<AnyRecord[]> {
+  const boundaries: AnyRecord[] = [];
+  for await (const line of reverseJsonlLines(filePath)) {
+    if (!line.includes('"usage"') && !line.includes('compact_boundary')) continue;
+    let entry: AnyRecord;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const preTokens = readClaudeCompactionPreTokens(entry);
+    if (preTokens > 0) {
+      boundaries.push({ type: 'system', subtype: 'compact_boundary', compactMetadata: { preTokens } });
+    }
+    if (readClaudeRowContextTokens(entry) > 0) {
+      return [{ type: 'assistant', message: { usage: entry.message.usage } }, ...boundaries];
+    }
+  }
+  return boundaries;
+}
+
 function claudeEntriesHaveUsage(entries: AnyRecord[]): boolean {
-  return entries.some((entry) => entry?.type === 'assistant' && entry.message?.usage);
+  return entries.some(entry => readClaudeRowContextTokens(entry) > 0);
 }
 
 
@@ -449,7 +472,7 @@ export function createProviderTokenUsageService(
       const tail = await dependencies.readTextFileTail(sessionFilePath, TOKEN_USAGE_TAIL_BYTES);
       let entries = parseClaudeUsageEntries(tail.content);
       if (!claudeEntriesHaveUsage(entries) && !tail.isComplete) {
-        entries = parseClaudeUsageEntries(await dependencies.readTextFile(sessionFilePath));
+        entries = await dependencies.readOlderUsage(sessionFilePath);
       }
       return summarizeClaudeTokenUsage(
         entries,

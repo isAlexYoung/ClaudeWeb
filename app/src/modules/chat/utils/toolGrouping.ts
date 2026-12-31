@@ -225,3 +225,59 @@ export function groupConsecutiveTools(
 
   return items;
 }
+
+type ImageRow = { imagePaths: string[]; messages: ChatMessage[]; timestamp: ChatMessage['timestamp'] };
+
+function readPath(entry: Pick<ChatMessage, 'toolName' | 'toolInput' | 'toolResult'>): string | null {
+  if (entry.toolName !== 'Read' || !entry.toolResult || entry.toolResult.isError) return null;
+  const path = (parseToolInput(entry.toolInput) as { file_path?: unknown } | null)?.file_path;
+  return typeof path === 'string' && /\.(png|jpe?g|gif|webp|avif|bmp|svg|apng|ico)$/i.test(path)
+    && !/^(?:[a-z]+:|[\\/]{2})/i.test(path) ? path : null;
+}
+
+export function isImageRow(item: MessageListItem | ImageRow): item is ImageRow {
+  return 'imagePaths' in item && Array.isArray(item.imagePaths);
+}
+
+/** Split successful image reads before counting tools. Exports and project-less
+ * views retain the raw tool calls, including their parameters and results. */
+export function groupTranscriptRows(messages: ChatMessage[], showThinking: boolean, showImages: boolean) {
+  if (!showImages) return groupConsecutiveTools(messages, showThinking);
+  const rows: (MessageListItem | ImageRow)[] = [];
+  let start = 0;
+  for (let index = 0; index < messages.length; index++) {
+    const message = messages[index];
+    if (message.isThinking) continue;
+    const path = message.isToolUse && readPath(message);
+    if (path) {
+      if (start < index) rows.push(...groupConsecutiveTools(messages.slice(start, index), showThinking));
+      const paths = new Set([path]);
+      let end = index + 1;
+      while (end < messages.length) {
+        const next = messages[end];
+        const other = next.isToolUse && !next.isThinking && readPath(next);
+        if (!other) break;
+        paths.add(other);
+        end++;
+      }
+      rows.push({ imagePaths: [...paths], messages: messages.slice(index, end), timestamp: message.timestamp });
+      start = end;
+      index = end - 1;
+    } else if (message.subagentActivity?.length) {
+      // Keep the agent's own timeline intact and place its images by the agent card.
+      const paths = new Set<string>();
+      for (const entry of message.subagentActivity) {
+        const nested = entry.kind === 'tool' && readPath(entry);
+        if (nested) paths.add(nested);
+      }
+      if (paths.size) {
+        rows.push(...groupConsecutiveTools(messages.slice(start, index + 1), showThinking));
+        rows.push({ imagePaths: [...paths], messages: [message], timestamp: message.timestamp });
+        start = index + 1;
+      }
+    }
+  }
+  if (!start) return groupConsecutiveTools(messages, showThinking);
+  if (start < messages.length) rows.push(...groupConsecutiveTools(messages.slice(start), showThinking));
+  return rows;
+}

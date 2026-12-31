@@ -32,8 +32,8 @@ type LoadedImage = { key: string; url: string | null; failed: boolean };
  * and blob URLs pass through untouched; workspace paths are fetched as blobs
  * (a bare <img src> cannot carry the auth header) and exposed as object URLs.
  */
-export function useMarkdownImageSrc(src: string, projectId: string | null, literal = false): { src: string | null; failed: boolean } {
-  const passthrough = !literal && isBrowserLoadableSrc(src);
+export function useMarkdownImageSrc(src: string, projectId: string | null): { src: string | null; failed: boolean } {
+  const passthrough = isBrowserLoadableSrc(src);
   // Keyed by what was requested so a src change reads as "loading" until the
   // new fetch settles, without resetting state synchronously in the effect.
   const key = `${projectId ?? ''}:${src}`;
@@ -49,7 +49,7 @@ export function useMarkdownImageSrc(src: string, projectId: string | null, liter
 
     const load = async () => {
       try {
-        const response = await api.readFileBlob(projectId, literal ? src : toWorkspacePath(src), { signal: controller.signal });
+        const response = await api.readFileBlob(projectId, toWorkspacePath(src), { signal: controller.signal });
         if (!response.ok) {
           setLoaded({ key, url: null, failed: true });
           return;
@@ -74,7 +74,7 @@ export function useMarkdownImageSrc(src: string, projectId: string | null, liter
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [key, passthrough, projectId, src, literal]);
+  }, [key, passthrough, projectId, src]);
 
   if (passthrough) {
     return { src, failed: false };

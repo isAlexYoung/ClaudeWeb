@@ -29,7 +29,7 @@
     "opencode": "OpenCode"
   },
   "responseProcess": {
-    "images": "已查看 {{count}} 张图像",
+    "images": "查看了 {{count}} 张图片",
     "label": "思考与执行过程",
     "running": "思考与执行中…"
   },

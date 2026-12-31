@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-
 import { sessionsDb } from '@/modules/database/index.js';
 import type { IProviderModels } from '@/shared/interfaces.js';
 import type {
@@ -10,6 +8,7 @@ import type {
 import {
   buildDefaultProviderCurrentActiveModel,
   isPlaceholderProviderModel,
+  reverseJsonlLines,
   stripAnsiSequences,
 } from '@/shared/utils.js';
 
@@ -262,15 +261,9 @@ const readClaudeSessionModelFromJsonl = async (
   sessionId: string,
   jsonlPath: string,
 ): Promise<ProviderCurrentActiveModel | null> => {
-  const content = await readFile(jsonlPath, 'utf8');
-  const lines = content
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  for (let index = lines.length - 1; index >= 0; index -= 1) {
+  for await (const line of reverseJsonlLines(jsonlPath)) {
     try {
-      const event = JSON.parse(lines[index]) as ClaudeInitEvent;
+      const event = JSON.parse(line) as ClaudeInitEvent;
       const model = extractClaudeEventModel(event, sessionId);
       if (model) {
         return { model };
@@ -320,9 +313,10 @@ export class ClaudeProviderModels implements IProviderModels {
     }
 
     try {
-      const jsonlPath = sessionsDb.getSessionById(sessionId)?.jsonl_path;
+      const session = sessionsDb.getSessionById(sessionId);
+      const jsonlPath = session?.jsonl_path;
       const activeModel = jsonlPath
-        ? await readClaudeSessionModelFromJsonl(sessionId, jsonlPath)
+        ? await readClaudeSessionModelFromJsonl(session?.provider_session_id || sessionId, jsonlPath)
         : null;
       if (activeModel?.model) {
         return activeModel;

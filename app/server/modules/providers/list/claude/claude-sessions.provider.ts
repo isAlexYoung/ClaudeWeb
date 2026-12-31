@@ -20,7 +20,7 @@ import type {
   WorkflowInfo,
 } from '@/shared/types.js';
 import { parseFilesInputTag } from '@/shared/image-attachments.js';
-import { prepareTranscriptMessages, truncateNestedOutput } from '@/shared/message-unification.js';
+import { prepareTranscriptMessages } from '@/shared/message-unification.js';
 import {
   createNormalizedMessage,
   generateMessageId,
@@ -32,6 +32,7 @@ import {
   truncateSubagentActivity,
 } from '@/shared/utils.js';
 import { sessionsDb } from '@/modules/database/index.js';
+import { compactClaudeToolOutput, readTranscriptRows } from '@/modules/providers/list/claude/claude-transcript.service.js';
 import { getClaudeSDKSessionStartTime } from '@/modules/providers/list/claude/claude-runtime.provider.js';
 import {
   getReportedClaudeContextWindow,
@@ -207,14 +208,15 @@ async function readClaudeSubagentTranscript(filePath: string): Promise<ClaudeSub
               continue;
             }
 
+            const output = compactClaudeToolOutput(part.content);
             tool.toolResult = {
-              content: typeof part.content === 'string'
-                ? part.content
-                : Array.isArray(part.content)
-                  ? part.content
+              content: typeof output === 'string'
+                ? output
+                : Array.isArray(output)
+                  ? output
                     .map((contentPart: AnyRecord) => contentPart?.text || '')
                     .join('\n')
-                  : JSON.stringify(part.content),
+                  : JSON.stringify(output),
               isError: Boolean(part.is_error),
             };
           }
@@ -502,35 +504,6 @@ function replaceLaunchToolResultContent(message: AnyRecord, replacement: string)
       part.content = replacement;
     }
   }
-}
-
-/**
- * Reads a Claude transcript's rows as a graph keyed by `uuid`.
- *
- * The file is append-only and every row names its predecessor in `parentUuid`,
- * so a conversation is a path through it rather than the whole file. Editing a
- * sent message makes a second path appear alongside the first.
- */
-async function readTranscriptRows(jsonlPath: string, providerSessionId: string): Promise<AnyRecord[]> {
-  const rows: AnyRecord[] = [];
-  const fileStream = fs.createReadStream(jsonlPath);
-  const rl = readline.createInterface({ input: fileStream, crlfDelay: Infinity });
-
-  for await (const line of rl) {
-    if (!line.trim()) {
-      continue;
-    }
-    try {
-      const entry = JSON.parse(line) as AnyRecord;
-      if (entry.sessionId === providerSessionId && !isClaudeNonTurnMessageRow(entry)) {
-        rows.push(entry);
-      }
-    } catch {
-      // A row can be half-written while the CLI is streaming into the file.
-    }
-  }
-
-  return rows;
 }
 
 /** True for a row the user typed, as opposed to a tool result or an injected note. */
@@ -1519,7 +1492,9 @@ export class ClaudeSessionsProvider implements IProviderSessions {
               provider: PROVIDER,
               kind: 'tool_result',
               toolId: part.tool_use_id,
-              content: typeof part.content === 'string' ? part.content : JSON.stringify(part.content),
+              content: typeof part.content === 'string'
+                ? compactClaudeToolOutput(part.content) as string
+                : JSON.stringify(compactClaudeToolOutput(part.content)),
               isError: Boolean(part.is_error),
               // `toolUseResult` on disk, `tool_use_result` on the live SDK
               // stream. Reading only the transcript key meant a live agent
@@ -1528,7 +1503,7 @@ export class ClaudeSessionsProvider implements IProviderSessions {
               // value is the tool's whole structured output — an Edit carries
               // the file it edited — so it gets the same per-string cap the
               // transcript path applies before anything is sent or buffered.
-              toolUseResult: truncateNestedOutput(raw.toolUseResult ?? raw.tool_use_result),
+              toolUseResult: compactClaudeToolOutput(raw.toolUseResult ?? raw.tool_use_result),
             }));
           } else if (part.type === 'text') {
             const text = part.text || '';
@@ -1914,7 +1889,7 @@ export class ClaudeSessionsProvider implements IProviderSessions {
               subagentTools: raw.subagentTools,
               subagent: raw.subagent,
               workflow: raw.workflow,
-              toolUseResult: raw.toolUseResult,
+              toolUseResult: raw.toolUseResult ?? raw.tool_use_result,
             });
           }
         }
@@ -1923,6 +1898,11 @@ export class ClaudeSessionsProvider implements IProviderSessions {
 
     const normalized: NormalizedMessage[] = [];
     for (const raw of rawMessages) {
+      // The map above already holds each result. A second serialized copy
+      // would be thrown away by prepareTranscriptMessages immediately.
+      const content = raw.message?.content;
+      if (raw.message?.role === 'user' && Array.isArray(content) && content.length
+        && content.every((part: AnyRecord) => part?.type === 'tool_result')) continue;
       normalized.push(...this.normalizeMessage(raw, sessionId));
     }
 

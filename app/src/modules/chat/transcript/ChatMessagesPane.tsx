@@ -13,7 +13,7 @@ import type {
   SessionActivity,
   TurnChanges } from '@/shared/types';
 import { getIntrinsicMessageKey } from '@/modules/chat/utils/messageKeys';
-import { groupConsecutiveTools, isToolGroupItem } from '@/modules/chat/utils/toolGrouping';
+import { groupTranscriptRows, isImageRow, isToolGroupItem } from '@/modules/chat/utils/toolGrouping';
 import { findRegenerateTarget } from '@/modules/chat/utils/regenerateTarget';
 import { collectTurnChanges } from '@/modules/chat/utils/turnChanges';
 import ChangeSummaryCard from '@/modules/chat/transcript/ChangeSummaryCard';
@@ -378,17 +378,32 @@ function ChatMessagesPane({
 
           {responseTurns.map((turn, turnIndex) => {
             const running = isProcessing && turnIndex === responseTurns.length - 1;
-            const renderMessages = (messages: ChatMessage[], previous: ChatMessage | null = null) => {
+            const projectId = selectedProject?.projectId;
+            const groupRows = (messages: ChatMessage[]) => groupTranscriptRows(messages, Boolean(showThinking), Boolean(projectId));
+            const processRows = groupRows(turn.process);
+            const renderMessages = (rows: ReturnType<typeof groupRows>, previous: ChatMessage | null = null) => {
               let prevMessage: ChatMessage | null = previous;
 
-              return groupConsecutiveTools(messages, Boolean(showThinking)).map((item) => {
+              return rows.map((item) => {
                 // Rows near the tail mount their content on first commit so the
                 // initial scroll-to-bottom measures real heights; older rows
                 // start as placeholders and mount when scrolled toward.
-                const rowMessage = isToolGroupItem(item) ? item.messages[item.messages.length - 1] : item;
+                const rowMessage = isImageRow(item) || isToolGroupItem(item) ? item.messages[item.messages.length - 1] : item;
                 const rowIndex = visiblePositions.get(rowMessage) ?? 0;
                 const initiallyNearViewport = rowIndex >= visibleMessages.length - INITIAL_MOUNTED_TAIL_ROWS
                   || (historyBoundaryIndex >= 0 && rowIndex < historyBoundaryIndex && rowIndex >= historyBoundaryIndex - PREPENDED_MOUNTED_ROWS);
+
+                if (isImageRow(item)) {
+                  prevMessage = rowMessage;
+                  const keys = item.messages.map(getMessageKey);
+                  return (
+                    <LazyMessageRow key={'images-' + keys[0]} sourceMessageKeys={keys}
+                      lazyRows={lazyRows} timestamp={item.timestamp} initiallyNearViewport={initiallyNearViewport}>
+                      {projectId && <ViewedImages paths={item.imagePaths} projectId={projectId}
+                        readKey={JSON.stringify([selectedSession?.id || currentSessionId, keys[0]])} onOpen={onFileOpen} />}
+                    </LazyMessageRow>
+                  );
+                }
 
                 if (isToolGroupItem(item)) {
                   const groupPrevMessage = prevMessage;
@@ -464,14 +479,13 @@ function ChatMessagesPane({
               ? 'live'
               : keyMessage ? getMessageKey(keyMessage) : turn.key;
             return <section key={`${selectedSession?.id || currentSessionId}:${sectionKey}`} className="workspace-response-turn space-y-3">
-              {turn.user && renderMessages([turn.user])}
+              {turn.user && renderMessages(groupRows([turn.user]))}
               {(turn.process.length > 0 || (running && activity && !activity.background)) && (
-                <ResponseProcess running={running} activity={running && !activity?.background ? activity : null}>
-                  {turn.process.length > 0 ? renderMessages(turn.process, turn.user || null) : null}
+                <ResponseProcess hasImages={processRows.some(isImageRow)} running={running} activity={running && !activity?.background ? activity : null}>
+                  {turn.process.length > 0 ? renderMessages(processRows, turn.user || null) : null}
                 </ResponseProcess>
               )}
-              {selectedProject?.projectId && <ViewedImages messages={turn.messages} projectId={selectedProject.projectId} onOpen={onFileOpen} />}
-              {renderMessages(turn.answer, turn.process[turn.process.length - 1] || turn.user || null)}
+              {renderMessages(groupRows(turn.answer), turn.process[turn.process.length - 1] || turn.user || null)}
               {!running && last && <AssistantReplyActions message={last} content={turn.copyContent} model={turn.model}
                 regenerateFrom={regenerateTarget && turn.messages.includes(regenerateTarget.reply) ? regenerateTarget.from : undefined} onRegenerateMessage={onRegenerateMessage} />}
               {!running && last && outputFiles && <TurnOutputs messages={turn.messages} request={turn.user?.content}
