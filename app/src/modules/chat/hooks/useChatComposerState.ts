@@ -66,6 +66,7 @@ type UseChatComposerStateArgs = {
   currentProviderModel: string;
   currentProviderEffort: string;
   isLoading: boolean;
+  outputMessages?: readonly ChatMessage[];
   processingSessions?: SessionActivityMap;
   canAbortSession: boolean;
   tokenBudget: Record<string, unknown> | null;
@@ -219,6 +220,7 @@ export function useChatComposerState({
   currentProviderModel,
   currentProviderEffort,
   isLoading,
+  outputMessages,
   processingSessions,
   canAbortSession,
   tokenBudget,
@@ -621,6 +623,7 @@ export function useChatComposerState({
   });
 
   const {
+    projectFilePaths,
     showFileDropdown,
     filteredFiles,
     selectedFileIndex,
@@ -630,6 +633,8 @@ export function useChatComposerState({
     handleFileMentionsKeyDown,
   } = useFileMentions({
     selectedProject,
+    outputMessages,
+    processing: isLoading,
     input,
     setInput,
     textareaRef,
@@ -1705,6 +1710,7 @@ export function useChatComposerState({
     handleToggleCommandMenu,
     showFileDropdown,
     filteredFiles: filteredFiles as MentionableFile[],
+    projectFilePaths,
     selectedFileIndex,
     renderInputWithMentions,
     selectFile,

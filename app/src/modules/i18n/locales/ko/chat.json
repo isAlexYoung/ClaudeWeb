@@ -391,6 +391,7 @@
     "historyUnavailable": "이전 메시지를 불러올 수 없습니다. 다시 마우스를 올려 재시도하세요."
   },
   "responseProcess": {
+    "images": "확인한 이미지 {{count}}개",
     "label": "생각 및 작업",
     "running": "생각하고 작업하는 중…"
   },

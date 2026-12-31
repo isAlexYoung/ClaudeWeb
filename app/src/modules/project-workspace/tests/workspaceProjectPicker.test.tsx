@@ -32,6 +32,22 @@ describe('Code landing folder menu', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
+  it('uses the available space below or above the Code folder button on resize', () => {
+    const view = render(<WorkspaceProjectPicker />, { wrapper: WorkspaceExperienceProvider });
+    const picker = view.container.querySelector('.workspace-folder-picker')!;
+    const rect = vi.spyOn(picker, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 18, 80, 32));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose folder' }));
+    const menu = screen.getByRole('menu');
+    expect(menu.dataset.side).toBe('bottom');
+    rect.mockReturnValue(new DOMRect(20, 302, 80, 32));
+    fireEvent.resize(window);
+    expect(parseInt(menu.style.maxHeight)).toBeLessThanOrEqual(360);
+    rect.mockReturnValue(new DOMRect(20, window.innerHeight - 70, 80, 32));
+    fireEvent.resize(window);
+    expect(menu.dataset.side).toBe('top');
+    rect.mockRestore();
+  });
+
   it('Escape dismisses the upward menu and restores the trigger focus', async () => {
     render(<WorkspaceProjectPicker />, { wrapper: WorkspaceExperienceProvider });
     const trigger = screen.getByRole('button', { name: 'Choose folder' });

@@ -10,11 +10,12 @@ type WorkspaceVisualPreviewProps = {
   path: string;
   revision?: string;
   source?: string;
+  fillPane?: boolean;
   onFollowUp?: (text: string) => void;
 };
 
 /** Used by chat and code-editor to reopen HTML/SVG and resolve authenticated project resources. */
-export function WorkspaceVisualPreview({ projectId, path, revision = '', source, onFollowUp }: WorkspaceVisualPreviewProps) {
+export function WorkspaceVisualPreview({ projectId, path, revision = '', source, onFollowUp, fillPane }: WorkspaceVisualPreviewProps) {
   const { t } = useTranslation('chat');
   const container = useRef<HTMLDivElement>(null);
   // Do not fetch historical deliverables until their card is near the viewport.
@@ -48,9 +49,9 @@ export function WorkspaceVisualPreview({ projectId, path, revision = '', source,
 
   const current = result?.key === key ? result : null;
   const name = path.split(/[\\/]/).pop() || path;
-  return <div ref={container} className="not-prose w-full" aria-label={t('visual.filePreview', { name })}>
+  return <div ref={container} className={fillPane ? "not-prose flex min-h-0 w-full flex-1 flex-col" : "not-prose w-full"} aria-label={t('visual.filePreview', { name })}>
     <div className="flex items-center justify-end"><button type="button" className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-muted-foreground hover:bg-muted" onClick={() => { setRequested(true); setRefresh(value => value + 1); }}><RefreshCw size={13} />{t('visual.reloadFile')}</button></div>
-    {current?.source !== undefined ? <InteractivePreview key={key} source={current.source} title={name} filename={name} onFollowUp={onFollowUp} />
+    {current?.source !== undefined ? <InteractivePreview fillPane={fillPane} key={key} source={current.source} title={name} filename={name} onFollowUp={onFollowUp} />
       : current?.error ? <p role="status" className="rounded-lg border border-border p-3 text-sm text-destructive">{t(current.error === 'preview-too-large' ? 'visual.tooLarge' : 'visual.fileError', { message: current.error })}</p>
       : <div className="flex h-[240px] items-center justify-center rounded-xl border border-border text-sm text-muted-foreground">{t(requested ? 'visual.loading' : 'visual.paused')}</div>}
   </div>;

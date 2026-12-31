@@ -374,6 +374,10 @@
       "days_one": "{{count}} 天後",
       "days_other": "{{count}} 天後"
     },
+    "outputCards": {
+      "label": "產出檔案卡片",
+      "description": "在回覆末尾顯示生成的檔案，點選即可預覽。"
+    },
     "changeSummary": {
       "label": "改動彙總卡片",
       "description": "一輪對話改了檔案後，在回覆下方列出改了哪些檔案和增減行數，點擊檔案可在右側面板查看具體改動。"

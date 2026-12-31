@@ -448,8 +448,12 @@
       "days_one": "{{count}} 天后",
       "days_other": "{{count}} 天后"
     },
+    "outputCards": {
+      "label": "产出文件卡片",
+      "description": "在回复末尾展示生成的文件，点击可预览。"
+    },
     "changeSummary": {
-      "label": "改动汇总卡片",
+      "label": "代码改动汇总卡片",
       "description": "一轮对话改了文件后，在回复下方列出改了哪些文件和增减行数，点击文件可在右侧面板查看具体改动。"
     }
   },

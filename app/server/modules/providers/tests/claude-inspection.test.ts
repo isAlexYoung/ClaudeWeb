@@ -86,3 +86,37 @@ test('runtime forwards real context snapshots and rate limits to the stable app 
     await rm(cwd, { recursive: true, force: true });
   }
 });
+
+test('explicit denials take precedence over configured and automatic plan tools', async () => {
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'claude-plan-'));
+  const sessions = new ClaudeSessionsProvider({ getLiveRunStartTime: () => null });
+  const allowed = new Set<string>();
+  const denied = new Set<string>();
+  const context: ProviderRuntimeContext = {
+    resolveProviderSessionId: () => null,
+    resolveResumeModel: async () => undefined,
+    getProviderModels: async () => CLAUDE_PREDEFINED_MODELS as never,
+    normalizeMessage: (raw, sessionId) => sessions.normalizeMessage(raw, sessionId),
+    isProviderInstalled: async () => true,
+    createQuery: ({ options }) => {
+      for (const item of options?.allowedTools ?? []) allowed.add(item);
+      for (const item of options?.disallowedTools ?? []) denied.add(item);
+      return Object.assign((async function* () {
+        yield { type: 'result', subtype: 'success', session_id: 'native-plan', result: 'done', duration_ms: 1, num_turns: 1 };
+      })(), { interrupt: async () => {} });
+    },
+  };
+  try {
+    await queryClaudeSDK('plan', {
+      sessionId: 'app-plan', cwd, permissionMode: 'plan',
+      toolsSettings: { allowedTools: ['Write', 'WebFetch'], disallowedTools: ['Write', 'WebSearch', 'WebFetch'] },
+    }, { send: () => {}, userId: null } as never, context);
+    assert.ok(allowed.has('Read'));
+    for (const tool of ['Write', 'WebSearch', 'WebFetch']) {
+      assert.ok(denied.has(tool));
+      assert.ok(!allowed.has(tool));
+    }
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});

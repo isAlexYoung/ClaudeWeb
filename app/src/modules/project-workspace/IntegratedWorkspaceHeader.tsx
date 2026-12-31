@@ -173,7 +173,7 @@ export default function IntegratedWorkspaceHeader(props: IntegratedWorkspaceHead
               {title}
             </button>
           ) : <span>{title}</span>}
-          {projectName && <span className="workspace-header-project">· {projectName}</span>}
+          {projectName && <span className="workspace-header-project" title={props.project?.fullPath || props.project?.path}>· {projectName}</span>}
         </div>
       )}
       {!props.compact && props.headerArtefact}

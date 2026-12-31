@@ -54,7 +54,7 @@ function totalDiffStats(
   return counted > 0 ? { added, removed } : null;
 }
 
-const ROW_CLASS = 'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-start text-[13px] font-normal text-muted-foreground transition-colors hover:text-foreground';
+const ROW_CLASS = 'workspace-tool-toggle flex w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-start text-[13px] font-normal text-muted-foreground transition-colors hover:text-foreground';
 
 type ToolCallRowProps = {
   message: ChatMessage;
@@ -199,7 +199,7 @@ function ToolGroupContainer({
       </button>
 
       {showChildren && (
-        <div className="ms-[0.6rem] mt-1 space-y-0.5 border-s border-border/60 ps-3">
+        <div className="mt-1 space-y-0.5 ps-3">
           {group.messages.map(renderRow)}
         </div>
       )}

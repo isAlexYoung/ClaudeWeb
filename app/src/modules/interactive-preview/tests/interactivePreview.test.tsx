@@ -57,7 +57,8 @@ test('expanded previews close with Escape, restore scrolling and can run again i
   await waitFor(() => assert.equal(view.container.querySelector('iframe') !== null, true));
 });
 
-test('offscreen previews do not execute and are destroyed when scrolled away', () => {
+test('a hidden tab retains its live preview, but sustained offscreen previews are released', () => {
+  vi.useFakeTimers();
   let notify: IntersectionObserverCallback | undefined;
   vi.stubGlobal('IntersectionObserver', class {
     constructor(callback: IntersectionObserverCallback) { notify = callback; }
@@ -67,6 +68,51 @@ test('offscreen previews do not execute and are destroyed when scrolled away', (
   assert.equal(view.container.querySelector('iframe') === null, true);
   act(() => notify!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
   assert.equal(view.container.querySelector('iframe') !== null, true);
-  act(() => notify!([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver));
-  assert.equal(view.container.querySelector('iframe') === null, true);
+  const original = view.container.querySelector('iframe');
+  const visibility = vi.spyOn(document, 'visibilityState', 'get');
+  try {
+    visibility.mockReturnValue('hidden');
+    fireEvent(document, new Event('visibilitychange'));
+    act(() => notify!([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver));
+    act(() => vi.advanceTimersByTime(10 * 60_000));
+    visibility.mockReturnValue('visible');
+    fireEvent(document, new Event('visibilitychange'));
+    act(() => notify!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+    assert.equal(view.container.querySelector('iframe'), original);
+    act(() => notify!([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver));
+    act(() => vi.advanceTimersByTime(61_000));
+    assert.equal(view.container.querySelector('iframe'), null);
+  } finally {
+    visibility.mockRestore();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('only bounded sizes sent by the current frame can resize an inline preview', () => {
+  const view = render(<InteractivePreview source={source} title="Scene" />);
+  const frame = view.container.querySelector('iframe')!;
+  const channel = /const channel = "([^"]+)"/.exec(frame.srcdoc)![1];
+  const report = (text: string, sender: Window | null) => act(() => window.dispatchEvent(
+    new MessageEvent('message', { source: sender, data: { type: 'claudeweb-visual', channel, kind: 'height', text } })));
+  report('760', frame.contentWindow);
+  assert.equal(frame.parentElement!.style.height, '760px');
+  assert.match(frame.parentElement!.style.maxHeight, /dvh/);
+  report('300', window);
+  report('60000', frame.contentWindow);
+  assert.equal(frame.parentElement!.style.height, '760px');
+  report('365', frame.contentWindow);
+  assert.equal(frame.parentElement!.style.height, '365px');
+  assert.equal(view.container.querySelector('iframe'), frame);
+  vi.stubGlobal('devicePixelRatio', 1.5);
+  Object.defineProperty(frame, 'clientWidth', { value: 900 });
+  const width = (text: string) => act(() => window.dispatchEvent(new MessageEvent('message', {
+    source: frame.contentWindow, data: { type: 'claudeweb-visual', channel, kind: 'width', text },
+  })));
+  width('600');
+  assert.equal(frame.style.width, '150%');
+  width('900');
+  assert.equal(frame.style.width, '100%');
+  width('12');
+  assert.equal(frame.style.width, '100%');
 });

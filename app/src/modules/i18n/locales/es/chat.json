@@ -481,6 +481,7 @@
     "historyUnavailable": "No se pudieron cargar los mensajes anteriores. Vuelve a pasar el cursor para reintentar."
   },
   "responseProcess": {
+    "images": "Imágenes vistas · {{count}}",
     "label": "Razonamiento y trabajo",
     "running": "Pensando y trabajando…"
   },

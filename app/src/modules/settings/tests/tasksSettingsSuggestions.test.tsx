@@ -80,12 +80,20 @@ it('stores the inactive-session archive period the server archiver reads', () =>
   expect(view.getByRole('button', { name: 'Archive inactive sessions After 7 days' })).toBe(document.activeElement);
 });
 
-it('turns the change summary card off and on', () => {
+it('toggles each reply card independently in Chat and Code', () => {
   const view = render(<UiPreferencesProvider><TasksSettingsTab /></UiPreferencesProvider>);
-  const toggle = view.getByRole('switch', { name: 'Change summary card' });
-  expect(toggle.getAttribute('aria-checked')).toBe('true');
-  fireEvent.click(toggle);
-  expect(toggle.getAttribute('aria-checked')).toBe('false');
+  const toggles = ['Chat · Output file cards', 'Chat · Change summary card', 'Code · Output file cards', 'Code · Change summary card']
+    .map(name => view.getByRole('switch', { name }));
+  const checked = () => toggles.map(toggle => toggle.getAttribute('aria-checked') === 'true');
+  expect(checked()).toEqual([true, true, true, true]);
+  fireEvent.click(toggles[1]);
+  fireEvent.click(toggles[2]);
+  expect(checked()).toEqual([true, false, false, true]);
+  [toggles[0], toggles[3]].forEach(toggle => fireEvent.click(toggle));
+  expect(checked()).toEqual([false, false, false, false]);
+  expect(readUserPreference('uiPreferences', {})).toMatchObject({
+    chatChangeSummaryEnabled: false, chatOutputsEnabled: false, codeOutputsEnabled: false, changeSummaryEnabled: false,
+  });
 });
 
 it('moves the permission mode here while preserving existing saved tool rules', () => {

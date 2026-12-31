@@ -29,6 +29,7 @@
     "opencode": "OpenCode"
   },
   "responseProcess": {
+    "images": "الصور المعروضة · {{count}}",
     "label": "التفكير والعمل",
     "running": "جارٍ التفكير والعمل…"
   },

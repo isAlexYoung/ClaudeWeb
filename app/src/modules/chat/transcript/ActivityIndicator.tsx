@@ -8,6 +8,7 @@ import { describeBackgroundTask, ownBackgroundTasks } from '@/modules/chat/utils
 
 type ActivityIndicatorProps = {
   activity: SessionActivity | null;
+  elapsedOnly?: boolean;
 };
 
 const ACTION_KEYS = [
@@ -42,7 +43,7 @@ function describeBackgroundTasks(allTasks: BackgroundTaskSummary[], t: TFunction
  *
  * Rendered by chat's ChatMessagesPane after the last message.
  */
-export default function ActivityIndicator({ activity }: ActivityIndicatorProps) {
+export default function ActivityIndicator({ activity, elapsedOnly }: ActivityIndicatorProps) {
   const { t } = useTranslation('chat');
   const [renderedActivity, setRenderedActivity] = useState<SessionActivity | null>(activity);
   const [isExiting, setIsExiting] = useState(false);
@@ -90,6 +91,8 @@ export default function ActivityIndicator({ activity }: ActivityIndicatorProps) 
   const elapsedLabel = minutes < 1
     ? t('claudeStatus.elapsed.seconds', { count: seconds, defaultValue: '{{count}}s' })
     : t('claudeStatus.elapsed.minutesSeconds', { minutes, seconds, defaultValue: '{{minutes}}m {{seconds}}s' });
+
+  if (elapsedOnly) return <span className="shrink-0 tabular-nums text-muted-foreground" title={label}>{elapsedLabel}</span>;
 
   return (
     <div

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { KeyboardEvent, RefObject } from 'react';
-import { test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 
 import type { Project } from '@/shared/types';
 
@@ -217,4 +217,28 @@ test('Escape before any file matched stops a late refetch from showing the dropd
     enterHandled = result.current.handleFileMentionsKeyDown(keyEvent('Enter'));
   });
   assert.equal(enterHandled, false);
+});
+
+test('the output index refreshes after completion, not on every streaming render', async () => {
+  getFiles.mockReset().mockResolvedValueOnce(treeResponse([])).mockResolvedValue(treeResponse(['final.pdf']));
+  const textareaRef: RefObject<HTMLTextAreaElement> = { current: null };
+  const hook = renderHook(({ processing }) => useFileMentions({
+    selectedProject: project, input: '', setInput: vi.fn(), textareaRef, processing, outputMessages: [{ type: 'assistant', content: 'final.pdf', timestamp: 1 }],
+  }), { initialProps: { processing: false } });
+  hook.rerender({ processing: true });
+  hook.rerender({ processing: true });
+  expect(getFiles).toHaveBeenCalledTimes(1);
+  hook.rerender({ processing: false });
+  await waitFor(() => expect(hook.result.current.projectFilePaths?.has('final.pdf')).toBe(true));
+  expect(getFiles).toHaveBeenCalledTimes(2);
+});
+
+test('plain chat replies do not refetch the project tree', async () => {
+  getFiles.mockReset().mockResolvedValue(treeResponse([]));
+  const hook = renderHook(({ processing }) => useFileMentions({
+    selectedProject: project, input: '', setInput: vi.fn(), textareaRef: { current: null }, processing,
+    outputMessages: [{ type: 'assistant', content: 'Hello!', timestamp: 1 }],
+  }), { initialProps: { processing: true } });
+  await act(async () => hook.rerender({ processing: false }));
+  expect(getFiles).toHaveBeenCalledTimes(1);
 });

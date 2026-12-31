@@ -26,7 +26,8 @@ export default function TasksSettingsTab({ onArchiveChanged, claudePermissions, 
     isTaskMasterInstalled,
     isCheckingInstallation,
   } = useTasksSettings();
-  const { promptSuggestionsEnabled = true, changeSummaryEnabled = true, chatMcpEnabled } = useUiPreferences();
+  const preferences = useUiPreferences();
+  const { promptSuggestionsEnabled = true, chatMcpEnabled } = preferences;
   const setPreference = useSetUiPreference();
   // The server's hourly archiver reads this preference; the offered choices match its list.
   const [archiveDays, setArchiveDays] = useState(() => {
@@ -120,9 +121,25 @@ export default function TasksSettingsTab({ onArchiveChanged, claudePermissions, 
         <SettingsRow label={t('promptSuggestions.label')} description={t('promptSuggestions.description')}>
           <SettingsToggle checked={promptSuggestionsEnabled} onChange={value => setPreference('promptSuggestionsEnabled', value)} ariaLabel={t('promptSuggestions.label')} />
         </SettingsRow>
-        <SettingsRow label={t('tasks.changeSummary.label')} description={t('tasks.changeSummary.description')}>
-          <SettingsToggle checked={changeSummaryEnabled} onChange={value => setPreference('changeSummaryEnabled', value)} ariaLabel={t('tasks.changeSummary.label')} />
-        </SettingsRow>
+        {([
+          ['outputCards', 'chatOutputsEnabled', 'codeOutputsEnabled'],
+          ['changeSummary', 'chatChangeSummaryEnabled', 'changeSummaryEnabled'],
+        ] as const).map(([card, chatKey, codeKey]) => {
+          const label = t(`tasks.${card}.label`);
+          return (
+            <SettingsRow key={card} label={label} description={t(`tasks.${card}.description`)}>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {([['Chat', chatKey], ['Code', codeKey]] as const).map(([mode, key]) => (
+                  <div key={key} className="flex items-center gap-2 text-sm">
+                    <span>{mode}</span>
+                    <SettingsToggle checked={preferences[key]} onChange={value => setPreference(key, value)}
+                      ariaLabel={`${mode} · ${label}`} />
+                  </div>
+                ))}
+              </div>
+            </SettingsRow>
+          );
+        })}
         <SettingsRow label={t('tasks.autoArchive.label')} description={t('tasks.autoArchive.description')}>
           <MenuSelect
             className="w-full sm:w-36"

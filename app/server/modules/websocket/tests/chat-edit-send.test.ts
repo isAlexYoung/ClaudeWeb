@@ -7,7 +7,7 @@ import test from 'node:test';
 
 import { closeConnection, initializeDatabase, sessionsDb } from '@/modules/database/index.js';
 import { sessionSynchronizerService, sessionsService } from '@/modules/providers/index.js';
-import { handleChatConnection } from '@/modules/websocket/services/chat-websocket.service.js';
+import { handleChatConnection, registerSessionTurnHook, setSessionTurnHook } from '@/modules/websocket/services/chat-websocket.service.js';
 import { chatRunRegistry } from '@/modules/websocket/services/chat-run-registry.service.js';
 import { connectedClients } from '@/modules/websocket/services/websocket-state.service.js';
 
@@ -123,6 +123,33 @@ async function withGateway(
 
 /** The handler is async and the socket listener does not await it. */
 const settle = () => new Promise((resolve) => { setTimeout(resolve, 30); });
+
+test('session context providers compose in order and isolate failures at both ends of a turn', async () => {
+  const finished: string[] = [];
+  setSessionTurnHook(() => ({
+    systemPromptAppend: 'original',
+    onFinished: () => { finished.push('first'); throw new Error('callback unavailable'); },
+  }));
+  registerSessionTurnHook('broken', () => { throw new Error('unavailable'); });
+  registerSessionTurnHook('extra', id => ({
+    systemPromptAppend: 'extra ' + id,
+    onFinished: () => { finished.push('last'); },
+  }));
+  try {
+    await withGateway('claude', async ({ socket, runs }) => {
+      socket.emit('message', JSON.stringify({
+        type: 'chat.edit-send', sessionId: SESSION_ID, anchorId: 'e-u2', content: 'new prompt',
+      }));
+      await settle();
+      assert.equal(runs[0].options.systemPromptAppend, 'original\n\nextra ' + SESSION_ID);
+      assert.deepEqual(finished, ['first', 'last']);
+    });
+  } finally {
+    registerSessionTurnHook('broken', null);
+    registerSessionTurnHook('extra', null);
+    setSessionTurnHook(null);
+  }
+});
 
 test('an edit resumes through the turn before the one being replaced', async () => {
   await withGateway('claude', async ({ socket, runs }) => {

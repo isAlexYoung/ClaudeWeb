@@ -32,11 +32,40 @@ export type SessionTurnHookResult = {
 
 export type SessionTurnHook = (sessionId: string) => SessionTurnHookResult | null;
 
-let sessionTurnHook: SessionTurnHook | null = null;
+const sessionTurnHooks = new Map<string, SessionTurnHook>();
 
-/** Registers a server-side hook that can enrich turns for linked sessions (e.g. artefacts). */
+/** Server modules register independent context providers by name. Pass null to remove one. */
+export function registerSessionTurnHook(key: string, hook: SessionTurnHook | null): void {
+  if (hook) sessionTurnHooks.set(key, hook);
+  else sessionTurnHooks.delete(key);
+}
+
+/** Keeps the original artefact integration in its own registration slot. */
 export function setSessionTurnHook(hook: SessionTurnHook | null): void {
-  sessionTurnHook = hook;
+  registerSessionTurnHook('default', hook);
+}
+
+function runSessionTurnHooks(sessionId: string): SessionTurnHookResult | null {
+  const additions: string[] = [];
+  const callbacks: Array<() => void> = [];
+  for (const [name, hook] of sessionTurnHooks) {
+    try {
+      const result = hook(sessionId);
+      if (result?.systemPromptAppend?.trim()) additions.push(result.systemPromptAppend);
+      if (result?.onFinished) callbacks.push(result.onFinished);
+    } catch {
+      console.warn('Skipped failed session context provider', name);
+    }
+  }
+  if (!additions.length && !callbacks.length) return null;
+  return {
+    systemPromptAppend: additions.join('\n\n'),
+    onFinished: () => {
+      for (const finish of callbacks) {
+        try { finish(); } catch { console.warn('Session completion callback failed'); }
+      }
+    },
+  };
 }
 
 /**
@@ -453,7 +482,7 @@ async function dispatchRun(
   // and announces one, which the gateway writer captures and maps back to the
   // app session id.
   const hookResult = !extraRuntimeOptions.systemPromptAppend
-    ? sessionTurnHook?.(sessionId) ?? null
+    ? runSessionTurnHooks(sessionId)
     : null;
 
   const runtimeOptions: AnyRecord = {

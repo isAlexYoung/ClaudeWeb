@@ -75,6 +75,8 @@ type ChatInterfaceProps = {
   showThinking?: boolean;
   /** Settings > Tasks and sessions: the card listing what a turn changed. */
   showChangeSummary?: boolean;
+  /** Main workspace owns output cards. Other embeds retain their inline file cards. */
+  showOutputs?: boolean;
   /** Opens the right panel's Changes view on a file from a change summary card. */
   onOpenChanges?: (changes: TurnChanges, path: string) => void;
   sendByCtrlEnter?: boolean;
@@ -121,6 +123,7 @@ function ChatInterface({
   showRawParameters,
   showThinking,
   showChangeSummary = true,
+  showOutputs,
   onOpenChanges,
   sendByCtrlEnter,
   externalMessageUpdate,
@@ -334,6 +337,7 @@ function ChatInterface({
     resetCommandMenuState,
     handleCommandSelect,
     handleToggleCommandMenu,
+    projectFilePaths,
     showFileDropdown,
     filteredFiles,
     selectedFileIndex,
@@ -393,6 +397,7 @@ function ChatInterface({
     currentProviderModel,
     currentProviderEffort,
     isLoading: isProcessing,
+    outputMessages: showOutputs ? chatMessages : undefined,
     processingSessions,
     canAbortSession,
     tokenBudget,
@@ -694,8 +699,9 @@ function ChatInterface({
   const markdownWorkspaceValue = useMemo(() => ({
     projectId: selectedProject?.projectId ?? null,
     fileRevision: visualFileRevision,
+    manageOutputCards: showOutputs !== undefined,
     active: isActive,
-  }), [selectedProject?.projectId, visualFileRevision, isActive]);
+  }), [selectedProject?.projectId, visualFileRevision, isActive, showOutputs]);
 
   // Lets a workflow card fetch its agents' timelines for this session.
   const transcriptSessionValue = useMemo(() => ({ sessionId: currentSessionId }), [currentSessionId]);
@@ -847,6 +853,7 @@ function ChatInterface({
               showRawParameters={showRawParameters}
               showThinking={showThinking}
               showChangeSummary={showChangeSummary}
+              outputFiles={showOutputs ? projectFilePaths : undefined}
               onOpenChanges={onOpenChanges}
               selectedProject={selectedProject}
               // Editing replaces the turn and everything after it, so it is only

@@ -23,6 +23,37 @@ export function buildPreviewDocument(source: string, channel: string, allowLibra
   bridge.textContent = `(() => {
     const channel = ${JSON.stringify(channel)};
     const send = (kind, text) => parent.postMessage({type:'claudeweb-visual',channel,kind,text}, '*');
+    // The opaque frame reports its natural content height. Never access the host DOM.
+    let lastHeight = 0, lastWidth = 0, pending = 0;
+    const measure = () => {
+      pending = 0;
+      const body = document.body;
+      if (!body || !innerWidth) return;
+      const rect = body.getBoundingClientRect();
+      const margin = parseFloat(getComputedStyle(body).marginBottom) || 0;
+      const height = Math.ceil(Math.max(rect.bottom + margin, rect.top + body.scrollHeight,
+        document.documentElement.scrollHeight > innerHeight ? document.documentElement.scrollHeight : 0));
+      if (lastWidth !== innerWidth) {
+        lastWidth = innerWidth;
+        send('width', String(innerWidth));
+      }
+      if (height > 0 && height !== lastHeight) {
+        lastHeight = height;
+        send('height', String(Math.min(20000, height)));
+      }
+    };
+    const schedule = () => { if (!pending) pending = requestAnimationFrame(measure); };
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(schedule);
+        observer.observe(document.body);
+        observer.observe(document.documentElement);
+      }
+      document.fonts?.ready.then(schedule);
+      schedule();
+    });
+    addEventListener('load', schedule, true);
+    addEventListener('resize', schedule);
     let lastFollowUp = 0;
     Object.defineProperty(window, 'claudeWeb', {value: Object.freeze({
       followUp(text) {
@@ -49,11 +80,14 @@ export function buildPreviewDocument(source: string, channel: string, allowLibra
 }
 
 /** Used by InteractivePreview to accept bounded events only from its current sandbox. */
-export function readPreviewMessage(event: MessageEvent, frame: Window | null, channel: string): { kind: 'error' | 'follow-up' | 'close'; text: string } | null {
+export function readPreviewMessage(event: MessageEvent, frame: Window | null, channel: string): { kind: 'error' | 'follow-up' | 'close' | 'height' | 'width'; text: string } | null {
   const data: unknown = event.data;
   if (!frame || event.source !== frame || !data || typeof data !== 'object') return null;
   const message = data as Record<string, unknown>;
   if (message.type !== 'claudeweb-visual' || message.channel !== channel || typeof message.text !== 'string') return null;
+  if ((message.kind === 'height' || message.kind === 'width') && /^\d{1,5}$/.test(message.text) && Number(message.text) > 0 && Number(message.text) <= 20000) {
+    return { kind: message.kind, text: message.text };
+  }
   if (message.kind === 'error') return { kind: 'error', text: message.text.slice(0, 500) };
   if (message.kind === 'close') return { kind: 'close', text: '' };
   if (message.kind === 'follow-up' && message.text.trim() && message.text.length <= 2000) return { kind: 'follow-up', text: message.text.trim() };

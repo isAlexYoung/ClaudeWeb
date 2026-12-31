@@ -29,6 +29,7 @@
     "opencode": "OpenCode"
   },
   "responseProcess": {
+    "images": "Прагледжана выяў · {{count}}",
     "label": "Разважанні і праца",
     "running": "Разважае і працуе…"
   },

@@ -15,6 +15,21 @@ function DropWorkspace({ attach }: { attach: (files: File[]) => void }) {
   );
 }
 
+test('an open report form can receive materials without the chat overlay stealing the drop', async () => {
+  await i18n.changeLanguage('en');
+  const attach = vi.fn();
+  const receive = vi.fn();
+  render(<><DropWorkspace attach={attach} />
+    <div data-own-file-drop="true" onDrop={event => { event.preventDefault(); receive(); }}>Report</div>
+  </>);
+  const dataTransfer = { types: ['Files'], files: [new File(['paper'], 'source.md')] };
+  fireEvent.dragEnter(screen.getByText('Sidebar'), { dataTransfer });
+  expect(screen.queryByText('Drop files to attach')).toBeNull();
+  fireEvent.drop(screen.getByText('Report'), { dataTransfer });
+  expect(receive).toHaveBeenCalledOnce();
+  expect(attach).not.toHaveBeenCalled();
+});
+
 test('a file drag from outside the composer shows a viewport-wide drop target and attaches once', async () => {
   await i18n.changeLanguage('en');
   const attach = vi.fn();
@@ -32,6 +47,21 @@ test('a file drag from outside the composer shows a viewport-wide drop target an
   await waitFor(() => expect(attach).toHaveBeenCalledTimes(1));
   expect(attach.mock.calls[0][0]).toEqual([file]);
   expect(screen.queryByText('Drop files to attach')).toBeNull();
+});
+
+test('moving into the file tree hands the drop to that pane, leaving the rest of chat available', async () => {
+  await i18n.changeLanguage('en');
+  const attach = vi.fn();
+  render(<><DropWorkspace attach={attach} /><div data-local-file-drop="true"><span>Folder</span></div></>);
+  const dataTransfer = { types: ['Files'], files: [new File(['data'], 'table.csv')] };
+  fireEvent.dragEnter(screen.getByText('Sidebar'), { dataTransfer });
+  expect(screen.getByText('Drop files to attach')).toBeTruthy();
+  fireEvent.dragOver(screen.getByText('Folder'), { dataTransfer });
+  expect(screen.queryByText('Drop files to attach')).toBeNull();
+  fireEvent.drop(screen.getByText('Folder'), { dataTransfer });
+  expect(attach).not.toHaveBeenCalled();
+  fireEvent.drop(screen.getByText('Sidebar'), { dataTransfer });
+  expect(attach).toHaveBeenCalledOnce();
 });
 
 test('text drags pass through and a modal keeps its own file drop', async () => {

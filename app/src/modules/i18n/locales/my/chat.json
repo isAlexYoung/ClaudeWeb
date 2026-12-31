@@ -29,6 +29,7 @@
     "opencode": "OpenCode"
   },
   "responseProcess": {
+    "images": "ကြည့်ပြီးသော ပုံများ · {{count}}",
     "label": "စဉ်းစားမှုနှင့် လုပ်ဆောင်မှု",
     "running": "စဉ်းစားပြီး လုပ်ဆောင်နေသည်…"
   },

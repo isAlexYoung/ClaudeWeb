@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { api } from '@/shared/api';
 import type { CodeEditorFile,PreviewKind } from '@/shared/types';
+import ZoomableImage from '@/modules/code-editor/ZoomableImage';
 import { getPreviewMimeType } from '@/modules/code-editor/utils/previewableFile';
 
 type CodeEditorMediaPreviewProps = {
@@ -154,11 +155,7 @@ export default function CodeEditorMediaPreview({
     switch (kind) {
       case 'image':
         return (
-          <img
-            src={currentUrl}
-            alt={file.name}
-            className="max-h-full max-w-full object-contain"
-          />
+          <ZoomableImage key={currentUrl} src={currentUrl} name={file.name} />
         );
       case 'pdf':
         // Not sandboxed on purpose: the browser's built-in PDF viewer refuses to

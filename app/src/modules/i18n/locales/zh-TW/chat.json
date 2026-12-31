@@ -20,6 +20,7 @@
     "codex": "Codex"
   },
   "responseProcess": {
+    "images": "已檢視 {{count}} 張圖片",
     "label": "思考與執行過程",
     "running": "思考與執行中…"
   },

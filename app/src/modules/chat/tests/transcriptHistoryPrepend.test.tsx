@@ -4,7 +4,9 @@ import { createRef } from 'react';
 import { fireEvent, render } from '@testing-library/react';
 import { test } from 'vitest';
 
+import { MarkdownWorkspaceContext } from '@/modules/chat/context/MarkdownWorkspaceContext';
 import ChatMessagesPane from '@/modules/chat/transcript/ChatMessagesPane';
+import { createCachedDiffCalculator } from '@/modules/chat/utils/messageTransforms';
 import LoadAllMessagesOverlay from '@/modules/chat/transcript/LoadAllMessagesOverlay';
 import { UiPreferencesProvider } from '@/shared/context/UiPreferencesContext';
 import type { ChatMessage } from '@/shared/types';
@@ -47,16 +49,19 @@ const stable = {
   providerModels: {},
   providerModelCatalog: {},
   providerModelActions: {},
-  createDiff: () => [],
   onGrantToolPermission: () => ({ success: true }),
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const pane = (chatMessages: ChatMessage[], hasMoreMessages: boolean) => (
+const pane = (chatMessages: ChatMessage[], hasMoreMessages: boolean,
+  cards: { outputFiles?: ReadonlySet<string>; showChangeSummary?: boolean; isProcessing?: boolean; activity?: { startedAt: number; canInterrupt: boolean } } = {}) => (
   <UiPreferencesProvider>
+    <MarkdownWorkspaceContext.Provider value={{ projectId: stable.selectedProject.projectId, manageOutputCards: true }}>
     <ChatMessagesPane
       {...({
         ...stable,
+        ...cards,
+        createDiff: createCachedDiffCalculator(),
         onWheel: noop,
         onTouchMove: noop,
         isLoadingSessionMessages: false,
@@ -88,12 +93,44 @@ const pane = (chatMessages: ChatMessage[], hasMoreMessages: boolean) => (
         showThinking: false,
       } as any)}
     />
+    </MarkdownWorkspaceContext.Provider>
   </UiPreferencesProvider>
 );
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 const sectionWith = (container: HTMLElement, text: string) => [...container.querySelectorAll('section.workspace-response-turn')]
   .find((section) => section.textContent?.includes(text));
+
+test('one completed turn can show both cards, either one alone, or neither', () => {
+  const messages = [
+    user(1, 'Make a PDF'),
+    { ...tool(2), toolName: 'Edit', toolInput: JSON.stringify({ file_path: '/repo/make.py', old_string: 'a', new_string: 'b' }),
+      toolResult: { content: 'ok', isError: false } },
+    answer(3, 'Done. [PDF](result.pdf)'),
+  ];
+  const files = new Set(['make.py', 'result.pdf']);
+  const { container, rerender } = render(pane(messages, false));
+  for (const showChangeSummary of [true, false]) {
+    for (const outputFiles of [files, undefined]) {
+      rerender(pane(messages, false, { showChangeSummary, outputFiles }));
+      assert.equal(container.querySelectorAll('button[title="result.pdf"]').length, outputFiles ? 1 : 0);
+      assert.equal(container.querySelectorAll('a[title="result.pdf"]').length, 0);
+      assert.equal(container.querySelectorAll('a[href="result.pdf"]').length, 1);
+      assert.equal(container.querySelectorAll('.workspace-change-card').length, showChangeSummary ? 1 : 0);
+    }
+  }
+});
+
+test('the live timer stays with the process when the assistant starts its final reply', () => {
+  const options = { isProcessing: true, activity: { startedAt: Date.now() - 65_000, canInterrupt: true } };
+  const messages = [user(1, 'please run'), tool(2)];
+  const view = render(pane(messages, false, options));
+  const timer = () => view.container.querySelector('.workspace-response-process > summary .tabular-nums');
+  assert.match(timer()?.textContent || '', /1.*5/);
+  assert.equal(view.container.querySelector('.chat-activity-enter'), null);
+  view.rerender(pane([...messages, answer(3, 'what happened')], false, options));
+  assert.match(timer()?.textContent || '', /1.*5/);
+});
 
 test('loading older history keeps the first turn mounted and its opened response open', () => {
   // Only the tail is loaded: the long turn starts part-way through its tool calls.

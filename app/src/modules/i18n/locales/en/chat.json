@@ -29,6 +29,7 @@
     "opencode": "OpenCode"
   },
   "responseProcess": {
+    "images": "Images viewed · {{count}}",
     "label": "Thinking and work",
     "running": "Thinking and working…"
   },

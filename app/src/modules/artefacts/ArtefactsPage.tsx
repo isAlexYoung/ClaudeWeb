@@ -378,6 +378,7 @@ export default function ArtefactsPage({ menuButton, onOpenArtefact, onArtefactCr
   return (
     <div
       className="workspace-main artefacts-page flex h-full flex-col"
+      data-own-file-drop="true"
       onDragEnter={(event) => {
         if (!hasFiles(event)) return;
         event.preventDefault();

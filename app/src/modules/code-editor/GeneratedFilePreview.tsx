@@ -8,6 +8,7 @@ import type { CodeEditorFile } from '@/shared/types';
 import { WorkspaceVisualPreview } from '@/modules/interactive-preview';
 import { usePaletteOps } from '@/modules/command-palette';
 import MarkdownPreview from '@/modules/code-editor/markdown/MarkdownPreview';
+import ZoomableImage from '@/modules/code-editor/ZoomableImage';
 import { getPreviewKind, getPreviewMimeType } from '@/modules/code-editor/utils/previewableFile';
 
 type GeneratedFilePreviewProps = {
@@ -96,9 +97,9 @@ export default function GeneratedFilePreview({ file, onClose, onContinueEditing,
         {loading && <div role="status" className="flex flex-1 items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><Loader2 size={18} className="animate-spin" />{t('generatedPreview.loading')}</div>}
         {error && <div role="alert" className="m-5 rounded-lg border border-destructive/30 p-4 text-sm text-destructive">{error}</div>}
         {preview && !loading && !error && (
-          preview.kind === 'image' ? <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-5"><img src={preview.url} alt={file.name} onError={() => setError(t('generatedPreview.error'))} className="max-h-full max-w-full rounded-lg object-contain shadow-sm" /></div>
-          : preview.kind === 'pdf' ? <iframe title={file.name} src={preview.url} className="min-h-[500px] flex-1 border-0 bg-white" />
-          : preview.kind === 'html' && file.projectId ? <WorkspaceVisualPreview projectId={file.projectId} path={file.path} revision={String(revision)} source={preview.text} onFollowUp={insertComposerText} />
+          preview.kind === 'image' ? <ZoomableImage key={preview.url} src={preview.url} name={file.name} onError={() => setError(t('generatedPreview.error'))} />
+          : preview.kind === 'pdf' ? <iframe title={file.name} src={preview.url} className="min-h-0 w-full flex-1 border-0 bg-white" />
+          : preview.kind === 'html' && file.projectId ? <WorkspaceVisualPreview fillPane projectId={file.projectId} path={file.path} revision={String(revision)} source={preview.text} onFollowUp={insertComposerText} />
           : preview.kind === 'markdown' ? <article className="prose prose-sm max-w-none break-words p-6 dark:prose-invert"><MarkdownPreview content={preview.text} /></article>
           : preview.kind === 'text' ? <pre className="whitespace-pre-wrap break-words p-5 font-mono text-sm">{preview.text}</pre>
           : preview.kind === 'video' ? <video src={preview.url} controls className="my-auto max-h-full w-full" />

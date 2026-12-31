@@ -4,6 +4,11 @@ import { UploadCloud } from 'lucide-react';
 import type { DropzoneState } from 'react-dropzone';
 import { useTranslation } from 'react-i18next';
 
+function hasOwnDropTarget(event: DragEvent) {
+  return Boolean(document.querySelector('[aria-modal="true"], [data-own-file-drop="true"]'))
+    || (event.target instanceof Element && Boolean(event.target.closest('[data-local-file-drop]')));
+}
+
 function isFileDrag(event: DragEvent) {
   return Array.from(event.dataTransfer?.types ?? []).some((type) => type === 'Files' || type === 'application/x-moz-file')
     || Boolean(event.dataTransfer?.files.length);
@@ -26,7 +31,8 @@ export default function ChatAttachmentDropOverlay({ getRootProps, onEarlyDrop }:
     };
     const enter = (event: DragEvent) => {
       // Modal upload controls keep ownership of their own drops.
-      if (!isFileDrag(event) || document.querySelector('[aria-modal="true"]')) return;
+      if (!isFileDrag(event)) return;
+      if (hasOwnDropTarget(event)) return reset();
       window.cancelAnimationFrame(leaveFrame);
       event.preventDefault();
       if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
@@ -40,8 +46,9 @@ export default function ChatAttachmentDropOverlay({ getRootProps, onEarlyDrop }:
     };
     const drop = (event: DragEvent) => {
       reset();
-      if (event.defaultPrevented || !isFileDrag(event) || document.querySelector('[aria-modal="true"]')) return;
-      // A fast drop can land before React has painted the overlay.
+      if (event.defaultPrevented || !isFileDrag(event) || hasOwnDropTarget(event)) return;
+      // The overlay is visual only, so a drag can move into a dedicated file target.
+      // The composer's own dropzone prevents the default when it already handled the file.
       event.preventDefault();
       if (event.dataTransfer) onEarlyDrop(Array.from(event.dataTransfer.files));
     };
@@ -64,7 +71,7 @@ export default function ChatAttachmentDropOverlay({ getRootProps, onEarlyDrop }:
   }, [onEarlyDrop]);
 
   return createPortal(
-    <div {...getRootProps({ onDrop: () => setDragging(false) })} hidden={!dragging} className="fixed inset-0 z-[1000] bg-background/45 backdrop-blur-sm">
+    <div {...getRootProps({ onDrop: () => setDragging(false) })} hidden={!dragging} className="pointer-events-none fixed inset-0 z-[1000] bg-background/45 backdrop-blur-sm">
       {dragging && (
         <div className="pointer-events-none flex h-full items-center justify-center p-4">
           <div role="status" className="flex max-w-full flex-col items-center gap-3 rounded-2xl border border-dashed border-primary/50 bg-card px-8 py-7 text-center shadow-lg">

@@ -3,7 +3,7 @@ import type { Dispatch, KeyboardEvent, RefObject, SetStateAction } from 'react';
 
 import { api } from '@/shared/api';
 import { escapeRegExp } from '@/modules/chat/utils/chatFormatting';
-import type { Project } from '@/shared/types';
+import type { ChatMessage, Project } from '@/shared/types';
 
 type ProjectFileNode = {
   name: string;
@@ -20,10 +20,14 @@ export type MentionableFile = {
 
 type UseFileMentionsOptions = {
   selectedProject: Project | null;
+  outputMessages?: readonly ChatMessage[];
+  processing?: boolean;
   input: string;
   setInput: Dispatch<SetStateAction<string>>;
   textareaRef: RefObject<HTMLTextAreaElement>;
 };
+
+const EMPTY_FILES: MentionableFile[] = [];
 
 const flattenFileTree = (files: ProjectFileNode[], basePath = ''): MentionableFile[] => {
   let flattened: MentionableFile[] = [];
@@ -54,9 +58,22 @@ const haveSameFiles = (left: MentionableFile[], right: MentionableFile[]) =>
     (file, index) => file.path === right[index].path && file.relativePath === right[index].relativePath,
   );
 
-export function useFileMentions({ selectedProject, input, setInput, textareaRef }: UseFileMentionsOptions) {
+// Ordinary conversational replies need no second project-tree request.
+function mayHaveNewFiles(messages: readonly ChatMessage[]) {
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index];
+    if (message.type === 'user') break;
+    if (message.isToolUse || message.subagentActivity?.length
+      || /\.[a-z0-9]{1,12}\b/i.test(message.content || message.displayText || '')) return true;
+  }
+  return false;
+}
+
+export function useFileMentions({ selectedProject, outputMessages, processing, input, setInput, textareaRef }: UseFileMentionsOptions) {
+  const trackOutputs = Boolean(outputMessages);
   const projectId = selectedProject?.projectId;
-  const [fileList, setFileList] = useState<MentionableFile[]>([]);
+  const [index, setIndex] = useState<{ projectId?: string; files: MentionableFile[] }>({ files: [] });
+  const fileList = index.projectId === projectId ? index.files : EMPTY_FILES;
   const [fileMentions, setFileMentions] = useState<string[]>([]);
   const [filteredFiles, setFilteredFiles] = useState<MentionableFile[]>([]);
   const [showFileDropdown, setShowFileDropdown] = useState(false);
@@ -89,9 +106,8 @@ export function useFileMentions({ selectedProject, input, setInput, textareaRef 
       const nextFileList = flattenFileTree(files);
       // Keeping the same array when nothing changed stops the filter effect
       // below from re-running and resetting the highlighted row.
-      setFileList((previousFileList) =>
-        haveSameFiles(previousFileList, nextFileList) ? previousFileList : nextFileList,
-      );
+      setIndex(previous => previous.projectId === targetProjectId && haveSameFiles(previous.files, nextFileList)
+        ? previous : { projectId: targetProjectId, files: nextFileList });
     } catch (error) {
       // Ignore aborts from newer requests and rapid project switches; we only care about the latest request.
       if ((error as { name?: string })?.name === 'AbortError') {
@@ -103,7 +119,6 @@ export function useFileMentions({ selectedProject, input, setInput, textareaRef 
 
   useEffect(() => {
     const fetchProjectFiles = async () => {
-      setFileList([]);
       setFilteredFiles([]);
       if (!projectId) {
         return;
@@ -117,6 +132,19 @@ export function useFileMentions({ selectedProject, input, setInput, textareaRef 
       fileListRequestRef.current?.abort();
     };
   }, [projectId, loadProjectFiles]);
+
+  // Reuse the mention index, refreshing it once after a run or when cards are enabled.
+  // Do not fetch a file tree for every message, tool call or individual output.
+  const previous = useRef({ projectId, trackOutputs, processing });
+  useEffect(() => {
+    const last = previous.current;
+    previous.current = { projectId, trackOutputs, processing };
+    if (!outputMessages || !projectId || last.projectId !== projectId || processing) return;
+    if (!last.trackOutputs || (last.processing && mayHaveNewFiles(outputMessages))) void loadProjectFiles(projectId);
+  }, [projectId, trackOutputs, outputMessages, processing, loadProjectFiles]);
+
+  const projectFilePaths = useMemo(() => trackOutputs ? new Set(fileList.map(file => file.path)) : undefined,
+    [trackOutputs, fileList]);
 
   // Files keep appearing after the list above was loaded (uploads, agent edits,
   // the terminal, git checkouts) and nothing tells the composer about them, so
@@ -311,6 +339,7 @@ export function useFileMentions({ selectedProject, input, setInput, textareaRef 
   );
 
   return {
+    projectFilePaths,
     showFileDropdown,
     filteredFiles,
     selectedFileIndex,

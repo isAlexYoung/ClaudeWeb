@@ -29,6 +29,8 @@ import { useTranscriptActionsRegistration } from '@/modules/chat/hooks/useTransc
 import { BackgroundTasksStrip } from '@/modules/chat/transcript/BackgroundTasksStrip';
 import { assistantResponseTurns } from '@/modules/chat/utils/assistantResponseTurns';
 import { AssistantReplyActions } from '@/modules/chat/transcript/AssistantReplyActions';
+import ViewedImages from '@/modules/chat/transcript/ViewedImages';
+import TurnOutputs from '@/modules/chat/transcript/TurnOutputs';
 import { ResponseProcess } from '@/modules/chat/transcript/ResponseProcess';
 
 /**
@@ -108,6 +110,7 @@ type ChatMessagesPaneProps = {
   onRegenerateMessage?: (message: ChatMessage) => void;
   /** Draws the change summary card after each turn that edited files. */
   showChangeSummary?: boolean;
+  outputFiles?: ReadonlySet<string>;
   /** Opens the right panel's Changes view from a card's file row. */
   onOpenChanges?: (changes: TurnChanges, path: string) => void;
   /** Optional card pinned to the top of the transcript column (e.g. a minimized artefact). */
@@ -174,6 +177,7 @@ function ChatMessagesPane({
   onForkFromMessage,
   onRegenerateMessage,
   showChangeSummary = false,
+  outputFiles,
   onOpenChanges,
   transcriptHeader,
   onLoadFullTranscript,
@@ -208,8 +212,8 @@ function ChatMessagesPane({
   // What each finished turn changed, keyed by the turn's last message; the
   // running turn gets its card once it ends.
   const turnChanges = useMemo(
-    () => (showChangeSummary ? collectTurnChanges(visibleMessages, createDiff, Boolean(activity)) : null),
-    [showChangeSummary, visibleMessages, createDiff, activity],
+    () => (showChangeSummary ? collectTurnChanges(visibleMessages, createDiff, isProcessing) : null),
+    [showChangeSummary, visibleMessages, createDiff, isProcessing],
   );
   const projectRoot = selectedProject?.fullPath || selectedProject?.path;
   const renderChangeCard = (message: ChatMessage | undefined) => {
@@ -461,15 +465,22 @@ function ChatMessagesPane({
               : keyMessage ? getMessageKey(keyMessage) : turn.key;
             return <section key={`${selectedSession?.id || currentSessionId}:${sectionKey}`} className="workspace-response-turn space-y-3">
               {turn.user && renderMessages([turn.user])}
-              {turn.process.length > 0 && <ResponseProcess running={running}>{renderMessages(turn.process, turn.user || null)}</ResponseProcess>}
+              {(turn.process.length > 0 || (running && activity && !activity.background)) && (
+                <ResponseProcess running={running} activity={running && !activity?.background ? activity : null}>
+                  {turn.process.length > 0 ? renderMessages(turn.process, turn.user || null) : null}
+                </ResponseProcess>
+              )}
+              {selectedProject?.projectId && <ViewedImages messages={turn.messages} projectId={selectedProject.projectId} onOpen={onFileOpen} />}
               {renderMessages(turn.answer, turn.process[turn.process.length - 1] || turn.user || null)}
               {!running && last && <AssistantReplyActions message={last} content={turn.copyContent} model={turn.model}
                 regenerateFrom={regenerateTarget && turn.messages.includes(regenerateTarget.reply) ? regenerateTarget.from : undefined} onRegenerateMessage={onRegenerateMessage} />}
+              {!running && last && outputFiles && <TurnOutputs messages={turn.messages} request={turn.user?.content}
+                files={outputFiles} root={projectRoot} />}
               {renderChangeCard(last)}
             </section>;
           })}
 
-          <ActivityIndicator activity={activity} />
+          {(!isProcessing || !responseTurns.length || activity?.background) && <ActivityIndicator activity={activity} />}
         </>
       )}
       </div>

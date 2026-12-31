@@ -199,7 +199,10 @@ function WorkspaceMain({
   const preferences = useUiPreferences();
   const showClaudeDesktop = preferences.showClaudeDesktop === true;
   const desktopStatus = useClaudeDesktopStatus(showClaudeDesktop);
-  const { showRawParameters, showThinking, sendByCtrlEnter, changeSummaryEnabled } = preferences;
+  const { showRawParameters, showThinking, sendByCtrlEnter } = preferences;
+  const chatMode = experience.mode === 'chat';
+  const showChangeSummary = chatMode ? preferences.chatChangeSummaryEnabled : preferences.changeSummaryEnabled;
+  const showOutputs = chatMode ? preferences.chatOutputsEnabled : preferences.codeOutputsEnabled;
 
   const { tasksEnabled, isTaskMasterInstalled } = useTasksSettings();
 
@@ -679,7 +682,8 @@ function WorkspaceMain({
                       onShowSettings={onShowSettings}
                       showRawParameters={showRawParameters}
                       showThinking={showThinking}
-                      showChangeSummary={changeSummaryEnabled}
+                      showChangeSummary={showChangeSummary}
+                      showOutputs={showOutputs}
                       onOpenChanges={openChanges}
                       sendByCtrlEnter={sendByCtrlEnter}
                       externalMessageUpdate={externalMessageUpdate}

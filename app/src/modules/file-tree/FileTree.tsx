@@ -246,6 +246,7 @@ export default function FileTree({ selectedProject, onFileOpen, onBack, activeFi
   return (
     <div
       ref={treeRef}
+      data-local-file-drop="true"
       data-size-entering={sizeEntering ? 'true' : undefined}
       data-modified-entering={modifiedEntering ? 'true' : undefined}
       className="relative flex h-full min-h-0 flex-col overflow-hidden bg-background"

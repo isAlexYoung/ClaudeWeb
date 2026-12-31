@@ -29,6 +29,7 @@
     "opencode": "OpenCode"
   },
   "responseProcess": {
+    "images": "کتل شوي انځورونه · {{count}}",
     "label": "فکر او کار",
     "running": "فکر او کار روان دی…"
   },

@@ -147,7 +147,7 @@ test('the Chat home is titled Chat in every language, like the Code home', async
 
 test('a Code conversation shows its title and project, and the title renames in place', async () => {
   const { view, onRenameSession } = renderSession('project');
-  assert.ok(view.getByText('· Website'));
+  assert.equal(view.getByText('· Website').getAttribute('title'), '/srv/website');
   fireEvent.click(view.getByRole('button', { name: 'Fix the build' }));
   const field = view.getByRole('textbox', { name: 'Conversation title' }) as HTMLInputElement;
   assert.equal(field.value, 'Fix the build');

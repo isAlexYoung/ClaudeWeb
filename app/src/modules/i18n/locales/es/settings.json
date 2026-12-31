@@ -450,6 +450,10 @@
       "days_many": "Después de {{count}} días",
       "days_other": "Después de {{count}} días"
     },
+    "outputCards": {
+      "label": "Tarjetas de archivos generados",
+      "description": "Muestra los archivos al final de la respuesta. Haz clic para previsualizarlos."
+    },
     "changeSummary": {
       "label": "Tarjeta de resumen de cambios",
       "description": "Después de un turno que editó archivos, muestra qué archivos cambiaron y cuántas líneas. Haz clic en un archivo para ver sus cambios en el panel derecho."

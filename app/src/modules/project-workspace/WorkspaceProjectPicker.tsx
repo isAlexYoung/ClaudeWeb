@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronUp, Folder, Plus } from 'lucide-react';
@@ -13,7 +13,7 @@ import type { Project } from '@/shared/types';
 export default function WorkspaceProjectPicker() {
   const { t } = useTranslation('common');
   const { sidebar, projects, homeProject, selectHomeProject } = useHomeFolders();
-  // The folder list opens upward, without navigating away from the unsent task.
+  // The folder list opens toward available space, without navigating away from the unsent task.
   const [open, setOpen] = useState(false);
   // Folder creation reuses the existing directory/clone wizard and returns to this draft.
   const [creating, setCreating] = useState(false);
@@ -21,6 +21,44 @@ export default function WorkspaceProjectPicker() {
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const anchor = root.current;
+    const panel = menu.current;
+    if (!open || !anchor || !panel) return;
+    const home = anchor.closest('.workspace-code-home');
+    const viewport = window.visualViewport;
+    const fit = () => {
+      const rect = anchor.getBoundingClientRect();
+      const bounds = home?.getBoundingClientRect();
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const above = rect.top - Math.max(top, bounds?.top ?? top) - 16;
+      const below = Math.min(bottom, bounds?.bottom ?? bottom) - rect.bottom - 16;
+      const down = above < 360 && below > above;
+      panel.dataset.side = down ? 'bottom' : 'top';
+      panel.style.maxHeight = Math.max(0, Math.min(360, down ? below : above)) + 'px';
+      const rtl = getComputedStyle(anchor).direction === 'rtl';
+      const left = viewport?.offsetLeft ?? 0;
+      const right = left + (viewport?.width ?? window.innerWidth);
+      const available = rtl ? rect.right - Math.max(left, bounds?.left ?? left)
+        : Math.min(right, bounds?.right ?? right) - rect.left;
+      panel.style.maxWidth = Math.max(0, available - 12) + 'px';
+    };
+    fit();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    for (const element of [home, anchor, anchor.closest('.chat-composer-shell')]) {
+      if (element) observer?.observe(element);
+    }
+    window.addEventListener('resize', fit);
+    viewport?.addEventListener('resize', fit);
+    viewport?.addEventListener('scroll', fit);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', fit);
+      viewport?.removeEventListener('resize', fit);
+      viewport?.removeEventListener('scroll', fit);
+    };
+  }, [open, isPresent]);
   const close = () => { setOpen(false); trigger.current?.focus(); };
   useEffect(() => {
     if (!open) return;

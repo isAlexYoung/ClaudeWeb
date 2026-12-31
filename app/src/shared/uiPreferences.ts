@@ -16,7 +16,13 @@ export type UiPreferences = {
   sidebarVisible: boolean;
   chatMcpEnabled: boolean;
   promptSuggestionsEnabled: boolean;
-  /** The card listing what a turn changed, under its last reply. */
+  /** Chat file outputs and code diffs are independent, per-account display preferences. */
+  chatOutputsEnabled: boolean;
+  /** Enables the change summary after Chat replies. */
+  chatChangeSummaryEnabled: boolean;
+  /** Enables verified file outputs after Code replies. */
+  codeOutputsEnabled: boolean;
+  /** Keep the old summary key for Code so an existing opt-out survives the upgrade. */
   changeSummaryEnabled: boolean;
   /** Shows the ClaudeDesktop launcher in the workspace toolbar when the server can run it. */
   showClaudeDesktop: boolean;
@@ -45,6 +51,9 @@ const DEFAULTS: UiPreferences = {
   sidebarVisible: true,
   chatMcpEnabled: false,
   promptSuggestionsEnabled: true,
+  chatOutputsEnabled: true,
+  chatChangeSummaryEnabled: true,
+  codeOutputsEnabled: true,
   changeSummaryEnabled: true,
   showClaudeDesktop: false,
   clawdOnHome: true,

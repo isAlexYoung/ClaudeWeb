@@ -448,6 +448,10 @@
       "days_one": "After {{count}} day",
       "days_other": "After {{count}} days"
     },
+    "outputCards": {
+      "label": "Output file cards",
+      "description": "Show generated files after each reply. Click a file to preview it."
+    },
     "changeSummary": {
       "label": "Change summary card",
       "description": "After a turn that edited files, list which files changed and by how many lines. Click a file to see its changes in the right panel."
