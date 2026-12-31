@@ -5,6 +5,8 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+## 2.4.16 - 2026-12-31 (stable)
+
 - Configure output files and change summaries separately for Chat and Code in Tasks & sessions. Both cards default to visible in both modes. Existing Code change summary preferences are preserved. Verified files open from the end of the reply with format-specific icons.
 - Move elapsed time next to the thinking and execution heading, align process rows and show disclosure arrows on hover or keyboard focus. Show viewed images without opening tool details and support wheel zoom and dragging in image previews.
 - Collect HTML files and their interactive previews below the answer. Retain minimized previews for up to 30 minutes and resize previews to fit the content and available space.
