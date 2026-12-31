@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.16",
+   "channel": "stable",
+   "published_at": "2026-12-31T11:52:46Z",
+   "notes": "Chat \u548c Code \u53ef\u5206\u522b\u914d\u7f6e\u6587\u4ef6\u4ea7\u51fa\u548c\u4ee3\u7801\u6539\u52a8\u5361\u7247\u3002\u65b0\u589e\u67e5\u770b\u56fe\u7247\u7f29\u7565\u56fe\u3001\u7f29\u653e\u4e0e\u62d6\u52a8\uff0c\u6539\u8fdb HTML \u9884\u89c8\u3001\u81ea\u9002\u5e94\u5c3a\u5bf8\u548c\u601d\u8003\u8ba1\u65f6\uff0c\u4fee\u590d\u56fe\u7247\u5750\u6807\u63d0\u793a\u8bef\u663e\u793a\u3002",
+   "package": {
+    "name": "claudeweb-2.4.16-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.16/claudeweb-2.4.16-linux-x64.tar.xz",
+    "bytes": 258325436,
+    "sha256": "05322c4a1577d04c53e2ca3792305949d3ea405179c18f68f2506ff7a29d2d0c"
+   }
+  },
+  {
    "version": "2.4.15",
    "channel": "stable",
    "published_at": "2026-12-22T03:15:22Z",
@@ -626,7 +638,7 @@
    }
   }
  ],
- "generated_at": "2026-12-22T03:15:23Z",
+ "generated_at": "2026-12-31T11:52:48Z",
  "previews": [
   {
    "version": "2.5.0-preview.1",
