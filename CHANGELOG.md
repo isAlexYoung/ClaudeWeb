@@ -5,6 +5,8 @@ All notable changes to ClaudeWeb are listed here. Versions start at 2.0.0;
 
 ## Unreleased
 
+- Hide automatic image coordinate scaling notices from Claude Code in live conversations and history. Keep the original attachments, user prompts and tool results visible.
+
 ## 2.4.15 - 2026-12-22 (stable)
 
 - Update the Claude Agent SDK to support Opus 5.6 and Sonnet 5.6 in the account model picker and conversations.

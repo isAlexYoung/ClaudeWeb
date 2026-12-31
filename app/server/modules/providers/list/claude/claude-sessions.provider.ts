@@ -541,10 +541,11 @@ function isUserPromptRow(row: AnyRecord): boolean {
 
   const content = row.message?.content;
   if (Array.isArray(content)) {
-    return content.some((part: AnyRecord) => part?.type === 'text' || part?.type === 'image');
+    return content.some((part: AnyRecord) => part?.type === 'image'
+      || (part?.type === 'text' && !isImageScaleNotice(part.text)));
   }
 
-  return typeof content === 'string' && content.length > 0;
+  return typeof content === 'string' && content.length > 0 && !isImageScaleNotice(content);
 }
 
 /**
@@ -1076,8 +1077,17 @@ function unwrapPastedContent(text: string): string {
   return result.replace(/^[\r\n]+|[\r\n]+$/g, '');
 }
 
+// Claude Code adds this standalone coordinate hint after resizing images. Live
+// tool results and saved rows don't consistently flag it as synthetic. Match
+// only the complete hint, leaving quoted examples and real prompts alone.
+const IMAGE_SCALE_NOTICE = /^\[Image(?: #?\d+)?: original \d+[x×]\d+, displayed at \d+[x×]\d+\. Multiply coordinates by \d+(?:\.\d+)? to map to original image\.\]$/;
+
+function isImageScaleNotice(text: unknown): boolean {
+  return typeof text === 'string' && IMAGE_SCALE_NOTICE.test(text.trim());
+}
+
 function isInternalContent(content: string): boolean {
-  return INTERNAL_CONTENT_PREFIXES.some((prefix) => content.startsWith(prefix));
+  return isImageScaleNotice(content) || INTERNAL_CONTENT_PREFIXES.some((prefix) => content.startsWith(prefix));
 }
 
 /**
@@ -1547,8 +1557,9 @@ export class ClaudeSessionsProvider implements IProviderSessions {
         }
 
         if (messages.length === 0) {
+          // Don't resurrect skipped hints by joining several hidden blocks.
           const textParts = raw.message.content
-            .filter((part: AnyRecord) => part.type === 'text')
+            .filter((part: AnyRecord) => part.type === 'text' && !isImageScaleNotice(part.text))
             .map((part: AnyRecord) => part.text)
             .filter(Boolean)
             .join('\n');
