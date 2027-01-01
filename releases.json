@@ -2,6 +2,18 @@
  "schema": 1,
  "releases": [
   {
+   "version": "2.4.17",
+   "channel": "stable",
+   "published_at": "2027-01-01T01:50:59Z",
+   "notes": "\u4fee\u590d\u56fe\u7247\u8f83\u591a\u7684\u957f\u5bf9\u8bdd\u53ef\u80fd\u5bfc\u81f4\u670d\u52a1\u5185\u5b58\u8017\u5c3d\u3001\u91cd\u542f\u548c\u4efb\u52a1\u4e2d\u65ad\u7684\u95ee\u9898\u3002\u67e5\u770b\u8fc7\u7684\u56fe\u7247\u6309\u6267\u884c\u987a\u5e8f\u5355\u72ec\u5c55\u793a\uff0c\u6eda\u52a8\u8fd4\u56de\u6216\u6253\u5f00\u53f3\u4fa7\u5927\u56fe\u65f6\u590d\u7528\u5df2\u52a0\u8f7d\u7684\u56fe\u7247\u3002\u4f18\u5316\u7f29\u7565\u56fe\u52a0\u8f7d\u548c\u91cd\u8bd5\uff0c\u8c03\u6de1\u601d\u8003\u4e0e\u5de5\u5177\u6807\u9898\u3002",
+   "package": {
+    "name": "claudeweb-2.4.17-linux-x64.tar.xz",
+    "url": "https://github.com/isAlexYoung/ClaudeWeb/releases/download/v2.4.17/claudeweb-2.4.17-linux-x64.tar.xz",
+    "bytes": 258286392,
+    "sha256": "757817f800c5a1d946592b3fe19816c5471c707da76ea66ecd12d063f73e4e17"
+   }
+  },
+  {
    "version": "2.4.16",
    "channel": "stable",
    "published_at": "2026-12-31T11:52:46Z",
@@ -638,7 +650,7 @@
    }
   }
  ],
- "generated_at": "2026-12-31T11:52:48Z",
+ "generated_at": "2027-01-01T01:51:01Z",
  "previews": [
   {
    "version": "2.5.0-preview.1",
